@@ -185,7 +185,7 @@
   max-width: 100%;
 }
 
-.citation-block .citation-code-frame { background: var(--paper-frame, var(--muted)); }
+.citation-block .citation-code-frame { background: var(--elevated-bg); box-shadow: var(--elevated-shadow); border: 0; border-radius: 12px; }
 .citation-block .citation-code-frame .bibtex { background: transparent; }
 
 .citation-block .tide-bib-heading {

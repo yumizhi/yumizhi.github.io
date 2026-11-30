@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { LayoutGroup, motion } from 'motion/react';
 import { useReducedMotionPreference } from './use-reduced-motion-preference';
+import { Pause, Play } from 'lucide-react';
 import { StaticMeshGradient } from '@paper-design/shaders-react';
 import { useTheme } from 'next-themes';
 import { Localized, useLanguage } from './language';
@@ -10,53 +11,282 @@ import './apple-canvas.css';
 
 export type ProjectVisualKind = 'originmark' | 'epub-toolkit' | 'personal-agent';
 
-const lightMesh = ['#f8f8fa', '#e7e2ec', '#f5f4f7', '#eeebf2'];
-const darkMesh = ['#17161c', '#2b2231', '#1e1d25', '#191820'];
-
-function AmbientPulse({
-  d,
-  duration,
-  delay = 0,
-  plum = true,
-  reduced,
-}: {
-  d: string;
-  duration: number;
-  delay?: number;
-  plum?: boolean;
-  reduced: boolean | null;
-}) {
-  if (reduced) return null;
-  return (
-    <motion.path
-      d={d}
-      fill="none"
-      stroke={plum ? 'var(--av-plum)' : 'var(--av-ink)'}
-      strokeWidth={plum ? 2.2 : 1.7}
-      strokeLinecap="round"
-      strokeDasharray="18 260"
-      initial={{ strokeDashoffset: 278, opacity: 0.9 }}
-      animate={{ strokeDashoffset: 0, opacity: [0.25, 0.95, 0.25] }}
-      transition={{ duration, delay, repeat: Infinity, ease: 'linear' }}
-    />
-  );
-}
-
-function VisualFrame({
-  id,
-  kicker,
-  title,
-  caption,
-  children,
-}: {
+type Bi = { en: string; zh: string };
+type ModuleItem = { name: Bi; detail: Bi };
+type LayerSpec = {
   id: string;
-  kicker: { en: string; zh: string };
-  title: { en: string; zh: string };
-  caption: { en: string; zh: string };
-  children: ReactNode;
-}) {
+  tag: Bi;
+  title: Bi;
+  summary: Bi;
+  modules?: ModuleItem[];
+  note: Bi;
+};
+
+type ArchSpec = {
+  kicker: Bi;
+  title: Bi;
+  caption: Bi;
+  top: LayerSpec;
+  left: LayerSpec;
+  right: LayerSpec;
+  bottom: LayerSpec;
+};
+
+const lightMesh = ['#fbfbfd', '#ede8f3', '#f7f6fa', '#f1edf5'];
+const darkMesh = ['#16161c', '#261d2e', '#1b1a23', '#17161e'];
+
+const specs: Record<ProjectVisualKind, ArchSpec> = {
+  originmark: {
+    kicker: { en: 'OriginMark · Layered Architecture', zh: 'OriginMark · 分层系统架构' },
+    title: {
+      en: 'Control orchestration, native media core & neural compute',
+      zh: '业务控制层、Rust 原生媒体层与神经推理层',
+    },
+    caption: {
+      en: 'Each layer isolates a distinct workload profile: Python/TypeScript coordinates state, Rust handles bounded-memory byte pipelines, GPU workers batch neural inference, and PostgreSQL claim-version leases fence publication.',
+      zh: '各层严格隔离不同形态的负载：控制层编排事务与版本路由，Rust 层执行有界内存字节管线，GPU 层承载神经生成与检测，底层以 PostgreSQL 租约围栏收口状态一致性。',
+    },
+    top: {
+      id: 'control',
+      tag: { en: 'LAYER 01 · CONTROL PLANE', zh: '第一层 · 业务控制与编排层' },
+      title: { en: 'Python FastAPI · TypeScript Studio', zh: 'Python FastAPI 服务与 TypeScript 工作台' },
+      summary: {
+        en: 'Authentication, immutable input snapshots, version routing, and real-time event streaming—never decodes pixels or holds model weights.',
+        zh: '统一管理身份鉴权、不可变输入快照、检测配置版本路由与断线可恢复的事件流，不直接解码像素或持有模型权重。',
+      },
+      note: {
+        en: 'Control Plane: records immutable Run, Job, and Outbox entries atomically before dispatching compute.',
+        zh: '控制编排层：在单事务内原子写入运行记录、输入哈希与 Outbox 消息，再异步派发底层计算。',
+      },
+    },
+    left: {
+      id: 'native',
+      tag: { en: 'LAYER 02A · NATIVE COMPUTE', zh: '第二层（左） · Rust 原生媒体核心' },
+      title: { en: 'Bounded-Memory Rust Media Pipeline', zh: '有界内存 Rust 媒体管线与 SDK' },
+      summary: {
+        en: 'Deterministic container decoding, canonical sRGB normalization, and post-signing C2PA byte re-verification.',
+        zh: '执行严格的容器尺寸上限守卫、标准 sRGB 归一化与 C2PA 签名后的最终交付字节复核。',
+      },
+      modules: [
+        { name: { en: 'Decode & Guard', zh: '头校验与归一化' }, detail: { en: 'Dimension caps & sRGB buffer', zh: '拦截解压炸弹 · 标准像素缓冲' } },
+        { name: { en: 'Classical Marks', zh: '传统频域水印' }, detail: { en: 'Zero-copy DWT / DCT slice', zh: '共享只读切片 · 零拷贝读写' } },
+        { name: { en: 'SIMD Metrics', zh: 'SIMD 质量度量' }, detail: { en: 'Parallel PSNR & SSIM', zh: 'Rayon 多核并行指标计算' } },
+        { name: { en: 'C2PA & WASM', zh: 'C2PA 验签与跨端复用' }, detail: { en: 'BLAKE3 digest & native SDK', zh: '像素摘要比对 · WASM 绑定' } },
+      ],
+      note: {
+        en: 'Native Compute: shares one normalized sRGB buffer zero-copy across watermark, transform, and SIMD stages.',
+        zh: '原生媒体层：单次解码后在水印、几何变换与 SIMD 指标间零拷贝共享标准像素切片，消除跨语言拷贝。',
+      },
+    },
+    right: {
+      id: 'neural',
+      tag: { en: 'LAYER 02B · NEURAL COMPUTE', zh: '第二层（右） · 神经计算推理层' },
+      title: { en: 'Isolated GPU & Subprocess Runtimes', zh: '隔离的 PyTorch / CUDA 推理运行时' },
+      summary: {
+        en: 'Runs in-generation diffusion watermarking and calibrated neural detectors in isolated tensor environments.',
+        zh: '在相互隔离的受控张量环境中运行扩散生成时水印、动态微批检测与常驻子进程适配器。',
+      },
+      modules: [
+        { name: { en: 'TIDE Engine', zh: 'TIDE 生成与反演' }, detail: { en: 'Pinned trajectory & inversion', zh: '锁定采样超参 · 空提示词反演' } },
+        { name: { en: 'PixelSeal · Ray', zh: 'PixelSeal 微批服务' }, detail: { en: 'Dynamic GPU micro-batching', zh: 'Ray Serve 动态请求凑批' } },
+        { name: { en: 'TrustMark Worker', zh: 'TrustMark 隔离进程' }, detail: { en: 'Timeout-killable subprocess', zh: '常驻 CPU 子进程 · 超时可控' } },
+        { name: { en: '1% FPR Profiles', zh: '分布校准配置库' }, detail: { en: 'Cohort-pinned cutoffs', zh: '按编码分布绑定判定阈值' } },
+      ],
+      note: {
+        en: 'Neural Compute: micro-batches GPU detector requests and evaluates TIDE against calibrated 1% FPR profiles.',
+        zh: '神经计算层：通过 Ray Serve 凑批提升 GPU 利用率，并按显式校准配置输出独立的频谱与载荷证据。',
+      },
+    },
+    bottom: {
+      id: 'storage',
+      tag: { en: 'LAYER 03 · DURABLE INFRASTRUCTURE', zh: '第三层 · 持久化存储与租约基础设施' },
+      title: {
+        en: 'PostgreSQL (Fenced Leases & Outbox) · RabbitMQ · Object Storage',
+        zh: 'PostgreSQL（租约围栏与 Outbox） · RabbitMQ · 内容寻址对象存储',
+      },
+      summary: {
+        en: 'Artifacts upload first; conditional SQL updates verify claim_version and active lease before exposing release records.',
+        zh: '产物先写入不可变对象存储，再凭有效 claim_version 与租约条件提交数据库，彻底拦截过期慢节点的脏写覆盖。',
+      },
+      note: {
+        en: 'Durable Layer: conditional lease-fenced commits prevent late GPU workers from overwriting retried jobs.',
+        zh: '持久化底座：以 PostgreSQL 条件更新作为写围栏，确保超时重排场景下发布记录与产物哈希严格一致。',
+      },
+    },
+  },
+
+  'epub-toolkit': {
+    kicker: { en: 'EPUB Toolkit · Layered Compiler Architecture', zh: 'EPUB Toolkit · 分层可逆归档架构' },
+    title: {
+      en: 'Unified client/CLI surfaces, archive compiler & round-trip contract',
+      zh: '跨端交互层、确定性归档编译核心与双向契约底座',
+    },
+    caption: {
+      en: 'Browser Web Workers, Node.js, and the independent Python CLI all compile against the same reversible EPUB 3 archive specification without blocking UI threads or losing volume boundaries.',
+      zh: '离线浏览器工作台、Node.js 与独立 Python 命令行共用同一套可逆 EPUB 3 归档规范，在保持界面零卡顿的同时实现多卷无损往返。',
+    },
+    top: {
+      id: 'surface',
+      tag: { en: 'LAYER 01 · UNIFIED WORKSPACE & CLI', zh: '第一层 · 跨端工作台与命令行入口' },
+      title: { en: 'Offline Browser PWA · Node.js CLI · Python CLI', zh: '离线浏览器工作台 · Node.js CLI · Python CLI' },
+      summary: {
+        en: 'Drag-and-drop volume ordering, grouped or continuous TOC preview, and epoch-fenced Web Worker task cancellation.',
+        zh: '提供分卷拖拽排序、按卷分组或连续目录即时预览，并通过单调递增的 Epoch 围栏管理工作线程取消与重启。',
+      },
+      note: {
+        en: 'Workspace Layer: queues parse only kilobyte XML summaries on drop so reordering stays smooth at 60 fps.',
+        zh: '交互与调度层：入队阶段仅解析数 KB 的包结构摘要，维持 60fps 流畅排序，取消任务时立即终止旧 Worker。',
+      },
+    },
+    left: {
+      id: 'package',
+      tag: { en: 'LAYER 02A · PACKAGE & ASSET CORE', zh: '第二层（左） · 包结构与资源池化核心' },
+      title: { en: 'Lazy ZIP Reader & Content-Hash Asset Pool', zh: '按需解压归档器与内容寻址资源池' },
+      summary: {
+        en: 'Isolates colliding chapter paths per volume while deduplicating identical fonts and illustrations across volumes.',
+        zh: '为各卷分配独立命名空间以消除同名章节覆盖，并对同媒体类型的相同二进制资源做哈希池化共享。',
+      },
+      modules: [
+        { name: { en: 'Central Directory', zh: '中央目录懒加载' }, detail: { en: 'Sequential export inflation', zh: '导出时才逐卷按需解压大图' } },
+        { name: { en: 'OPF 2/3 & Nav', zh: 'OPF 2/3 与导航解析' }, detail: { en: 'NCX & XHTML TOC AST', zh: '兼容 NCX 与 EPUB 3 目录树' } },
+        { name: { en: 'Namespace Isolation', zh: '分卷路径空间隔离' }, detail: { en: 'v1/ & v2/ collision guard', zh: '彻底消除 chapter01 同名冲突' } },
+        { name: { en: 'Binary Deduplication', zh: '重型字体插图池化' }, detail: { en: 'Byte-identical asset sharing', zh: '多卷共享字体仅存储一份' } },
+      ],
+      note: {
+        en: 'Package Core: namespaces per-volume documents while storing byte-identical CJK fonts and shared images once.',
+        zh: '包与资源核心：隔离各卷文档路径，同时按内容哈希合并重复的十几 MB 中文字体与公共插画。',
+      },
+    },
+    right: {
+      id: 'rewriter',
+      tag: { en: 'LAYER 02B · REFERENCE & GUARD CORE', zh: '第二层（右） · 引用重写与合规校验核心' },
+      title: { en: 'Single-Pass Relative URI Rewriter & Validator', zh: '单遍相对引用重写器与快速失败守卫' },
+      summary: {
+        en: 'Rewrites relocated XHTML, SVG, NCX, and CSS url() links cleanly without double percent-decoding bugs.',
+        zh: '统一重写跨目录层级的 XHTML、SVG、NCX 与 CSS url() 引用，严格执行单次 URI 编解码契约。',
+      },
+      modules: [
+        { name: { en: 'Single-Pass Codec', zh: '单进单出 URI 编解码' }, detail: { en: 'Preserves %25, CJK & #hash', zh: '保留百分号、中文与页内锚点' } },
+        { name: { en: 'CSS Depth Resolver', zh: '样式表跨层级寻址' }, detail: { en: 'Recomputes ../ relative urls', zh: '精确重算池化资源的相对路径' } },
+        { name: { en: 'Dangling Link Guard', zh: '缺失引用快速失败' }, detail: { en: 'Halts broken archives early', zh: '导出前拦截损坏 XML 与空引用' } },
+        { name: { en: 'Format Boundary', zh: '版式支持边界校验' }, detail: { en: 'Reflowable EPUB 2/3 check', zh: '识别并拦截不支持的固定版式' } },
+      ],
+      note: {
+        en: 'Rewriter Core: resolves percent-encoded links against literal POSIX ZIP entries in a single lossless pass.',
+        zh: '引用重写核心：剥离查询与锚点后仅做单次解码寻址，彻底根治重复解码导致的文件名损坏。',
+      },
+    },
+    bottom: {
+      id: 'contract',
+      tag: { en: 'LAYER 03 · BIDIRECTIONAL ARCHIVE CONTRACT', zh: '第三层 · 可逆合订本与跨语言拆书契约' },
+      title: {
+        en: 'Omnibus EPUB 3 + META-INF/epub-toolkit-merge.json ⇄ Restored Volumes',
+        zh: 'EPUB 3 合订本 + 内嵌 merge-record.json ⇄ 无损还原独立分卷',
+      },
+      summary: {
+        en: 'Stores literal source OPF paths, spine sequences, and asset maps inside the book so both TS and Python CLIs split cleanly.',
+        zh: '随书内嵌各卷原始字面 OPF 路径、阅读顺序与双向资源映射，合订本与拆回原卷均独立通过 EPUBCheck 校验。',
+      },
+      note: {
+        en: 'Archive Contract: embedded merge metadata enables byte-accurate volume recovery years later without sidecar files.',
+        zh: '双向归档底座：无需任何外部辅助文件，浏览器端与 Python 命令行均可按内嵌记录精确拆回独立原卷。',
+      },
+    },
+  },
+
+  'personal-agent': {
+    kicker: { en: 'Personal Agent · Layered Runtime Architecture', zh: 'Personal Agent · 分层持久化运行时架构' },
+    title: {
+      en: 'Multi-channel identity, SQLite checkpoint engine & scoped agent turns',
+      zh: '多端身份编排层、SQLite 检查点内核与受限智能体运行时',
+    },
+    caption: {
+      en: 'Workflow state lives in transactional SQLite checkpoints rather than ephemeral model context windows, guaranteeing crash-safe resume, human write gates, and group-chat privacy.',
+      zh: '将工作流状态沉淀在事务性 SQLite 检查点而非易失的模型上下文中，在单机自托管环境下同时保障断点续跑、外部写入审批与群聊隐私隔离。',
+    },
+    top: {
+      id: 'ingress',
+      tag: { en: 'LAYER 01 · CHANNELS & AUTHORING STUDIO', zh: '第一层 · 多端渠道接入与 Studio 编排层' },
+      title: { en: 'Web Inbox · QQ · WeChat · Visual Workflow Studio', zh: '网页收件箱 · QQ · 微信 · Studio 可视化编排器' },
+      summary: {
+        en: 'Resolves bound member identities, quiet-hour schedules, and immutable published application snapshots.',
+        zh: '统一解析绑定成员身份、排期与免打扰规则；作者发布不可变应用快照后，草稿修改绝不影响线上定时运行。',
+      },
+      note: {
+        en: 'Ingress & Studio: separates live version-pinned schedules from mutable workflow drafts under explicit member identity.',
+        zh: '接入与编排层：将成员个人排期与锁定版本的应用快照绑定，确保日常草稿迭代与生产执行互不干扰。',
+      },
+    },
+    left: {
+      id: 'durable',
+      tag: { en: 'LAYER 02A · DURABLE WORKFLOW CORE', zh: '第二层（左） · SQLite 持久化工作流核心' },
+      title: { en: 'Lease-Fenced Scheduler & Step Checkpoints', zh: '租约调度器与事务性步骤检查点引擎' },
+      summary: {
+        en: 'Links scheduled occurrences idempotently to child runs and suspends external writes cleanly to disk.',
+        zh: '通过唯一幂等键关联父排期与子运行，并在遇到外部写入时零线程占用落盘挂起，等待人工确认。',
+      },
+      modules: [
+        { name: { en: 'Idempotent Run Link', zh: '父子运行幂等绑定' }, detail: { en: 'Re-attaches after restart', zh: '进程重启自动续接既有子运行' } },
+        { name: { en: 'Step Lease Token', zh: '步骤租约令牌校验' }, detail: { en: 'Prevents stale worker commits', zh: '事务内核验令牌防并发脏写' } },
+        { name: { en: 'Write Approval Gate', zh: '外部写入审批门控' }, detail: { en: 'Zero worker hold while paused', zh: '挂起期间释放全部工作线程' } },
+        { name: { en: 'Audited Re-runs', zh: '纠错重跑与双份留档' }, detail: { en: 'Preserves prior report & receipt', zh: '修正重跑保留历史报告与新回执' } },
+      ],
+      note: {
+        en: 'Durable Core: checkpoints every step in SQLite so restarts and four-hour human approval pauses never lose progress.',
+        zh: '持久化内核：每步结果原子写入 SQLite，即便服务中途重启或人工数小时后才点批准，也能从下一节点无缝续跑。',
+      },
+    },
+    right: {
+      id: 'runtime',
+      tag: { en: 'LAYER 02B · SCOPED AGENT RUNTIME', zh: '第二层（右） · 权限受限的智能体运行时' },
+      title: { en: 'Stateless Pi Turn Adapter & Feed Diff Poller', zh: '无状态 Pi 模型回合与确定性增量抓取器' },
+      summary: {
+        en: 'Deduplicates upstream sources deterministically first, then runs bounded model turns with snapshot-scoped tools.',
+        zh: '先对订阅源执行确定性指纹去重，再在当前部署快照授权的只读工具集与上下文预算内执行单轮推理。',
+      },
+      modules: [
+        { name: { en: 'Feed Fingerprinting', zh: '订阅源指纹去重' }, detail: { en: 'arXiv / RSS / Release diffs', zh: '无模型解读亦保留原始增量' } },
+        { name: { en: 'Capability Gate', zh: '快照级工具权限门' }, detail: { en: 'Validates every read/write call', zh: '拦截未授权数据源与越权调用' } },
+        { name: { en: 'Stateless Model Turn', zh: '有界无状态模型回合' }, detail: { en: 'Ends once checkpoint saves', zh: '检查点落盘即释放模型上下文' } },
+        { name: { en: 'Context Budgeting', zh: '确定性上下文装配' }, detail: { en: 'Recent turns → relevant memory', zh: '近期对话优先 · 按预算补入记忆' } },
+      ],
+      note: {
+        en: 'Scoped Runtime: treats each LLM call as a bounded step whose authority ends as soon as its output validates.',
+        zh: '受限运行时：模型回合仅作为受权限约束的单步算子，原始抓取条目与证据独立落盘，不因模型超时而丢失。',
+      },
+    },
+    bottom: {
+      id: 'delivery',
+      tag: { en: 'LAYER 03 · CITED DELIVERY & MEMORY ISOLATION', zh: '第三层 · 引证交付与私有记忆隔离底座' },
+      title: {
+        en: 'SQLite Evidence Store · Delivery Receipts · Isolated Direct-Session Memory',
+        zh: 'SQLite 引证存储 · 多渠道投递回执 · 个人单聊专属记忆隔离域',
+      },
+      summary: {
+        en: 'Re-verifies member access before channel delivery; private memories remain revocable and never enter QQ/WeChat groups.',
+        zh: '投递前二次复核成员权限，附带原文链接与运行追溯号；个人确认记忆支持随时撤回，且绝不向群聊上下文继承。',
+      },
+      note: {
+        en: 'Isolation & Delivery: enforces a hard wall between private member memory and multi-member group channels.',
+        zh: '隔离与交付层：严格划清个人单聊与多人协作群聊的数据边界，确保每份投递报告均有据可查、有回执可循。',
+      },
+    },
+  },
+};
+
+const order = [0, 1, 2, 3] as const;
+
+export function LayeredDiagram({ kind }: { kind: ProjectVisualKind }) {
+  const figureRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState<number>(0);
+  const [paused, setPaused] = useState(false);
+  const [hovering, setHovering] = useState(false);
   const [hasShader, setHasShader] = useState(false);
+
+  const reduced = useReducedMotionPreference();
   const dark = useTheme().resolvedTheme === 'dark';
+  const { language } = useLanguage();
+  const spec = specs[kind];
 
   useEffect(() => {
     const probe = document.createElement('canvas').getContext('webgl2');
@@ -64,8 +294,76 @@ function VisualFrame({
     probe?.getExtension('WEBGL_lose_context')?.loseContext();
   }, []);
 
+  useEffect(() => {
+    if (reduced || paused || hovering) return;
+    let visible = true;
+    const node = figureRef.current;
+    const observer = node
+      ? new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+        })
+      : null;
+    if (node && observer) observer.observe(node);
+
+    const id = window.setInterval(() => {
+      if (visible) setActive(prev => (prev + 1) % 4);
+    }, 3200);
+
+    return () => {
+      window.clearInterval(id);
+      observer?.disconnect();
+    };
+  }, [reduced, paused, hovering]);
+
+  const layers = [spec.top, spec.left, spec.right, spec.bottom];
+  const currentNote = layers[active].note;
+
+  function renderCard(layer: LayerSpec, index: number) {
+    const isSelected = active === index;
+    return (
+      <button
+        key={layer.id}
+        type="button"
+        className="arch-layer"
+        data-active={isSelected}
+        aria-pressed={isSelected}
+        onMouseEnter={() => {
+          setHovering(true);
+          setActive(index);
+        }}
+        onMouseLeave={() => setHovering(false)}
+        onFocus={() => setActive(index)}
+        onClick={() => setActive(index)}
+      >
+        {isSelected && (
+          <motion.span
+            layoutId={`${kind}-arch-glow`}
+            className="arch-layer-glow"
+            transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 30 }}
+            aria-hidden="true"
+          />
+        )}
+        <div className="arch-layer-head">
+          <span className="arch-layer-tag"><Localized {...layer.tag} /></span>
+        </div>
+        <strong className="arch-layer-title"><Localized {...layer.title} /></strong>
+        <span className="arch-layer-summary"><Localized {...layer.summary} /></span>
+        {layer.modules && (
+          <div className="arch-modules">
+            {layer.modules.map(mod => (
+              <div className="arch-module" key={mod.name.en}>
+                <b><Localized {...mod.name} /></b>
+                <small><Localized {...mod.detail} /></small>
+              </div>
+            ))}
+          </div>
+        )}
+      </button>
+    );
+  }
+
   return (
-    <figure className="apple-visual" id={id}>
+    <figure ref={figureRef} className="apple-visual" id={`${kind}-architecture`}>
       <div className="apple-visual-stage">
         {hasShader && (
           <StaticMeshGradient
@@ -74,248 +372,65 @@ function VisualFrame({
             positions={19}
             mixing={0.72}
             waveX={0.2}
-            grainOverlay={0.06}
+            grainOverlay={0.05}
             maxPixelCount={400000}
             aria-hidden="true"
           />
         )}
-        <div className="apple-visual-header">
+        <div className="apple-visual-header apple-visual-header--static">
           <div className="apple-visual-title">
-            <span><Localized {...kicker} /></span>
-            <strong><Localized {...title} /></strong>
+            <span><Localized {...spec.kicker} /></span>
+            <strong><Localized {...spec.title} /></strong>
           </div>
+          {!reduced && (
+            <div className="apple-visual-controls">
+              <button
+                type="button"
+                className="apple-visual-btn"
+                onClick={() => setPaused(p => !p)}
+                aria-label={paused ? (language === 'zh' ? '继续轮播架构层' : 'Resume layer walkthrough') : (language === 'zh' ? '暂停轮播架构层' : 'Pause layer walkthrough')}
+              >
+                {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+                <span>{paused ? <Localized en="Play" zh="播放" /> : <Localized en="Pause" zh="暂停" />}</span>
+              </button>
+            </div>
+          )}
         </div>
-        <div className="apple-visual-svg-wrap">{children}</div>
+
+        <LayoutGroup id={`${kind}-layers`}>
+          <div className="arch-stack">
+            {renderCard(spec.top, 0)}
+
+            <div className="arch-connector arch-connector--split" data-lit={active === 0 || active === 1 || active === 2} aria-hidden="true" />
+
+            <div className="arch-split-grid">
+              {renderCard(spec.left, 1)}
+              {renderCard(spec.right, 2)}
+            </div>
+
+            <div className="arch-connector arch-connector--merge" data-lit={active === 1 || active === 2 || active === 3} aria-hidden="true" />
+
+            {renderCard(spec.bottom, 3)}
+
+            <div className="arch-status-bar" aria-live="polite">
+              <span><Localized {...currentNote} /></span>
+              <div className="arch-dots" role="group" aria-label={language === 'zh' ? '切换架构层说明' : 'Select architecture layer'}>
+                {order.map(idx => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="arch-dot"
+                    data-active={active === idx}
+                    aria-label={`${language === 'zh' ? '第' : 'Layer'} ${idx + 1}`}
+                    onClick={() => setActive(idx)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </LayoutGroup>
       </div>
-      <figcaption><Localized {...caption} /></figcaption>
+      <figcaption><Localized {...spec.caption} /></figcaption>
     </figure>
-  );
-}
-
-/* OriginMark: Unified Monochrome + Plum Living Architecture (Control -> Rust Core + Neural -> Durable Store + Final-Byte Loop) */
-function OriginMarkFlow({ zh, reduced }: { zh: boolean; reduced: boolean | null }) {
-  const busLeft = 'M 360 72 V 96 H 188 V 122';
-  const busRight = 'M 360 72 V 96 H 532 V 122';
-  const mergeLeft = 'M 188 232 V 256 H 360 V 274';
-  const mergeRight = 'M 532 232 V 256 H 360 V 274';
-  const auditLoop = 'M 52 292 H 16 V 176 H 34';
-
-  return (
-    <svg className="apple-visual-svg" viewBox="0 0 720 320" aria-label={zh ? 'OriginMark 三层解耦与字节复核动态架构图' : 'OriginMark animated three-plane provenance architecture'}>
-      {/* Plane 1: Control Plane */}
-      <rect x="36" y="10" width="648" height="62" rx="12" fill="var(--av-node-bg)" />
-      <text x="58" y="34" fontSize="10.5" className="av-mono av-muted">CONTROL PLANE</text>
-      <text x="58" y="55" fontSize="14.5" fontWeight="640">Python FastAPI · TypeScript Studio</text>
-      <text x="662" y="46" textAnchor="end" fontSize="11.5" className="av-muted">
-        {zh ? '不可变快照 · Outbox 分发 · 事件流' : 'Immutable Snapshots · Outbox · Event Stream'}
-      </text>
-
-      {/* Orthogonal distribution paths + smooth moving light pulses */}
-      <path d={busLeft} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <path d={busRight} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <AmbientPulse d={busLeft} duration={2.8} plum={false} reduced={reduced} />
-      <AmbientPulse d={busRight} duration={2.8} delay={0.6} plum reduced={reduced} />
-
-      {/* Plane 2 Left: Rust Native Media Core */}
-      <rect x="36" y="122" width="308" height="110" rx="12" fill="var(--av-node-bg)" />
-      <text x="56" y="145" fontSize="10.5" className="av-mono av-plum">NATIVE COMPUTE · RUST</text>
-      <text x="56" y="169" fontSize="13.5" fontWeight="630">Rust Media Core</text>
-      <text x="56" y="191" fontSize="11.5" className="av-muted">
-        {zh ? '有界解码 → 水印 · 变换 · SIMD 指标' : 'Bounded Decode → Watermark · Transform · SIMD'}
-      </text>
-      <text x="56" y="212" fontSize="11" className="av-mono av-muted">BLAKE3 · C2PA Byte Re-verify · WASM SDK</text>
-
-      {/* Subtle horizontal peer handoff */}
-      <line x1="344" y1="177" x2="376" y2="177" stroke="var(--av-hairline)" strokeWidth="1.3" strokeDasharray="3 4" />
-
-      {/* Plane 2 Right: Neural Compute */}
-      <rect x="376" y="122" width="308" height="110" rx="12" fill="var(--av-node-bg)" />
-      <text x="396" y="145" fontSize="10.5" className="av-mono av-plum">NEURAL COMPUTE · GPU / CPU</text>
-      <text x="396" y="169" fontSize="13.5" fontWeight="630">TIDE · PixelSeal · TrustMark</text>
-      <text x="396" y="191" fontSize="11.5" className="av-muted">
-        {zh ? '固定反演环境 · Ray Serve 批处理 · 超时隔离' : 'Pinned Inversion · Ray Serve Batching · Isolated'}
-      </text>
-      <text x="396" y="212" fontSize="11" className="av-mono av-muted">PyTorch / CUDA · Calibrated 1% FPR Profiles</text>
-
-      {/* Merge to Durable Storage */}
-      <path d={mergeLeft} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <path d={mergeRight} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <AmbientPulse d={mergeLeft} duration={2.8} delay={1.2} plum={false} reduced={reduced} />
-      <AmbientPulse d={mergeRight} duration={2.8} delay={1.7} plum reduced={reduced} />
-
-      {/* Plane 3: Durable Persistence */}
-      <rect x="36" y="274" width="648" height="38" rx="10" fill="var(--av-node-bg)" />
-      <text x="360" y="298" textAnchor="middle" fontSize="11.5" className="av-mono">
-        PostgreSQL (claim_version Leases &amp; Outbox) · RabbitMQ · Object Storage
-      </text>
-
-      {/* Quiet final-byte audit pulse looping back to Rust core */}
-      <path d={auditLoop} fill="none" stroke="var(--av-hairline)" strokeWidth="1.2" strokeDasharray="3 4" />
-      <AmbientPulse d={auditLoop} duration={3.6} delay={0.9} plum reduced={reduced} />
-    </svg>
-  );
-}
-
-/* EPUB Toolkit: Unified Monochrome + Plum Bidirectional Split-Tree Animation */
-function EpubFlow({ zh, reduced }: { zh: boolean; reduced: boolean | null }) {
-  const topIn = 'M 196 66 C 232 66 232 108 264 108';
-  const botIn = 'M 196 168 C 232 168 232 126 264 126';
-  const outPath = 'M 454 117 H 494';
-  const splitArc = 'M 588 196 C 588 250 116 250 116 206';
-
-  return (
-    <svg className="apple-visual-svg" viewBox="0 0 720 268" aria-label={zh ? 'EPUB Toolkit 双向无损合并与拆回动画架构图' : 'EPUB Toolkit animated reversible merge and split compiler'}>
-      {/* Left: Colliding Source Volumes */}
-      <rect x="18" y="20" width="178" height="84" rx="11" fill="var(--av-node-bg)" />
-      <text x="34" y="42" fontSize="10.5" className="av-mono av-plum">VOLUME 1</text>
-      <text x="34" y="64" fontSize="11.5" className="av-mono">OEBPS/ch01.xhtml</text>
-      <text x="34" y="84" fontSize="11" className="av-mono av-muted">Fonts/serif.otf</text>
-
-      <rect x="18" y="122" width="178" height="84" rx="11" fill="var(--av-node-bg)" />
-      <text x="34" y="144" fontSize="10.5" className="av-mono av-muted">VOLUME 2</text>
-      <text x="34" y="166" fontSize="11.5" className="av-mono">OEBPS/ch01.xhtml</text>
-      <text x="34" y="186" fontSize="11" className="av-mono av-muted">Fonts/serif.otf</text>
-
-      {/* Animated merge curves */}
-      <path d={topIn} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <path d={botIn} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <AmbientPulse d={topIn} duration={2.6} plum reduced={reduced} />
-      <AmbientPulse d={botIn} duration={2.6} delay={0.4} plum={false} reduced={reduced} />
-
-      {/* Center: Reversible Compiler + Fenced Worker */}
-      <rect x="264" y="34" width="190" height="162" rx="12" fill="var(--av-node-bg)" />
-      <text x="282" y="58" fontSize="10.5" className="av-mono av-muted">ARCHIVE COMPILER</text>
-      <text x="282" y="86" fontSize="12.5" fontWeight="620">{zh ? '1. 按卷隔离路径' : '1. Namespace Paths'}</text>
-      <text x="282" y="114" fontSize="12.5" fontWeight="620">{zh ? '2. 内容哈希池化' : '2. Hash-Pool Assets'}</text>
-      <text x="282" y="142" fontSize="12.5" fontWeight="620">{zh ? '3. 单遍 URI 重写' : '3. Single-Pass URI'}</text>
-      <text x="282" y="174" fontSize="10.5" className="av-mono av-plum">Epoch-fenced Worker</text>
-
-      {/* Output edge */}
-      <path d={outPath} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <AmbientPulse d={outPath} duration={1.8} delay={0.9} plum reduced={reduced} />
-
-      {/* Right: Unified Omnibus EPUB 3 */}
-      <rect x="494" y="26" width="208" height="170" rx="12" fill="var(--av-node-bg)" />
-      <text x="512" y="50" fontSize="10.5" className="av-mono av-plum">OMNIBUS EPUB 3</text>
-      <text x="512" y="76" fontSize="11.5" className="av-mono">v1/OEBPS/ch01.xhtml</text>
-      <text x="512" y="98" fontSize="11.5" className="av-mono">v2/OEBPS/ch01.xhtml</text>
-      <text x="512" y="120" fontSize="11.5" className="av-mono av-muted">shared/serif.otf (1×)</text>
-      <line x1="512" y1="138" x2="682" y2="138" stroke="var(--av-hairline)" strokeWidth="1" />
-      <text x="512" y="160" fontSize="11" className="av-mono av-plum" fontWeight="620">merge-record.json</text>
-      <text x="512" y="178" fontSize="10.5" className="av-muted">{zh ? '保留字面 OPF 路径与分卷映射' : 'Literal OPF & split map'}</text>
-
-      {/* Animated reversible split return arc */}
-      <path d={splitArc} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" strokeDasharray="4 5" />
-      <AmbientPulse d={splitArc} duration={4.4} delay={1.3} plum reduced={reduced} />
-      <text x="352" y="256" textAnchor="middle" fontSize="11.5" className="av-plum" fontWeight="560">
-        {zh ? '可逆拆书 · 浏览器 Worker、Node 与 Python CLI 共用同一契约' : 'Lossless Split · Shared contract across Web Worker, Node & Python CLI'}
-      </text>
-    </svg>
-  );
-}
-
-/* Personal Agent: Unified Monochrome + Plum Durable Checkpoint & Capability Flow */
-function AgentFlow({ zh, reduced }: { zh: boolean; reduced: boolean | null }) {
-  const ingress = 'M 176 116 H 254';
-  const toApproval = 'M 474 98 H 532';
-  const toDeliver = 'M 474 166 H 532';
-  const restartLoop = 'M 364 56 C 364 14 276 14 276 54';
-
-  return (
-    <svg className="apple-visual-svg" viewBox="0 0 720 262" aria-label={zh ? 'Personal Agent 权限边界、SQLite 检查点与记忆隔离动态架构图' : 'Personal Agent animated capability fence, SQLite checkpoint runtime, and memory isolation'}>
-      {/* Left: Channels & Studio */}
-      <rect x="18" y="44" width="158" height="142" rx="12" fill="var(--av-node-bg)" />
-      <text x="34" y="68" fontSize="10.5" className="av-mono av-muted">INGRESS</text>
-      <text x="34" y="96" fontSize="13" fontWeight="630">Web · QQ · WeChat</text>
-      <text x="34" y="116" fontSize="11" className="av-muted">{zh ? '绑定身份与排期' : 'Bound identity'}</text>
-      <line x1="34" y1="132" x2="158" y2="132" stroke="var(--av-hairline)" strokeWidth="1" />
-      <text x="34" y="154" fontSize="12.5" fontWeight="600">Authoring Studio</text>
-      <text x="34" y="172" fontSize="11" className="av-muted">{zh ? '锁定版本快照' : 'Pinned snapshots'}</text>
-
-      {/* Capability Fence */}
-      <line x1="214" y1="30" x2="214" y2="236" stroke="var(--av-plum)" strokeWidth="1.2" strokeDasharray="4 5" opacity="0.55" />
-      <text x="214" y="250" textAnchor="middle" fontSize="10" className="av-mono av-plum">
-        {zh ? '权限围栏' : 'CAPABILITY FENCE'}
-      </text>
-
-      <path d={ingress} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <AmbientPulse d={ingress} duration={2.2} plum reduced={reduced} />
-
-      {/* Center: SQLite Durable Checkpoint Core */}
-      <rect x="254" y="56" width="220" height="156" rx="12" fill="var(--av-node-bg)" />
-      <text x="272" y="80" fontSize="10.5" className="av-mono av-plum">SQLITE CHECKPOINT CORE</text>
-      <text x="272" y="106" fontSize="13" fontWeight="630">{zh ? '租约校验与步骤状态机' : 'Lease & Step Machine'}</text>
-      <text x="272" y="128" fontSize="11.5" className="av-muted">{zh ? '无状态 Pi 模型回合 · 仅读授权工具' : 'Stateless Pi Turn · Scoped Tools'}</text>
-      <line x1="272" y1="146" x2="454" y2="146" stroke="var(--av-hairline)" strokeWidth="1" />
-      <text x="272" y="170" fontSize="12" fontWeight="600">{zh ? '外部写入落盘挂起审批' : 'Write Approval Suspension'}</text>
-      <text x="272" y="190" fontSize="10.5" className="av-mono av-muted">0 worker hold · idempotent run</text>
-
-      {/* Crash-recovery arc */}
-      <path d={restartLoop} fill="none" stroke="var(--av-hairline)" strokeWidth="1.2" strokeDasharray="3 4" />
-      <AmbientPulse d={restartLoop} duration={3.4} delay={0.8} plum reduced={reduced} />
-      <text x="320" y="18" textAnchor="middle" fontSize="10.5" className="av-mono av-muted">
-        {zh ? '重启自动续接 child_run_id' : 'restart → re-attach child_run_id'}
-      </text>
-
-      {/* Outbound edges */}
-      <path d={toApproval} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <path d={toDeliver} fill="none" stroke="var(--av-hairline)" strokeWidth="1.4" />
-      <AmbientPulse d={toApproval} duration={2.4} delay={0.5} plum reduced={reduced} />
-      <AmbientPulse d={toDeliver} duration={2.4} delay={1.2} plum={false} reduced={reduced} />
-
-      {/* Right Top: Cited Reports */}
-      <rect x="532" y="44" width="170" height="86" rx="12" fill="var(--av-node-bg)" />
-      <text x="548" y="68" fontSize="10.5" className="av-mono av-plum">DELIVERY</text>
-      <text x="548" y="92" fontSize="12.5" fontWeight="630">{zh ? '带引证报告与回执' : 'Cited Notes & Receipts'}</text>
-      <text x="548" y="112" fontSize="11" className="av-muted">{zh ? '投递前二次权限校验' : 'Re-checked before send'}</text>
-
-      {/* Right Bottom: Isolated Private Memory */}
-      <rect x="532" y="144" width="170" height="82" rx="12" fill="var(--av-plum-soft)" />
-      <text x="548" y="168" fontSize="10.5" className="av-mono av-plum">PRIVATE MEMORY</text>
-      <text x="548" y="191" fontSize="12" fontWeight="620">{zh ? '个人单聊专属隔离' : 'Direct Sessions Only'}</text>
-      <text x="548" y="210" fontSize="10.5" className="av-muted">{zh ? '绝不进入群聊上下文' : 'Never enters group chats'}</text>
-    </svg>
-  );
-}
-
-const config: Record<ProjectVisualKind, { kicker: { en: string; zh: string }; title: { en: string; zh: string }; caption: { en: string; zh: string } }> = {
-  originmark: {
-    kicker: { en: 'OriginMark · System Architecture', zh: 'OriginMark · 系统架构' },
-    title: { en: 'Control plane, Rust media core & neural runtimes', zh: '控制面、Rust 媒体核心与神经计算解耦' },
-    caption: {
-      en: 'Control orchestration stays isolated from pixel decoding and GPU inference. PostgreSQL claim-version leases fence every publication, while Rust re-verifies the exact downloadable bytes after C2PA signing.',
-      zh: '控制编排与像素解码、GPU 推理彻底解耦：PostgreSQL 租约围栏保证并发发布一致，Rust 媒体核心在 C2PA 签名后对最终交付字节执行闭环回读。',
-    },
-  },
-  'epub-toolkit': {
-    kicker: { en: 'EPUB Toolkit · Reversible Compiler', zh: 'EPUB Toolkit · 可逆归档引擎' },
-    title: { en: 'Namespace, hash-pool & lossless split round-trip', zh: '路径隔离、资源池化与无损拆书闭环' },
-    caption: {
-      en: 'Colliding chapter paths are isolated per volume while identical fonts pool once by hash. Both browser Web Workers (epoch-fenced) and the Python CLI share the embedded merge-record contract.',
-      zh: '同名章节按卷隔离、重复字体按哈希池化，并由内嵌合并记录支持浏览器 Worker、Node 与 Python CLI 跨端无损拆回独立原卷。',
-    },
-  },
-  'personal-agent': {
-    kicker: { en: 'Personal Agent · Durable Runtime', zh: 'Personal Agent · 持久化运行时' },
-    title: { en: 'SQLite step checkpoints, approvals & memory isolation', zh: 'SQLite 检查点、写入审批与隐私隔离' },
-    caption: {
-      en: 'Stateless Pi model turns commit results under verified SQLite step leases, suspend external writes cleanly without holding workers, and keep private member memory strictly outside group channels.',
-      zh: '无状态模型回合在租约校验下提交 SQLite 检查点，外部写入零占用挂起等待审批，个人记忆与群聊渠道严格隔离。',
-    },
-  },
-};
-
-export function LayeredDiagram({ kind }: { kind: ProjectVisualKind }) {
-  const { language } = useLanguage();
-  const zh = language === 'zh';
-  const reduced = useReducedMotionPreference();
-  const info = config[kind];
-
-  return (
-    <VisualFrame id={`${kind}-architecture`} kicker={info.kicker} title={info.title} caption={info.caption}>
-      {kind === 'originmark' && <OriginMarkFlow zh={zh} reduced={reduced} />}
-      {kind === 'epub-toolkit' && <EpubFlow zh={zh} reduced={reduced} />}
-      {kind === 'personal-agent' && <AgentFlow zh={zh} reduced={reduced} />}
-    </VisualFrame>
   );
 }

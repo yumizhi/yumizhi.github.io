@@ -5,7 +5,7 @@
   --figure-rule: var(--border-subtle);
   --figure-wash: var(--bg-surface);
   --figure-tint: color-mix(in srgb, var(--figure-accent) 8%, var(--background));
-  max-inline-size: 53rem;
+  max-inline-size: var(--detail-copy, 51rem);
   margin: clamp(1.7rem, 4vw, 2.6rem) auto;
   color: var(--figure-ink);
   font-size: .875rem;
@@ -26,7 +26,7 @@
   font-weight: 680;
   font-size: clamp(.95rem, .86rem + .38vw, 1.13rem);
   letter-spacing: -.012em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .architecture-figure figcaption {

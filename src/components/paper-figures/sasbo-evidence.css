@@ -18,7 +18,17 @@
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 10px;
+  box-shadow: var(--elevated-shadow);
+}
+
+html:not(.dark) .sasbo-evidence-plates img[src$="sasbo-map.webp"] {
+  filter: invert(1) hue-rotate(180deg) saturate(1.9) contrast(1.08);
+  background: #faf8fc;
+}
+
+.dark .sasbo-evidence-plates img[src$="sasbo-map.webp"] {
+  filter: saturate(1.35) contrast(1.15);
 }
 
 @media (max-width: 450px) {

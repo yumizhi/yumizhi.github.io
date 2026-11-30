@@ -34,6 +34,15 @@
 }
 
 /* Single unified OKLCH design token layer (Academic Editorial + Liquid Optics). */
+html:root {
+  --elevated-bg: linear-gradient(180deg, #ffffff 0%, #fafafc 100%);
+  --elevated-ring: rgba(24, 20, 34, 0.07);
+  --elevated-shadow:
+    0 0 0 1px var(--elevated-ring),
+    0 2px 6px rgba(20, 16, 32, 0.035),
+    0 14px 34px -12px rgba(24, 18, 38, 0.085);
+}
+
 :root {
   /* 1. Surfaces & Canvas (neutral editorial paper) */
   --bg-canvas: #ffffff;
@@ -107,6 +116,15 @@
   --duration-reveal: 320ms;
   --duration-layout: 360ms;
   color-scheme: light;
+}
+
+html.dark {
+  --elevated-bg: linear-gradient(180deg, #17171d 0%, #131318 100%);
+  --elevated-ring: rgba(255, 255, 255, 0.085);
+  --elevated-shadow:
+    0 0 0 1px var(--elevated-ring),
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    0 18px 40px -12px rgba(0, 0, 0, 0.52);
 }
 
 .dark {

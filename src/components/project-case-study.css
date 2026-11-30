@@ -28,7 +28,7 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   margin-block: 0;
 }
 .case-chapters > .architecture-figure {
-  width: min(100%, 53rem);
+  width: min(100%, var(--detail-copy, 51rem));
   margin-block: .15rem .4rem;
 }
 .case-prose h3, .case-flow h3 {
@@ -37,7 +37,7 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem);
   line-height: 1.32;
   font-weight: 650;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .case-prose p, .case-flow p {
   margin: 0;
@@ -146,34 +146,33 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 .case-other-projects a:last-child { grid-column: 1 / -1; }
 
 .portfolio-editorial.project-detail .workflow-preview { padding: 0; background: transparent; border-radius: 0; }
-.project-detail .project-demo { background: var(--bg-surface); border: 0; border-radius: 16px; overflow: clip; }
+.project-detail .project-demo { background: transparent; border: 0; border-radius: 0; overflow: visible; }
 .project-detail .preview-dock {
-  display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: .35rem .65rem;
-  padding: .48rem .6rem; border-bottom: 1px solid var(--border-subtle); background: transparent;
+  display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: .45rem .75rem;
+  padding: 0 0 .75rem; border: 0; background: transparent;
 }
-.project-detail .preview-expand { margin-inline-start: auto; color: var(--portfolio-link); border: 1px solid var(--border-subtle); border-radius: 50%; }
-.project-detail .preview-expand:hover { background: var(--bg-surface); }
+.project-detail .preview-expand { margin-inline-start: auto; color: var(--portfolio-secondary); border: 0; border-radius: 8px; background: transparent; }
+.project-detail .preview-expand:hover { background: var(--editorial-soft); color: var(--portfolio-link); }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .project-stage {
-  display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; height: clamp(18rem, 46vw, 28rem); padding: 1rem;
+  display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; height: clamp(18rem, 46vw, 28rem); padding: .25rem 0; background: transparent;
 }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-window {
   --stage-cap: 26rem;
   width: min(100%, calc(var(--stage-cap) * var(--capture-ratio))); height: auto; aspect-ratio: var(--capture-ratio);
-  background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border-subtle), 0 10px 24px -15px #130b2a80; overflow: clip;
+  background: var(--elevated-bg); box-shadow: var(--elevated-shadow); overflow: clip;
 }
 .project-detail .stage-window[data-device="mobile"] :is(.stage-capture, .stage-capture img) { border-radius: inherit; }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-capture { inset: 0; }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-capture img { border-radius: inherit; }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .preview-caption {
-  height: auto; min-height: 0; margin: 0; padding: .55rem .75rem; border-top: 1px solid var(--border-subtle);
+  height: auto; min-height: 0; margin: 0; padding: .65rem 0 0; border-top: 0;
   font-size: .78rem; line-height: 1.45; color: var(--portfolio-secondary);
 }
 @media (max-width: 36rem) {
   .project-spec-strip { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .case-decision-grid { grid-template-columns: minmax(0,1fr); }
-  .project-detail .preview-dock { padding: .4rem; gap: .3rem; }
   .project-detail.portfolio-editorial .detail-actions { gap: .4rem; }
-  .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .project-stage { height: 20rem; padding: .65rem; }
+  .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .project-stage { height: 20rem; }
   .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-window { --stage-cap: 18.7rem; }
   .project-detail.portfolio-editorial .workflow-preview [data-stage-project="originmark"] .project-stage { height: 18rem; }
   .project-detail.portfolio-editorial .workflow-preview [data-stage-project="originmark"] .stage-window { --stage-cap: 16.7rem; }
@@ -195,5 +194,5 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 
 @media print {
   .project-detail :is(.breadcrumb, .detail-actions, .case-contents, .preview-dock, .preview-expand, .case-other-projects, .code-frame button) { display: none !important; }
-  .project-detail :is(.case-decision, .code-design, .apple-visual) { break-inside: avoid; }
+  .project-detail :is(.case-decision, .code-design, .apple-visual, .arch-stack, .arch-layer) { break-inside: avoid; }
 }

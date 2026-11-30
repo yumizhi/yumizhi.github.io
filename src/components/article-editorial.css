@@ -362,7 +362,7 @@
 .paper-abstract h2 { font: 650 1.6rem/1.25 var(--editorial-font); }
 .paper-abstract p { margin-top: .85rem; line-height: 1.65; }
 .paper-feature { margin: 0; }
-.paper-feature-image { position: relative; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 10px; }
+.paper-feature-image { position: relative; overflow: hidden; border: 0; border-radius: 12px; box-shadow: var(--elevated-shadow); }
 .paper-zoom { position: absolute; right: .6rem; bottom: .6rem; display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .55rem; border-radius: 2rem; background: #27252bea; color: white; font-size: .75rem; }
 .paper-lightbox-bar a { display: inline-flex; align-items: center; gap: .2rem; font-size: .8rem; }
 .editorial-paper :is(#overview p,.tide-prose) { text-align: start; line-height: 1.65; }

@@ -487,16 +487,16 @@ test('case studies expose anchored architecture, code, and design decisions', as
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/projects/personal-agent/');
  const sections = page.getByRole('navigation', { name: 'Project sections' });
- await jumpToSection(page, 'Architecture');
+ await jumpToSection(page, 'Layered Architecture');
  await expect(page).toHaveURL(/#architecture$/);
  await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
- await jumpToSection(page, 'Engineering');
+ await jumpToSection(page, 'Deep-Dive Engineering');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Engineering$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Deep-Dive Engineering$/);
  await expect(page.locator('.code-design pre').first()).toContainText('paused_for_approval');
- await jumpToSection(page, 'Boundaries');
- await expect(page.locator('#decisions')).toContainText('explicit re-approval');
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Boundaries$/);
+ await jumpToSection(page, 'Verification & Trade-offs');
+ await expect(page.locator('#decisions')).toContainText('requires fresh owner approval');
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Verification & Trade-offs$/);
  await page.getByRole('navigation', { name: 'Other projects' }).getByRole('link', { name: 'OriginMark' }).click();
  await expect(page.locator('.case-project-reference').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
  await page.goto('/projects/epub-toolkit/#implementation');
@@ -509,14 +509,21 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  await expect(figure.locator('.apple-visual-svg')).toBeVisible();
+  await expect(figure.locator('.arch-stack')).toBeVisible();
   await expect(figure.locator('figcaption')).not.toBeEmpty();
-  const pulse = figure.locator('path[stroke-dashoffset]').first();
-  const offset = await pulse.getAttribute('stroke-dashoffset');
-  await expect.poll(() => pulse.getAttribute('stroke-dashoffset')).not.toBe(offset);
+  const rows = figure.locator('.arch-stack > :is(.arch-layer, .arch-split-grid)');
+  await expect(rows).toHaveCount(3);
+  const layers = figure.locator('.arch-layer');
+  const dots = figure.locator('.arch-dot');
+  await expect(layers).toHaveCount(4);
+  await expect(dots).toHaveCount(4);
+  for (const index of [1, 2, 3, 0]) {
+   await dots.nth(index).click();
+   await expect(layers.nth(index)).toHaveAttribute('data-active', 'true');
+  }
   await page.setViewportSize({ width:320, height:740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, 'Boundaries');
+  await jumpToSection(page, 'Verification & Trade-offs');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -529,8 +536,8 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(flow.locator('[data-case-step="merge"]').getByText('v2/chapters/01.xhtml', { exact: true })).toBeVisible();
  await page.setViewportSize({ width: 320, height: 750 });
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
- await expect(flow.locator('[data-case-step="restore"]')).toContainText('Standalone EPUBs');
- await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Validate both omnibus and split volumes via EPUBCheck' })).toBeVisible();
+ await expect(flow.locator('[data-case-step="restore"]')).toContainText('EPUBCheck-clean volumes');
+ await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Cross-engine EPUBCheck round-trip verification' })).toBeVisible();
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/projects/originmark/#preview');
  const panel = flow.locator('[data-case-step="verify"]');
@@ -841,10 +848,10 @@ test('print keeps each project architecture, walkthrough and decision visible', 
  await page.emulateMedia({ media: 'print' });
  for (const slug of ['epub-toolkit', 'originmark', 'personal-agent']) {
   await page.goto(`/projects/${slug}/`);
-  for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.code-frame button']) {
+  for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.code-frame button', '.apple-visual-controls', '.arch-dots']) {
    await expect(page.locator(selector).first()).toBeHidden();
   }
-  for (const [selector, count] of [['.apple-visual-svg', 1], ['.code-design', 2], ['.case-decision', 4]] as const) {
+  for (const [selector, count] of [['.arch-stack', 1], ['.arch-layer', 4], ['.code-design', 3], ['.case-decision', 4]] as const) {
    const elements = page.locator(selector);
    await expect(elements).toHaveCount(count);
    for (const element of await elements.all()) await expect(element).toBeVisible();

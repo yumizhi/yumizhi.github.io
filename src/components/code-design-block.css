@@ -1,11 +1,12 @@
-.code-design { max-width:100%; min-width:0; margin:2rem 0; }
-.code-frame { border-radius:12px; overflow:hidden; border:0; background:var(--bg-surface); }
+.code-design { width:100%; max-width:100%; min-width:0; margin:1.5rem 0; }
+.code-frame { border-radius:14px; overflow:hidden; border:0; background:var(--elevated-bg); box-shadow:var(--elevated-shadow); }
 .code-frame header { display:flex; gap:.65rem; align-items:center; padding:.6rem .9rem; border-bottom:1px solid var(--border-subtle); font-size:.8rem; }
 .code-frame header code { overflow-wrap:anywhere; min-width:0; }
 .code-frame header small { color:var(--muted-foreground); }
 .code-frame button { display:inline-flex; align-items:center; gap:.35rem; margin-left:auto; min-height:30px; padding:.2rem .45rem; border-radius:5px; cursor:pointer; }
 .code-frame button:hover { background:var(--background); }
-.code-frame pre { background:var(--bg-elevated); overflow-x:auto; max-width:100%; margin:0; padding:1.15rem; color:var(--foreground); font: .82rem/1.7 ui-monospace,monospace; }
+.code-frame pre { background:transparent; overflow-x:auto; max-width:100%; margin:0; padding:1.15rem; color:var(--foreground); font: .82rem/1.7 ui-monospace,monospace; }
+.code-design figcaption { margin-top:.65rem; font-size:.82rem; line-height:1.55; color:var(--muted-foreground); }
 .syntax-keyword { color: var(--nju); font-weight: 560; }
 .syntax-type { color: #3a3642; font-weight: 560; }
 .syntax-string { color: #5b4560; }

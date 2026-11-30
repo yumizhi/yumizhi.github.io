@@ -45,8 +45,15 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
         await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
         await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
-        await expect(article.locator('.apple-visual-svg')).toHaveCount(1);
-        await expect(article.locator('.code-design')).toHaveCount(2);
+        await expect(article.locator('.arch-stack')).toHaveCount(1);
+        const layers = article.locator('.arch-layer');
+        await expect(layers).toHaveCount(4);
+        if (language === 'zh') {
+          for (const layer of await layers.all()) {
+            await expect(layer.locator('.arch-layer-title')).toContainText(/[\u4e00-\u9fff]/, { useInnerText: true });
+          }
+        }
+        await expect(article.locator('.code-design')).toHaveCount(3);
         for (const button of await article.locator('.code-design button').all()) await expect(button).toBeVisible();
         for (const section of await sections.all()) {
           await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
@@ -94,4 +101,24 @@ test('desktop research captions share the same baseline', async ({ page }) => {
   const positions = await captions.evaluateAll(nodes => nodes.map(e => e.getBoundingClientRect().top));
   expect(positions).toHaveLength(2);
   expect(positions[1]).toBe(positions[0]);
+});
+
+test('desktop figures and prose share both column edges', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [route, shell, targets] of [
+    ['/research/tide/', '.paper-body-grid', '.tide-prose, #trajectory-figure'],
+    ['/projects/originmark/', '.project-detail', '.case-prose, #originmark-architecture, .code-design'],
+  ]) {
+    await page.goto(route);
+    const column = (await page.locator(shell).boundingBox())!;
+    for (const selector of targets.split(', ')) {
+      const blocks = await page.locator(selector).all();
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const block of blocks) {
+        const box = (await block.boundingBox())!;
+        expect(Math.abs(box.x - column.x), selector).toBeLessThanOrEqual(1.5);
+        expect(Math.abs(box.width - column.width), selector).toBeLessThanOrEqual(1.5);
+      }
+    }
+  }
 });

@@ -15,12 +15,8 @@ function ProjectCover({ project }: { project: Project }) {
     </div>;
   }
   if (project.slug === 'originmark') {
-    return <div className="project-provenance">
-      <img src={asset(project.image)} alt="" loading="lazy" />
-      <dl>
-        <div><dt><Localized en="TIDE watermark" zh="TIDE 水印" /></dt><dd><Localized en="Detected" zh="已检出" /></dd></div>
-        <div><dt><Localized en="C2PA credential" zh="C2PA 内容凭证" /></dt><dd><Localized en="Absent" zh="无凭证" /></dd></div>
-      </dl>
+    return <div className="project-studio-shot">
+      <img src={asset('/images/projects/originmark-verify.webp')} alt="" loading="lazy" />
     </div>;
   }
   return <img src={asset(project.image)} loading="lazy" alt="" />;

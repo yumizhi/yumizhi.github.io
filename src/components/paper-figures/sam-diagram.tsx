@@ -11,8 +11,8 @@ import '../apple-canvas.css';
 
 const W = 780;
 const H = 370;
-const lightMesh = ['#f8f8fa', '#e5dfea', '#f5f4f7', '#ece8f0'];
-const darkMesh = ['#17161d', '#2e2434', '#1f1d27', '#1a1922'];
+const lightMesh = ['#fbfbfd', '#ebe5f2', '#f7f6fa', '#f0ecf5'];
+const darkMesh = ['#15151b', '#281e30', '#1b1a23', '#17161e'];
 
 const surrogates = ['VGG19', 'VGG16', 'ResNet101', 'ResNet152', 'DenseNet201', 'DenseNet169'];
 const targets = ['ResNet50', 'InceptionV3', 'MobileNetV2', 'MnasNet1.0', 'AlexNet', 'SqueezeNet'];
@@ -26,7 +26,7 @@ function ease(v: number) {
   return t * t * (3 - 2 * t);
 }
 
-function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: boolean) {
+function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: boolean, zh: boolean) {
   ctx.clearRect(0, 0, W, H);
 
   const episode = Math.floor(rawProgress * 3) % 3;
@@ -35,21 +35,20 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
   const unusedIdx = [5, 4, 0][episode];
 
   const ink = dark ? '#f5f5f7' : '#1d1d1f';
-  const muted = dark ? 'rgba(245,245,247,0.45)' : 'rgba(29,29,31,0.48)';
-  const faint = dark ? 'rgba(245,245,247,0.12)' : 'rgba(29,29,31,0.11)';
+  const muted = dark ? 'rgba(245,245,247,0.52)' : 'rgba(29,29,31,0.52)';
+  const faint = dark ? 'rgba(245,245,247,0.12)' : 'rgba(29,29,31,0.1)';
   const plum = dark ? '#e1a8f5' : '#6a005f';
-  const plumSoft = dark ? 'rgba(225,168,245,0.24)' : 'rgba(106,0,95,0.18)';
+  const plumSoft = dark ? 'rgba(225,168,245,0.24)' : 'rgba(106,0,95,0.17)';
   const nodeFill = dark ? '#201e27' : '#ffffff';
 
-  const ringCx = 165;
-  const ringCy = 204;
-  const ringR = 86;
-  const proposalX = 368;
-  const proposalY = 204;
-  const gateX = 516;
-  const wallX = 584;
+  const ringCx = 162;
+  const ringCy = 202;
+  const ringR = 84;
+  const proposalX = 366;
+  const proposalY = 202;
+  const gateX = 512;
+  const wallX = 582;
 
-  // Faint surrogate orbital guide
   ctx.strokeStyle = faint;
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 4]);
@@ -58,21 +57,15 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Surrogate coordinates around orbit
   const sPts = surrogates.map((name, i) => {
     const a = -Math.PI / 2 + (i * Math.PI * 2) / surrogates.length;
     return { name, x: ringCx + Math.cos(a) * ringR, y: ringCy + Math.sin(a) * ringR };
   });
 
-  // Phase timings within each episode:
-  // 0.00 - 0.38: Support consensus flows to proposal
-  // 0.34 - 0.68: Query model evaluates & filters proposal
-  // 0.64 - 1.00: Sparse projection beam crosses wall to unseen targets
   const pSupport = ease(localT / 0.38);
   const pQuery = ease((localT - 0.34) / 0.34);
   const pTransfer = ease((localT - 0.64) / 0.34);
 
-  // Support consensus paths + moving particles
   sPts.forEach((pt, i) => {
     if (i === queryIdx || i === unusedIdx) return;
     ctx.strokeStyle = dark ? 'rgba(245,245,247,0.16)' : 'rgba(29,29,31,0.14)';
@@ -95,7 +88,6 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
     }
   });
 
-  // Query model feedback curve (NJU plum)
   const qPt = sPts[queryIdx];
   const qCtrlX = (qPt.x + proposalX) / 2 + 12;
   const qCtrlY = qPt.y > proposalY ? proposalY + 72 : proposalY - 72;
@@ -120,7 +112,6 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
     ctx.fill();
   }
 
-  // Projection rail: proposal -> sparse top-k gate -> held-out targets
   ctx.strokeStyle = faint;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -128,9 +119,8 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
   ctx.lineTo(gateX, proposalY);
   ctx.stroke();
 
-  // Top-k Projection aperture lens
   ctx.strokeStyle = plum;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(gateX, proposalY - 34);
   ctx.lineTo(gateX, proposalY - 12);
@@ -139,26 +129,24 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
   ctx.stroke();
 
   ctx.fillStyle = muted;
-  ctx.font = '500 10.5px "JetBrains Mono Variable", ui-monospace, monospace';
+  ctx.font = '500 10.5px "Inter Variable", "Noto Sans SC Variable", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('𝒫(vᵢ)', gateX, proposalY - 42);
+  ctx.fillText(zh ? '投影 𝒫(vᵢ)' : 'Project 𝒫(vᵢ)', gateX, proposalY - 42);
   ctx.fillText('ℓ₀ ≤ k', gateX, proposalY + 50);
 
-  // Dashed black-box boundary wall
   ctx.strokeStyle = dark ? 'rgba(245,245,247,0.24)' : 'rgba(29,29,31,0.22)';
   ctx.lineWidth = 1.2;
   ctx.setLineDash([4, 5]);
   ctx.beginPath();
   ctx.moveTo(wallX, 104);
-  ctx.lineTo(wallX, H - 46);
+  ctx.lineTo(wallX, H - 48);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Held-out target nodes on right
   const tPts = targets.map((name, i) => ({
     name,
-    x: 646,
-    y: 122 + (i / (targets.length - 1)) * (H - 178),
+    x: 644,
+    y: 120 + (i / (targets.length - 1)) * (H - 178),
   }));
 
   tPts.forEach(tp => {
@@ -204,7 +192,6 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
     ctx.fillText(tp.name, tp.x + 11, tp.y + 3.5);
   });
 
-  // Animated transfer beam from proposal to gate
   if (pTransfer > 0) {
     const beamX = proposalX + (gateX - proposalX) * Math.min(1, pTransfer * 2);
     ctx.strokeStyle = plum;
@@ -215,7 +202,6 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
     ctx.stroke();
   }
 
-  // Central proposal node
   ctx.fillStyle = plumSoft;
   ctx.beginPath();
   ctx.arc(proposalX, proposalY, 13 + 5 * Math.sin(pQuery * Math.PI), 0, Math.PI * 2);
@@ -228,11 +214,10 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = ink;
-  ctx.font = '600 11px "JetBrains Mono Variable", ui-monospace, monospace';
+  ctx.font = '600 11px "Inter Variable", "Noto Sans SC Variable", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('xᵢ,ₖ', proposalX, proposalY + 25);
+  ctx.fillText(zh ? '候选图 xᵢ,ₖ' : 'Proposal xᵢ,ₖ', proposalX, proposalY + 25);
 
-  // Surrogate nodes drawn on top
   sPts.forEach((pt, i) => {
     const isQuery = i === queryIdx;
     const isUnused = i === unusedIdx;
@@ -256,13 +241,20 @@ function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: bool
     ctx.fillText(pt.name, pt.x, pt.y + (pt.y < ringCy ? -11 : 17));
   });
 
-  // Subtle bottom legend
   ctx.fillStyle = muted;
-  ctx.font = '500 11px "JetBrains Mono Variable", ui-monospace, monospace';
+  ctx.font = '500 11.5px "Inter Variable", "Noto Sans SC Variable", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`Episode ${episode + 1} · Query: ${surrogates[queryIdx]}`, 64, H - 18);
+  ctx.fillText(
+    zh ? `第 ${episode + 1} 轮任务 · 当前查询模型：${surrogates[queryIdx]}` : `Episode ${episode + 1} · Query surrogate: ${surrogates[queryIdx]}`,
+    58,
+    H - 18,
+  );
   ctx.textAlign = 'right';
-  ctx.fillText('6 Unseen Black-Box Targets (eval only)', W - 34, H - 18);
+  ctx.fillText(
+    zh ? '6 个独立黑盒测试模型（零梯度反馈）' : '6 Unseen Black-Box Targets (zero feedback)',
+    W - 36,
+    H - 18,
+  );
 }
 
 export function SamDiagram() {
@@ -280,10 +272,11 @@ export function SamDiagram() {
   const reduced = useReducedMotionPreference();
   const dark = useTheme().resolvedTheme === 'dark';
   const { language } = useLanguage();
+  const zh = language === 'zh';
 
   function draw(value: number) {
     const ctx = canvas.current?.getContext('2d');
-    if (ctx) paintSam(ctx, value, dark);
+    if (ctx) paintSam(ctx, value, dark, zh);
   }
 
   useMotionValueEvent(progress, 'change', value => {
@@ -306,7 +299,7 @@ export function SamDiagram() {
     node.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw(progress.get());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dark]);
+  }, [dark, zh]);
 
   useEffect(() => {
     if (reduced) {
@@ -358,21 +351,21 @@ export function SamDiagram() {
             positions={18}
             mixing={0.74}
             waveX={0.25}
-            grainOverlay={0.07}
+            grainOverlay={0.05}
             maxPixelCount={400000}
             aria-hidden="true"
           />
         )}
         <div className="apple-visual-header">
           <div className="apple-visual-title">
-            <span><Localized en="SAM · Meta-Transfer Loop" zh="SAM · 元学习迁移循环" /></span>
+            <span><Localized en="SAM · Meta-Transfer Loop" zh="SAM · 元学习跨模型迁移循环" /></span>
             <strong aria-live="polite">
-              <Localized en={`Support consensus → Query (${queryName}) → Top-k projection`} zh={`支持集共识 → 查询过滤 (${queryName}) → 稀疏投影`} />
+              <Localized en={`Support consensus → Query (${queryName}) → Top-k projection`} zh={`支持集共识 → 查询模型 (${queryName}) → 像素预算投影`} />
             </strong>
           </div>
           {!reduced && (
             <div className="apple-visual-controls">
-              <button type="button" className="apple-visual-btn" onClick={togglePause} aria-label={paused ? (language === 'zh' ? '播放动画' : 'Play animation') : (language === 'zh' ? '暂停动画' : 'Pause animation')}>
+              <button type="button" className="apple-visual-btn" onClick={togglePause} aria-label={paused ? (zh ? '播放动画' : 'Play animation') : (zh ? '暂停动画' : 'Pause animation')}>
                 {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
                 <span>{paused ? <Localized en="Play" zh="播放" /> : <Localized en="Pause" zh="暂停" />}</span>
               </button>
@@ -385,7 +378,7 @@ export function SamDiagram() {
           width={W}
           height={H}
           role="img"
-          aria-label={language === 'zh'
+          aria-label={zh
             ? 'SAM 元学习迁移过程动画：四个支持模型汇聚梯度，轮换的查询模型提供跨架构反馈，经空间像素预算投影后评估于六个独立黑盒模型。'
             : 'Animated SAM meta-transfer loop: four support surrogates form consensus proposals, a rotating query model provides cross-architecture feedback, and closed-form top-k projection produces samples tested on six unseen black-box models.'}
         />

@@ -55,7 +55,7 @@
 @media (pointer: coarse) { .preview-expand { width: 2.75rem; height: 2.75rem; } }
 
 .portfolio-editorial .project-story-heading { max-width: var(--editorial-copy-width); margin-inline: auto; }
-.portfolio-editorial .project-story-heading h2 { font: 700 clamp(28px, 3vw, 36px)/1.17 var(--editorial-font); letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+.portfolio-editorial .project-story-heading h2 { font: 700 clamp(28px, 3vw, 36px)/1.17 var(--editorial-font); letter-spacing: -.012em; margin: 0; text-wrap: pretty; }
 .portfolio-editorial .project-availability { max-width: var(--editorial-copy-width); margin: 27px auto 0; font-size: 14px; line-height: 1.7; color: var(--portfolio-secondary); }
 .portfolio-editorial .project-availability a { color: var(--portfolio-link); }
 
