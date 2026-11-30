@@ -1,7 +1,7 @@
 export type Bilingual = { en: string; zh: string };
 
 export type ArticleFigure = 'epub-worker-handoff' | 'epub-path-roundtrip' | 'originmark-teapot-report' |
-  'originmark-lease-recovery' | 'agent-run-link' | 'agent-runtime-trace';
+  'originmark-lease-recovery' | 'agent-run-link' | 'agent-runtime-trace' | 'agent-reading-note';
 
 export type CaseCheck = {title: Bilingual; body: Bilingual};
 export type ProjectStep = CaseCheck & { id: string; label: Bilingual; output: Bilingual };
@@ -11,18 +11,6 @@ export type CaseSection = {id: string; label: Bilingual; title: Bilingual; block
 
 export const projectArticles: Record<string, CaseSection[]> = {
   "epub-toolkit": [
-    {
-      id: "design",
-      label: { en: "Motivation", zh: "开发缘起" },
-      title: { en: "A single edition for a series of books", zh: "为系列书制作合订本" },
-      blocks: [
-        {
-          paragraphs: [
-            { en: "On an e-reader, separately distributed volumes have separate library entries and tables of contents. Reading straight through a series means reopening the next file at every volume boundary. EPUB Toolkit builds one edition with a continuous reading order. It also records which chapters and resources belonged to each volume, so a single book can later be copied to another device.", zh: "分卷发行的电子书在阅读器上各占一条书架记录，也各有一份目录。连续阅读时，每读完一卷就得返回书架打开下一本。EPUB Toolkit 将多卷编成一册，章节可以连续翻阅。合订本同时保存各卷的章节和资源归属，以后只想带走其中一卷时，仍能单独导出。" },
-          ],
-        },
-      ],
-    },
     {
       id: "preview",
       label: { en: "Reading a series", zh: "阅读一套分卷书" },
@@ -62,6 +50,18 @@ export const projectArticles: Record<string, CaseSection[]> = {
             },
           ],
           title: { en: "Chapter paths in the original, merged and restored books", zh: "原卷、合订本与还原分卷的章节路径" },
+        },
+      ],
+    },
+    {
+      id: "design",
+      label: { en: "Motivation", zh: "开发缘起" },
+      title: { en: "A single edition for a series of books", zh: "为系列书制作合订本" },
+      blocks: [
+        {
+          paragraphs: [
+            { en: "On an e-reader, separately distributed volumes have separate library entries and tables of contents. Reading straight through a series means reopening the next file at every volume boundary. EPUB Toolkit builds one edition with a continuous reading order. It also records which chapters and resources belonged to each volume, so a single book can later be copied to another device.", zh: "分卷发行的电子书在阅读器上各占一条书架记录，也各有一份目录。连续阅读时，每读完一卷就得返回书架打开下一本。EPUB Toolkit 将多卷编成一册，章节可以连续翻阅。合订本同时保存各卷的章节和资源归属，以后只想带走其中一卷时，仍能单独导出。" },
+          ],
         },
       ],
     },
@@ -170,18 +170,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
   ],
   originmark: [
     {
-      id: "design",
-      label: { en: "Motivation", zh: "开发缘起" },
-      title: { en: "Verifying an image after export", zh: "发布文件的水印与签名" },
-      blocks: [
-        {
-          paragraphs: [
-            { en: "A generator saves the prompt, seed and image. A watermark encoder modifies the pixels. Signing can change the exported file again. A publisher who wants to register the result needs the bytes that a recipient will actually download, together with the checks that ran on those bytes. OriginMark keeps the generator output, the signed file and the verification report in the same project.", zh: "生成器保存提示词、种子和图像；水印编码器会修改像素，签名又会改变导出文件。发布者要登记的是收件人实际下载的版本，以及针对这份文件做过的检查。OriginMark 在同一项目里保留生成原件、签名文件和核验报告，日后收到一张图时还能查回相应记录。" },
-          ],
-        },
-      ],
-    },
-    {
       id: "preview",
       label: { en: "A release in Studio", zh: "工作台中的一次发布" },
       title: { en: "A release in Studio", zh: "工作台中的一次发布" },
@@ -224,6 +212,18 @@ export const projectArticles: Record<string, CaseSection[]> = {
       ],
     },
     {
+      id: "design",
+      label: { en: "Motivation", zh: "开发缘起" },
+      title: { en: "Verifying an image after export", zh: "发布文件的水印与签名" },
+      blocks: [
+        {
+          paragraphs: [
+            { en: "A generator saves the prompt, seed and image. A watermark encoder modifies the pixels. Signing can change the exported file again. A publisher who wants to register the result needs the bytes that a recipient will actually download, together with the checks that ran on those bytes. OriginMark keeps the generator output, the signed file and the verification report in the same project.", zh: "生成器保存提示词、种子和图像；水印编码器会修改像素，签名又会改变导出文件。发布者要登记的是收件人实际下载的版本，以及针对这份文件做过的检查。OriginMark 在同一项目里保留生成原件、签名文件和核验报告，日后收到一张图时还能查回相应记录。" },
+          ],
+        },
+      ],
+    },
+    {
       id: "implementation",
       label: { en: "Release identity", zh: "发布身份" },
       title: { en: "Release records and file identity", zh: "发布记录与文件身份" },
@@ -235,7 +235,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         },
         {
           title: { en: "The same file can participate in several operations", zh: "同一份文件可以参与多次操作" },
-          figure: "originmark-teapot-report",
           paragraphs: [
             { en: "A generated teapot in the Library is an Artifact. Its record gives it a role, byte hash, MIME type, dimensions and originating Run. When it becomes an input to Protect, the service can materialize or reuse an Asset for those bytes. The new Run refers to that input and records the selected engine and policy. Its eventual protected file and report get their own Artifact records. This is the relationship Activity follows when a user opens a file and traces it back to the operation that produced it.", zh: "素材库里刚生成的茶壶是一条 Artifact，记录文件用途、字节哈希、媒体类型、尺寸及来源 Run。将它送入保护流程时，服务会为同一份文件建立或复用对应的输入 Asset。新的 Run 引用该输入，并保存所选引擎和策略。保护后生成的文件与报告再各建一条 Artifact。用户从素材库打开文件时，运行记录正是沿这些关联找回当时的操作。" },
             { en: "An image in the library can have a thumbnail, a source file and a signed download. They may look alike even when their bytes differ. Verify takes the file actually submitted and searches the current project for a published record matching its recovered token. The report retains that input snapshot alongside the verification findings.", zh: "一张图在素材库里可以同时有缩略图、原件和签名下载件。它们看起来相似，字节却可能不同。验证以实际提交的文件为输入，按读回的令牌在当前项目中查找对应的发布记录，并把当次输入快照和检验结果一起保存。" },
@@ -298,6 +297,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
       blocks: [
         {
           title: { en: "Independent watermark and credential results", zh: "独立的水印与凭证结果" },
+          figure: "originmark-teapot-report",
           paragraphs: [
             { en: "A generated file can return a TIDE watermark finding with no C2PA credential present. TIDE needs a matching calibration profile to report a detection or non-detection. Payload-based engines can also recover a token and look up the corresponding release. C2PA records signature integrity and issuer trust independently. The report preserves the status of each check, including missing or inconclusive evidence. A detected signal supports a watermark finding. Claims about authorship or ownership depend on separate evidence.", zh: "生成图可能检出 TIDE 水印，但没有附带 C2PA 凭证。TIDE 只有在匹配校准配置时才给出检出或未检出的结论。载荷型引擎还能读回令牌并查找关联的发布记录。C2PA 则独立核对签名完整性和签发者信任。报告逐项保留结果，包括缺少证据和无法判断的情况。检出的信号支持水印结论，作者身份或所有权需要各自的证据。" },
             { en: "A verification step is stored per case and detector. On completion, a worker updates its own step and recomputes the case state while holding the parent record lock. A CPU detector and a GPU detector can therefore finish in either order without losing the earlier result. If the credential check succeeds and one detector times out, the case exposes its available evidence as a partial result. Retrying reopens the affected detector step.", zh: "每个验证案例为每种检测器保留独立步骤。某一路结束时，Worker 在锁住父记录的事务里更新该步骤，并重新计算整案状态。CPU 与 GPU 检测器可以按任意顺序返回，先返回的结果也不会被后来的覆盖。如果凭证检查已完成而某个检测器超时，案例仍会展示已有的部分证据。重试只重新打开受影响的检测步骤。" },
@@ -338,14 +338,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
   ],
   "personal-agent": [
     {
-      id: "design", label: { en: "Workspace", zh: "工作台" },
-      title: { en: "The work that stays after a conversation", zh: "对话结束后的任务" },
-      blocks: [{ paragraphs: [
-        { en: "A request for a daily brief may take one message to describe, but the work recurs long after the conversation ends. Personal Agent gives that request a place of its own. A member can draft it in a chat, confirm the sources, local time and destination, and later find both the schedule and the reports in the web workspace. The browser can be closed between runs.", zh: "一句“每天早上把我关注的更新发给我”，说完就可以关掉对话，背后却有件事得每天有人做。Personal Agent 会把这类请求存成任务。成员可以在聊天里起草，确认订阅来源、当地时间和收件渠道。过几天再打开工作台，排期还在，之前收到的简报也能找到。" },
-        { en: "The same installation also hosts applications built in Studio. A member can run a published assistant in a private chat without having to edit its workflow. Its author can continue working on a draft while the published version serves existing requests.", zh: "有些工作还需要一套固定的工具和流程。作者在 Studio 里编排、发布应用，获得授权的成员就能在网页或绑定的私聊中使用。作者随后可以继续改草稿，已经发起的任务仍然使用当时发布的版本。" },
-      ] }],
-    },
-    {
       id: "preview", label: { en: "Product views", zh: "产品界面" },
       title: { en: "The member workspace and Studio", zh: "成员工作台与 Studio" },
       blocks: [
@@ -357,9 +349,17 @@ export const projectArticles: Record<string, CaseSection[]> = {
       ],
     },
     {
+      id: "design", label: { en: "Workspace", zh: "工作台" },
+      title: { en: "The work that stays after a conversation", zh: "对话结束后的任务" },
+      blocks: [{ paragraphs: [
+        { en: "A request for a daily brief may take one message to describe, but the work recurs long after the conversation ends. Personal Agent gives that request a place of its own. A member can draft it in a chat, confirm the sources, local time and destination, and later find both the schedule and the reports in the web workspace. The browser can be closed between runs.", zh: "一句“每天早上把我关注的更新发给我”，说完就可以关掉对话，背后却有件事得每天有人做。Personal Agent 会把这类请求存成任务。成员可以在聊天里起草，确认订阅来源、当地时间和收件渠道。过几天再打开工作台，排期还在，之前收到的简报也能找到。" },
+        { en: "The same installation also hosts applications built in Studio. A member can run a published assistant in a private chat without having to edit its workflow. Its author can continue working on a draft while the published version serves existing requests.", zh: "有些工作还需要一套固定的工具和流程。作者在 Studio 里编排、发布应用，获得授权的成员就能在网页或绑定的私聊中使用。作者随后可以继续改草稿，已经发起的任务仍然使用当时发布的版本。" },
+      ] }],
+    },
+    {
       id: "decisions", label: { en: "Source watches", zh: "长期关注" },
       title: { en: "Following a source without repeating every update", zh: "长期关注与定时摘要" },
-      blocks: [{ paragraphs: [
+      blocks: [{ figure: "agent-reading-note" }, { paragraphs: [
         { en: "A watch can follow a release feed, an arXiv subscription or an RSS feed. Members choose which topics warrant a prompt notification, which updates can wait for the digest, and when notifications should be quiet. Marking an item as irrelevant lowers the priority of later matches on that topic. The subscription itself stays in place.", zh: "成员可以订阅软件发布动态、arXiv 或 RSS，指定优先关注的主题、摘要时间和免打扰时段。这样，一个重要版本有更新时可以单独提醒，其余消息留到日报。如果某条更新选得不合适，标记“不相关”就会降低同主题后续更新的优先级，原来的订阅仍然保留。" },
         { en: "Each poll compares source addresses and fingerprints of titles and excerpts with the last successful snapshot. Changes selected for a digest remain pending until delivery. The original links travel with the excerpts. If a member enables model commentary, it is stored separately, and the source material can still be delivered when there is no model response.", zh: "系统每次采集都会和上一次成功读取的快照比较。它用规范化后的链接识别条目，用标题和摘录的指纹判断内容有没有变化。待汇总的条目会一直保留到摘要发送时。原文链接随摘录保存；成员启用模型解读后，解读单独呈现。即使没有得到模型回复，来源材料仍能送达。" },
         { en: "A useful watch can be saved as a reusable method after a successful run. The member reviews its sources, keywords and delivery rules before saving a version. Reusing it for another goal requires a new schedule, recipient and approval. This keeps the useful reading routine portable while leaving the original authorization with its task.", zh: "一次关注任务运行得合适，成员可以把这次用过的方法留下来。保存前能核对来源、关键词和摘要规则。下次换个关注目标时，这份配置可以复用，新的时间、收件渠道和授权则要单独确认。" },
@@ -390,7 +390,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
     },
     {
       id: "workflow-review", label: { en: "Report review", zh: "报告复核" },
-      title: { en: "What happens to a report after a correction", zh: "报告更正后保留两次运行" },
+      title: { en: "The original report and its correction", zh: "报告更正后保留两次运行" },
       blocks: [{ paragraphs: [
         { en: "A project report can cite the records behind its conclusion. A reviewer can attach a decision and reason to the report or request a correction to its input. Resubmission runs the same workflow version with the corrected input and retrieves the relevant material again. The earlier report remains available beside the new one.", zh: "项目报告可以附上支持结论的来源。复核人发现输入有误时，可以在原报告上记录原因并要求更正。重新提交后，同一工作流版本会用改正后的输入重新执行，也重新读取这次判断所需的资料。原报告保留下来，两次结论各有各的依据。" },
         { en: "If the corrected report proposes an external write, its parameters go through a fresh approval. The new receipt belongs to the new run. That separation preserves a record of the action that was actually approved, even if someone later changes the underlying input.", zh: "如果更正后的报告还要触发外部写入，新参数需要重新审批，新的回执也归入这次运行。这样，即使后来有人修改了输入，仍能分清当时批准的是哪一次操作。" },

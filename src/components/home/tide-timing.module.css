@@ -1,0 +1,85 @@
+.timing {
+  --plot-ink: var(--home-accent, #634a97);
+  --plot-secondary: #828ca1;
+  --plot-rule: color-mix(in srgb, var(--foreground) 11%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 72px);
+  padding: 36px 10px 0;
+}
+
+.copy h3 {
+  max-width: 16ch;
+  font: 600 clamp(24px, 3.1vw, 36px)/1.14 var(--font-display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.copy p { max-width: 37ch; margin-top: 14px; color: var(--muted-foreground); font-size: 14px; line-height: 1.75; text-wrap: pretty; }
+.studyLink { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; margin-top: 13px; font-size: 13px; font-weight: 560; }
+.studyLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.figure { margin: 0; min-width: 0; font-variant-numeric: tabular-nums; }
+
+.chartHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  margin-bottom: 17px;
+}
+.chartHeader p { font-size: 13px; font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 17px; }
+.metric { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 12px; white-space: nowrap; }
+.metric strong { color: var(--foreground); font-weight: 650; }
+.metric[data-series=adaptive] strong { color: var(--plot-ink); }
+.swatch { width: 10px; height: 2px; border-radius: 1px; background: var(--plot-secondary); }
+.metric[data-series=adaptive] .swatch { background: var(--plot-ink); }
+
+.plotArea { position: relative; padding-left: 39px; }
+.axis { position: absolute; inset: -7px auto -7px 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--muted-foreground); font-size: 10px; line-height: 14px; }
+.plot { position: relative; overflow: clip; overflow-clip-margin: 6px; height: clamp(83px, 9vw, 111px); }
+.curves { display: block; width: 100%; height: 100%; overflow: visible; }
+.grid { fill: none; stroke: var(--plot-rule); stroke-width: 1; }
+.curve { fill: none; stroke: var(--plot-secondary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.curve[data-series=adaptive] { stroke: var(--plot-ink); stroke-width: 2.5; }
+
+.cursor { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.cursorLine { position: absolute; inset: 0 auto 0 0; width: 1px; border-left: 1px dashed color-mix(in srgb, var(--plot-ink) 57%, transparent); }
+.markerTrack { position: absolute; inset: 0; }
+.marker, .measurement { position: absolute; inset: 0 auto auto 0; width: 10px; height: 10px; transform: translate(-50%, -50%); border: 2px solid var(--background); border-radius: 50%; background: var(--plot-secondary); }
+.marker[data-series=adaptive], .measurement[data-series=adaptive] { background: var(--plot-ink); }
+.measurement { width: 5px; height: 5px; border: 0; }
+
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 8px 0 0 39px; }
+.step {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: min(100%, 46px);
+  height: 32px;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+.step:hover, .step[data-state=active] { color: var(--plot-ink); }
+.step[data-state=active] { font-weight: 640; }
+.selection { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--plot-ink) 11%, transparent); }
+.caption { margin: 9px 0 0; padding-left: 39px; color: var(--muted-foreground); font-size: 11px; line-height: 1.55; text-wrap: pretty; }
+
+@media (max-width: 760px) {
+  .timing { grid-template-columns: 1fr; padding: 26px 0 0; gap: 24px; }
+  .copy h3 { max-width: none; text-wrap: pretty; }
+  .copy p { max-width: 54ch; margin-top: 9px; }
+  .studyLink { margin-top: 7px; }
+  .chartHeader { margin-bottom: 13px; }
+}
+
+@media (max-width: 380px) {
+  .plotArea, .caption { padding-left: 32px; }
+  .steps { margin-left: 32px; }
+  .key { gap: 5px 12px; }
+  .metric { gap: 4px; }
+}
