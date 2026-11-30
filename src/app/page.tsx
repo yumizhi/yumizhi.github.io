@@ -50,8 +50,7 @@ function PaperFeature({ paper }: { paper: Paper }) {
 }
 
 export default function Home() {
-  const entries = getWritingEntries();
-  const writing = [...entries.filter(post => !post.external).slice(0, 3), ...entries.filter(post => post.external)];
+  const writing = getWritingEntries();
 
   return (
     <div className="portfolio-home">
@@ -125,13 +124,13 @@ export default function Home() {
           <ul className="ph-notes">
             {writing.map(post => (
               <li key={post.slug}>
-                <TransitionLink href={post.href} target={post.external ? '_blank' : undefined} rel={post.external ? 'noreferrer' : undefined}>
+                <a href={post.href} target="_blank" rel="noreferrer">
                   <div lang={post.language}>
-                    <h3><Localized en={post.title} zh={post.titleZh ?? post.title} /></h3>
-                    <p><Localized en={post.description} zh={post.descriptionZh ?? post.description} /></p>
+                    <h3>{post.title}</h3>
+                    <p>{post.description}</p>
                   </div>
-                  <span className="ph-note-meta">{post.external ? 'Notion' : null}{post.external && ' · '}{post.external ? '中文' : post.date}{post.external && <ArrowUpRight size={14} aria-hidden="true" />}</span>
-                </TransitionLink>
+                  <span className="ph-note-meta">Notion · 中文 <ArrowUpRight size={14} aria-hidden="true" /></span>
+                </a>
               </li>
             ))}
           </ul>

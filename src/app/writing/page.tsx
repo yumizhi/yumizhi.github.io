@@ -7,7 +7,7 @@ import '../portfolio-editorial.css';
 
 export const metadata: Metadata = {
   title: 'Writing',
-  description: 'Systems engineering articles and research notes by Yihan Meng.',
+  description: 'Published research notes by Yihan Meng.',
   alternates: { canonical: absoluteURL('/writing/') },
 };
 

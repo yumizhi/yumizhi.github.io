@@ -65,8 +65,8 @@ export function SparsePaper({paper}:{paper:Paper}){
         <SasboAmplitudeMath />
         <EssayProse chapters={sasboChapters.slice(1)} />
       </> : <>
-        <SamDiagram />
         <EssayProse chapters={samChapters.slice(0, 1)} />
+        <SamDiagram />
         <SamTaskMath />
         <EssayProse chapters={samChapters.slice(1)} />
         <SamProjectionMath />

@@ -71,7 +71,7 @@
   width: 9px;
   height: 9px;
   border-radius: 2px;
-  background: var(--figure-blue);
+  background: var(--figure-muted);
 }
 
 .budget-key [data-branch="watermark"] { background: var(--figure-accent); }
@@ -92,7 +92,7 @@
   border-radius: 4px;
 }
 
-.budget-rail > i:first-child { flex: 1; background: var(--figure-blue); }
+.budget-rail > i:first-child { flex: 1; background: var(--figure-muted); }
 .budget-rail > i:last-child { width: 36%; background: var(--figure-accent); }
 .budget-rail[data-step="turn"] > i:last-child { width: 15%; }
 

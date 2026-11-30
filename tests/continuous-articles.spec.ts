@@ -1,4 +1,3 @@
-import { techPosts } from '../src/lib/tech-posts';
 import { test, expect } from './fixtures';
 import { papers, projects } from '../src/lib/content';
 import { projectHeaders } from '../src/lib/project-chapters';
@@ -46,13 +45,9 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
         await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
         await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
-        await expect(article.locator('.ed-figure .ed-svg')).toHaveCount(2);
+        await expect(article.locator('.apple-visual-svg')).toHaveCount(1);
         await expect(article.locator('.code-design')).toHaveCount(2);
         for (const button of await article.locator('.code-design button').all()) await expect(button).toBeVisible();
-        const branches = article.locator('.case-chapter .tree-branch a');
-        const expected = techPosts.filter(post => post.projectSlug === entry.slug).map(post => '/writing/' + post.slug + '/');
-        if (entry.slug === 'originmark') expected.push('/research/tide/');
-        expect((await branches.evaluateAll(links => links.map(link => link.getAttribute('href')))).sort()).toEqual(expected.sort());
         for (const section of await sections.all()) {
           await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
         }
@@ -77,22 +72,11 @@ test('TIDE’s article and prior links reach the same write and verification sto
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/research/tide/#timing-study');
   const process = page.locator('#trajectory-figure');
-  await expect(process.getByRole('button', { name: 'Layout (T → τ)' })).toHaveAttribute('aria-pressed', 'true');
-  for (const name of ['Fourier write (τ)', 'Orthogonal guidance', 'Partial inversion']) {
-    const phase = process.getByRole('button', { name, exact: true });
-    await phase.click();
-    await expect(phase).toHaveAttribute('aria-pressed', 'true');
+  await expect(process.locator('canvas.apple-visual-canvas')).toBeVisible();
+  for (const [name, direction] of [['Read back', 'read'], ['Generate', 'generate']]) {
+    await process.getByRole('button', { name, exact: true }).click();
+    await expect(process.locator('.tide-field')).toHaveAttribute('data-direction', direction);
   }
-  await process.getByRole('slider', { name: /Adjust angle/ }).fill('84');
-  await expect(process.locator('.ed-readout')).toHaveText('cₜ = 0.10 · ⊥ = 0.99');
-  await process.getByRole('button', { name: 'Read back' }).click();
-  await expect(process.getByRole('button', { name: 'Partial inversion' })).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => page.evaluate(() => {
-    const root = document.documentElement;
-    return root.scrollWidth - root.clientWidth;
-  })).toBeLessThanOrEqual(1);
-  await process.getByRole('button', { name: 'Generate' }).click();
-  await expect(process.getByRole('button', { name: /Orthogonal guidance/ })).toHaveAttribute('aria-pressed', 'true');
   const sections = page.getByRole('navigation', { name: 'Paper sections' });
   await sections.getByRole('button').click();
   await page.getByRole('menuitem', { name: 'Empirical Verification & Scope' }).click();
@@ -100,33 +84,6 @@ test('TIDE’s article and prior links reach the same write and verification sto
   await expect(page.locator('#verification').getByRole('group', { name: 'Image edit' })).toBeVisible();
   await page.goto('/research/tide/#timing');
   await expect(page.locator('#timing')).toBeInViewport();
-});
-
-test('SASBO pairs the two gates for one uniform draw', async ({ page }) => {
-  await page.goto('/research/sasbo/#mask-figure');
-  const figure = page.locator('#mask-figure');
-  const draw = figure.getByRole('slider', { name: 'Shared uniform draw u' });
-  const probability = figure.getByRole('slider', { name: 'Selection probability p' });
-  const readout = figure.locator('.ed-toolbar .ed-readout');
-  await expect(readout).toContainText('M⁻ = 1 · M⁺ = 0');
-  await draw.fill('0.86');
-  await expect(readout).toContainText('M⁻ = 0 · M⁺ = 1');
-  await draw.fill('0.46');
-  await probability.fill('0.7');
-  await expect(readout).toContainText('M⁻ = 1 · M⁺ = 1 · g_ARM = +0.00');
-  await expect(figure.locator('.ed-controls-row')).toContainText('loss difference cancels');
-});
-
-test('engineering articles preserve section order and project return paths', async ({ page }) => {
-  for (const post of techPosts) {
-    await page.goto(`/writing/${post.slug}/?from=${post.projectSlug}`);
-    const article = page.locator('.engineering-reader');
-    await expect(article.locator('.engineering-masthead > a').first()).toHaveAttribute('href', `/projects/${post.projectSlug}/`);
-    await expect(article.locator('.engineering-section h2')).toHaveText([...post.sections.map(s => s.heading.en), 'Related work'], {useInnerText:true});
-    await page.getByRole('button', { name:'Switch to Chinese' }).click();
-    await expect(article.locator('.engineering-section h2')).toHaveText([...post.sections.map(s => s.heading.zh), '相关作品'], {useInnerText:true});
-    await page.getByRole('button', { name:/English/ }).click();
-  }
 });
 
 test('desktop research captions share the same baseline', async ({ page }) => {

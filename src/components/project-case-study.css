@@ -13,7 +13,7 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 }
 .case-section { margin-block-start: clamp(2.75rem, 6vw, 5rem); }
 .case-section:focus, .project-workflow#preview:focus { outline: none; }
-.project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure)[id] { scroll-margin-top: 124px; }
+.project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure, .apple-visual)[id] { scroll-margin-top: 124px; }
 .case-prose, .case-chapters {
   margin: clamp(1.25rem, 3vw, 2rem) auto 0;
   display: grid;
@@ -109,7 +109,7 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   .calibration-track { grid-area: 2 / 1; }
   .calibration-readout { grid-area: 1 / 2 / 3; text-align: end; }
 }
-.project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure)[id] { scroll-margin-top: 4.25rem; }
+.project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure, .apple-visual)[id] { scroll-margin-top: 4.25rem; }
 
 .project-detail.portfolio-editorial .detail-heading { padding-block: clamp(.9rem, 2.7vw, 1.7rem) 1.25rem; }
 .project-detail.portfolio-editorial .portfolio-heading > .hero-description {
@@ -187,7 +187,7 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   }
   .case-contents .glass-trigger { width: 100%; min-height: 2.75rem; }
   .case-contents .glass-trigger > svg:last-child { display: none; }
-  .project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure)[id] { scroll-margin-top: var(--margin-top); }
+  .project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure, .apple-visual)[id] { scroll-margin-top: var(--margin-top); }
 }
 @media screen and (51rem <= width < 73rem) and (min-height: 32rem) {
   .case-contents .glass-trigger > span { display: none; }
@@ -195,6 +195,5 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 
 @media print {
   .project-detail :is(.breadcrumb, .detail-actions, .case-contents, .preview-dock, .preview-expand, .case-other-projects, .code-frame button) { display: none !important; }
-  .project-detail :is(.case-decision, .tree-branch, .code-design, .ed-figure) { break-inside: avoid; }
-  .project-detail .tree-branch a::after { content: " (" attr(href) ")"; font-size: .78em; font-weight: 400; color: #555; }
+  .project-detail :is(.case-decision, .code-design, .apple-visual) { break-inside: avoid; }
 }

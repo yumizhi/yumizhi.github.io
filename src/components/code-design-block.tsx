@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import type { TechCodeBlock } from '@/lib/tech-posts';
+import type { TechCodeBlock } from '@/lib/project-chapters';
 import { Localized } from './language';
 import './code-design-block.css';
 

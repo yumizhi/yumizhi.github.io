@@ -1,9 +1,9 @@
 'use client';
 
-import { LayeredDiagram } from './layered-architecture';
-import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Localized as Text } from './language';
+import { LayeredDiagram, type ProjectVisualKind } from './layered-architecture';
 import './project-architecture.css';
 
 type FigureProps = {
@@ -30,12 +30,9 @@ export function FlowArrow() {
   return <ArrowRight className="architecture-arrow" size={22} strokeWidth={1.5} aria-hidden="true" />;
 }
 
-const diagrams = {
-  originmark: ['originmark-macro', 'originmark-media-core'],
-  'epub-toolkit': ['epub-macro', 'epub-rewrite-core'],
-  'personal-agent': ['agent-macro', 'agent-checkpoint-core'],
-} as const;
-
-export function ProjectArchitecture({ slug, subsystem = false }: { slug: keyof typeof diagrams; subsystem?: boolean }) {
-  return <LayeredDiagram kind={diagrams[slug][subsystem ? 1 : 0]} />;
+export function ProjectArchitecture({ slug }: { slug: string }) {
+  if (slug === 'originmark' || slug === 'epub-toolkit' || slug === 'personal-agent') {
+    return <LayeredDiagram kind={slug as ProjectVisualKind} />;
+  }
+  return null;
 }

@@ -5,7 +5,6 @@
   --figure-rule: var(--border-subtle);
   --figure-wash: var(--bg-surface);
   --figure-tint: color-mix(in srgb, var(--figure-accent) 8%, var(--background));
-  --figure-blue: light-dark(#22635e, #9cd6cd);
   max-inline-size: 53rem;
   margin: clamp(1.7rem, 4vw, 2.6rem) auto;
   color: var(--figure-ink);
@@ -69,7 +68,7 @@
   border-radius: .28rem;
   background: var(--background);
 }
-.epub-sheet[data-tint="blue"] { --sheet-color: var(--figure-blue); }
+.epub-sheet[data-tint="blue"] { --sheet-color: var(--figure-accent); }
 .epub-sheet + .epub-sheet { margin-block-start: .45rem; }
 .epub-sheet svg { flex: none; color: var(--sheet-color); }
 .epub-sheet code { color: var(--figure-muted); margin-block-start: .13rem; }
@@ -99,7 +98,7 @@
 .epub-archive-contents { margin: 0; padding: 0; list-style: none; color: var(--figure-muted); font-size: .79rem; }
 .epub-archive-contents li { padding: .33rem .45rem; border-block-start: 1px solid var(--figure-rule); }
 .epub-archive-contents li:first-child code { color: var(--figure-accent); }
-.epub-archive-contents li:nth-child(2) code { color: var(--figure-blue); }
+.epub-archive-contents li:nth-child(2) code { color: var(--figure-accent); }
 .epub-archive-contents .epub-record {
   margin-block-start: .2rem;
   padding: .45rem;
@@ -135,7 +134,7 @@
   background: var(--background);
   font-size: .8rem;
 }
-.origin-lanes > span[data-party-active="true"] { border-color: var(--figure-blue); color: var(--figure-blue); background: color-mix(in srgb,var(--figure-blue) 9%,var(--bg-elevated)); }
+.origin-lanes > span[data-party-active="true"] { border-color: var(--figure-accent); color: var(--figure-accent); background: color-mix(in srgb,var(--figure-accent) 9%,var(--bg-elevated)); }
 .origin-events {
   margin: 0;
   padding: .35rem 0 .45rem;
@@ -163,7 +162,7 @@
 }
 .origin-event-track > span { font-size: .72rem; font-weight: 550; background: var(--figure-wash); padding-inline: .3rem; text-align: center; }
 .origin-event-track { border-radius: 5px; }
-.origin-event[data-inspected="true"] .origin-event-track { color: var(--figure-blue); background: var(--bg-elevated); }
+.origin-event[data-inspected="true"] .origin-event-track { color: var(--figure-accent); background: var(--bg-elevated); }
 .origin-event[data-inspected="true"] .origin-event-track > span:not(.origin-event-parties) { font-weight: 670; background: var(--bg-elevated); }
 .origin-event-track i {
   position: relative;
@@ -195,7 +194,7 @@
 .origin-results > div { padding: .75rem .9rem; }
 .origin-results > div + div { border-inline-start: 1px solid var(--figure-rule); }
 .origin-results strong { color: var(--figure-accent); }
-.origin-results > div:last-child strong { color: var(--figure-blue); }
+.origin-results > div:last-child strong { color: var(--figure-accent); }
 .origin-results p { margin: .24rem 0 0; font-size: .8125rem; color: var(--figure-muted); }
 
 .agent-map {
@@ -249,7 +248,7 @@
 .architecture-inspect { border-radius: 6px; }
 .architecture-inspect:is(:hover,:focus-visible) { background-color: var(--figure-tint); outline: 1px solid var(--nju-border); outline-offset: 2px; }
 .agent-map:has(.agent-stage:last-child:is(:hover,:focus-visible)) + .agent-evidence,
-.epub-map:has(.epub-archive:is(:hover,:focus-visible)) + .epub-recovery { border-color: var(--figure-blue); color: var(--figure-blue); }
+.epub-map:has(.epub-archive:is(:hover,:focus-visible)) + .epub-recovery { border-color: var(--figure-accent); color: var(--figure-accent); }
 
 @container architecture-plate (max-width: 36rem) {
   .origin-lanes, .origin-event-track i { display: none; }

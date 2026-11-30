@@ -1,7 +1,7 @@
 .sam-cover { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem 1rem; margin: 0; list-style: none; align-content: center; aspect-ratio: 3; }
-.sam-cover li { position: relative; border-radius: 6px; padding: .55rem .2rem; text-align: center; font: 570 clamp(.66rem,1.3vw,.85rem)/1.25 var(--font-sans); background: color-mix(in srgb,#9bbcf6 26%,var(--background)); }
-.sam-cover li:nth-child(2) { background: color-mix(in srgb,#dfa98f 27%,var(--background)); }
-.sam-cover li:nth-child(3) { grid-column: 2; background: color-mix(in srgb,#98cfa8 25%,var(--background)); }
+.sam-cover li { position: relative; border-radius: 6px; padding: .55rem .2rem; text-align: center; font: 570 clamp(.66rem,1.3vw,.85rem)/1.25 var(--font-sans); background: var(--bg-surface); color: var(--foreground); }
+.sam-cover li:nth-child(2) { background: var(--nju-soft); color: var(--nju); font-weight: 640; }
+.sam-cover li:nth-child(3) { grid-column: 2; }
 .sam-cover li:last-child { grid-area: 2/1; background: var(--bg-surface); }
 .sam-cover li:first-child::after,.sam-cover li:last-child::after { content: ''; position: absolute; left: 100%; width: 1rem; top: 50%; border-top: 1px solid var(--muted-foreground); }
 .sam-cover li:nth-child(2)::after { content: ''; position: absolute; top: 100%; height: .8rem; left: 50%; border-left: 1px solid var(--muted-foreground); }

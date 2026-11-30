@@ -92,7 +92,7 @@
   padding: .55rem .15rem .75rem;
 }
 .article-lease-step > svg { color: var(--figure-accent); }
-.article-lease-step[data-expiry] > svg { color: var(--figure-blue); }
+.article-lease-step[data-expiry] > svg { color: var(--figure-muted); }
 .article-lease-step small { color: var(--figure-muted); font-size: .76rem; }
 .article-stale-output {
   display: flex;
@@ -155,7 +155,7 @@
 .transport-map p { margin: 0; }
 .transport-fork { width: 100%; height: 9rem; overflow: visible; }
 .transport-fork path { fill: none; stroke: var(--figure-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.transport-fork path + path { stroke: var(--figure-blue); }
+.transport-fork path + path { stroke: var(--figure-muted); }
 @container (max-width: 32rem) {
   .transport-map { grid-template-columns: .9fr 1.25fr; gap: .55rem 1rem; }
   .transport-sources { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; grid-template-rows: auto; min-height: 0; }

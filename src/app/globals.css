@@ -37,13 +37,13 @@
 :root {
   /* 1. Surfaces & Canvas (neutral editorial paper) */
   --bg-canvas: #ffffff;
-  --bg-surface: #f6f6f7;
+  --bg-surface: #f5f5f7;
   --bg-elevated: #ffffff;
   --bg-soft: #fafafa;
 
   /* 2. Ink Hierarchy (subtle plum-charcoal undertone, WCAG AA verified) */
-  --ink-primary: #18171c;
-  --ink-secondary: #5b5865;
+  --ink-primary: #1d1d1f;
+  --ink-secondary: #6e6e73;
   --ink-tertiary: #76727f;
 
   /* 3. Hairline Borders */
@@ -51,20 +51,13 @@
   --border-strong: oklch(0.208 0.010 294.7 / 0.16);
 
   /* 4. NJU Purple Semantic Scale (OKLCH) */
-  --nju-accent: oklch(0.361 0.161 333.9);
+  --nju-accent: #6a005f;
   --nju-soft: oklch(0.361 0.161 333.9 / 0.075);
   --nju-border: oklch(0.361 0.161 333.9 / 0.22);
   --nju-selection: oklch(0.361 0.161 333.9 / 0.14);
 
-  /* 5. Four-Color Scientific Figure Palette (cross-theme consistent) */
-  --sci-method: oklch(0.420 0.164 332.3);
-  --sci-method-soft: oklch(0.420 0.164 332.3 / 0.11);
-  --sci-reference: oklch(0.511 0.086 186.4);
-  --sci-reference-soft: oklch(0.511 0.086 186.4 / 0.11);
-  --sci-drift: oklch(0.535 0.142 50);
-  --sci-drift-soft: oklch(0.535 0.142 50 / 0.11);
-  --sci-alert: oklch(0.514 0.198 16.9);
-  --sci-alert-soft: oklch(0.514 0.198 16.9 / 0.11);
+  --sci-alert: var(--nju-accent);
+  --sci-reference: var(--ink-secondary);
 
   /* 6. Optical Paper-Plate Tokens (for white-background scientific figures) */
   --paper-plate-frame: var(--bg-surface);
@@ -119,30 +112,21 @@
 .dark {
   --background: var(--bg-canvas);
   --bg-canvas: #0e0e11;
-  --bg-surface: #17171b;
+  --bg-surface: #17171c;
   --bg-elevated: #1f1f24;
   --bg-soft: oklch(0.190 0.007 285.7);
 
-  --ink-primary: oklch(0.963 0.005 297.7);
-  --ink-secondary: oklch(0.706 0.016 302.4);
+  --ink-primary: #f5f5f7;
+  --ink-secondary: #a1a1aa;
   --ink-tertiary: oklch(0.645 0.021 298.8);
 
   --border-subtle: oklch(0.963 0.005 297.7 / 0.10);
   --border-strong: oklch(0.963 0.005 297.7 / 0.18);
 
-  --nju-accent: oklch(0.779 0.106 331.4);
+  --nju-accent: #e1a8f5;
   --nju-soft: oklch(0.779 0.106 331.4 / 0.13);
   --nju-border: oklch(0.779 0.106 331.4 / 0.28);
   --nju-selection: oklch(0.779 0.106 331.4 / 0.24);
-
-  --sci-method: oklch(0.786 0.110 331.8);
-  --sci-method-soft: oklch(0.786 0.110 331.8 / 0.16);
-  --sci-reference: oklch(0.786 0.114 186.6);
-  --sci-reference-soft: oklch(0.786 0.114 186.6 / 0.15);
-  --sci-drift: oklch(0.806 0.133 71.1);
-  --sci-drift-soft: oklch(0.806 0.133 71.1 / 0.15);
-  --sci-alert: oklch(0.719 0.169 13.4);
-  --sci-alert-soft: oklch(0.719 0.169 13.4 / 0.16);
 
   --paper-plate-frame: oklch(0.223 0.010 285.7);
   --paper-plate-border: oklch(1 0 0 / 0.09);
@@ -303,8 +287,8 @@ body, .site-header { transition: background-color 220ms, color 220ms, border-col
 }
 
 @media print {
-  html:has(:is(.project-detail, .editorial-paper, .engineering-reader)),
-  body:has(:is(.project-detail, .editorial-paper, .engineering-reader)) {
+  html:has(:is(.project-detail, .editorial-paper)),
+  body:has(:is(.project-detail, .editorial-paper)) {
     --editorial-shell-width: 100%;
     --editorial-copy-width: 100%;
     --editorial-gutter: 0px;
@@ -319,7 +303,7 @@ body, .site-header { transition: background-color 220ms, color 220ms, border-col
     --editorial-link: #333;
     --nju: #333;
   }
-  body:has(:is(.project-detail, .editorial-paper, .engineering-reader)) :is(.site-header, .site-footer, .article-progress) { display: none !important; }
-  body :is(.project-detail, .editorial-paper, .engineering-reader) { width: 100%; max-width: none; margin: 0; padding: 0; }
-  :is(.project-detail, .engineering-reader) .code-frame pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  body:has(:is(.project-detail, .editorial-paper)) :is(.site-header, .site-footer, .article-progress) { display: none !important; }
+  body :is(.project-detail, .editorial-paper) { width: 100%; max-width: none; margin: 0; padding: 0; }
+  .project-detail .code-frame pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
