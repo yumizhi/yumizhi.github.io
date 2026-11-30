@@ -1,4 +1,5 @@
 import { studyOpenings } from './paper-figures/study-openings';
+import { TideParadigmCompare } from './pedagogical-schematics';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { papers, type Paper } from '@/lib/content';
@@ -80,9 +81,18 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
           {abstract}
           <section id="overview" className="tide-abstract tide-bound" aria-labelledby="paper-overview-heading">
             <h2 id="paper-overview-heading"><Localized {...opening.title} /></h2>
+            <div className="guiding-questions">
+              <strong><Localized en="Guiding Questions" zh="先思考三个核心问题" /></strong>
+              <ol>
+                {opening.questions.map(q => (
+                  <li key={q.en}><Localized {...q} /></li>
+                ))}
+              </ol>
+            </div>
             {opening.paragraphs.map(paragraph => (
               <p key={paragraph.en}><Localized {...paragraph} /></p>
             ))}
+            {paper.slug === 'tide' && <TideParadigmCompare />}
           </section>
           {children}
           <section className="tide-citation" id="citation">

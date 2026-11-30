@@ -415,7 +415,7 @@ function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; ha
               {zh ? '6 种未知架构迁移成功率' : '6 Unseen Black-Box Classifiers'}
             </h4>
           </div>
-          <strong style={{ fontSize: 12.5, fontFamily: 'ui-monospace, monospace', color: dark ? '#34d399' : '#065f46' }}>
+          <strong style={{ fontSize: 12.5, fontFamily: 'ui-monospace, monospace', whiteSpace: 'nowrap', flexShrink: 0, color: dark ? '#34d399' : '#065f46' }}>
             85.5% avg
           </strong>
         </div>

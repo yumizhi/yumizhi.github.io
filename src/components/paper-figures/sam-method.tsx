@@ -1,4 +1,5 @@
 import { Localized } from '../language';
+import { SamPixelSavingsSchematic } from '../pedagogical-schematics';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -57,5 +58,6 @@ export function SamProjectionMath() {
       en="In the example, A saves 2aε − ε² and B saves 3ε². For the displayed interval, the latter is larger. This criterion ranks positions by distance to the candidate. Transfer performance is evaluated separately on independent classifiers."
           zh="示例中，保留 A 可减少 2aε − ε² 的误差，保留 B 可减少 3ε²。在图示区间内，后者较大。这一排序由到候选图的距离决定；图像的迁移性能另由独立分类器评估。"
     /></p>
+    <SamPixelSavingsSchematic />
   </>;
 }

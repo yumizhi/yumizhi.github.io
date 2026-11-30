@@ -1,4 +1,5 @@
 import { Localized } from '../language';
+import { SasboArmIntervalSchematic } from '../pedagogical-schematics';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -65,6 +66,7 @@ export function SasboArmMath() {
       \int_{0}^{p}(u-\tfrac12)\,du &= -\tfrac12 p(1-p) \\
       \int_{1-p}^{1}(u-\tfrac12)\,du &= \phantom{-}\tfrac12 p(1-p)
     \end{aligned}`} />
+    <SasboArmIntervalSchematic />
     <p className="tide-prose"><Localized
       en="A single pair of masks gives a noisy gradient estimate. Averaging over draws recovers the gradient in expectation. The learned probabilities supply a ranking for the amplitude update and subsequent pruning."
       zh="单对掩码给出的估计会有波动，无偏性指的是对随机抽样取期望后的结果。学得的概率决定坐标的排序，后面的幅度优化和剪枝都用得上这份排序。"

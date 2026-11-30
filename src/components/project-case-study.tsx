@@ -6,6 +6,7 @@ import { EpubEngineStory } from './epub-engine-story';
 import { ProjectCaseFlow } from './project-case-flow';
 import { ProjectArchitecture, Diagram } from './project-architecture';
 import { SubsystemPipelineDiagram } from './layered-architecture';
+import { AgentContextFirewallSchematic, EpubPoolSavingsSchematic, OriginMarkEvidenceMatrix } from './pedagogical-schematics';
 import { ProjectStage } from './project-stage';
 import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
@@ -38,6 +39,9 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'epub-pipeline':
     case 'agent-pipeline':
       return <SubsystemPipelineDiagram kind={kind} />;
+    case 'originmark-matrix': return <OriginMarkEvidenceMatrix />;
+    case 'epub-calculator': return <EpubPoolSavingsSchematic />;
+    case 'agent-firewall': return <AgentContextFirewallSchematic />;
     case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
@@ -54,6 +58,10 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       {index === 0 && <div className="workflow-preview"><ProjectStage project={project} /></div>}
       <header className="project-story-heading"><h2 id={'case-'+section.id}><Text {...section.title} /></h2></header>
       <div className="case-chapters">{section.blocks.map((block,index) => <Fragment key={index}>
+        {block.questions && <div className="guiding-questions">
+          <strong><Text en="Guiding Engineering Questions" zh="先思考三个基本工程问题" /></strong>
+          <ol>{block.questions.map(q => <li key={q.en}><Text {...q} /></li>)}</ol>
+        </div>}
         {block.paragraphs && <div className="case-prose case-chapter">
           {block.title && <h3><Text {...block.title} /></h3>}
           {block.paragraphs?.map(p=><p key={p.en}><Text {...p} /></p>)}

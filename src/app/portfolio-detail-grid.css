@@ -62,7 +62,8 @@ main .editorial-paper .tide-comparison .tide-pair {
   margin-inline: auto;
 }
 main :is(.editorial-paper, .project-detail) :is(
-  .apple-visual, .struct-arch-figure, .struct-pipeline-figure, .epub-merge-record, .agent-note-evidence, .architecture-figure,
+  .apple-visual, .struct-arch-figure, .struct-pipeline-figure, .ped-figure, .guiding-questions,
+  .epub-merge-record, .agent-note-evidence, .architecture-figure,
   #trajectory-figure, .tide-comparison, .tide-overview, .tide-edit-figure, .tide-citation
 ) {
   inline-size: min(100%, var(--detail-copy));

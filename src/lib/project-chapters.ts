@@ -17,6 +17,9 @@ export type CaseFigure =
   | 'originmark-pipeline'
   | 'epub-pipeline'
   | 'agent-pipeline'
+  | 'originmark-matrix'
+  | 'epub-calculator'
+  | 'agent-firewall'
   | 'merge-record'
   | 'epub-docs'
   | 'tide-link'
@@ -33,6 +36,7 @@ export const decisionTags = tags;
 
 export type CaseBlock = {
   title?: Bilingual;
+  questions?: Bilingual[];
   paragraphs?: Bilingual[];
   figure?: CaseFigure;
   steps?: ProjectStep[];
@@ -102,6 +106,20 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'preview',
       copy('Why Provenance Breaks Between Research Scripts and Production Release', '问题背景：为什么图像溯源证据链总是断裂在研究脚本与工程交付之间'),
       {
+        questions: [
+          copy(
+            'Why does an image watermark that scores 99% TPR on in-memory float32 tensors silently fail after passing through real-world ICC color conversion, EXIF rotation, and C2PA signing?',
+            '为什么一个在内存 float32 张量评测中拿到 99% 检出率的水印算法，一旦经过真实的色彩空间转换、EXIF 旋转与 C2PA 封装就会频频失灵？',
+          ),
+          copy(
+            'When social platforms strip all C2PA metadata while attackers wrap stolen photos in valid self-signed certificates, what can a forensic report honestly prove?',
+            '当社交平台剥离全部容器元数据、而攻击者又能用自签名证书包装无水印图片时，一份诚实的核验报告究竟能证明什么？',
+          ),
+          copy(
+            'How do we combine millisecond web ingestion, memory-safe byte decoding, and multi-second GPU diffusion trajectories without OOM crashes or split-brain overwrites?',
+            '如何将毫秒级 Web 请求、严格内存受限的容器解码与数秒级的 GPU 扩散反演整合进同一系统，同时杜绝解压炸弹与慢节点脑裂？',
+          ),
+        ],
         paragraphs: [
           copy(
             'In academic benchmarks, image watermarking looks like a self-contained tensor operation: load or synthesize a float32 array in memory, inject a spatial or spectral perturbation, run synthetic differentiable attacks, and report an AUC or TPR@1%FPR number. The moment that same algorithm enters a production media pipeline, however, the surrounding container and distribution stack introduces silent failure modes that pure research code never models.',
@@ -212,6 +230,9 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'originmark-teapot-report',
       },
       {
+        figure: 'originmark-matrix',
+      },
+      {
         title: copy('4. Cohort-Calibrated False-Positive Control Under Codec Shift', '四、跨编码分布偏移下的固定误报率校准体系'),
         paragraphs: [
           copy(
@@ -221,6 +242,19 @@ export const projectArticles: Record<string, CaseSection[]> = {
           copy(
             'OriginMark treats calibration profiles as first-class versioned immutable records keyed by the exact four-tuple of generator weight digest, sampling scheduler configuration, partial inversion step τ, and Fourier ring mask geometry. Each profile’s 1% FPR threshold is frozen over 5,000 unedited, unmarked reference images and audited across held-out codec cohorts (synthetic JPEGs, natural camera photographs, and independent PNG controls). Whenever an incoming verification request specifies an experimental or uncalibrated parameter combination, the engine still computes and displays the raw spectral distance for research inspection, but explicitly locks the categorical verdict to "Inconclusive (Uncalibrated Profile)" so uncalibrated scores can never masquerade as calibrated forensic proof.',
             '为此，OriginMark 将“阈值校准档案”设计为一等公民级别的不可变版本化实体，每份校准档案均严格绑定（生成模型权重摘要、采样调度器参数、部分反演步数 τ、频域环掩码几何参数）四元组主键。系统在 5,000 张未经编辑的无水印基准样本上冻结 1% 误报率判定阈值，并在独立留出的多编码对照组（生成 JPEG、真实自然摄影图与额外无损 PNG 对照）上持续追踪实际误报漂移。一旦某次实验性核验请求所使用的模型或反演配置尚未挂载对应的冻结校准档案，引擎虽然仍会完整算出并展示原始频谱距离供研究分析，但会将定性判定结论强制锁定为“未定（缺少匹配校准档案）”，从制度上杜绝未校准分数冒充正式取证结论。',
+          ),
+        ],
+      },
+      {
+        title: copy('5. Design Q&A: Why Not Redis Distributed Locks or Pure Python Asyncio?', '五、深度追问：为什么不用 Redis 分布式锁或纯 Python 异步管线？'),
+        paragraphs: [
+          copy(
+            'A frequent systems question is why OriginMark enforces leases directly inside PostgreSQL rather than using a lightweight Redis TTL lock (such as SETNX with a 60-second expiry). Consider the failure timeline: Worker A acquires a Redis lock, pauses for 62 seconds during CUDA memory compaction, and loses its Redis key; Worker B acquires the new Redis key; Worker A then resumes and writes to PostgreSQL. Because PostgreSQL does not know Redis’s lock epoch, Worker A’s database write still succeeds! Monotonic fencing tokens checked atomically inside the same relational transaction that records the release artifact close that TOCTOU window completely.',
+            '在架构评审中，一个最常被追问的问题是：为什么不直接用现成的 Redis 分布式锁（如带 60 秒过期时间的 SETNX）来管理 GPU 任务互斥，而非要在 PostgreSQL 里维护单调递增的 claim_version？不妨推演一个真实时序：节点 A 拿到 Redis 锁后遭遇 62 秒显存碎片整理停顿，Redis 键自动过期并被节点 B 抢到；此时节点 A 恢复运行并直接向业务数据库发起写入——由于业务数据库本身并不知道 Redis 里的锁已经易主，节点 A 的过期写请求依然会畅通无阻地落盘！把单调递增围栏版本号直接放进记录最终产物的同一笔 PostgreSQL 事务内做条件比对，才能从数学上彻底封闭这扇时间差窗口。',
+          ),
+          copy(
+            'Similarly, why couldn’t Python asyncio + Pillow ImageFile.MAX_IMAGE_PIXELS replace the Rust Media Core? Setting a pixel count cap stops giant headers, yet Python still materializes separate intermediate arrays when converting ICC profiles in LittleCMS, passing NumPy H×W×3 uint8 buffers into float64 DWT/DCT routines, and serializing bytes into C2PA bindings—turning a single 24 MP camera photo (72 MB raw RGB) into nearly 420 MB of transient per-request heap churn under concurrent load. Rust’s ownership model guarantees one canonical allocation shared read-only across every CPU lane.',
+            '同理，也有读者会问：给 Python Pillow 设一个最大像素阈值，能不能替代 Rust 媒体核心？像素上限确实能挡住超大尺寸头，却挡不住内存带宽放大：一张正常的 2,400 万像素相机原图解码为 RGB 仅占 72 MB，但在 Python 生态内依次经历色彩配置转换、转成双精度浮点做 DWT/DCT 频域分析、计算 SSIM 再序列化送入 C2PA 绑定时，单次请求会产生逾 400 MB 的瞬态数组分配与跨语言拷贝；而在 Rust 核心内，唯一一份归一化像素缓冲以零拷贝只读切片贯穿所有并发检测算子，内存曲线始终平坦可控。',
           ),
         ],
       },
@@ -282,6 +316,20 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'preview',
       copy('Why Naive EPUB Mergers Corrupt Multi-Volume Collections', '问题背景：为什么朴素的电子书拼接脚本总会破坏多卷出版物结构'),
       {
+        questions: [
+          copy(
+            'If an EPUB is "just a ZIP of HTML files," why does concatenating ten CJK volumes balloon into a 170 MB archive with broken stylesheets and missing illustrations?',
+            '既然 EPUB 本质上只是一个装满网页与图片的 ZIP 压缩包，为什么把十卷中文电子书直接解压合并，会膨胀成 170 MB 且排版与插图频频损坏？',
+          ),
+          copy(
+            'How can a browser tab queue and preview 500 MB of illustrated volumes on an iPad without exhausting tab RAM or freezing 60 fps drag-and-drop?',
+            '在内存严格受限的平板或手机浏览器里，如何拖入近 500 MB 的多卷彩插丛书还能保持十几兆内存占用与 60 fps 丝滑重排？',
+          ),
+          copy(
+            'What exact metadata must travel inside a merged omnibus so any command-line tool ten years from now can split every volume back byte-for-byte?',
+            '合订本内部究竟需要携带怎样一份自包含契约，才能确保十年后在任何命令行环境下依然能将每卷原书无损拆回？',
+          ),
+        ],
         paragraphs: [
           copy(
             'Readers archiving multi-volume technical series, collected essays, or translated light novels often want a single omnibus EPUB with unified full-text search and continuous chapter navigation—yet still want the freedom to split that omnibus back into its exact original volumes years later. Superficially, because an EPUB archive is a ZIP container holding XHTML documents, CSS stylesheets, images, fonts, and an XML package manifest (OPF), merging books looks like unzipping folders and concatenating spine arrays.',
@@ -378,6 +426,9 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'epub-worker-handoff',
       },
       {
+        figure: 'epub-calculator',
+      },
+      {
         title: copy('3. Stylesheet Path Round-Tripping and Live Omnibus Specimen Verification', '三、跨卷样式表路径往返还原与真书合订本实证校验'),
         paragraphs: [
           copy(
@@ -393,6 +444,19 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
       {
         figure: 'merge-record',
+      },
+      {
+        title: copy('4. Design Q&A: Why Not Copy Raw Deflate Streams or Split by Regex Chapter Titles?', '四、深度追问：为什么不直接复用原始压缩数据块，也不靠章节标题正则切分？'),
+        paragraphs: [
+          copy(
+            'When optimizing ZIP export speed, an appealing shortcut is raw deflate passthrough: copying unmodified compressed byte ranges straight from the source EPUB into the output ZIP without inflating and re-deflating them. We built and benchmarked that prototype—and discarded it for two reasons. First, computing SHA-256 content hashes to deduplicate identical fonts and illustrations across volumes published by different tools (which may use different zlib compression levels for the exact same font bytes!) already requires inspecting uncompressed payloads; raw passthrough missed cross-level duplicates and performed worse on image-heavy books due to scattered Blob slice seeks. Second, maintaining one canonical streaming deflate pipeline guarantees deterministic CRC-32 and local header flags across Browser, Node.js, and Python.',
+            '在优化归档导出性能时，一个非常诱人的直觉捷径是“原始压缩块直通（Raw deflate passthrough）”：对于不需要改写文本内容的图片与字体，直接把源 ZIP 里的压缩字节流原封不动拷进目标合订本，省去解压与重压缩。我们曾专门实现并实测过这一原型，最终却果断将其淘汰，原因有二：其一，不同分卷哪怕内嵌了逐字节完全一致的同一款字体，只要当初打包时选用了不同的 zlib 压缩等级，它们的压缩后字节流就截然不同——如果不解压计算原始内容哈希，去重池就会漏掉大量同源重型资产；其二，浏览器端碎片化的压缩块随机切片读取在多插图样本上反而慢于顺序流式处理，坚持单一标准解压写出路径还能严格保证三端（Web、Node、Python）产出的 CRC-32 与归档头标志位完全一致。',
+          ),
+          copy(
+            'Similarly, why refuse to split arbitrary third-party omnibuses by matching "Volume 1 / 第1卷" regular expressions in the TOC? Because heuristic splitting silently loses per-volume OPF metadata (ISBNs, series indices, translators, publication dates), drops non-linear frontmatter and backmatter unlisted in the TOC, and leaves orphaned CSS/font files behind—producing archives that look plausible at first glance yet fail EPUBCheck or render with missing glyphs.',
+            '同理，为什么我们坚决拒绝为没有内嵌合并记录的外部合订本提供“按目录标题正则猜分卷”的启发式拆分？因为启发式切分看似方便，实则会静默丢失各卷独立的 ISBN、译者、出版日期等 OPF 元数据，遗漏未挂入可视目录树的扉页、版权页与注释页，并造成跨卷引用的样式与字体残缺——交付一本“表面能翻开、实则丢页少字且无法通过规范校验”的残损电子书，违背了归档编译器最核心的无损契约。',
+          ),
+        ],
       },
     ),
     section(
@@ -443,6 +507,20 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'preview',
       copy('Why Ephemeral Chat Loops Fail at Real-World Cross-Channel Delegation', '问题背景：为什么基于内存对话循环的智能体难以胜任跨渠道长期委派'),
       {
+        questions: [
+          copy(
+            'What happens to a multi-step agent task when the local server restarts at 2:00 AM—or while an external write waits six hours for human approval on WeChat?',
+            '当自托管进程在凌晨两点更新重启，或者某次外部写入正在等待用户六小时后在微信上点击审批时，纯内存对话循环会发生什么？',
+          ),
+          copy(
+            'How do we get durable execution, crash recovery, and human write gates on a personal machine without running heavyweight Temporal + PostgreSQL + Kafka clusters?',
+            '在不部署 Temporal、Kafka 等重型分布式编排集群的前提下，如何仅靠单机 SQLite 实现崩溃续跑、幂等防重与零线程占用的审批挂起？',
+          ),
+          copy(
+            'When the same assistant serves both private 1-on-1 chats and multi-member group chats, why are system-prompt privacy rules fundamentally unsafe?',
+            '当同一个智能体同时接入个人私聊与多人微信/QQ 群时，为什么靠系统提示词叮嘱“不要泄露主人隐私”在工程上是绝对不可靠的？',
+          ),
+        ],
         paragraphs: [
           copy(
             'Most personal AI assistants are architected as an interactive chat loop: a user types a prompt, an in-memory agent streams LLM tokens and tool calls inside one HTTP or WebSocket request, and the task ends when the response finishes rendering. That paradigm works well for one-off Q&A, but breaks down rapidly when you delegate ongoing, real-world responsibilities—such as tracking arXiv preprints, technical documentation commits, or software releases on a nightly schedule, pausing before any external write for human confirmation on mobile, and delivering source-cited reading notes to a web inbox, QQ, or WeChat.',
@@ -547,6 +625,22 @@ export const projectArticles: Record<string, CaseSection[]> = {
           ),
         ],
         figure: 'agent-reading-note',
+      },
+      {
+        figure: 'agent-firewall',
+      },
+      {
+        title: copy('4. Architecture Q&A: Why Local SQLite WAL Instead of Temporal—and Why Prompt Firewalls Fail', '四、深度追问：为什么单机 SQLite WAL 足以替代重型编排集群，而提示词防火墙必然失效？'),
+        paragraphs: [
+          copy(
+            'Engineers familiar with cloud microservices often ask why Personal Agent builds its own step state machine on SQLite rather than adopting Temporal or Celery + Redis. For a personal or small-lab assistant running a few hundred scheduled watches and interactive runs per day, operating a multi-container JVM/Go orchestrator, external database, and message broker consumes gigabytes of idle RAM and introduces network configuration fragility. In SQLite’s Write-Ahead Logging (WAL) mode on local NVMe storage, an atomic transaction that verifies a step lease token, records structured output, and enqueues an approval row completes in under 0.3 milliseconds—giving deterministic ACID durability inside a single backup-friendly file.',
+            '熟悉云原生微服务的读者可能会问：为什么不直接引入 Temporal 或 Celery + Redis，而要基于 SQLite 自研一套步骤检查点状态机？原因在于场景尺度的精确匹配：对于个人或小型课题组自托管场景（每日数百次定时信源巡检与交互委派），维护一套由多容器编排服务、独立数据库与消息队列组成的集群，仅空载内存就要消耗数 GB，且任何容器间网络配置抖动都会增加自运维负担。而在本地固态硬盘上开启 WAL（预写日志）模式的 SQLite 中，一笔同时完成“核对步骤租约令牌 + 写入检查点证据 + 登记待审批摘要”的完整 ACID 事务仅耗时不到 0.3 毫秒，且全部状态浓缩在单个可直接快照备份的本地文件中。',
+          ),
+          copy(
+            'Equally important is why privacy isolation lives in TypeScript/SQL control code rather than LLM instructions. Any system prompt saying "You are in a group chat; do not mention the owner’s private notes" still loads those private notes into the KV cache—where indirect prompt injection from an external webpage or a playful group message can coax the model into summarizing or hinting at them. By short-circuiting personal memory queries before prompt construction whenever channelKind !== "direct", private tokens never enter model memory in the first place.',
+            '另一个值得深究的设计点是：为什么群聊隐私隔离必须写在确定性代码里，而不能靠提示词约束？任何试图把个人记忆先塞进上下文、再用系统提示词叮嘱模型“当前是群聊，请勿透露上述私人信息”的做法，在注意力机制层面都是不设防的——无论是被抓取网页里的间接提示词注入，还是群友构造的旁敲侧击提问，都有概率诱导模型泄露已进入 KV 缓存的敏感信息。唯有在上下文装配函数入口根据渠道类型直接物理短路数据库查询，让私有记忆在群聊回合中连一个字节都不曾进入模型输入窗口，才能实现真正可证明的隐私边界。',
+          ),
+        ],
       },
     ),
     section(

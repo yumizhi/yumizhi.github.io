@@ -354,12 +354,12 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
                 key={ch.idx}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '64px 1fr 64px',
+                  gridTemplateColumns: '86px 1fr 68px',
                   alignItems: 'center',
                   gap: 10,
                 }}
               >
-                <span style={{ fontSize: 11.5, fontFamily: 'ui-monospace, monospace', fontWeight: 650, color: alive ? ink : muted }}>
+                <span style={{ fontSize: 11.5, fontFamily: 'ui-monospace, monospace', fontWeight: 650, whiteSpace: 'nowrap', color: alive ? ink : muted }}>
                   #{idx + 1} · {ch.channel}_{ch.idx}
                 </span>
                 <div
