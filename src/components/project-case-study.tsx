@@ -1,3 +1,6 @@
+import { CodeDesignBlock } from './code-design-block';
+import { getTechPostsForProject } from '@/lib/tech-posts';
+import { EngineeringEntry } from './engineering-entry';
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
@@ -33,6 +36,7 @@ function OriginCalibration() {
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
+    case 'subsystem-pipeline': return <ProjectArchitecture slug={project.slug} subsystem />;
     case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
@@ -54,6 +58,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           {block.paragraphs.map(p=><p key={p.en}><Text {...p} /></p>)}
         </div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
+        {block.code && <CodeDesignBlock block={block.code} />}
         {block.steps && block.title && <ProjectCaseFlow slug={project.slug} title={block.title} steps={block.steps} />}
         {block.decisions && <ul className="case-decision-grid" role="list">
           {block.decisions.map(item => <li className="case-decision" key={item.title.en} data-decision={item.tag}>
@@ -63,9 +68,14 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         </ul>}
       </Fragment>)}</div>
     </section></Fragment>)}
+    <section className="companion-notes"><h2><Text en="Related Engineering Notes" zh="系列技术设计笔记" /></h2>
+      {getTechPostsForProject(project.slug).map(post => <EngineeringEntry key={post.slug}
+        title={post.title} description={post.summary} href={`/writing/${post.slug}/?from=${project.slug}`}
+        date={post.date} minutes={post.readingMinutes} tags={post.tags} />)}
+    </section>
     <nav className="case-other-projects" aria-label="Other projects">
       {projects.filter(other => other.slug !== project.slug).map(other =>
-        <Link key={other.slug} href={`/projects/${other.slug}/`} aria-label={other.title}>
+        <Link key={other.slug} href={`/projects/${other.slug}/`}>
           <small><Text {...projectHeaders[other.slug].specs[0]} /></small>
           <strong lang="en">{other.title}</strong>
         </Link>

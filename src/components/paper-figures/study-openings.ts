@@ -6,8 +6,8 @@ export const studyOpenings = {
     },
     paragraphs: [
       {
-        en: 'In text-to-image diffusion models, early denoising steps establish coarse spatial layout while later steps refine local geometry and texture. Overwriting Fourier bands in the initial Gaussian latent z_T (as in Tree-Ring) alters the trajectory from step T onward, often shifting object pose or scene structure relative to an unwatermarked generation.',
-        zh: '在文生图扩散模型中，早期去噪步决定了全局空间布局，中后期则逐步细化局部几何与纹理。若直接在初始高斯潜变量 z_T 的频域写入图案（如 Tree-Ring），轨迹从第 T 步起便发生偏移，极易改变主体朝向或场景结构。',
+        en: 'In text-to-image diffusion models, early denoising steps establish coarse spatial layout while later steps refine local geometry and texture. Overwriting Fourier bands in the initial Gaussian latent zₜ (as in Tree-Ring) alters the trajectory from step T onward, often shifting object pose or scene structure relative to an unwatermarked generation.',
+        zh: '在文生图扩散模型中，早期去噪步决定了全局空间布局，中后期则逐步细化局部几何与纹理。若直接在初始高斯潜变量 zₜ 的频域写入图案（如 Tree-Ring），轨迹从第 T 步起便发生偏移，极易改变主体朝向或场景结构。',
       },
       {
         en: 'Delaying injection to an intermediate step τ preserves coarse layout, but naive watermark guidance during the remaining steps (τ → 0) still competes with classifier-free text guidance. TIDE decouples the two: it learns a mid-trajectory Fourier injection jointly with an auxiliary watermark condition, then projects each subsequent watermark update onto the subspace orthogonal to recent text-guidance directions.',

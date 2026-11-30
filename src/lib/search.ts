@@ -1,3 +1,4 @@
+import { getWritingEntries } from './posts';
 import { papers, projects, resources, type Paper } from './content';
 export type SearchItem={title:string;kind:string;href:string;keywords:string;external?:boolean};
 
@@ -12,6 +13,8 @@ export function matchesSearch(title: string, keywords: string, query: string) {
 }
 
 export const coreSearch:SearchItem[]=[
+  ...getWritingEntries().map(p => ({title:p.title, kind:'Writing', href:p.href, external:p.external,
+    keywords:[p.titleZh, p.description, p.descriptionZh, p.category, p.projectSlug, ...(p.tags ?? [])].join(' ')})),
   ...papers.map(p=>({title:p.title,kind:'Research',href:`/research/${p.slug}/`,keywords:paperSearchKeywords(p)})),
   ...projects.map(p=>({title:p.title,kind:'Projects',href:`/projects/${p.slug}/`,keywords:[p.description,p.summaryZh,p.category,p.categoryZh].filter(Boolean).join(' ')})),
   {title:'Curriculum Vitae',kind:'About',href:'/cv/',keywords:'education experience resume 蒙一涵'},

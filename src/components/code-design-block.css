@@ -1,0 +1,10 @@
+.code-design { max-width:100%; min-width:0; margin:2rem 0; }
+.code-frame { border-radius:12px; overflow:hidden; border:1px solid var(--border-subtle); background:var(--bg-surface); }
+.code-frame header { display:flex; gap:.65rem; align-items:center; padding:.6rem .9rem; border-bottom:1px solid var(--border-subtle); font-size:.8rem; }
+.code-frame header code { overflow-wrap:anywhere; min-width:0; }
+.code-frame header small { color:var(--muted-foreground); }
+.code-frame button { display:inline-flex; align-items:center; gap:.35rem; margin-left:auto; min-height:30px; padding:.2rem .45rem; border-radius:5px; cursor:pointer; }
+.code-frame button:hover { background:var(--background); }
+.code-frame pre { overflow-x:auto; max-width:100%; margin:0; padding:1.15rem; color:var(--foreground); font: .82rem/1.7 ui-monospace,monospace; }
+.syntax-keyword { color:#753b88; } .syntax-comment { color:#536359; } .syntax-type { color:#255b83; } .syntax-string { color:#805020; }
+.dark .syntax-keyword { color:#d7a6f3; } .dark .syntax-comment { color:#acbbaa; } .dark .syntax-type { color:#9bcdff; } .dark .syntax-string { color:#e9bf92; }

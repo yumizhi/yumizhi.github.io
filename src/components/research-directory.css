@@ -99,3 +99,7 @@
 
 .index-grid { margin-top: 1.5rem; }
 .index-grid .research-card { padding-block: 1.25rem 0; border-top: 1px solid var(--border-subtle); }
+@media(min-width: 621px) {
+  .research-grid .research-card:not([data-paper=tide]) .research-visual { aspect-ratio:3; display:grid; align-items:center; }
+  .research-grid .research-card:not([data-paper=tide]) .research-plate-link { display:block; width:100%; }
+}

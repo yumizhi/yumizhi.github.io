@@ -110,7 +110,6 @@
 .editorial-paper .tide-citation { width: min(100%, var(--paper-column)); margin: 25px auto 0; padding: 22px; border-radius: 12px; }
 .editorial-paper .tide-reading, .editorial-paper .tide-paper-footer { width: 100%; }
 .editorial-paper .tide-paper-footer { padding-block: 30px; }
-.article-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 50; background: var(--nju); transform-origin: 0 50%; pointer-events: none; }
 
 @media (max-width: 660px) {
   .editorial-paper .tide-masthead { padding-top: 1.8rem; }

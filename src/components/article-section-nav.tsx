@@ -9,10 +9,11 @@ import './article-section-nav.css';
 
 type Section = { id: string; en: string; zh: string };
 
-export function ArticleSectionNav({ sections, label, embedded = false }: {
+export function ArticleSectionNav({ sections, label, showLabel = false, embedded = false }: {
   sections: readonly Section[];
   label: { en: string; zh: string };
   embedded?: boolean;
+  showLabel?: boolean;
 }) {
   const { language } = useLanguage();
   const [progress, setProgress] = useState(0);
@@ -54,7 +55,7 @@ export function ArticleSectionNav({ sections, label, embedded = false }: {
   return (
     <nav className="article-section-nav" aria-label={label[language]}>
       <Menu modal={false}>
-        <MenuTrigger className={embedded ? "glass-trigger" : "glass-trigger reader-glass"} title={label[language]} aria-label={`${label[language]}, ${current[language]}`}>
+        <MenuTrigger className={embedded ? "glass-trigger" : "glass-trigger reader-glass"} title={label[language]} aria-label={`${embedded ? (language === 'en' ? 'Guide, ' : '导读，') : ''}${label[language]}, ${current[language]}`}>
           {!embedded && <LensRefraction />}
           {embedded ? (
             <>
@@ -65,7 +66,7 @@ export function ArticleSectionNav({ sections, label, embedded = false }: {
               </svg>
               <span className="reader-contents-label"><Localized en="Guide" zh="导读" /></span>
             </>
-          ) : <><List size={16} aria-hidden="true" /><span>{current[language]}</span></>}
+          ) : <><List size={16} aria-hidden="true" /><span>{showLabel ? label[language] : current[language]}</span></>}
           <ChevronDown size={13} aria-hidden="true" />
         </MenuTrigger>
         <MenuPopup align="start" sideOffset={6} className="reader-glass glass-menu">

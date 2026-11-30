@@ -55,7 +55,7 @@ export const papers: Paper[] = [
   },
 ];
 export type Project = {
- slug:string;title:string;category:string;year:number;summary:string;description:string;image:string;imageAlt:string;gallery:string[];
+ slug:'originmark'|'epub-toolkit'|'personal-agent';title:string;category:string;year:number;summary:string;description:string;image:string;imageAlt:string;gallery:string[];
  repo?:string;demo?:string;release?:string;technology?:string;categoryZh?:string;summaryZh?:string;descriptionZh?:string;technologyZh?:string;
  cardSummary?:{en:string;zh:string};
  previews?:{id:string;label:string;labelZh?:string;image:string;width:number;height:number;mobile?:string;mobileWidth?:number;mobileHeight?:number;alt:string;caption?:string;captionZh?:string}[];

@@ -23,7 +23,7 @@ function PaperFeature({ paper }: { paper: Paper }) {
   return (
     <article className="ph-study" data-testid={`research-card-${paper.slug}`} aria-labelledby={titleId}>
       <div className="ph-study-media">
-        <TransitionLink href={url} className="ph-preview" aria-label={`Read ${paper.shortTitle}`}>
+        <TransitionLink href={url} className="ph-preview"><span className="sr-only"><Localized en={`Read ${paper.shortTitle}`} zh={`阅读 ${paper.shortTitle}`} /> </span>
           {tide ? <TideCover priority /> : <SasboCover />}
         </TransitionLink>
       </div>
@@ -50,7 +50,8 @@ function PaperFeature({ paper }: { paper: Paper }) {
 }
 
 export default function Home() {
-  const writing = getWritingEntries().slice(0, 3);
+  const entries = getWritingEntries();
+  const writing = [...entries.filter(post => !post.external).slice(0, 3), ...entries.filter(post => post.external)];
 
   return (
     <div className="portfolio-home">
@@ -126,10 +127,10 @@ export default function Home() {
               <li key={post.slug}>
                 <TransitionLink href={post.href} target={post.external ? '_blank' : undefined} rel={post.external ? 'noreferrer' : undefined}>
                   <div lang={post.language}>
-                    <h3>{post.title}</h3>
-                    <p>{post.description}</p>
+                    <h3><Localized en={post.title} zh={post.titleZh ?? post.title} /></h3>
+                    <p><Localized en={post.description} zh={post.descriptionZh ?? post.description} /></p>
                   </div>
-                  <span className="ph-note-meta">{post.external ? 'Notion' : null}{post.external && ' · '}{post.language === 'zh' ? '中文' : 'EN'}{post.external && <ArrowUpRight size={14} aria-hidden="true" />}</span>
+                  <span className="ph-note-meta">{post.external ? 'Notion' : null}{post.external && ' · '}{post.external ? '中文' : post.date}{post.external && <ArrowUpRight size={14} aria-hidden="true" />}</span>
                 </TransitionLink>
               </li>
             ))}

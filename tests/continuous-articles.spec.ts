@@ -1,3 +1,4 @@
+import { techPosts } from '../src/lib/tech-posts';
 import { test, expect } from './fixtures';
 import { papers, projects } from '../src/lib/content';
 import { projectHeaders } from '../src/lib/project-chapters';
@@ -45,6 +46,12 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
         await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
         await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
+        await expect(article.locator('[data-diagram$="-macro"]')).toHaveCount(1);
+        await expect(article.locator('[data-diagram$="-core"]')).toHaveCount(1);
+        await expect(article.locator('.code-design button')).toBeVisible();
+        const companion = article.locator('.companion-notes a');
+        expect(await companion.count()).toBeGreaterThan(0);
+        for (const link of await companion.all()) await expect(link).toHaveAttribute('href', new RegExp('/writing/.*?/\\?from=' + entry.slug + '$'));
         for (const section of await sections.all()) {
           await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
         }
@@ -96,4 +103,26 @@ test('SASBO pairs the two gates for one uniform draw', async ({ page }) => {
   await page.keyboard.press('End');
   await expect(figure.getByText('M⁻ = 𝟙[u < p] = 0')).toBeVisible();
   await expect(figure.getByText('M⁺ = 𝟙[u > 1−p] = 1')).toBeVisible();
+});
+
+test('engineering articles preserve section order and project return paths', async ({ page }) => {
+  for (const post of techPosts) {
+    await page.goto(`/writing/${post.slug}/?from=${post.projectSlug}`);
+    const article = page.locator('.engineering-reader');
+    await expect(article.locator('.engineering-masthead > a').first()).toHaveAttribute('href', `/projects/${post.projectSlug}/`);
+    await expect(article.locator('.engineering-section h2')).toHaveText([...post.sections.map(s => s.heading.en), 'Related work'], {useInnerText:true});
+    await page.getByRole('button', { name:'Switch to Chinese' }).click();
+    await expect(article.locator('.engineering-section h2')).toHaveText([...post.sections.map(s => s.heading.zh), '相关作品'], {useInnerText:true});
+    await page.getByRole('button', { name:/English/ }).click();
+  }
+});
+
+test('desktop research captions share the same baseline', async ({ page }) => {
+  await page.setViewportSize({width:1440, height:900});
+  await page.goto('/research/');
+  await page.evaluate(() => document.fonts.ready);
+  const captions = page.locator('[data-paper=sasbo] .research-caption, [data-paper=sparse-meta-learning] .research-caption');
+  const positions = await captions.evaluateAll(nodes => nodes.map(e => e.getBoundingClientRect().top));
+  expect(positions).toHaveLength(2);
+  expect(positions[1]).toBe(positions[0]);
 });

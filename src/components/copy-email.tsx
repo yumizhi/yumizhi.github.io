@@ -43,7 +43,7 @@ export function CopyEmailAction({
       type="button"
       onClick={handleCopy}
       className={className}
-      aria-label={zh ? `复制邮箱 ${site.email}` : `Copy email ${site.email}`}
+      aria-label={zh ? `${copied ? '已复制' : labelZh} · 复制邮箱 ${site.email}` : `${copied ? 'Copied' : labelEn} · Copy email ${site.email}`}
       title={site.email}
     >
       {copied ? <CopyCheckIcon copied size={14} /> : <Mail size={14} strokeWidth={1.65} aria-hidden="true" />}

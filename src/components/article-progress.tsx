@@ -1,5 +1,6 @@
 'use client';
 
+import './article-progress.css';
 import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
 
 /** A continuous reading indicator, with no delayed page transition. */
