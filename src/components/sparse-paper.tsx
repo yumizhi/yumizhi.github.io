@@ -62,12 +62,12 @@ export function SparsePaper({paper}:{paper:Paper}){
         <p className="tide-prose"><Localized en="Coordinates selected early in the search can become redundant after other amplitudes change. Once the alternating updates have produced a successful mask, SASBO tests smaller subsets of its support. The reported count refers to the final subset."
           zh="其他位置的幅度调整后，先前选入的坐标可能变得多余。交替更新得到有效掩码后，SASBO 继续检验较小的坐标子集。实验报告的计数取自最终保留的子集。" /></p>
         <SasboFramework/>
-          <SasboMaskMath/><EssayProse chapters={sasboChapters.slice(0, 1)}/><SasboArmMath/><SasboArm/><EssayProse chapters={sasboChapters.slice(1)}/><SasboAmplitudeMath/>
+          <EssayProse chapters={sasboChapters.slice(0, 1)}/>
       </> : <>
         <p className="tide-prose"><Localized en="Each SAM task uses a support group and one query model drawn from the accessible classifiers. The support group determines a temporary proposal. The query model supplies the feedback used for the update that is retained between tasks."
           zh="SAM 每轮从可访问的分类器中抽取支持组和一个查询模型。支持组决定本轮的临时候选图，查询模型提供用于跨轮更新的反馈。" /></p>
         <SamMethod/>
-          <EssayProse chapters={samChapters.slice(0, 1)}/><SamTaskMath/><SamProjectionMath/><EssayProse chapters={samChapters.slice(1)}/>
+          <EssayProse chapters={samChapters.slice(0, 1)}/>
       </>}
     </div></section>
     <section id="examples" className="tide-results tide-bound">
@@ -89,5 +89,9 @@ export function SparsePaper({paper}:{paper:Paper}){
       {id === 'sasbo' && <SparseAmplitudeTable/>}
       <p className="tide-prose"><Localized {...study.scope}/></p>
     </section>
+    <section id="technical-notes" className="tide-method-band"><div className="tide-bound">
+      <header className="tide-chapter-head"><h2>{id==='sasbo' ? <Localized en="The mask and its estimator" zh="掩码与估计器"/> : <Localized en="Task update and sparse projection" zh="任务更新与稀疏投影"/>}</h2></header>
+      {id==='sasbo' ? <><SasboMaskMath/><SasboArmMath/><SasboArm/><EssayProse chapters={sasboChapters.slice(1)}/><SasboAmplitudeMath/></> : <><SamTaskMath/><SamProjectionMath/><EssayProse chapters={samChapters.slice(1)}/></>}
+    </div></section>
   </PaperArticle>;
 }

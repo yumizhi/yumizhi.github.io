@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowLeftRight, ArrowRight, Check, CircleMinus, Clock3, Cpu, FileCode2, FileText, Monitor, RotateCcw, ShieldX } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Check, Clock3, Cpu, FileCode2, FileText, Monitor, RotateCcw, ShieldX } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { asset } from '@/lib/paths';
 import type { ArticleFigure } from '@/lib/project-chapters';
@@ -78,21 +78,14 @@ function EpubRoundTrip() {
 function TeapotReport() {
   return (
     <Diagram id="originmark-teapot-report"
-      title={{ en: 'Verification of the generated teapot', zh: '茶壶生成图的三项验证结果' }}
+      title={{ en: 'An unsigned file with a detectable watermark', zh: '一份未签名文件的水印核验' }}
       caption={{
-        en: 'The demo detected the TIDE signal in this generated image. The inspected file carried no C2PA credential. The watermark result is recorded separately.',
-        zh: '这是演示生成图的实际结果。该文件检出了 TIDE 水印，未附带 C2PA 凭证，两项结论分别记录。',
+        en: 'The Studio report for the teapot image. The zero-bit TIDE test detected a watermark. The payload test was not run, and the file contains no C2PA credential from which to establish a signer.',
+        zh: '这张茶壶图在 Studio 中的实际报告。零比特 TIDE 检测检出了水印，带载荷的水印检测未运行。文件中没有 C2PA 凭证，也就没有可供核对的签名身份。',
       }}>
-      <div className="article-evidence-split">
-        <Image className="article-teapot" src={asset('/images/projects/originmark-cover.webp')} width={477} height={296}
-          alt="Ceramic teapot and pitcher from the OriginMark verification example"
-          sizes="(max-width: 700px) 88vw, 440px" />
-        <dl className="article-checks">
-          <div data-finding="positive"><dt><Check size={16} aria-hidden="true" /><Text en="TIDE presence" zh="TIDE 存在性" /></dt><dd><Text en="Detected" zh="检出水印" /></dd></div>
-          <div><dt><CircleMinus size={16} aria-hidden="true" /><Text en="Payload watermark" zh="带载荷水印" /></dt><dd><Text en="Not run" zh="未检测" /></dd></div>
-          <div><dt><CircleMinus size={16} aria-hidden="true" /><Text en="C2PA credential" zh="C2PA 内容凭证" /></dt><dd><Text en="No credential" zh="无凭证" /></dd></div>
-        </dl>
-      </div>
+      <Image className="article-source-capture" src={asset('/images/projects/originmark-verify.webp')}
+        width={972} height={690} alt="Studio verification report for the teapot showing three separate results"
+        sizes="(max-width: 700px) 90vw, 650px" />
     </Diagram>
   );
 }
@@ -130,6 +123,18 @@ function LeaseRecovery() {
   );
 }
 
+function DeliveredReadingNote() {
+  return <figure className="agent-note-evidence">
+    <img src={asset('/images/projects/agent-delivered-excerpt.webp')} width={366} height={345}
+      loading="lazy" alt="The delivered SQLite reading note with its source link and link back to the run" />
+    <figcaption><strong><Text en="A reading note in the inbox" zh="收件箱里的一份阅读笔记" /></strong>
+      <p><Text en="For this watch, the chosen source was SQLite’s transaction documentation. The report describes which changes from other connections are visible within a read transaction. Its citation opens the manual, while the run link leads back to the task that produced the note."
+        zh="这次关注任务选用的是 SQLite 官方事务文档。报告摘出读事务的快照与连接之间的数据可见性。来源链接通向手册，另一条链接则回到产出这份笔记的运行记录。" /></p>
+      <a href="https://www.sqlite.org/lang_transaction.html" target="_blank" rel="noreferrer"><Text en="SQLite · Transactions" zh="SQLite · 事务文档" /></a>
+    </figcaption>
+  </figure>;
+}
+
 function AgentRunLink() {
   return (
     <Diagram id="agent-run-link"
@@ -164,6 +169,7 @@ export function ProjectArticleFigure({ figure }: { figure: ArticleFigure }) {
     case 'epub-path-roundtrip': return <EpubRoundTrip />;
     case 'originmark-teapot-report': return <TeapotReport />;
     case 'originmark-lease-recovery': return <LeaseRecovery />;
+    case 'agent-reading-note': return <DeliveredReadingNote />;
     case 'agent-run-link': return <AgentRunLink />;
     case 'agent-runtime-trace': return <AgentRuntimeTrace />;
   }

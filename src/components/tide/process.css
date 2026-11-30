@@ -1,0 +1,96 @@
+.tide-process {
+  max-inline-size: var(--paper-column, 720px);
+  margin: 2rem auto 2.35rem;
+  scroll-margin-block-start: 7rem;
+}
+
+.tide-field {
+  --field-ink: #282733;
+  --field-muted: #645d6a;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: .875rem;
+  background: radial-gradient(ellipse at 68% 52%, #e8e4ed, #f8f8fa 75%);
+  aspect-ratio: 780 / 400;
+  color: var(--field-ink);
+}
+
+.dark .tide-field {
+  --field-ink: #fcf5ff;
+  --field-muted: #d4c8d9;
+  background: radial-gradient(ellipse at 64% 51%, #302736, #191820 75%);
+}
+
+.tide-field-grain {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .68;
+  pointer-events: none;
+}
+
+.tide-field-canvas { position: relative; display: block; width: 100%; height: 100%; }
+
+.tide-field-heading {
+  position: absolute;
+  z-index: 1;
+  inset: clamp(.85rem, 3.5%, 1.35rem) auto auto clamp(.85rem, 4.5%, 2.1rem);
+  display: grid;
+  gap: .22rem;
+}
+
+.tide-field-heading > span {
+  color: var(--field-muted);
+  font-size: clamp(.67rem, 1.5vw, .77rem);
+  font-weight: 620;
+  letter-spacing: .015em;
+}
+
+.tide-field-heading strong {
+  font-size: clamp(.95rem, 3.45vw, 1.65rem);
+  line-height: 1.14;
+  font-weight: 650;
+  letter-spacing: -.037em;
+}
+
+.tide-process-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem .65rem;
+  margin-block-start: .62rem;
+}
+
+.tide-process-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--paper-caption);
+  font-size: .78rem;
+  text-decoration: none;
+}
+
+.tide-process-sample img {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: cover;
+  border-radius: .4rem;
+}
+
+.tide-process-sample span { display: inline-flex; align-items: center; gap: .22rem; }
+.tide-process-sample svg { width: .8rem; height: .8rem; }
+.tide-process-sample:hover { color: var(--nju); }
+.tide-process-actions { display: flex; align-items: center; gap: .32rem; }
+.tide-process-actions button { min-height: 2.75rem; border-radius: 999px; color: var(--nju); }
+.tide-process-actions button svg { width: .92rem; height: .92rem; }
+.tide-process figcaption { margin-block-start: .55rem; color: var(--paper-caption); font-size: .8rem; line-height: 1.5; }
+
+@media (max-width: 390px) {
+  .tide-process-actions { gap: .14rem; }
+  .tide-process-actions button { padding-inline: .52rem; font-size: .76rem; }
+  .tide-process-sample { gap: .3rem; font-size: .71rem; }
+  .tide-process-sample img { width: 1.85rem; height: 1.85rem; }
+}

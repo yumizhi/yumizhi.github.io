@@ -1,17 +1,22 @@
 import { ArticleSectionNav } from '../article-section-nav';
 
-const baseSections = [
-  { id: 'abstract', en: 'Abstract', zh: '摘要' },
+const opening = [
   { id: 'overview', en: 'Introduction', zh: '引言' },
   { id: 'method', en: 'Method', zh: '方法' },
   { id: 'examples', en: 'Results', zh: '实验结果' },
+];
+const endMatter = [
   { id: 'discussion', en: 'Discussion', zh: '讨论' },
+  { id: 'technical-notes', en: 'Equations', zh: '方法与公式' },
+  { id: 'abstract', en: 'Abstract', zh: '原文摘要' },
   { id: 'citation', en: 'BibTeX', zh: '引用' },
 ];
+const baseSections = [...opening, ...endMatter];
 const tideSections = [
-  ...baseSections.slice(0, 4),
-  { id: 'timing', en: 'Timing', zh: '注入时刻' },
-  ...baseSections.slice(4),
+  opening[0],
+  { id: 'method', en: 'Writing the watermark', zh: '写入水印' },
+  { id: 'examples', en: 'Reading after edits', zh: '编辑与验证' },
+  ...endMatter,
 ];
 
 export function PaperNav({ expanded = false }: { expanded?: boolean }) {

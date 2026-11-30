@@ -1,14 +1,66 @@
-.tide-cover {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
+.tide-cover-pair {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
   width: 100%;
-  aspect-ratio: 4;
+  aspect-ratio: 416 / 220;
+  background: #29232b;
+  border-radius: .85rem;
   overflow: hidden;
-  background: #242128;
 }
-.tide-cover img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.tide-cover img:last-child { object-position: 50% 20%; }
-@media (max-width: 640px) {
-  .tide-cover { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 1.7; }
+
+.ph-preview .tide-cover-pair { height: 100%; }
+.tide-cover-views {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.tide-cover-view { position: relative; overflow: hidden; }
+.tide-cover-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tide-cover-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #151019b8, transparent 30%, transparent 63%, #2017238c);
+  pointer-events: none;
+}
+
+.tide-cover-label, .tide-cover-pair figcaption {
+  position: absolute;
+  z-index: 1;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 590;
+}
+
+.tide-cover-label { inset: .68rem auto auto .82rem; }
+.tide-cover-pair figcaption {
+  inset: auto 0 .62rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  margin: 0 auto;
+  border-radius: 999px;
+  padding: .26rem .66rem;
+  background: #242026ef;
+}
+
+@media (min-width: 760px) {
+  .index-grid .research-card[data-paper="tide"] {
+    display: grid;
+    grid-template-columns: minmax(0, .98fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .index-grid .research-card[data-paper="tide"] .research-caption { padding: 0; }
+  .index-grid .research-card[data-paper="tide"] .research-caption h2 {
+    font-size: clamp(1.32rem, 2.4vw, 1.66rem);
+  }
 }

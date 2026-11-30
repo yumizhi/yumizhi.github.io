@@ -1,5 +1,6 @@
 import { Localized } from './language';
-import { ComparisonChart } from './comparison-chart';
+import { asset } from '@/lib/paths';
+import './sparse-results.css';
 
 // Tables 1 and 3, CIFAR-10. l0 counts nonzero tensor entries.
 const methods = [
@@ -8,21 +9,19 @@ const methods = [
 ] as const;
 
 export function SparseResults() {
-  return <>
-    <ComparisonChart
-      title={{en:'Coordinate cost at equal success', zh:'相同成功率下的坐标开销'}}
-      note={{en:'CIFAR-10, ε = 255. Horizontal axis: mean number of changed entries. Every displayed method reached 100% success in its reported setting.', zh:'CIFAR-10，ε = 255。横轴为改动坐标数的均值。所示方法在各自有报告的设置下均达到 100% 成功率。'}}
-      series={[{label:{en:'Untargeted',zh:'非定向'}},{label:{en:'Targeted',zh:'定向'},accent:true}]}
-      rows={methods.flatMap(([label,a,b])=> b === null ? [] : [{label,values:[a,b]}])}
-      maximum={60} suffix="" decimals={2} />
-    <div className="tide-table-wrap"><table>
-      <caption><Localized en="Tables 1 and 3 · CIFAR-10, ε = 255 · ASR (%) and mean ℓ₀ (entries)" zh="表 1、3 · CIFAR-10，ε = 255 · 成功率（%）与平均 ℓ₀（坐标数）" /></caption>
-      <thead><tr><th rowSpan={2} scope="col"><Localized en="Method" zh="方法" /></th>
-        <th colSpan={2} scope="colgroup"><Localized en="Untargeted" zh="非定向" /></th><th colSpan={2} scope="colgroup"><Localized en="Targeted" zh="定向" /></th>
-      </tr><tr><th scope="col">ASR</th><th scope="col">ℓ₀</th><th scope="col">ASR</th><th scope="col">ℓ₀</th></tr></thead>
-      <tbody>{methods.map(([name,u,t])=><tr key={name}><th scope="row">{name}</th><td>100</td><td>{u.toFixed(2)}</td><td>{t === null ? '—' : '100'}</td><td>{t?.toFixed(2) ?? '—'}</td></tr>)}</tbody>
-    </table><p><Localized en="SparseFool was evaluated only in the untargeted comparison. Each target label in the targeted comparison was shared across methods." zh="SparseFool 仅参与非定向对照。定向对照为每张图指定同一目标类别，供所有方法比较。" /></p></div>
-  </>;
+  return <figure className="sparse-count-figure detail-text">
+    <table>
+      <caption><Localized en="Tables 1 and 3 · How many colour entries changed" zh="表 1、3 · 平均改动了多少个颜色通道值"/></caption>
+      <thead><tr><th scope="col"><Localized en="Method" zh="方法"/></th><th scope="col"><Localized en="Any wrong class" zh="任意错误类别"/></th><th scope="col"><Localized en="Specified class" zh="指定类别"/></th></tr></thead>
+      <tbody>{methods.map(([label,untargeted,targeted])=><tr key={label}>
+        <th scope="row">{label}</th>
+        {[untargeted,targeted].map((n,i)=><td key={i}>
+          {n===null ? '—' : <><span>{n.toFixed(2)}</span><i aria-hidden="true" style={{width:(100*n/60)+'%'}} /></>}
+        </td>)}
+      </tr>)}</tbody>
+    </table>
+    <figcaption><Localized en="CIFAR-10, ε = 255. Every reported setting reached 100% success. Each bar uses the same scale, from zero to 60 changed entries. The dash marks a comparison the paper did not report." zh="CIFAR-10，ε = 255。表内各组报告的改判成功率均为 100%。横条共用 0 至 60 个改动坐标的刻度；横杠表示论文没有报告该项对照。"/>{' '}<a href={asset('/files/sasbo-pakdd-2024.pdf')}><Localized en="Original tables" zh="论文原表"/></a></figcaption>
+  </figure>;
 }
 
 // Transposed from Tables 1–4 so that each self-contained row fits a phone.

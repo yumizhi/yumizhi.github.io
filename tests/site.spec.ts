@@ -35,22 +35,28 @@ test('home conveys identity and research in the first desktop viewport',async({p
  const box=await study.boundingBox();expect(box!.y+box!.height).toBeLessThan(900);
  await expect(page.getByRole('link',{name:'Scholar',exact:true})).toHaveAttribute('href',/sMZ0X6sAAAAJ/);
 });
-test('TIDE playback can be interrupted and shows each conceptual stage', async ({ page }) => {
+test('TIDE opens the same published car example from home and research', async ({ page }) => {
+ const images = ['/images/tide-paper/tree-car.webp', '/images/tide-paper/tide-car.webp'];
+ const coverImages = () => page.locator('[data-testid="research-card-tide"] .tide-cover-pair img')
+   .evaluateAll(nodes => nodes.map(img => img.getAttribute('src')));
  await page.goto('/');
  const tide = page.getByTestId('research-card-tide');
- const preview = tide.locator('.ph-preview');
  await expect(tide.getByRole('link', { name: 'PDF', exact: true })).toHaveAttribute('href', /tide-neurips-2026\.pdf/);
- await expect(tide.getByRole('img', { name: 'Illustration of the TIDE denoising trajectory' })).toBeVisible();
- await tide.getByRole('button', { name: 'Play trajectory' }).click();
- await expect(preview).toHaveAttribute('data-stage', 'denoise');
- await expect(preview).toHaveAttribute('data-stage', 'inject', { timeout: 4500 });
- await tide.getByRole('button', { name: 'Pause trajectory' }).click();
- await tide.getByRole('button', { name: 'Guide', exact: true }).click();
- await expect(preview).toHaveAttribute('data-stage', 'guide');
- await expect(tide.getByRole('button', { name: 'Guide', exact: true })).toHaveAttribute('aria-pressed', 'true');
- await page.emulateMedia({ reducedMotion: 'reduce' });
- await tide.getByRole('button', { name: 'Next trajectory stage' }).click();
- await expect(preview).toHaveAttribute('data-stage', 'denoise');
+ await expect.poll(coverImages).toEqual(images);
+ await tide.getByRole('link', { name: /Read TIDE/ }).click();
+ await expect(page).toHaveURL(/research\/tide\/\?from=home/);
+ await expect(page.locator('#image-comparison img[aria-hidden="false"]')).toHaveAttribute('src', images[0]);
+
+ await page.goto('/research/');
+ await page.getByRole('button', { name: 'Watermarking', exact: true }).click();
+ await page.getByRole('textbox', { name: 'Search research' }).fill('红色跑车');
+ await expect.poll(coverImages).toEqual(images);
+ await page.getByRole('button', { name: 'List view', exact: true }).click();
+ await expect(page.locator('.publication-row')).toHaveCount(1);
+ await page.getByRole('button', { name: 'Search site' }).click();
+ const search = page.getByRole('dialog');
+ await search.getByRole('combobox').fill('红色跑车');
+ await expect(search.getByRole('option', { name: /^TIDE/ })).toBeVisible();
 });
 test('research filters, search, empty state, and compact list',async({page})=>{
  await page.goto('/research/');
@@ -78,10 +84,10 @@ test('touch research links and mobile navigation work directly',async({page})=>{
  await page.setViewportSize(sizes[3]);await page.goto('/');const card=page.getByTestId('research-card-tide');await expect(card.getByRole('heading')).toBeVisible();await card.getByRole('link',{name:'Read the study',exact:true}).click();await expect(page).toHaveURL(/\/research\/tide\//);
  await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Research',exact:true}).click();await expect(page).toHaveURL(/\/research\//);await expect(page.getByRole('dialog')).toHaveCount(0);
 });
-test('the paper opens with its original abstract and supports figure selection and citation',async({page,context})=>{
+test('the paper opens with a paired example and keeps the original abstract and citation accessible',async({page,context})=>{
  await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/research/tide/');
  const sections=page.getByRole('navigation',{name:'Paper sections'});
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Abstract$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Introduction$/);
  const comparison=page.locator('#overview + .tide-comparison');
  const method = comparison.getByRole('combobox', { name: 'Watermark method, Tree-Ring' });
  await method.click();
@@ -99,13 +105,18 @@ test('the paper opens with its original abstract and supports figure selection a
  await page.getByRole('button',{name:'Copy BibTeX'}).first().click();await expect(page.getByRole('button',{name:'Copied',exact:true}).first()).toBeVisible();
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('meng2026tide');
 });
-test('paper figures show trajectory, paired masks, and the SAM query update inline', async ({ page }) => {
+test('paper figures show the TIDE edits, paired masks, and the SAM query update inline', async ({ page }) => {
  await page.emulateMedia({ reducedMotion: 'reduce' });
- await page.goto('/research/tide/#trajectory-figure');
- const trajectory = page.locator('#trajectory-figure');
- await expect(trajectory).toHaveAttribute('data-stage', '2');
- await expect(trajectory.locator('.trajectory-guided')).toHaveCSS('opacity', '1');
- await expect(trajectory.getByRole('button')).toHaveCount(0);
+ await page.goto('/research/tide/#examples');
+ const edits = page.locator('#examples');
+ await edits.scrollIntoViewIfNeeded();
+ for (const value of ['rotate', 'crop', 'blur', 'noise', 'jpeg']) {
+  await edits.getByRole('combobox').selectOption(value);
+  await expect(edits.locator('.tide-edit-row img:nth-child(2)')).toHaveCount(2);
+  for (const image of await edits.locator('.tide-edit-row img:nth-child(2)').all()) {
+   await expect(image).toHaveAttribute('src', new RegExp('-' + value + '\\.webp$'));
+  }
+ }
 
  await page.goto('/research/sasbo/#mask-figure');
  const masks = page.locator('#mask-figure');
@@ -171,17 +182,6 @@ test('writing links to the published diffusion article', async ({ page }) => {
 });
 test('project detail changes the actual screenshot',async({page})=>{
  await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Inspect');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-inspect/);
-});
-test('reduced motion steps through TIDE without playing the sequence', async ({ page }) => {
- await page.emulateMedia({ reducedMotion: 'reduce' });
- await page.goto('/');
- const tide = page.getByTestId('research-card-tide');
- const preview = tide.getByRole('button', { name: 'Next trajectory stage' });
- await preview.click();
- await expect(tide.locator('.ph-preview')).toHaveAttribute('data-stage', 'denoise');
- await preview.click();
- await expect(tide.locator('.ph-preview')).toHaveAttribute('data-stage', 'inject');
- await expect(tide.getByRole('button', { name: 'Pause trajectory' })).toHaveCount(0);
 });
 for(const route of ['/','/research/','/research/tide/','/projects/epub-toolkit/','/resources/','/cv/'])test(`accessibility ${route}`,async({page})=>{
  await page.goto(route);const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations).toEqual([]);
@@ -536,11 +536,8 @@ test('reading rails clear the article, and small windows keep the sticky wrapper
  }
 });
 
-test('preview lenses affect only their own active artwork', async ({ page }) => {
+test('preview lenses affect only the active artwork', async ({ page }) => {
  await page.goto('/');
- const tide = page.locator('.ph-preview--tide');
- await tide.scrollIntoViewIfNeeded();
- await expect(tide.locator('.ph-tide-map')).toHaveAttribute('data-optical-target', '');
  const epub = page.locator('.project-card-cover--epub');
  await epub.scrollIntoViewIfNeeded();
  await epub.getByRole('button', { name: 'Split', exact: true }).click();
@@ -551,11 +548,11 @@ test('preview lenses affect only their own active artwork', async ({ page }) => 
 
 test('scrubbing a glass preview commits on release and dragging away cancels', async ({ page }) => {
  await page.goto('/');
- const group = page.getByRole('group', { name: 'Trajectory stages' });
- const frame = page.locator('.ph-preview--tide');
+ const group = page.getByRole('group', { name: 'EPUB workflow preview' });
+ const frame = page.locator('.project-card-cover--epub');
  await group.scrollIntoViewIfNeeded();
- const denoise = group.getByRole('button', { name: 'Denoise' });
- const guide = group.getByRole('button', { name: 'Guide' });
+ const denoise = group.getByRole('button', { name: 'Merge' });
+ const guide = group.getByRole('button', { name: 'Split' });
  const start = (await denoise.boundingBox())!, end = (await guide.boundingBox())!;
  const x = end.x + end.width / 2, y = end.y + end.height / 2;
  await denoise.click();
@@ -563,10 +560,10 @@ test('scrubbing a glass preview commits on release and dragging away cancels', a
    await page.mouse.move(start.x + start.width / 2, y);
    await page.mouse.down();
    await page.mouse.move(x, y, { steps: 8 });
-   await expect(frame).toHaveAttribute('data-stage', 'denoise');
+   await expect(frame).toHaveAttribute('data-preview', 'merge');
    if (outside) await page.mouse.move(x, y + 80);
    await page.mouse.up();
-   await expect(frame).toHaveAttribute('data-stage', outside ? 'denoise' : 'guide');
+   await expect(frame).toHaveAttribute('data-preview', outside ? 'merge' : 'split');
  }
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await denoise.click();
@@ -581,7 +578,7 @@ test('scrubbing a glass preview commits on release and dragging away cancels', a
 test('the first painted indicator is aligned and an edge grab follows the drag direction', async ({ page }) => {
  await page.addInitScript(() => {
    function observe() {
-     const group = document.querySelector('.ph-tide-segments');
+     const group = document.querySelector('.project-card-switcher');
      const thumb = group?.querySelector<HTMLElement>('[data-slot="segmented-control-indicator"]');
      const active = group?.querySelector('[aria-pressed=true]');
      if (!thumb || thumb.hidden || !active) { requestAnimationFrame(observe); return; }
@@ -592,7 +589,7 @@ test('the first painted indicator is aligned and an edge grab follows the drag d
  });
  await page.goto('/');
  await expect.poll(async () => Number(await page.locator('html').getAttribute('data-first-indicator-error') ?? 'Infinity')).toBeLessThan(1);
- const group = page.locator('.ph-tide-segments'), inject = group.getByRole('button', {name:'Inject'}), thumb = group.locator('[data-slot="segmented-control-indicator"]');
+ const group = page.locator('.project-card-switcher'), inject = group.getByRole('button', {name:'Merge'}), thumb = group.locator('[data-slot="segmented-control-indicator"]');
  await inject.click();
  const item = (await inject.boundingBox())!;
  const center = async () => {const box = (await thumb.boundingBox())!; return box.x + box.width / 2;};

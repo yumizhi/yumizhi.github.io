@@ -267,6 +267,10 @@
 @media screen and (max-width: 40rem) {
   .paper-reader-toolbar .reader-back { min-width: 2.75rem; padding-inline: 0; }
   .paper-reader-toolbar :is(.reader-switch, .reader-back, .glass-trigger) { min-height: 2.75rem; }
+  .reader-dock :is(.reader-back, .reader-switch-sheet) { flex-shrink: 0; }
+  .reader-dock .article-section-nav { min-width: 0; }
+  .reader-dock .article-section-nav .glass-trigger { max-width: 100%; }
+  .reader-dock .reader-current-section { min-width: 0; white-space: nowrap; }
 }
 @media screen and (min-width: 51rem) and (min-height: 32rem) {
   .paper-reader-sticky {

@@ -246,7 +246,8 @@ body:has(.portfolio-home) .site-footer {
   gap: clamp(1.5rem, 4vw, 2.125rem);
   margin-block-start: .875rem;
 }
-.ph-study { display: flex; flex-direction: column; align-items: stretch; gap: .875rem; }
+.ph-study { display: flex; min-inline-size: 0; flex-direction: column; align-items: stretch; gap: .875rem; }
+.ph-study-media > .ph-preview { inline-size: 100%; }
 .ph-study-header { display: flex; flex: 1; flex-direction: column; align-items: start; }
 .ph-study h3 { font-size: clamp(1.0625rem, .93rem + .44vw, 1.25rem); line-height: 1.25; }
 .ph-byline { font-size: .785rem; }
@@ -255,7 +256,7 @@ body:has(.portfolio-home) .site-footer {
 .portfolio-home #publications { scroll-margin-top: 4rem; }
 
 @media (max-width: 39rem) {
-  .ph-study-list { grid-template-columns: 1fr; row-gap: 2.125rem; }
+  .ph-study-list { grid-template-columns: minmax(0, 1fr); row-gap: 2.125rem; }
   .ph-study { gap: .75rem; }
 }
 @media (max-width: 30rem) {

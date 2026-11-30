@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/coss/command';
 import { Kbd } from '@/components/ui/coss/kbd';
 import { Localized, useLanguage } from './language';
-import type { SearchItem } from '@/lib/search';
+import { matchesSearch, type SearchItem } from '@/lib/search';
 
 const categories = [
   ['Research', '研究'], ['Projects', '项目'], ['Writing', '写作'],
@@ -51,10 +51,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
           {en ? 'Find research, projects, writing, and resources.' : '搜索研究、项目、文章与文档。'}
         </CommandDialogPrimitive.Description>
         <Command items={groups} itemToStringValue={(item: SearchItem) => item.title}
-          filter={(item: SearchItem, query) => {
-            const match = `${item.title} ${item.keywords}`.toLocaleLowerCase();
-            return query.trim().toLocaleLowerCase().split(/\s+/).every(term => match.includes(term));
-          }}>
+          filter={(item: SearchItem, query) => matchesSearch(item.title, item.keywords, query)}>
           <CommandInput
             aria-label={en ? 'Search query' : '搜索关键词'}
             placeholder={en ? 'Search papers, projects, and writing…' : '搜索论文、项目与文章…'}

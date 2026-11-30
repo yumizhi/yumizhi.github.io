@@ -11,7 +11,7 @@ import { GlassChoice } from '../ui/cupertino/choice';
 const methods = [{ value: 'tree', label: 'Tree-Ring' }, { value: 'robin', label: 'ROBIN' }, { value: 'tide', label: 'TIDE' }];
 const scenes = [
   { id: 'car', en: 'Sports car', zh: '跑车' }, { id: 'interior', en: 'Interior', zh: '室内' },
-  { id: 'guitar', en: 'Guitarist', zh: '吉他手' }, { id: 'street', en: 'Street', zh: '街景' }, { id: 'robot', en: 'Robot', zh: '机器人' },
+  { id: 'guitar', en: 'Guitarist', zh: '吉他手' }, { id: 'street', en: 'Street', zh: '街景' },
 ];
 const sample = (method: string, scene: string) => asset(`/images/tide-paper/${method}-${scene}.webp`);
 

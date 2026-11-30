@@ -1,0 +1,12 @@
+.sparse-count-figure { margin: 1.75rem auto 2.1rem; color:var(--paper-ink); }
+.sparse-count-figure table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:.89rem; }
+.sparse-count-figure caption { text-align:start; padding:0 0 .75rem; font-weight:600; }
+.sparse-count-figure thead { border-bottom:1px solid var(--border); color:var(--paper-caption); }
+.sparse-count-figure :is(th,td) { padding:.6rem .3rem; text-align:start; vertical-align:middle; }
+.sparse-count-figure th { font-weight:540; }
+.sparse-count-figure td { font-variant-numeric:tabular-nums; padding-inline-end:1rem; }
+.sparse-count-figure td i { display:block; height:3px; margin-top:3px; background:color-mix(in srgb,var(--paper-link) 62%,var(--background)); }
+.sparse-count-figure tbody tr:last-child td i { background:var(--paper-link); }
+.sparse-count-figure figcaption { font-size:.82rem; color:var(--paper-caption); margin-top:.65rem; }
+.sparse-count-figure a { color:var(--paper-link); text-decoration:underline; }
+@media(max-width:28rem) { .sparse-count-figure table {font-size:.8rem;} }

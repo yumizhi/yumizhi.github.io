@@ -15,7 +15,7 @@ for (const language of ['en', 'zh'] as const) {
       await expect(article.locator('details, [data-slot="accordion"], [data-slot="collapsible"]')).toHaveCount(0);
 
       if (paper) {
-        const order = ['h1', '.tide-byline', '.tide-affiliations', '.tide-venue', '.tide-paper-actions', '#abstract', '#overview', '#method', '#examples', '#discussion', '#citation'];
+        const order = ['h1', '.tide-byline', '.tide-affiliations', '.tide-venue', '.tide-paper-actions', '#overview', '#method', '#examples', '#discussion', '#technical-notes', '#abstract', '#citation'];
         let previous = -1;
         for (const selector of order) {
           const node = article.locator(selector);
@@ -39,12 +39,34 @@ for (const language of ['en', 'zh'] as const) {
 
 test('SASBO distinguishes coordinate counts from attack success rates', async ({ page }) => {
   await page.goto('/research/sasbo/');
-  const chart = page.locator('.comparison-chart').filter({ hasText: 'Coordinate cost at equal success' });
-  await expect(chart.locator('.comparison-axis')).not.toContainText('%');
-  await expect(chart.locator('.comparison-value').first()).toBeVisible();
-  for (const value of await chart.locator('.comparison-value').all()) {
-    await expect(value).not.toContainText('%');
-  }
-  const table = page.getByRole('table', { name: /Tables 1 and 3/ });
+  const figure = page.locator('.sparse-count-figure');
+  await expect(figure.locator('figcaption')).toContainText('100% success');
+  const table = figure.getByRole('table', { name: /Tables 1 and 3/ });
   await expect(table.getByRole('row', { name: /SASBO/ })).toContainText('14.88');
+  await expect(table.getByRole('row', { name: /SparseFool/ })).toContainText('—');
+  await expect(table.locator('tbody')).not.toContainText('%');
+});
+
+test('TIDE’s article and prior links reach the same write and verification story', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/research/tide/#timing-study');
+  const process = page.locator('#trajectory-figure');
+  await expect(process.getByText('Denoising with the mark', { exact: true })).toBeVisible();
+  await expect(process.getByRole('link', { name: 'Paper figure' })).toHaveAttribute('href', /tide-results-original/);
+  await process.getByRole('button', { name: 'Read back' }).click();
+  await expect(process.getByText('Read back to the write', { exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  })).toBeLessThanOrEqual(1);
+  await process.getByRole('button', { name: 'Generate' }).click();
+  await expect(process.getByText('Read back to the write', { exact: true })).toHaveCount(0);
+  const sections = page.getByRole('navigation', { name: 'Paper sections' });
+  await sections.getByRole('button').click();
+  await page.getByRole('menuitem', { name: 'Reading after edits' }).click();
+  await expect(page).toHaveURL(/#examples$/);
+  await expect(page.locator('#examples').getByRole('combobox')).toBeVisible();
+  await page.goto('/research/tide/#timing');
+  await expect(page.locator('#examples #verification')).toBeInViewport();
 });

@@ -125,3 +125,10 @@ body { font-family: var(--editorial-font); }
 }
 
 .publication-row .publication-synopsis { margin: .65rem 0 0; font-size: .9rem; line-height: 1.65; color: var(--portfolio-secondary, var(--muted-foreground)); }
+
+
+@media (max-width: 620px) {
+  .filter-toolbar .filter-controls .search-field { flex:1 1 0; min-width:0; max-width:15rem; }
+  .filter-toolbar .filter-controls .search-field input { width:100%; min-width:0; }
+  .filter-controls .site-segments { flex-shrink:0; }
+}

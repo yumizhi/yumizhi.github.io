@@ -44,6 +44,51 @@ main .editorial-paper .tide-venue {
   margin-top: 1rem; font-size: .875rem; color: var(--paper-ink);
 }
 main .editorial-paper .tide-paper-actions { margin-top: .25rem; }
+.tide-masthead:has(.paper-poster) { container-type: inline-size; }
+.editorial-paper .tide-masthead:has(.paper-poster) h1 { text-wrap: balance; }
+.paper-masthead-details:has(.paper-poster) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.paper-poster {
+  inline-size: min(100%, 13rem);
+  display: grid;
+  gap: .45rem;
+  color: var(--paper-link);
+  border-radius: .2rem;
+}
+.paper-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: .2rem;
+}
+.paper-poster-caption, .paper-poster-format {
+  display: flex;
+  align-items: center;
+}
+.paper-poster-caption {
+  justify-content: space-between;
+  font-size: .84rem;
+  font-weight: 550;
+}
+.paper-poster-format { gap: .15rem; font-size: .75rem; }
+.paper-poster:hover .paper-poster-caption > [data-language] {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.paper-poster:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@container (min-width: 36rem) {
+  .editorial-paper .tide-title-scope { display: block; }
+  .paper-poster { margin-top: .65rem; }
+  .paper-masthead-details:has(.paper-poster) {
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 26%);
+    column-gap: 2rem;
+  }
+}
 main .editorial-paper :is(.tide-abstract, .tide-chapter-head, .tide-prose, .paper-subsection, .paper-equation, .tide-paper-footer),
 main .project-detail.portfolio-editorial :is(.detail-heading, .breadcrumb, .project-availability) {
   width: min(100%, var(--detail-copy)); max-width: var(--detail-copy);
@@ -70,6 +115,14 @@ main .project-detail.portfolio-editorial :is(.architecture-figure, .agent-produc
   inline-size: min(100%, var(--detail-visual)); max-inline-size: var(--detail-visual);
   margin-inline: auto; min-inline-size: 0;
 }
+main .editorial-paper .tide-comparison .tide-pair {
+  inline-size: min(100%, calc(452px + .42rem));
+  margin-inline: auto;
+}
+main .editorial-paper :is(.tide-comparison, .tide-overview, #trajectory-figure) {
+  inline-size: min(100%, var(--detail-copy));
+}
+main .editorial-paper #trajectory-figure { max-width: 40rem; }
 main .editorial-paper .worked-figure,
 main .project-detail.portfolio-editorial :is(#agent-handoff-comparison, #agent-context-selection, #agent-browser-measurements, #agent-runtime-trace, #agent-report-evidence, #agent-watch-replay) {
   inline-size: min(100%, var(--detail-copy));

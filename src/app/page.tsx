@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
 import { HomeBackground } from '@/components/home-background';
 import { SasboPlate } from '@/components/home/research-plates';
 import { ProjectCard } from '@/components/project-card';
-import { TidePlate } from '@/components/home/tide-preview';
+import { TideCover } from '@/components/research-experiment/tide-cover';
 import { Localized } from '@/components/language';
 import { PaperTitle } from '@/components/paper-title';
 import { PublicationActions } from '@/components/publication-actions';
@@ -21,7 +21,14 @@ function PaperFeature({ paper }: { paper: Paper }) {
 
   return (
     <article className="ph-study" data-testid={`research-card-${paper.slug}`} aria-labelledby={titleId}>
-      <div className="ph-study-media">{tide ? <TidePlate /> : <SasboPlate />}</div>
+      <div className="ph-study-media">
+        {tide ? (
+          <TransitionLink href={url} className="ph-preview ph-preview--tide">
+            <span className="sr-only"><Localized en="Read TIDE" zh="阅读 TIDE" /></span>
+            <TideCover priority />
+          </TransitionLink>
+        ) : <SasboPlate />}
+      </div>
       <header className="ph-study-header">
         <p className="ph-study-venue">
           <cite>{paper.venue}</cite> <time dateTime={String(paper.year)}>{paper.year}</time>
@@ -37,8 +44,8 @@ function PaperFeature({ paper }: { paper: Paper }) {
         </p>
         <p className="ph-paper-description">
           {tide
-            ? <Localized en="TIDE embeds a watermark midway through image generation and adjusts its guidance as the scene develops." zh="TIDE 在去噪中途写入水印，后续去噪会随文本引导调整水印的方向。" />
-            : <Localized en="SASBO learns which image entries to change and by how much. It then removes changes the classifier can do without." zh="SASBO 交替搜索扰动的位置和幅度。分类器改判后，算法还会检验哪些改动可以撤掉。" />}
+            ? <Localized en={paper.summary} zh={paper.summaryZh ?? paper.summary} />
+            : <Localized en="The butterfly is still visible to the eye. A classifier can change its prediction after edits to just a few color channels. The mask reveals where those edits landed." zh="花上的蝴蝶依然清晰可辨，分类器却可能因为少数颜色通道的变化而改判。将样本与改动位置对照，才能看到这些差异分布在哪里。" />}
         </p>
         <PublicationActions paper={paper} fromHome />
       </header>

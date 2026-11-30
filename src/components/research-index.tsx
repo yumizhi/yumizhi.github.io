@@ -5,6 +5,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/r
 import { ArrowUpRight, LayoutGrid, List, Search } from 'lucide-react';
 import { papers, type Paper } from '@/lib/content';
 import { motionTokens } from '@/lib/motion';
+import { matchesSearch, paperSearchKeywords } from '@/lib/search';
 import { FilterTabs } from './filter-tabs';
 import { Localized, useLanguage } from './language';
 import { TransitionLink } from './providers';
@@ -45,7 +46,7 @@ export function ResearchIndex() {
   const [query, setQuery] = useState('');
   const [view, setView] = useState('grid');
   const found = papers.filter(p => (topic === 'All' || p.topic === topic)
-    && [p.shortTitle,p.title,...p.authors,p.venue,p.year,p.summary,p.summaryZh].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+    && matchesSearch(p.title, paperSearchKeywords(p), query));
   const searchLabel = language === 'en' ? 'Search research' : '搜索论文';
   return <>
     <div className="filter-toolbar">
