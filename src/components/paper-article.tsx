@@ -1,5 +1,5 @@
 import { studyOpenings } from './paper-figures/study-openings';
-import { TideParadigmCompare } from './pedagogical-schematics';
+import { TideCover } from './research-experiment/tide-cover';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { papers, type Paper } from '@/lib/content';
@@ -75,26 +75,20 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
       </header>
       <div className="paper-body-grid">
         <div className="tide-document">
+          <section id="overview" className="tide-abstract tide-bound" aria-labelledby="paper-overview-heading">
+            <h2 id="paper-overview-heading"><Localized {...opening.title} /></h2>
+            {opening.paragraphs.map((paragraph, index) => (
+              <div key={paragraph.en}>
+                <p><Localized {...paragraph} /></p>
+                {paper.slug === 'tide' && index === 0 && <div className="opening-comparison"><TideCover priority /></div>}
+              </div>
+            ))}
+          </section>
+          {children}
+          {abstract}
           {poster && <PaperFeature primary image={poster.preview} width={2600} height={1672} pdf={poster.pdf}
             alt="TIDE conference poster showing the method, benchmark results, and qualitative comparisons"
             title={{ en: 'Conference Poster · NeurIPS 2026', zh: '会议海报 · NeurIPS 2026' }} />}
-          {abstract}
-          <section id="overview" className="tide-abstract tide-bound" aria-labelledby="paper-overview-heading">
-            <h2 id="paper-overview-heading"><Localized {...opening.title} /></h2>
-            <div className="guiding-questions">
-              <strong><Localized en="Guiding Questions" zh="先思考三个核心问题" /></strong>
-              <ol>
-                {opening.questions.map(q => (
-                  <li key={q.en}><Localized {...q} /></li>
-                ))}
-              </ol>
-            </div>
-            {opening.paragraphs.map(paragraph => (
-              <p key={paragraph.en}><Localized {...paragraph} /></p>
-            ))}
-            {paper.slug === 'tide' && <TideParadigmCompare />}
-          </section>
-          {children}
           <section className="tide-citation" id="citation">
             <div className="tide-reading">
               <CitationBlock paper={paper} />

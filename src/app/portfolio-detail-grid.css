@@ -93,3 +93,13 @@ main .project-detail :is(.case-chapters > *, .case-prose > *, .case-section) { m
     text-align: start; line-height: 1.65;
   }
 }
+
+/* Set the reading measure on the containing column, including its figures. */
+@media screen and (min-width: 75rem) {
+  main :is(.editorial-paper, .project-detail) { --editorial-shell-width: 44rem; }
+}
+main .editorial-paper :is(.tide-prose, .tide-abstract p), main .project-detail .case-prose p {
+  line-height: 1.75; text-align: start; text-wrap: pretty;
+}
+main .editorial-paper .tide-masthead h1 { font-family: var(--font-display); font-weight: 540; }
+main .editorial-paper :is(.tide-abstract h2, .tide-chapter-head h2), main .project-detail .project-story-heading h2 { font-family: var(--font-display); font-weight: 550; }

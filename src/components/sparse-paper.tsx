@@ -81,6 +81,11 @@ export function SparsePaper({ paper }: { paper: Paper }) {
           <h2><Localized en="Empirical Verification & Scope" zh="理论性质、收敛机理与适用边界" /></h2>
         </header>
         {id === 'sasbo' && paper.image && <SasboEvidence original={paper.image} />}
+        <p className="tide-prose"><Localized
+          en={id === 'sasbo' ? 'Table 1 reports an untargeted CIFAR-10 comparison. With amplitude cap 255 on the paper’s 0–255 scale, SASBO changes 3.95 coordinates on average. Reducing the cap to 100 raises that count to 7.90, and a cap of 10 raises it to 144.21. Success is 100% at all three settings. The same success rate can conceal a large change in the size of the support.' : 'Table VI isolates the meta-update on CIFAR-10. At a budget of 50 spatial pixels and an amplitude cap of 255, success on the unseen ResNet50 rises from 64.3% (SA) to 88.1% (SAM). On the white-box VGG19 the corresponding values are 91.8% and 89.9%. Choosing a method by performance on that source alone would reverse the ranking for the held-out model.'}
+          zh={id === 'sasbo' ? '表 1 在 CIFAR-10 上比较非定向攻击。以论文的 0 至 255 尺度计，幅度上限为 255 时，SASBO 平均改动 3.95 个坐标。上限降到 100，平均改动数增加到 7.90；降到 10 时则达到 144.21。三组成功率都是 100%。只看成功率，几乎看不到支撑集规模发生了多大变化。' : '表 VI 在 CIFAR-10 上单独考察元更新的作用。预算为 50 个空间像素、幅度上限为 255 时，在未参与优化的 ResNet50 上，成功率从 SA 的 64.3% 升至 SAM 的 88.1%。在白盒 VGG19 上，对应结果却是 91.8% 和 89.9%。如果只根据这个源模型选方法，会得出与留出模型相反的排序。'}/>
+          {' '}<a href={asset(paper.paper)}>{id === 'sasbo' ? 'Table 1' : 'Table VI'} ↗</a>
+        </p>
         <EssayProse chapters={evidence} />
 
         <h3 className="paper-subsection"><Localized {...study.discussion} /></h3>
@@ -89,8 +94,8 @@ export function SparsePaper({ paper }: { paper: Paper }) {
         {id === 'sam' && (
           <p className="tide-prose">
             <Localized
-              en="Full theoretical derivations and architecture transfer proofs are available in the published manuscript."
-              zh="完整的理论推导与跨架构迁移分析可参见正式发表的论文原文。"
+              en="The paper gives results for all twelve classifiers in the CIFAR-10 ablation."
+              zh="论文的 CIFAR-10 消融实验列出了十二个分类器的结果。"
             />{' '}
             <a href={asset(paper.paper)} target="_blank" rel="noreferrer">
               <Localized en="Table VI in the paper" zh="查阅论文原文 PDF" />

@@ -1,0 +1,23 @@
+.system-map, .subsystem-path { margin: 2rem auto; padding-block: 1.4rem; border-block: 1px solid var(--border-subtle); }
+.system-map h4, .subsystem-path figcaption { font: 550 clamp(1.2rem, 2.5vw, 1.6rem)/1.3 var(--font-display); color: var(--foreground); }
+.system-tree { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3, 3.8rem); align-items: center; justify-items: center; margin-block: 1rem; }
+.system-tree svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.system-tree path { stroke: var(--muted-foreground); fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .6; }
+.system-tree button { padding: .6rem .8rem; max-width: 95%; border-radius: 4px; font: 540 .92rem/1.35 var(--font-sans); background: var(--background); color: var(--foreground); cursor: pointer; border: 1px solid var(--border-subtle); }
+.system-tree button:first-of-type, .system-tree button:last-of-type { grid-column: span 2; }
+.system-tree button[aria-pressed=true] { background: var(--nju); color: var(--background); border-color: var(--nju); box-shadow: 0 3px 12px var(--nju-soft); }
+.layer-note { font-size: .96rem; line-height: 1.65; min-height: 5em; }
+.layer-note p[data-selected=false] { display: none; }
+.system-map figcaption { font-size: .83rem; line-height: 1.5; color: var(--muted-foreground); padding-top: .75rem; }
+.subsystem-path ol { margin: 1.25rem 0 0 .3rem; padding-left: 1.3rem; border-left: 1px solid var(--border-subtle); }
+.subsystem-path li { position: relative; padding: 0 0 1.25rem .35rem; }
+.subsystem-path li:last-child { padding-bottom: 0; }
+.subsystem-path li::before { content: ''; position: absolute; left: -1.57rem; top: .48rem; width: .48rem; height: .48rem; border-radius: 50%; background: var(--nju); }
+.subsystem-path h4 { font: 650 .94rem/1.5 var(--font-sans); }
+.subsystem-path p { margin-top: .25rem; color: var(--muted-foreground); font-size: .95rem; line-height: 1.65; }
+@media (prefers-reduced-motion: no-preference) {
+  .system-tree button { transition: background .18s, color .18s; }
+  .layer-note p[data-selected=true] { animation: layer-in .22s ease-out; }
+  @keyframes layer-in { from { opacity: .4; transform: translateY(3px); } }
+}
+@media print { .system-map .layer-note p { display: block; margin-block: .4rem; } }

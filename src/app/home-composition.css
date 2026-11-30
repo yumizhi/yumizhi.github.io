@@ -281,3 +281,43 @@ body:has(.portfolio-home) .site-footer {
 @media (max-width: 33rem) { .ph-notes a { align-items: start; flex-direction: column; gap: .25rem; } }
 
 .ph-study-media > .ph-preview { display: block; border-radius: 10px; }
+
+/* A portrait, a name and a single spectral study share the opening spread. */
+.ph-intro {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding-block: clamp(1.5rem, 4vw, 3.4rem);
+  padding-inline-end: 32%;
+}
+.ph-intro .ph-portrait { width: 4.25rem; border-radius: 50%; }
+.ph-identity h1 { font: 500 clamp(2.8rem, 5vw, 4.1rem)/1.02 var(--font-display); letter-spacing: -.045em; }
+.ph-bio { font-size: .98rem; line-height: 1.65; margin-top: 1rem; }
+.spectral-relief { position: absolute; pointer-events: none; z-index: -1; inset: 50% -3% auto auto; width: 37%; transform: translateY(-50%); color: var(--nju); }
+.spectral-relief canvas, .spectral-relief img { width: 100%; height: auto; }
+.spectral-relief canvas { position: absolute; inset: 0; opacity: 0; }
+.spectral-relief canvas[data-ready] { opacity: 1; }
+.spectral-relief:has(canvas[data-ready]) img { visibility: hidden; }
+.ph-section-heading { padding-block: .95rem .25rem; border-top: 1px solid var(--ph-line); }
+.ph-section-heading h2 { font: 520 clamp(1.7rem, 3vw, 2.25rem)/1.16 var(--font-display); }
+.ph-study { grid-template-columns: minmax(0, .8fr) minmax(0, 1.7fr); gap: clamp(1rem, 3vw, 2.1rem); }
+.ph-study h3 { font: 550 clamp(1.15rem, 1.8vw, 1.42rem)/1.25 var(--font-display); }
+.ph-study-venue { color: var(--ph-muted); letter-spacing: .04em; }
+.ph-study-list { gap: 1.65rem; }
+.ph-byline { font-size: .78rem; }
+@media (max-width: 38.75rem) {
+  .ph-intro { padding-inline-end: 0; grid-template-columns: 3.3rem 1fr; gap: .5rem 1rem; }
+  .ph-intro .ph-portrait { width: 3.3rem; grid-row: span 2; }
+  .ph-identity { display: contents; }
+  .ph-identity h1 { align-self: end; font-size: 2.8rem; }
+  .ph-affiliation { grid-column: 2; }
+  .ph-bio, .ph-contact { grid-column: 1 / -1; }
+  .ph-bio { margin-top: .65rem; }
+  .spectral-relief { display: none; }
+  .ph-study { grid-template-columns: 1fr; gap: .7rem; }
+  .ph-study-media { max-width: 23rem; width: 100%; }
+}
+.ph-intro { padding-block: clamp(.75rem, 2.3vw, 1.75rem); }
+.spectral-relief { color: color-mix(in srgb, var(--foreground) 58%, var(--nju)); }

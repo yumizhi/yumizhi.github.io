@@ -16,7 +16,7 @@ for (const language of ['en', 'zh'] as const) {
       await expect(article.locator('details, [data-slot="accordion"]')).toHaveCount(0);
 
       if (paper) {
-        const order = ['h1', '.tide-byline', '.paper-affiliation-trigger', '.tide-paper-actions', ...(entry.slug === 'tide' ? ['#paper-feature'] : []), '#abstract', '#overview', '#method', '#verification', '#citation'];
+        const order = ['h1', '.tide-byline', '.paper-affiliation-trigger', '.tide-paper-actions', '#overview', '#method', '#verification', '#abstract', ...(entry.slug === 'tide' ? ['#paper-feature'] : []), '#citation'];
         await expect(article.locator('#key-results, #technical-notes')).toHaveCount(0);
         await expect(article.locator('#paper-feature')).toHaveCount(entry.slug === 'tide' ? 1 : 0);
         let previous = -1;
@@ -50,7 +50,7 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.code-design, pre')).toHaveCount(0);
         expect(await article.locator('.case-prose p').count()).toBeGreaterThanOrEqual(10);
         if (language === 'zh') {
-          for (const selector of ['.struct-zone h4', '.struct-core h4', '.struct-pill-list > li', '.struct-pipeline-core h4']) {
+          for (const selector of ['.system-tree button', '.layer-note p[data-selected=true]', '.subsystem-path li h4']) {
             const labels = article.locator(selector);
             expect(await labels.count()).toBeGreaterThan(0);
             for (const label of await labels.all()) {
@@ -135,4 +135,21 @@ test('desktop figures and prose share both column edges', async ({ page }) => {
       }
     }
   }
+});
+
+test('paper examples expose the selected operating point and the pixel crossover', async ({ page }) => {
+  await page.goto('/research/tide/#tide-tau-explorer');
+  const timing = page.locator('#tide-tau-explorer');
+  await timing.getByRole('button').last().click();
+  await expect(timing.locator('[aria-live]')).toContainText('27.1%');
+  await expect(timing.locator('[aria-live]')).toContainText('93%');
+  await page.goto('/research/sparse-meta-learning/#sam-pixel-paradox');
+  const example = page.locator('#sam-pixel-paradox');
+  const amplitude = example.getByRole('slider');
+  await amplitude.focus();
+  await amplitude.press('Home');
+  for (let i = 0; i < 10; i++) await amplitude.press('ArrowRight');
+  await expect(example.locator('[aria-live]')).toContainText('A = B');
+  await amplitude.press('End');
+  await expect(example.locator('[aria-live]')).toContainText('A > B');
 });

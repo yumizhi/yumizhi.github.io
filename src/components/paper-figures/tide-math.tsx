@@ -33,8 +33,8 @@ export function TideTrainingMath() {
         &=\operatorname{Dec}(\widehat z_{0,\tau}^{\mathrm{wm}})
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Evaluating the full 35-step reverse trajectory inside every training inner loop would require backpropagating through dozens of U-Net evaluations, causing prohibitive memory consumption and gradient vanishing. Equation 3–4 leverages Tweedie’s posterior expectation formula: at the injection step τ, subtracting the scaled noise prediction √(1 − ᾱ_τ) ε̂_τ^wm from z̃_τ and dividing by √ᾱ_τ yields the closed-form one-step minimum-mean-square-error (MMSE) estimate ẑ_{0,τ}^wm of the clean terminal latent, which the VAE decoder Dec(·) maps into pixel space x̂_{0,τ}^wm. Applying the exact same Tweedie projection to the unmarked latent z_τ gives the matched immediate clean estimate x̂_{0,τ}^clean."
-      zh="若在每次训练迭代中都对剩余数十步完整的逆向采样轨迹做端到端反向传播，不仅显存开销难以承受，深层时间步连乘还会引发严重的梯度消失或爆炸。公式（3–4）巧妙借助扩散模型的 Tweedie 后验期望公式：在第 τ 步注入瞬间，从修改后潜变量 z̃_τ 中扣除按噪声尺度缩放的预测噪声 √(1 − ᾱ_τ) ε̂_τ^wm，再除以信号衰减因子 √ᾱ_τ，即可一步闭式求出终态干净潜变量的最小均方误差（MMSE）单步点估计 ẑ_{0,τ}^wm，并经由 VAE 解码器 Dec(·) 映射回像素空间得到 x̂_{0,τ}^wm。对同一步未写入水印的原始潜变量 z_τ 施加完全相同的单步映射，便得到配对的即时无水印预测图 x̂_{0,τ}^clean。"
+      en="The noise predictor at the write step gives a one-step estimate of the clean latent. Subtract its scaled noise prediction and divide by the remaining signal scale, then decode the estimate into image space. Apply this calculation to both sides of the write. Their difference gives training an immediate measure of visual change without differentiating through the rest of the sampler."
+      zh="在写入步，利用噪声预测就可以估计干净潜变量：减去按噪声尺度加权的预测，再除以剩余信号的尺度，最后解码到图像空间。分别对写入前后的状态做一次估计，就能比较这次写入造成的可见变化，训练时无需沿剩余采样步逐层反传。"
     /></p>
     <PaperEquation number="5–7" math={tex`\begin{gathered}
       \begin{aligned}

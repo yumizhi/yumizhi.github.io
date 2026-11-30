@@ -393,3 +393,17 @@
   .editorial-paper :is(.paper-body-grid, .tide-masthead) { width: 100%; max-width: none; margin-inline: 0; }
   .editorial-paper { --paper-column: 100%; }
 }
+.editorial-paper .opening-comparison { margin: 1.5rem auto; max-width: 34rem; }
+.editorial-paper .opening-comparison .comparison-cover { aspect-ratio: auto; }
+.editorial-paper #overview p { margin-block: .9rem; }
+.editorial-paper .timing-study { margin: 1.5rem auto; width: min(100%, var(--detail-copy)); border-block: 1px solid var(--border-subtle); padding-block: 1.35rem; }
+.timing-study figcaption { font-size: 1.05rem; font-weight: 600; }
+.timing-bars { display: flex; gap: clamp(.5rem, 3vw, 2rem); height: 10rem; margin: 1.8rem 0 .7rem; }
+.timing-bars button { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; cursor: pointer; min-width: 0; }
+.timing-scale { width: 100%; height: 100%; display: flex; align-items: flex-end; }
+.timing-mark { width: 100%; position: relative; display: grid; align-items: start; background: var(--border-subtle); border-top: 2px solid var(--muted-foreground); transition: background .2s; }
+.timing-mark span { margin-top: .35rem; font: 500 clamp(.65rem, 2vw, .83rem)/1.5 var(--font-mono); }
+.timing-bars button[aria-pressed=true] .timing-mark { background: var(--nju-soft); border-color: var(--nju); color: var(--nju); }
+.timing-bars b { margin-top: .4rem; font: .85rem var(--font-mono); }
+.timing-study p, .timing-study a { font-size: .85rem; }
+.timing-study a { color: var(--nju); text-decoration: underline; text-underline-offset: 3px; }

@@ -2,25 +2,10 @@
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
-import { useTheme } from 'next-themes';
 import { Pause, Play } from 'lucide-react';
 import { useReducedMotionPreference } from './use-reduced-motion-preference';
 import { Localized, useLanguage } from './language';
 import './apple-canvas.css';
-
-export function useCompositionAppearance() {
-  const { resolvedTheme } = useTheme();
-  const [webGL, setWebGL] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    setWebGL(Boolean(gl));
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  }, []);
-
-  // Match the light, shader-free static frame on the first client render.
-  return { dark: webGL !== null && resolvedTheme === 'dark', hasWebGL: webGL === true };
-}
 
 export type RemotionAct = {
   id: string;
@@ -37,7 +22,7 @@ type StageProps<P extends Record<string, unknown>> = {
   stageClassName?: string;
   stageData?: Record<string, string>;
   eyebrow: { en: string; zh: string };
-  captionLead: { en: string; zh: string };
+  captionLead?: { en: string; zh: string };
   captionBody: { en: string; zh: string };
   acts: readonly RemotionAct[];
   durationInFrames: number;
@@ -253,7 +238,7 @@ export function RemotionStage<P extends Record<string, unknown>>({
       </div>
 
       <figcaption>
-        <strong><Localized {...captionLead} /></strong>{' '}
+        {captionLead && <strong><Localized {...captionLead} /></strong>}{' '}
         <Localized {...captionBody} />
       </figcaption>
     </figure>

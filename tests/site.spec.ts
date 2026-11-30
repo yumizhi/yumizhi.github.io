@@ -109,7 +109,7 @@ test('touch research links and mobile navigation work directly',async({page})=>{
  await page.setViewportSize(sizes[3]);await page.goto('/');const card=page.getByTestId('research-card-tide');await expect(card.getByRole('heading')).toBeVisible();await card.getByRole('link',{name:'Read the study',exact:true}).click();await expect(page).toHaveURL(/\/research\/tide\//);
  await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Research',exact:true}).click();await expect(page).toHaveURL(/\/research\//);await expect(page.getByRole('dialog')).toHaveCount(0);
 });
-test('the paper opens with the poster and keeps its abstract and citation accessible',async({page,context})=>{
+test('the paper keeps the poster, abstract and citation accessible',async({page,context})=>{
  await page.setViewportSize(sizes[0]);
  await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/research/tide/');
  const poster = page.locator('#paper-feature');
@@ -249,7 +249,8 @@ test('paper and project details keep the white editorial frame', async ({ page }
  await read.click();
  for (const selector of ['.tide-masthead', '.paper-body-grid']) {
    const detail = (await page.locator(selector).boundingBox())!;
-   expect([detail.x, detail.width]).toEqual([home.x, home.width]);
+   expect(detail.width).toBe(704);
+   expect(detail.x + detail.width / 2).toBe(home.x + home.width / 2);
  }
  await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
  await expect(page.locator('.reader-dock a')).toHaveCount(0);
@@ -258,7 +259,8 @@ test('paper and project details keep the white editorial frame', async ({ page }
    await page.goto(path);
    const detail = page.locator(path.startsWith('/research') ? '.paper-body-grid' : '.project-detail');
    const box = (await detail.boundingBox())!;
-   expect([box.x, box.width], path).toEqual([home.x, home.width]);
+   expect(box.width, path).toBe(704);
+   expect(box.x + box.width / 2, path).toBe(home.x + home.width / 2);
  }
 });
 
@@ -516,17 +518,16 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  await expect(figure.locator('.struct-arch-frame')).toBeVisible();
+  await expect(figure.locator('.system-tree')).toBeVisible();
   await expect(figure.locator('figcaption')).not.toBeEmpty();
-  await expect(figure.locator('.struct-core')).toHaveCount(2);
-  await expect(figure.locator('.struct-pill-list > li')).toHaveCount(8);
-  const buttons = figure.locator('.struct-inspector-pill');
-  const note = figure.locator('.struct-inspector-bar p');
+  await expect(figure.locator('.layer-note p:visible')).toHaveCount(1);
+  const buttons = figure.locator('.system-tree button');
+  const note = figure.locator('.layer-note p:visible');
   await expect(buttons).toHaveCount(4);
   for (const index of [1, 2, 3, 0]) {
    const previous = await note.innerText();
    await buttons.nth(index).click();
-   await expect(buttons.nth(index)).toHaveAttribute('data-active', 'true');
+   await expect(buttons.nth(index)).toHaveAttribute('aria-pressed', 'true');
    await expect(note).not.toHaveText(previous, { useInnerText: true });
   }
   await page.setViewportSize({ width:320, height:740 });
@@ -554,7 +555,7 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(panel.getByText('Not evaluated', { exact: true })).toBeVisible();
 
  await page.goto('/projects/personal-agent/#implementation');
- await expect(page.locator('#agent-checkpoint-pipeline .struct-pipeline-lanes > li')).toHaveCount(3);
+ await expect(page.locator('#agent-checkpoint-pipeline ol > li')).toHaveCount(3);
 });
 
 test('project detail switches real screens and expands the selected view',async({page})=>{

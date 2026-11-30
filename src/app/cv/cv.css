@@ -131,3 +131,14 @@
  .asu-resume .resume-industry{break-inside:avoid}.asu-resume .resume-company{padding:0;gap:7pt;margin-bottom:5pt}.asu-resume .resume-company img{width:19pt;height:19pt}.asu-resume .resume-company>div{font-size:9pt;line-height:1.35}.asu-resume .resume-company>div>span{display:inline;font-size:8pt;margin-left:8pt}
  .asu-resume .resume-running-head{display:flex;font-size:9pt;margin-bottom:14pt}.asu-resume .resume-running-head strong{font-size:13pt}.asu-resume .resume-sheet-next>.resume-section:first-of-type{margin-top:0}.asu-resume .resume-engineering-title{font-size:11pt;margin:4pt 0}.asu-resume .resume-stack{font-size:9pt;font-weight:600;margin:1pt 0 2pt}.asu-resume .resume-project-links{font-size:8pt;gap:8pt;margin-top:7pt}.asu-resume .resume-project-links a{display:inline-flex}.asu-resume .resume-honors{break-inside:avoid}.asu-resume .resume-award-list{font-size:9pt;gap:3pt 18pt}.asu-resume .resume-award-list li{gap:4pt}.asu-resume .resume-folio{display:flex;font-size:7pt;margin-top:auto;padding-top:10pt}
 }
+
+@media screen {
+  .cv-page[data-cv-mode="web"] .asu-resume { max-width: 46rem; margin-inline: auto; }
+  .cv-page[data-cv-mode="web"] .asu-resume .resume-sheet { background: transparent; padding: 1.5rem 0 0; border: 0; border-radius: 0; box-shadow: none; }
+  .cv-page[data-cv-mode="web"] .asu-resume .resume-header h1 { font: 500 clamp(2.6rem,5vw,3.8rem)/1.08 var(--font-display); letter-spacing: -.035em; }
+  .cv-page[data-cv-mode="web"] .asu-resume .resume-section > h2 { font: 550 1.65rem/1.3 var(--font-display); background: transparent; color: var(--foreground); border: 0; border-top: 1px solid var(--border-subtle); padding: 1rem 0 .35rem; }
+  .cv-page[data-cv-mode="web"] .resume-section { margin-block-start: 1.6rem; }
+  .cv-page[data-cv-mode="web"] .resume-entry { margin-block-start: 1.2rem; }
+  .cv-page[data-cv-mode="web"] .resume-bullets { line-height: 1.7; }
+  .cv-toolbar-meta .cv-updated-pill { padding: 0; background: none; border: 0; }
+}

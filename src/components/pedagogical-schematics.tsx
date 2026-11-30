@@ -4,208 +4,6 @@ import { useState } from 'react';
 import { Localized, useLanguage } from './language';
 import './pedagogical-schematics.css';
 
-/* ============================================================================
-   1. TIDE Paradigm Comparison (Pure Mechanism — Zero Benchmark Numbers)
-   ============================================================================ */
-export function TideParadigmCompare() {
-  const rows = [
-    {
-      tag: { en: 'Post-Processing (Pixel / DCT)', zh: '事后像素 / 传统频域水印' },
-      flow: [
-        { en: 'Decoded Image x₀', zh: '完整解码图像 x₀', accent: false },
-        { en: 'Shallow Additive +δ', zh: '表层叠加微弱扰动 +δ', accent: false },
-        { en: 'Resampling / Re-encoding', zh: '几何重采样 · 有损重编码', accent: false },
-      ],
-      verdict: {
-        en: 'Preserves layout, decouples from deep latent structure',
-        zh: '不改变构图，但未进入生成潜流形，表层信号易被洗去',
-      },
-      optimal: false,
-    },
-    {
-      tag: { en: 'Initial-Noise Write (t = T)', zh: '初始高斯噪声覆写 (t = T)' },
-      flow: [
-        { en: 'Overwrite z_T Spectrum', zh: '覆写起点 z_T 频域环带', accent: true },
-        { en: 'Full Trajectory Integration', zh: '全轨迹非线性逐步积分', accent: false },
-        { en: 'Altered Global Pose x₀′', zh: '全局空间相位与朝向漂移', accent: false },
-      ],
-      verdict: {
-        en: 'Deeply embedded, but shifts early layout bifurcation',
-        zh: '信号深植于轨迹，但扰动了早期低频构图的分岔起点',
-      },
-      optimal: false,
-    },
-    {
-      tag: { en: 'Mid-Step Write + Π⊥ Guide (t = τ)', zh: '中段注入 + 正交补空间引导 (t = τ)' },
-      flow: [
-        { en: 'Lock Coarse Pose (T → τ)', zh: '前段自然锁定构图 (T → τ)', accent: false },
-        { en: 'Conjugate Ring + c_wm', zh: '第 τ 步写入共轭环与条件', accent: true },
-        { en: 'Orthogonal Π⊥ (τ → 0)', zh: '正交补空间无冲突传播', accent: true },
-      ],
-      verdict: {
-        en: 'Decouples low-frequency pose from mid-band spectral survival',
-        zh: '在锁定低频拓扑的前提下，将频谱证据编织进中高频结构',
-      },
-      optimal: true,
-    },
-  ] as const;
-
-  return (
-    <figure className="ped-figure" id="tide-paradigm-compare">
-      <div className="ped-card">
-        <div className="ped-header">
-          <span className="ped-eyebrow">
-            <Localized en="Mechanism Comparison · Three Injection Paradigms" zh="机制对比 · 三种水印介入时机的动力学差异" />
-          </span>
-          <h4>
-            <Localized
-              en="How intervention timing along the reverse ODE trajectory governs layout invariance"
-              zh="介入时刻如何决定逆向去噪轨迹的构图不变性与频谱深度"
-            />
-          </h4>
-        </div>
-        <div className="ped-paradigm-rows">
-          {rows.map(row => (
-            <div className="ped-paradigm-row" key={row.tag.en} data-state={row.optimal ? 'optimal' : 'normal'}>
-              <div className="ped-paradigm-label">
-                <strong><Localized {...row.tag} /></strong>
-              </div>
-              <div className="ped-paradigm-chain">
-                {row.flow.map((node, idx) => (
-                  <div className="ped-chain-item" key={node.en}>
-                    <span className={node.accent ? 'ped-node ped-node--accent' : 'ped-node'}><Localized {...node} /></span>
-                    {idx < row.flow.length - 1 && <i className="ped-arrow" aria-hidden="true">→</i>}
-                  </div>
-                ))}
-              </div>
-              <div className="ped-paradigm-verdict">
-                <Localized {...row.verdict} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <figcaption>
-        <Localized
-          en="Intervening after coarse spatial layout has crystallized (t = τ) while steering remaining updates through the orthogonal complement Π⊥ avoids both early pose drift and shallow post-hoc fragility."
-          zh="在粗粒度空间构图凝聚成型后（t = τ）切入，并沿文本子空间的正交补方向 Π⊥ 推进后续去噪，同时规避了早期构图漂移与事后表层脆弱性。"
-        />
-      </figcaption>
-    </figure>
-  );
-}
-
-/* ============================================================================
-   2. TIDE Frequency-Band Phase Transition Explorer (Pure Dynamical Intuition)
-   ============================================================================ */
-const TAU_PHASES = [
-  {
-    id: 'early',
-    title: { en: 'High-Noise Regime (t → T)', zh: '高噪拓扑分岔期 (t → T)' },
-    sub: { en: 'Before layout crystallization', zh: '全局构图尚未凝聚' },
-    bands: [
-      { band: { en: 'Low-Freq Pose (DC)', zh: '低频空间方位 (DC)' }, state: { en: 'Unstable · Forming', zh: '高敏未定 · 正在分岔' }, active: true },
-      { band: { en: 'Mid-Band Annulus M', zh: '中频环形掩码带 M' }, state: { en: 'Coupled to layout', zh: '与全局轮廓强耦合' }, active: false },
-      { band: { en: 'High-Freq Texture', zh: '高频局部细节纹理' }, state: { en: 'Pure Gaussian noise', zh: '完全淹没于高斯噪声' }, active: false },
-    ],
-    note: {
-      en: 'At high noise scales, U-Net self-attention maps global spatial relationships across the entire canvas. Modifying mid-frequency Fourier phases here alters the attractor basin that determines subject orientation.',
-      zh: '在高噪声区间，U-Net 的自注意力层正在全图尺度上协商主体朝向与前景分割；此时改写频域相位会直接改变动力学吸引域，导致主体姿态发生翻转。',
-    },
-  },
-  {
-    id: 'tau',
-    title: { en: 'Phase Boundary (t = τ)', zh: '频谱相变临界点 (t = τ)' },
-    sub: { en: 'Coarse locked, mid-band open', zh: '低频已锁定，中频正展开' },
-    bands: [
-      { band: { en: 'Low-Freq Pose (1 − M)', zh: '掩码外低频核 (1 − M)' }, state: { en: 'Frozen · Pose locked', zh: '相位定型 · 锁定构图' }, active: false },
-      { band: { en: 'Mid-Band Annulus M', zh: '中频环形掩码带 M' }, state: { en: 'Conjugate Write M ⊙ W', zh: '写入共轭对称环 M ⊙ W' }, active: true },
-      { band: { en: 'Tangent Subspace B_t', zh: '文本切子空间 B_t' }, state: { en: 'Orthogonal Guard Π⊥', zh: '正交投影剥离冲突' }, active: true },
-    ],
-    note: {
-      en: 'Once the low-frequency signal-to-noise ratio crosses unity, object pose is anchored inside (1 − M) ⊙ Z_τ. Injecting W into the mid-frequency annulus M and guiding subsequent steps orthogonal to B_t weaves the pattern into structural edges without rotating the subject.',
-      zh: '当低频分量信噪比跨过临界点后，主体方位已被安全锁定在 (1 − M) ⊙ Z_τ 中；此时在环形中频带 M 注入共轭水印 W，并沿文本切空间 B_t 的正交补方向引导后续步骤，可在不扭转构图的前提下将信号编织进深层结构。',
-    },
-  },
-  {
-    id: 'late',
-    title: { en: 'Fine-Detail Regime (t → 0)', zh: '末段高频纹理期 (t → 0)' },
-    sub: { en: 'Geometry already frozen', zh: '几何结构已停止演化' },
-    bands: [
-      { band: { en: 'Low-Freq Pose (DC)', zh: '低频空间方位 (DC)' }, state: { en: 'Immutable', zh: '完全固化' }, active: false },
-      { band: { en: 'Mid-Band Annulus M', zh: '中频环形掩码带 M' }, state: { en: 'Too few steps left', zh: '剩余去噪步不足以耦合' }, active: false },
-      { band: { en: 'High-Freq Texture', zh: '高频局部细节纹理' }, state: { en: 'Surface-only grain', zh: '仅作用于表层微纹理' }, active: true },
-    ],
-    note: {
-      en: 'Near t → 0, the noise schedule ᾱ_t approaches 1 and the U-Net performs only local pixel polishing. A late Fourier edit cannot propagate into multi-scale structural features and behaves like a fragile surface perturbation.',
-      zh: '临近去噪终点时 ᾱ_t 趋近于 1，网络仅做极小尺度的表层像素润色；过晚写入的频域信号已无法通过多尺度卷积向结构特征渗透，退化为易受有损压缩抹除的表层微纹。',
-    },
-  },
-] as const;
-
-export function TideTauTradeoffExplorer() {
-  const [idx, setIdx] = useState(1);
-  const { language } = useLanguage();
-  const zh = language === 'zh';
-  const cur = TAU_PHASES[idx];
-
-  return (
-    <figure className="ped-figure" id="tide-tau-explorer">
-      <div className="ped-card">
-        <div className="ped-header">
-          <span className="ped-eyebrow">
-            <Localized en="Frequency Dynamics · Phase Transition Along the Trajectory" zh="频域动力学 · 去噪轨迹上的频率相变与介入窗口" />
-          </span>
-          <h4>
-            <Localized
-              en="Why step τ sits at the boundary between low-frequency pose locking and mid-frequency structural formation"
-              zh="为什么注入时刻 τ 恰好对应“低频构图定型”与“中频结构展开”的相变分界点"
-            />
-          </h4>
-        </div>
-
-        <div className="ped-tabs" role="group" aria-label={zh ? '选择轨迹演化阶段' : 'Select trajectory regime'}>
-          {TAU_PHASES.map((phase, i) => (
-            <button
-              key={phase.id}
-              type="button"
-              className="ped-tab"
-              data-active={i === idx || undefined}
-              aria-pressed={i === idx}
-              onClick={() => setIdx(i)}
-            >
-              <strong><Localized {...phase.title} /></strong>
-              <small><Localized {...phase.sub} /></small>
-            </button>
-          ))}
-        </div>
-
-        <div className="ped-phase-bands" aria-live="polite">
-          {cur.bands.map(b => (
-            <div className="ped-band-card" key={b.band.en} data-highlight={b.active || undefined}>
-              <span><Localized {...b.band} /></span>
-              <strong><Localized {...b.state} /></strong>
-            </div>
-          ))}
-        </div>
-
-        <p className="ped-interval-caption">
-          <Localized {...cur.note} />
-        </p>
-      </div>
-      <figcaption>
-        <Localized
-          en="Reverse diffusion resolves spatial frequencies from coarse to fine: step τ separates early global topology formation from orthogonal mid-band watermark propagation."
-          zh="逆向扩散按“由低频到高频”的顺序依次收束空间特征：中间步 τ 恰好将早期的全局拓扑凝聚与后期的中频正交传播解耦开来。"
-        />
-      </figcaption>
-    </figure>
-  );
-}
-
-/* ============================================================================
-   3. SASBO ARM Antithetic Interval Schematic (Pure Monochrome & Plum)
-   ============================================================================ */
 export function SasboArmIntervalSchematic() {
   const [prob, setProb] = useState<'low' | 'mid' | 'high'>('low');
   const { language } = useLanguage();
@@ -306,72 +104,26 @@ export function SasboArmIntervalSchematic() {
    4. SAM Worked Pixel-Projection Geometry (Pure Symbolic 2aε − ε² vs 3ε²)
    ============================================================================ */
 export function SamPixelSavingsSchematic() {
-  return (
-    <figure className="ped-figure" id="sam-pixel-paradox">
-      <div className="ped-card">
-        <div className="ped-header">
-          <span className="ped-eyebrow">
-            <Localized en="Closed-Form Projection Geometry · Spatial Pixel vs. Channel Sparsity" zh="闭式投影几何 · 空间像素预算与单通道峰值截断损耗" />
-          </span>
-          <h4>
-            <Localized
-              en="Why a balanced three-channel shift saves more Frobenius projection error than a clipped single-channel spike"
-              zh="为什么在 |z − x|∞ ≤ ε 截断下，三通道协同位移比单通道尖峰挽回更多平方误差"
-            />
-          </h4>
-        </div>
-
-        <div className="ped-dual-cards">
-          <div className="ped-subcard">
-            <div className="ped-subcard-head">
-              <strong><Localized en="Position A · Single-Channel Spike (a, 0, 0)" zh="空间位置 A · 单通道尖峰提案 (a, 0, 0)" /></strong>
-              <span className="ped-badge">S_A = 2aε − ε²</span>
-            </div>
-            <div className="ped-rgb-bars">
-              <div><span>R</span><div className="ped-rgb-track"><i style={{ width: '92%' }} /><b style={{ left: '50%' }} /></div><small>a &gt; ε → clip ε</small></div>
-              <div><span>G</span><div className="ped-rgb-track"><i style={{ width: '2%' }} /></div><small>0</small></div>
-              <div><span>B</span><div className="ped-rgb-track"><i style={{ width: '2%' }} /></div><small>0</small></div>
-            </div>
-            <p>
-              <Localized
-                en="Dropping position A costs a². Retaining and clipping it to ε still leaves (a − ε)² truncation error, so the net error reduction is a² − (a − ε)² = 2aε − ε², while G and B sit unused."
-                zh="若舍弃位置 A，误差为 a²；若保留并按上界裁剪至 ε，仍会留下 (a − ε)² 的截断残差，因此保留该像素实际挽回的净误差仅为 a² − (a − ε)² = 2aε − ε²，且 G、B 两通道完全闲置。"
-              />
-            </p>
-          </div>
-
-          <div className="ped-subcard ped-subcard--highlight">
-            <div className="ped-subcard-head">
-              <strong><Localized en="Position B · Balanced Tri-Channel (±ε, ±ε, ±ε)" zh="空间位置 B · 三通道均衡提案 (±ε, ±ε, ±ε)" /></strong>
-              <span className="ped-badge ped-badge--accent">S_B = 3ε²</span>
-            </div>
-            <div className="ped-rgb-bars">
-              <div><span>R</span><div className="ped-rgb-track"><i style={{ width: '50%' }} /></div><small>±ε (0 clip loss)</small></div>
-              <div><span>G</span><div className="ped-rgb-track"><i style={{ width: '50%' }} /></div><small>±ε (0 clip loss)</small></div>
-              <div><span>B</span><div className="ped-rgb-track"><i style={{ width: '50%' }} /></div><small>±ε (0 clip loss)</small></div>
-            </div>
-            <p>
-              <Localized
-                en="All three channels lie within [−ε, +ε] with zero truncation waste. Occupying the exact same single spatial pixel slot reduces squared Frobenius distance by ε² + ε² + ε² = 3ε² (exceeding S_A whenever a < 2ε)."
-                zh="R、G、B 三个通道均恰好位于合法区间 [−ε, +ε] 内，零截断损耗；在仅占用同一个空间像素名额的前提下，完整消除 ε² + ε² + ε² = 3ε² 的平方距离（当 a < 2ε 时严格优于位置 A）。"
-              />
-            </p>
-          </div>
-        </div>
-      </div>
-      <figcaption>
-        <Localized
-          en="Ranking pixels by S_i = Σ [d² − (d − clip(d))²] solves the joint (ℓ₀, ℓ∞) projection globally in closed form."
-          zh="按净误差削减量 S_i = Σ [d² − (d − clip(d))²] 对全部空间位置排序并取前 k 项，即可闭式求得联合 (ℓ₀, ℓ∞) 投影的全局最优解。"
-        />
-      </figcaption>
-    </figure>
-  );
+  const [ratio, setRatio] = useState(1.5);
+  const scoreA = 2 * ratio - 1;
+  const winner = scoreA === 3 ? '=' : scoreA > 3 ? '>' : '<';
+  return <figure className="ped-figure pixel-example" id="sam-pixel-paradox">
+    <figcaption><Localized en="Which pixel earns the last slot?" zh="最后一个位置该留给哪个像素？"/></figcaption>
+    <p><Localized en="Assume both pixels have room to move by ε in each channel. At A the proposed displacement is (a, 0, 0). At B it is (ε, ε, ε). Keeping a pixel earns the squared error saved relative to discarding its entire update." zh="假设两个像素的每个通道都有 ε 的可调空间。A 的候选位移是 (a, 0, 0)，B 的是 (ε, ε, ε)。保留某个像素的收益，是相对于丢弃其全部更新所减少的平方误差。"/></p>
+    <label className="pixel-slider"><span><Localized en="Amplitude at A" zh="A 的候选幅度"/> · a = {ratio.toFixed(1)}ε</span>
+      <input type="range" min="1" max="3" step=".1" value={ratio} onChange={e=>setRatio(Number(e.target.value))} />
+    </label>
+    <div className="pixel-scores">
+      {[['A', 'S_A = 2aε − ε²', scoreA], ['B', 'S_B = 3ε²', 3]].map(([name, formula, value]) =>
+        <div key={name}><span>{formula}</span><i><b style={{width: (Number(value) / 5 * 100) + '%'}}/></i><strong>{Number(value).toFixed(1)}ε²</strong></div>)}
+    </div>
+    <p aria-live="polite"><strong>A {winner} B. </strong><Localized
+      en={scoreA === 3 ? 'Either pixel saves the same squared error at a = 2ε.' : scoreA > 3 ? 'A wins. Clipping still removes part of its spike, but keeping ε of that spike saves more error.' : 'B wins. Three channels each contribute ε², exceeding the savings from the clipped spike at A.'}
+      zh={scoreA === 3 ? '当 a = 2ε 时，两个位置减少的平方误差相同。' : scoreA > 3 ? '应保留 A。尖峰仍需截断，但保留其中的 ε 足以带来更高收益。' : '应保留 B。三个通道各贡献 ε²，总和超过了 A 的尖峰截断后能带来的收益。'}/>
+    </p>
+  </figure>;
 }
 
-/* ============================================================================
-   5. OriginMark Orthogonal Evidence Semantics (Pure Symbolic State Matrix)
-   ============================================================================ */
 const OM_SCENARIOS = [
   {
     id: 'official',
@@ -492,7 +244,7 @@ const EPUB_INVARIANTS = [
     right: {
       head: { en: 'Omnibus & Split Restoration', zh: '合订本隔离槽位与逆向还原' },
       body: {
-        en: 'Documents relocate under v1/ and v2/ prefixes with deterministic ID namespaces while META-INF/epub-toolkit-merge.json records their literal origin paths for exact split restoration.',
+        en: 'Documents relocate under v1/ and v2/ prefixes with deterministic ID namespaces while META-INF/epub-merge-tool.json records their literal origin paths for exact split restoration.',
         zh: '合订本按 v1/、v2/ 目录与命名空间前缀隔离所有文档节点，同时在 META-INF 合并清单中记录原始字面路径，拆书时原样剥离前缀。',
       },
     },
@@ -552,8 +304,8 @@ export function EpubPoolSavingsSchematic() {
           </span>
           <h4>
             <Localized
-              en="Three structural invariants that make merge followed by split an exact identity operation"
-              zh="保证“先合并、再拆分”严格等价于恒等还原的三项结构不变量"
+              en="What split needs to reconstruct a volume"
+              zh="重新生成一本分卷需要保留什么？"
             />
           </h4>
         </div>
@@ -594,8 +346,8 @@ export function EpubPoolSavingsSchematic() {
       </div>
       <figcaption>
         <Localized
-          en="Encoding namespace prefixes, content-hash asset pools, and original OPF/spine layouts inside META-INF/epub-toolkit-merge.json turns multi-volume merging into a lossless, reversible transformation."
-          zh="将命名空间映射、内容哈希共享池归属与各卷原始 OPF 结构完整编码于 META-INF 合并清单内，使多卷合并成为严格可逆的无损变换。"
+          en="The merge record identifies the original packages, resources and reading order. Split can rebuild supported reflowable volumes even when their ZIP compression differs from the source."
+          zh="合并记录保留各卷的包路径、资源归属和阅读顺序。拆分据此重建受支持的可重排分卷，输出 ZIP 的压缩字节可以与原卷不同。"
         />
       </figcaption>
     </figure>
@@ -621,7 +373,7 @@ const AGENT_BOUNDARIES = [
     sub: { en: 'Physical entry-point memory firewall', zh: '装配入口物理短路私人记忆表' },
     cards: [
       { title: { en: 'Hard SQL Short-Circuit', zh: '数据库查询层硬性短路' }, body: { en: 'When channelKind !== "direct", the context assembler skips personal memory tables before prompt construction.', zh: '一旦识别为群聊上下文，装配器在构造提示词前直接跳过个人记忆表查询。' }, active: true },
-      { title: { en: 'Zero KV-Cache Leakage', zh: '模型注意力缓存零私密字节' }, body: { en: 'Because private notes never enter the prompt window, adversarial group messages cannot extract them.', zh: '私人记忆从物理上未进入本次模型输入窗口，任何群内诱导提问均无法套出隐私。' }, active: true },
+      { title: { en: 'Context sent to the model', zh: '送入模型的上下文' }, body: { en: 'The group turn receives the selected conversation context. Personal memories retrieved for direct conversations are excluded from this assembly path.', zh: '群聊回合接收本次选用的对话上下文。为成员私聊检索的个人记忆不参与这条组装路径。' }, active: true },
     ],
   },
   {
@@ -685,8 +437,8 @@ export function AgentContextFirewallSchematic() {
       </div>
       <figcaption>
         <Localized
-          en="Enforcing channel scope and write approvals in deterministic control code guarantees privacy and idempotency even under arbitrary prompt inputs or process restarts."
-          zh="在确定性控制代码与数据库事务层强制执行渠道隔离和写入审批，确保即便面对恶意提示词注入或服务重启也能严守安全边界。"
+          en="Channel scope determines the eligible context before a model turn. A separate approval record ties an external action to its owner and requested parameters."
+          zh="渠道范围决定模型回合能使用哪些上下文。外部动作另有审批记录，关联请求参数与审批人。"
         />
       </figcaption>
     </figure>

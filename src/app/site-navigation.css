@@ -274,3 +274,12 @@ header.site-header { position: relative; }
   text-underline-offset: 5px;
   text-decoration-thickness: 1px;
 }
+
+@media screen and (min-width: 73rem) and (min-height: 32rem) {
+  .site-header .site-rail[data-slot="segmented-control"], .site-header .header-actions {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
