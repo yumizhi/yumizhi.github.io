@@ -15,10 +15,11 @@
 
 .architecture-plate {
   container: architecture-plate / inline-size;
-  padding: clamp(1rem, 3vw, 1.875rem);
-  border: 1px solid var(--figure-rule);
-  border-radius: .75rem;
-  background-color: var(--figure-wash);
+  padding: 1.25rem 0;
+  border: 0;
+  border-block: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
 }
 
 .architecture-plate-label {

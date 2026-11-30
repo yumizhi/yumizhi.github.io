@@ -46,3 +46,8 @@
 @media screen and (51rem <= width < 73rem) and (min-height: 32rem) {
   .engineering-guide .glass-trigger > span { display: none; }
 }
+
+@media print {
+  .engineering-reader :is(.engineering-guide, .engineering-footer, .engineering-masthead > a, .code-frame button) { display: none !important; }
+  .engineering-reader .code-design { break-inside: avoid; }
+}

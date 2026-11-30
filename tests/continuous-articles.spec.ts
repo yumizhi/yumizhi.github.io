@@ -46,12 +46,13 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
         await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
         await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
-        await expect(article.locator('[data-diagram$="-macro"]')).toHaveCount(1);
-        await expect(article.locator('[data-diagram$="-core"]')).toHaveCount(1);
-        await expect(article.locator('.code-design button')).toBeVisible();
-        const companion = article.locator('.companion-notes a');
-        expect(await companion.count()).toBeGreaterThan(0);
-        for (const link of await companion.all()) await expect(link).toHaveAttribute('href', new RegExp('/writing/.*?/\\?from=' + entry.slug + '$'));
+        await expect(article.locator('.ed-figure .ed-svg')).toHaveCount(2);
+        await expect(article.locator('.code-design')).toHaveCount(2);
+        for (const button of await article.locator('.code-design button').all()) await expect(button).toBeVisible();
+        const branches = article.locator('.case-chapter .tree-branch a');
+        const expected = techPosts.filter(post => post.projectSlug === entry.slug).map(post => '/writing/' + post.slug + '/');
+        if (entry.slug === 'originmark') expected.push('/research/tide/');
+        expect((await branches.evaluateAll(links => links.map(link => link.getAttribute('href')))).sort()).toEqual(expected.sort());
         for (const section of await sections.all()) {
           await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
         }
@@ -76,10 +77,16 @@ test('TIDE’s article and prior links reach the same write and verification sto
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/research/tide/#timing-study');
   const process = page.locator('#trajectory-figure');
-  await expect(process.getByRole('button', { name: /Layout trajectory/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(process.locator('.projection-plane')).toBeVisible();
+  await expect(process.getByRole('button', { name: 'Layout (T → τ)' })).toHaveAttribute('aria-pressed', 'true');
+  for (const name of ['Fourier write (τ)', 'Orthogonal guidance', 'Partial inversion']) {
+    const phase = process.getByRole('button', { name, exact: true });
+    await phase.click();
+    await expect(phase).toHaveAttribute('aria-pressed', 'true');
+  }
+  await process.getByRole('slider', { name: /Adjust angle/ }).fill('84');
+  await expect(process.locator('.ed-readout')).toHaveText('cₜ = 0.10 · ⊥ = 0.99');
   await process.getByRole('button', { name: 'Read back' }).click();
-  await expect(process.getByRole('button', { name: /Null-prompt inversion/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(process.getByRole('button', { name: 'Partial inversion' })).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => page.evaluate(() => {
     const root = document.documentElement;
     return root.scrollWidth - root.clientWidth;
@@ -98,11 +105,16 @@ test('TIDE’s article and prior links reach the same write and verification sto
 test('SASBO pairs the two gates for one uniform draw', async ({ page }) => {
   await page.goto('/research/sasbo/#mask-figure');
   const figure = page.locator('#mask-figure');
-  const sample = figure.getByRole('slider', {name: 'u', exact: true});
-  await sample.focus();
-  await page.keyboard.press('End');
-  await expect(figure.getByText('M⁻ = 𝟙[u < p] = 0')).toBeVisible();
-  await expect(figure.getByText('M⁺ = 𝟙[u > 1−p] = 1')).toBeVisible();
+  const draw = figure.getByRole('slider', { name: 'Shared uniform draw u' });
+  const probability = figure.getByRole('slider', { name: 'Selection probability p' });
+  const readout = figure.locator('.ed-toolbar .ed-readout');
+  await expect(readout).toContainText('M⁻ = 1 · M⁺ = 0');
+  await draw.fill('0.86');
+  await expect(readout).toContainText('M⁻ = 0 · M⁺ = 1');
+  await draw.fill('0.46');
+  await probability.fill('0.7');
+  await expect(readout).toContainText('M⁻ = 1 · M⁺ = 1 · g_ARM = +0.00');
+  await expect(figure.locator('.ed-controls-row')).toContainText('loss difference cancels');
 });
 
 test('engineering articles preserve section order and project return paths', async ({ page }) => {

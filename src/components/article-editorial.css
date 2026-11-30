@@ -387,3 +387,9 @@
 .comparison-methods img { width: 100%; height: auto; border-radius: 6px; }
 .comparison-methods > div > span { display: block; margin-top: .25rem; color: var(--paper-caption); font-size: .8rem; }
 @media (max-width: 599px) { .comparison-methods { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+@media print {
+  .editorial-paper :is(.paper-masthead-back, .paper-reader-sticky, .paper-affiliation-trigger, .tide-paper-footer, .paper-zoom) { display: none !important; }
+  .editorial-paper :is(.paper-body-grid, .tide-masthead) { width: 100%; max-width: none; margin-inline: 0; }
+  .editorial-paper { --paper-column: 100%; }
+}

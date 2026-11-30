@@ -301,3 +301,25 @@ body, .site-header { transition: background-color 220ms, color 220ms, border-col
   font-weight: 560 !important;
   font-size: .75rem !important;
 }
+
+@media print {
+  html:has(:is(.project-detail, .editorial-paper, .engineering-reader)),
+  body:has(:is(.project-detail, .editorial-paper, .engineering-reader)) {
+    --editorial-shell-width: 100%;
+    --editorial-copy-width: 100%;
+    --editorial-gutter: 0px;
+    color-scheme: light;
+    background: #fff;
+    color: #111;
+    --background: #fff;
+    --foreground: #111;
+    --bg-surface: #f6f6f6;
+    --bg-elevated: #fff;
+    --muted-foreground: #444;
+    --editorial-link: #333;
+    --nju: #333;
+  }
+  body:has(:is(.project-detail, .editorial-paper, .engineering-reader)) :is(.site-header, .site-footer, .article-progress) { display: none !important; }
+  body :is(.project-detail, .editorial-paper, .engineering-reader) { width: 100%; max-width: none; margin: 0; padding: 0; }
+  :is(.project-detail, .engineering-reader) .code-frame pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}

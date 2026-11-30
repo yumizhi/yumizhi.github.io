@@ -73,8 +73,8 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 /* The sequence is read across on a wide page and down on a phone. */
 .case-flow { margin: 0 auto; width: 100%; }
 .case-flow figcaption { margin: 0 0 1.1rem; font-size: 1rem; font-weight: 600; }
-.case-exhibit { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1rem,3vw,2.5rem); list-style: none; margin: 0; padding: 0; }
-.case-exhibit > li { min-width: 0; border-top: 1px solid var(--border); padding-block-start: .8rem; }
+.case-exhibit { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem 2rem; list-style: none; margin: 0; padding: 0; }
+.case-exhibit > li { min-width: 0; border-top: 1px solid var(--border-subtle); padding: .9rem 0 0; background: transparent; border-radius: 0; }
 .case-exhibit .case-action { display: block; color: var(--portfolio-link); font-size: .9rem; margin-bottom: .65rem; }
 .case-exhibit p { font-size: .93rem; line-height: 1.55; }
 .epub-paths, .origin-verdict { margin: 0 0 .8rem; }
@@ -131,27 +131,25 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 .project-detail .case-section:not(#preview) { border-top: 1px solid var(--border-subtle); padding-top: clamp(1.45rem, 3.5vw, 2.4rem); }
 .project-detail .case-chapters { margin-top: 1rem; gap: clamp(1.2rem, 2.7vw, 2rem); }
 .case-contents + .case-section { margin-top: 1.6rem; }
-.case-exhibit { gap: .65rem; }
-.case-exhibit > li { border: 0; border-radius: 9px; background: var(--bg-surface); padding: .85rem; }
 .case-exhibit .case-action { display: flex; align-items: baseline; gap: .45rem; margin-bottom: .4rem; }
 .case-action > span:first-child { font: .7rem/1.1 var(--font-mono); }
 .case-result { font: 560 .73rem/1.45 var(--font-mono); }
-.case-decision-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; padding: 0; margin: 0; }
-.case-decision { padding: clamp(.85rem, 2.2vw, 1.25rem); border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface); }
+.case-decision-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem 2.25rem; padding: 0; margin: 0; }
+.case-decision { padding: 1rem 0 0; border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0; background: transparent; }
 .case-decision[data-decision="verification"] .case-decision-tag { color: var(--portfolio-secondary); }
 .case-decision h3 { font-size: 1.04rem; font-weight: 650; line-height: 1.33; margin-block: .35rem; }
 .case-decision p { font-size: .93rem; color: var(--portfolio-secondary); line-height: 1.55; }
 .case-other-projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; max-width: none; }
-.case-other-projects a:not(:last-child) { display: grid; gap: .15rem; padding: .75rem .9rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 9px; }
+.case-other-projects a:not(:last-child) { display: grid; gap: .15rem; padding: .85rem 0; background: transparent; border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0; }
 .case-other-projects a small { font-size: .72rem; color: var(--portfolio-secondary); }
 .case-other-projects a strong { font-size: 1rem; }
 .case-other-projects a:last-child { grid-column: 1 / -1; }
 
-.portfolio-editorial.project-detail .workflow-preview { padding: 0; }
-.project-detail .project-demo { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: clip; }
+.portfolio-editorial.project-detail .workflow-preview { padding: 0; background: transparent; border-radius: 0; }
+.project-detail .project-demo { background: var(--bg-surface); border: 0; border-radius: 16px; overflow: clip; }
 .project-detail .preview-dock {
   display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: .35rem .65rem;
-  padding: .48rem .6rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated);
+  padding: .48rem .6rem; border-bottom: 1px solid var(--border-subtle); background: transparent;
 }
 .project-detail .preview-expand { margin-inline-start: auto; color: var(--portfolio-link); border: 1px solid var(--border-subtle); border-radius: 50%; }
 .project-detail .preview-expand:hover { background: var(--bg-surface); }
@@ -193,4 +191,10 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 }
 @media screen and (51rem <= width < 73rem) and (min-height: 32rem) {
   .case-contents .glass-trigger > span { display: none; }
+}
+
+@media print {
+  .project-detail :is(.breadcrumb, .detail-actions, .case-contents, .preview-dock, .preview-expand, .case-other-projects, .code-frame button) { display: none !important; }
+  .project-detail :is(.case-decision, .tree-branch, .code-design, .ed-figure) { break-inside: avoid; }
+  .project-detail .tree-branch a::after { content: " (" attr(href) ")"; font-size: .78em; font-weight: 400; color: #555; }
 }

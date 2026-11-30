@@ -5,6 +5,4 @@
 .engineering-entry a:hover { text-decoration:underline; text-underline-offset:.16em; }
 .engineering-entry p { color:var(--muted-foreground); font-size:.93rem; line-height:1.65; max-width:76ch; }
 .engineering-tags { display:flex; gap:.25rem .8rem; flex-wrap:wrap; margin-top:.65rem; color:var(--muted-foreground); font-size:.75rem; }
-.companion-notes { margin-top:4rem; }
-.companion-notes > h2 { font-size:1.6rem; margin-bottom:1.2rem; }
 @media(max-width:519px) { .writing-filters { max-width:100%; } .writing-filters [data-segment-items] { flex-wrap:wrap; } .writing-filters.site-segments [data-slot="segmented-control-item"] { white-space:normal; padding-inline:.5rem; font-size:.74rem; } }

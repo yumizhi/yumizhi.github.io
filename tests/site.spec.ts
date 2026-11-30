@@ -153,14 +153,16 @@ test('paper figures show the TIDE edits, paired masks, and the SAM query update 
  await page.goto('/research/sasbo/#mask-figure');
  const masks = page.locator('#mask-figure');
  await expect(masks.getByRole('slider')).toHaveCount(2);
- await expect(masks.getByText('M⁻ = 𝟙[u < p] = 1')).toBeVisible();
+ await expect(masks.getByText(/M⁻ = 1 · M⁺ = 0/)).toBeVisible();
  await expect(page.getByRole('link', { name: 'Complete figure' })).toHaveAttribute('href', '/images/sasbo-original.webp');
 
  await page.goto('/research/sparse-meta-learning/#handoff-figure');
  const handoff = page.locator('#handoff-figure');
- await expect(handoff.locator('.layer-blue')).toContainText('Support set');
- await expect(handoff.locator('.layer-peach')).toContainText('Held-out query');
- await expect(handoff.locator('.pixel-pair strong')).toContainText('3ε²');
+ for (const model of ['ResNet152', 'VGG16', 'DenseNet201', 'ResNet152']) {
+   await expect(handoff.locator('.ed-readout')).toContainText('Query (' + model + ')');
+   await expect(handoff.locator('.ed-svg')).toContainText('OUTER QUERY (' + model + ')');
+   await handoff.getByRole('button', { name: 'Rotate query role' }).click();
+ }
  await expect(page.getByRole('link', { name: 'Table VI in the paper' })).toHaveAttribute('href', '/files/sparse-meta-learning-ijcnn-2024.pdf');
 });
 test('worked paper equations fit the mobile reading column', async ({ page }) => {
@@ -215,26 +217,26 @@ test('writing links to the published diffusion article', async ({ page }) => {
 test('project detail changes the actual screenshot',async({page})=>{
  await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Inspect');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-inspect/);
 });
-for(const route of [...allRoutes, '/404.html', '/about/'])test(`accessibility ${route}`,async({page})=>{
- await page.goto(route);const results=await new AxeBuilder({page}).withTags(wcag21AA).analyze();expect(results.violations).toEqual([]);
-});
-
-test('dark editorial routes maintain accessible contrast', async ({ page }) => {
- await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
- await page.setViewportSize(sizes[0]);
- test.setTimeout(120_000);
- for (const route of [...allRoutes, '/404.html', '/about/']) {
-   await page.goto(route);
-   await expect(page.locator('html')).toHaveClass(/dark/);
-   const result = await new AxeBuilder({ page }).withTags(wcag21AA).analyze();
-   expect(result.violations, route).toEqual([]);
-   if (['/research/tide/', '/projects/personal-agent/', '/projects/originmark/'].includes(route)) {
+for (const route of [...allRoutes, '/404.html', '/about/']) {
+ for (const colorScheme of ['light', 'dark'] as const) {
+  test(`accessibility ${colorScheme} ${route}`, async ({ page }) => {
+   test.setTimeout(120_000);
+   await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+   for (const viewport of sizes) {
+    await page.setViewportSize(viewport);
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), route).toBeLessThanOrEqual(1);
+    const result = await new AxeBuilder({ page }).withTags(wcag21AA).analyze();
+    expect(result.violations, route + ' at ' + viewport.width).toEqual([]);
+    if (colorScheme === 'dark' && viewport.width === 1440 && ['/research/tide/', '/projects/personal-agent/', '/projects/originmark/'].includes(route)) {
      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(14, 14, 17)');
-     await page.evaluate(() => document.fonts.ready);
      await page.screenshot({ path: `docs/qa/screenshots/${route.split('/').filter(Boolean).join('-')}-dark-1440x900.png` });
+    }
    }
+  });
  }
-});
+}
 
 test('paper and project details keep the white editorial frame', async ({ page }) => {
  await page.setViewportSize(sizes[0]);
@@ -335,7 +337,7 @@ test('writing and CV retain their editorial reading controls', async ({ page }) 
  await expect(page.locator('.engineering-entry')).toHaveCount(5);
  await page.locator('.engineering-entry a').first().click();
  await expect(page).toHaveURL(/writing\/originmark-layered-architecture\/$/);
- await expect(page.locator('[data-diagram="originmark-macro"]')).toBeVisible();
+ await expect(page.locator('#originmark-macro')).toBeVisible();
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  await page.locator('.code-design button').click();
  await expect(page.locator('.code-design button')).toHaveAccessibleName('Copied');
@@ -383,7 +385,7 @@ test('TIDE playback pauses off-screen and resumes when the diagram is visible', 
  await page.goto('/research/tide/#trajectory-figure');
  const figure = page.locator('#trajectory-figure');
  await figure.getByRole('button', { name: 'Generate', exact: true }).click();
- const path = figure.locator('.process-ink');
+ const path = figure.locator('.tide-traj-svg path[pathLength]');
  await expect(figure.getByRole('button', { name: 'Pause' })).toBeVisible();
  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
  await expect(figure).not.toBeInViewport();
@@ -493,18 +495,18 @@ test('case studies expose anchored architecture, code, and design decisions', as
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/projects/personal-agent/');
  const sections = page.getByRole('navigation', { name: 'Project sections' });
- await jumpToSection(page, 'System topology');
+ await jumpToSection(page, 'Architecture');
  await expect(page).toHaveURL(/#architecture$/);
  await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
- await jumpToSection(page, 'Core pipeline & code');
+ await jumpToSection(page, 'Core Engineering');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Core pipeline & code$/);
- await expect(page.locator('[data-diagram="agent-checkpoint-core"]')).toContainText('Fenced Step Commit');
- await jumpToSection(page, 'Trade-offs & notes');
- await expect(page.locator('#decisions')).toContainText('new approval receipt');
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Trade-offs & notes$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Core Engineering$/);
+ await expect(page.locator('#agent-checkpoint-core')).toContainText('commit checkpoint');
+ await jumpToSection(page, 'Boundaries & Trade-offs');
+ await expect(page.locator('#decisions')).toContainText('explicit re-approval');
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Boundaries & Trade-offs$/);
  await page.getByRole('navigation', { name: 'Other projects' }).getByRole('link', { name: 'OriginMark' }).click();
- await expect(page.locator('#decisions').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
+ await expect(page.locator('.tree-branch').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
  await page.goto('/projects/epub-toolkit/#implementation');
  await expect(page.locator('.epub-merge-record')).toBeVisible();
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -518,13 +520,13 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   for (const kind of [macro,micro]) {
-   const figure = page.locator(`figure[data-diagram="${kind}"]`);
+   const figure = page.locator(`figure#${kind}`);
    await expect(figure).toBeVisible();
    await expect(figure.locator('figcaption')).not.toBeEmpty();
   }
   await page.setViewportSize({ width:320, height:740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, 'Trade-offs & notes');
+  await jumpToSection(page, 'Boundaries & Trade-offs');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -537,8 +539,8 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(flow.locator('[data-case-step="merge"]').getByText('v2/chapters/01.xhtml', { exact: true })).toBeVisible();
  await page.setViewportSize({ width: 320, height: 750 });
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
- await expect(flow.locator('[data-case-step="restore"]')).toContainText('EPUBCheck-clean volumes');
- await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Fail fast & validate with EPUBCheck' })).toBeVisible();
+ await expect(flow.locator('[data-case-step="restore"]')).toContainText('Standalone EPUBs');
+ await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Verify both omnibus and split outputs via EPUBCheck' })).toBeVisible();
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/projects/originmark/#preview');
  const panel = flow.locator('[data-case-step="verify"]');
@@ -547,7 +549,7 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(panel.getByText('Not evaluated', { exact: true })).toBeVisible();
 
  await page.goto('/projects/personal-agent/#implementation');
- await expect(page.locator('.code-design pre')).toContainText('paused_for_approval');
+ await expect(page.locator('.code-design pre').filter({ hasText: 'paused_for_approval' })).toBeVisible();
 });
 
 test('project detail switches real screens and expands the selected view',async({page})=>{
@@ -843,4 +845,46 @@ test('public project gallery offers separate editors in both languages', async (
  }
  await page.getByRole('button', { name: 'Switch to Chinese' }).click();
  await expect(article.getByRole('group', { name: '切换预览' }).getByRole('button', { name: '任务成果' })).toBeVisible();
+});
+
+test('OriginMark extended reading opens the standalone engineering article', async ({ page }) => {
+ await page.goto('/projects/originmark/');
+ await page.locator('.tree-branch a[href="/writing/originmark-layered-architecture/"]').click();
+ await expect(page).toHaveURL(/\/writing\/originmark-layered-architecture\/$/);
+ await expect(page.locator('.engineering-reader h1')).toBeVisible();
+});
+
+test('print layout keeps project figures, code and reading paths', async ({ page }) => {
+ await page.goto('/projects/originmark/');
+ await page.emulateMedia({ media: 'print' });
+ for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.code-frame button']) {
+  await expect(page.locator(selector).first()).toBeHidden();
+ }
+ for (const selector of ['h1', '.ed-svg', '.code-design', '.tree-branch']) {
+  for (const element of await page.locator(selector).all()) await expect(element).toBeVisible();
+ }
+ const widths = await page.evaluate(() => [document.querySelector('main')!.clientWidth, document.querySelector('article')!.clientWidth]);
+ expect(widths[1]).toBe(widths[0]);
+ const path = await page.locator('.tree-branch a').first().evaluate(el => getComputedStyle(el, '::after').content);
+ expect(path).toContain('/writing/originmark-layered-architecture/');
+});
+
+test('capture editorial figures at desktop reading width', async ({ page }) => {
+ await page.setViewportSize(sizes[0]);
+ await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+ for (const [route, id, file] of [
+  ['research/tide', 'trajectory-figure', 'tide-process'],
+  ['research/sasbo', 'mask-figure', 'sasbo-diagram'],
+  ['research/sparse-meta-learning', 'handoff-figure', 'sam-diagram'],
+  ['projects/originmark', 'originmark-macro', 'originmark-topology'],
+  ['projects/originmark', 'originmark-media-core', 'originmark-media'],
+  ['projects/epub-toolkit', 'epub-macro', 'epub-compiler'],
+  ['projects/epub-toolkit', 'epub-rewrite-core', 'epub-worker'],
+  ['projects/personal-agent', 'agent-macro', 'agent-boundaries'],
+  ['projects/personal-agent', 'agent-checkpoint-core', 'agent-fsm'],
+ ]) {
+  await page.goto('/' + route + '/#' + id);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#' + id).screenshot({ path: 'docs/qa/screenshots/' + file + '-1440.png' });
+ }
 });

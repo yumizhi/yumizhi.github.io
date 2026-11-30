@@ -1,7 +1,5 @@
 import { CodeDesignBlock } from './code-design-block';
-import { getTechPostsForProject } from '@/lib/tech-posts';
-import { EngineeringEntry } from './engineering-entry';
-import Link from 'next/link';
+import { TransitionLink } from './providers';
 import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Localized as Text } from './language';
@@ -13,6 +11,7 @@ import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
 import { projects, type Project } from '@/lib/content';
 import { decisionTags, projectArticles, projectHeaders, type CaseBlock } from '@/lib/project-chapters';
+import './editorial-diagrams.css';
 import './project-case-study.css';
 
 function OriginCalibration() {
@@ -40,7 +39,7 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
-    case 'tide-link': return <div className="case-project-reference"><Link href="/research/tide/"><Text en="The research behind Generate · TIDE" zh="生成能力背后的研究 · TIDE" /></Link></div>;
+    case 'tide-link': return <div className="case-project-reference"><TransitionLink href="/research/tide/"><Text en="The research behind Generate · TIDE" zh="生成能力背后的研究 · TIDE" /></TransitionLink></div>;
     default: return <ProjectArticleFigure figure={kind} />;
   }
 }
@@ -53,9 +52,16 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       {index === 0 && <div className="workflow-preview"><ProjectStage project={project} /></div>}
       <header className="project-story-heading"><h2 id={'case-'+section.id}><Text {...section.title} /></h2></header>
       <div className="case-chapters">{section.blocks.map((block,index) => <Fragment key={index}>
-        {block.paragraphs && <div className="case-prose case-chapter">
+        {(block.paragraphs || block.deepDive) && <div className="case-prose case-chapter">
           {block.title && <h3><Text {...block.title} /></h3>}
-          {block.paragraphs.map(p=><p key={p.en}><Text {...p} /></p>)}
+          {block.paragraphs?.map(p=><p key={p.en}><Text {...p} /></p>)}
+          {block.deepDive && (
+            <aside className="tree-branch" aria-label="Extended reading">
+              <span className="tree-branch-kicker"><Text {...block.deepDive.kicker} /></span>
+              <TransitionLink href={block.deepDive.href}><Text {...block.deepDive.title} /></TransitionLink>
+              <p className="tree-branch-note"><Text {...block.deepDive.note} /></p>
+            </aside>
+          )}
         </div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
         {block.code && <CodeDesignBlock block={block.code} />}
@@ -68,19 +74,14 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         </ul>}
       </Fragment>)}</div>
     </section></Fragment>)}
-    <section className="companion-notes"><h2><Text en="Related Engineering Notes" zh="系列技术设计笔记" /></h2>
-      {getTechPostsForProject(project.slug).map(post => <EngineeringEntry key={post.slug}
-        title={post.title} description={post.summary} href={`/writing/${post.slug}/?from=${project.slug}`}
-        date={post.date} minutes={post.readingMinutes} tags={post.tags} />)}
-    </section>
     <nav className="case-other-projects" aria-label="Other projects">
       {projects.filter(other => other.slug !== project.slug).map(other =>
-        <Link key={other.slug} href={`/projects/${other.slug}/`}>
+        <TransitionLink key={other.slug} href={`/projects/${other.slug}/`}>
           <small><Text {...projectHeaders[other.slug].specs[0]} /></small>
           <strong lang="en">{other.title}</strong>
-        </Link>
+        </TransitionLink>
       )}
-      <Link href="/projects/"><Text en="All projects" zh="全部项目" /></Link>
+      <TransitionLink href="/projects/"><Text en="All projects" zh="全部项目" /></TransitionLink>
     </nav>
   </>;
 }
