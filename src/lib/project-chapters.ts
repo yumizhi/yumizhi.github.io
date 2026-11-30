@@ -102,10 +102,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
   originmark: [
     section(
       'preview',
-      copy("What survives the trip from image to file?", "图像交付之后，还能核验哪些证据？"),
+      copy("Image provenance from creation to verification", "从图像生成、保护到来源核验"),
       { paragraphs: [
-        copy("Consider a marked image that will be compressed, signed and published. The detector first sees pixels in memory. The recipient sees the bytes that came out of the encoder. A release check performed before that boundary says little about what the recipient can actually recover.", "一幅带水印的图像还要经历压缩、签名和发布。检测器最初看到的是内存里的像素，收件人拿到的是编码器输出的文件。只在编码前检测，无法回答收件人还能从最终文件中读出什么。"),
-        copy("OriginMark records the input, policy and processing run, then reads the released file back. Its report keeps watermark detection, decoded payload, credential integrity and signer trust separate. A file can retain a watermarked signal after losing its metadata. A credential can also be intact while the signer is unfamiliar to the verifier.", "OriginMark 记录输入、策略和执行过程，再回读交付文件。报告分别给出水印检测、载荷解码、凭据完整性和签名者信任结果。元数据消失，水印仍可能留在图像里。凭据保持完整，签名者也可能不在核验方信任的名单中。"),
+        copy("OriginMark is a workspace for generating watermarked images, protecting existing media and inspecting a file received from someone else. Generation starts with a prompt. Protection starts with an existing image and a policy for embedding or signing. Verification starts with the file a recipient actually received.", "OriginMark 围绕三种任务组织工作台：根据提示词生成带水印图像，为已有图像嵌入水印或签发凭据，以及核验从外部收到的文件。三条路径的输入不同，共享媒体处理、任务执行与证据记录。"),
+        copy("The control plane records jobs and policies. A Rust media core handles image bytes, while separate model workers handle neural inference. Their outputs meet at the release boundary: the system reads the final file back and records watermark presence, payload recovery, credential integrity and signer trust as distinct observations.", "控制面记录任务与策略，Rust 媒体核心处理图像字节，独立模型进程负责神经网络推理。这些结果在文件交付时汇合：系统回读最终文件，分别记录水印是否存在、载荷能否恢复、凭据是否完整以及签名者是否受信。"),
       ] },
       {
         title: copy('Three operational lifecycles on one canvas', '同一工作台打通的三条核心业务闭环'),
@@ -133,7 +133,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture',
-      copy("Where execution state lives", "执行状态保存在哪里"),
+      copy("The control plane and model workers", "控制面与模型执行层"),
       {
         paragraphs: [
           copy("Consider the time between an upload and its verification report. The API can accept a file long before a model is ready to read it. Making both activities one request would tie a client connection to a potentially long calculation. OriginMark records the work first and gives the caller a run identifier. Reconnecting the client resumes the event stream from the saved sequence.", "从文件上传到收到核验报告，中间可能有一段等待。API 能立即接收请求，模型却可能还在处理前一项任务。若两者绑在同一次请求上，客户端就必须保持连接。OriginMark 先登记工作并返回运行编号。客户端重连时，可以从已保存的事件序号继续读取。"),
@@ -147,47 +147,43 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'implementation',
       copy("From input bytes to a release", "从输入字节到发布记录"),
       {
-        title: copy('1. Defending Against Decompression Bombs and Eliminating Buffer Clones in Rust', '一、防御图像解压炸弹与基于零拷贝切片的确定性媒体管线'),
+        title: copy("Reading and normalizing input images", "读取与规范化图像"),
         paragraphs: [
           copy(
-            'Any public-facing verification endpoint must treat uploaded image bytes as potentially hostile. Compressed formats such as PNG, JPEG, and WebP decouple wire size from uncompressed pixel dimensions: a specially crafted 1.2 MB PNG filled with repetitive scanlines can declare header dimensions of 32,000 × 32,000, tricking a naive decoder into requesting over 4 GB of contiguous RGBA heap memory before any application-level validation executes. Even on benign 4K photographs, gluing together Python Pillow decoding, OpenCV color conversion, NumPy DWT/DCT scripts, and perceptual quality metrics typically duplicates the full uncompressed frame four or five times per request—turning memory bandwidth into the primary throughput ceiling.',
-            '任何接收外部文件的图像溯源服务，首先面对的都是不可信字节流带来的安全与内存挑战。PNG、JPEG 与 WebP 等压缩容器的文件体积与解压后像素规模完全解耦：攻击者只需构造一个不足 1.2 MB 的高压缩率重复扫描线文件，并在文件头声明 32,000 × 32,000 的宽高，就能诱导朴素的解码调用在进入业务逻辑前瞬间申请超过 4 GB 的连续 RGBA 堆内存（即经典的“解压炸弹”攻击），直接触发容器 OOM 崩溃。即便面对正常的 4K 高清摄影图，传统 Python 胶水方案在 Pillow 解码、OpenCV 色彩转换、NumPy 频域变换与画质评估之间来回传递数据时，单次请求往往会产生四到五份完整的未压缩帧拷贝，使内存带宽与垃圾回收暂停成为系统的首要吞吐瓶颈。',
+            "The compressed file size does not bound the memory needed to decode it. The media core reads dimensions first and checks the expected frame size against its limits before allocating pixel buffers. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
+            "压缩文件的大小不能限定解码所需内存。媒体核心先读取尺寸，核对预期帧大小与预算，再分配像素缓冲区。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。",
           ),
           copy(
-            'OriginMark’s Rust Media Core eliminates both hazards structurally. Before touching pixel payloads, a streaming header parser inspects only container metadata chunks, computing width × height × channels via checked integer arithmetic and rejecting any stream that exceeds explicit dimension or byte budgets. Accepted inputs pass through a single canonicalization stage that resolves EXIF orientation tags, strips non-essential ancillary chunks, and converts arbitrary source color spaces into a deterministic 8-bit sRGB owned buffer. From that point onward, classical frequency watermark extraction, geometric cropping checks, and SIMD-accelerated PSNR/SSIM evaluations execute in parallel via Rayon work-stealing threads over borrowed read-only byte slices—achieving zero intermediate frame copies while compiling from the exact same Rust crate to both server-side native binaries and client-side WebAssembly SDKs.',
-            'OriginMark 的 Rust 媒体核心从内存模型层面同时根治了这两类问题。在触碰任何压缩像素流之前，管线先以零帧分配的流式探测阶段仅解析容器头部元数据块，使用带溢出检查的整数乘法精确核算预期帧字节数；凡超出预设宽高上限或单帧内存预算的输入，在分配第一个像素字节前即被确定性拦截。通过守卫的合法输入随后经历唯一一次标准解码与色彩空间收束，统一解析 EXIF 旋转标记并将各类源色彩配置转换为标准 sRGB 唯一所有权缓冲。此后无论是传统 DWT/DCT 频域水印检测、几何裁剪检验，还是基于 SIMD 指令集加速的 PSNR/SSIM 画质核算，全部通过 Rayon 工作窃取线程池在借用的只读字节切片上并发完成——全程零中间帧拷贝，且同一套无运行时依赖的 Rust 核心库既可编译为服务端高性能原生组件，也可直接编译为浏览器端 WASM 离线核验 SDK。',
+            "Normalization gives the later stages a common pixel representation. Keeping these operations in the media core lets several stages read the same decoded image and keeps format handling separate from model inference.",
+            "规范化让后续步骤使用一致的像素表示。媒体操作集中在同一层后，多个步骤可以读取同一份解码图像，模型进程也无需分别实现各文件格式的处理。",
           ),
         ],
         figure: 'originmark-pipeline',
       },
       {
-        title: copy('2. Transactional Outbox and Claim-Version Lease Fencing Across Heterogeneous Workers', '二、事务性 Outbox 投递与防脑裂单调租约围栏协议'),
+        title: copy("Dispatch and lease ownership", "派发任务与租约归属"),
         paragraphs: [
           copy(
-            'Decoupling fast HTTP ingestion from multi-second GPU diffusion and batch verification introduces two classic distributed-systems failure modes. The first is the dual-write orphan problem: if an API server commits a new job row in PostgreSQL and then publishes a dispatch message to RabbitMQ in two separate network calls, a process crash or broker blip in the gap leaves a job permanently stuck in "queued" state that no worker ever receives—or conversely delivers a queue message for a transaction that rolled back. The second, far subtler hazard is slow-worker split brain: suppose GPU Worker A claims a TIDE inversion job with a 60-second lease, hits a transient CUDA/network stall at second 58, and pauses while the recovery daemon expires its lease at second 61 and reassigns the job to Worker B. If Worker A wakes up at second 63 and writes its result back unconditionally, it will overwrite Worker B’s active state, emit duplicate events, or corrupt the release record.',
-            '将毫秒级响应的 HTTP 接入层与耗时数秒乃至数十秒的异构 GPU 工作节点解耦后，异步任务调度必须正面解决分布式系统中最经典的两类一致性故障。第一类是“双写孤儿竞态”：若接口先提交 PostgreSQL 任务记录、再向 RabbitMQ 发送调度消息，两次网络调用之间一旦发生进程崩溃或代理闪断，就会在数据库中留下永远无人消费的“僵尸排队任务”；反之若先发消息后写库失败，消费者又会读到不存在的任务状态。第二类则是更为隐蔽的“慢节点过期脑裂”：假设 GPU 节点 A 领取了一项租约为 60 秒的扩散反演任务，在第 58 秒遭遇瞬时显存回收或网络停顿而未能续租；后台巡检协程在第 61 秒判定租约过期并将该任务重新派发给节点 B；倘若节点 A 在第 63 秒恢复并毫无阻拦地回写结果，就会直接覆盖节点 B 的执行状态或造成同一资产被重复签发。',
+            "A job row and a queue message must describe the same unit of work. If they are written independently, a crash between the writes can leave an accepted job without a message. The control plane writes the job and its outbox entry in one PostgreSQL transaction. A dispatcher publishes the committed entry to RabbitMQ.",
+            "任务记录与队列消息指向同一份工作。若分别写入，两步之间的中断会留下已接收却未派发的任务。控制面在一个 PostgreSQL 事务中写入任务和 Outbox 条目，再由派发进程把已提交的条目送入 RabbitMQ。",
           ),
           copy(
-            'OriginMark anchors all state authority inside PostgreSQL to make both races structurally impossible. Job creation writes the parent Run, the immutable input SHA-256 snapshot, the Job record, and a serialized dispatch event into an outbox table within a single ACID database transaction; an asynchronous relay process drains committed outbox rows into RabbitMQ with at-least-once delivery and idempotent deduplication. On the consumer side, every worker claim atomically increments a monotonic integer claim_version alongside worker_id and lease_expires_at. Workers upload generated or signed artifacts to content-addressed storage first—where identical bytes hash to deterministic keys—and then execute a single conditional state-promotion query fenced simultaneously on job_id, the exact claim_version, worker_id, running status, and an unexpired database clock lease. A superseded slow worker matches zero rows, learns immediately that its fence token is stale, and discards its late work without side effects.',
-            'OriginMark 将全部状态转换的最终裁决权严格收敛在 PostgreSQL 内部，从协议结构上彻底消除了这两类竞态。创建任务时，控制面在同一个 ACID 数据库事务内原子写入主运行记录、不可变输入快照、子任务行以及一条 Outbox 待投递消息，随后由轻量级中继协程将已提交的 Outbox 记录以“至少一次”语义推送至 RabbitMQ，从而保证数据库状态与队列消息绝不脱节。在消费端，工作节点每次领取或重试任务时，数据库都会原子递增单调整数版本号 claim_version，同时绑定当前 worker_id 与数据库服务端时钟下的租约到期时间。当计算结束时，节点先将产物写入具备幂等特性的内容寻址对象存储，最后向数据库发起单条复合条件更新——唯有同时匹配任务 ID、当前最新 claim_version、持有者标识、运行态以及未过期租约的请求才能推进状态并写入发布表；任何租约已被回收接管的慢节点在提交时都会精确命中零行并安全丢弃迟到结果。',
+            "Delivery can repeat when an acknowledgement is lost. The queue message carries the job ID, while the ledger records which worker owns the current attempt. Publication checks that ownership again when committing the result.",
+            "确认消息丢失时可能出现重复投递。队列只携带任务编号，账本记录当前尝试归谁所有。发布结果时再核对一次所有权，重复消息就不会自动获得写入结果的资格。",
           ),
         ],
         figure: 'originmark-lease-recovery',
       },
       {
-        title: copy('3. Closed-Loop Post-Signing Byte Audit and the Four-Channel Evidence Model', '三、C2PA 签后最终字节闭环复核与四通道正交证据模型'),
+        title: copy("Verifying the signed file", "核验签名后的文件"),
         paragraphs: [
           copy(
-            'Most content-protection pipelines treat cryptographic signing as a trusted post-processing step: once the watermarked image passes quality thresholds in memory, they hand the buffer to a C2PA library, stream the output to storage, and mark the job done. During engineering testing, we found why that assumption is dangerous: certain container metadata writers normalize PNG ancillary chunks, re-index palette tables, or re-encode WebP lossy/lossless sub-chunks when injecting JUMBF manifest boxes. Relying on pre-signing memory metrics can silently ship a file whose signature validates on paper while its embedded watermark was attenuated—or whose pixel digest no longer matches the pre-signing audit.',
-            '许多内容保护流水线习惯将 C2PA 数字签名视作最后一步“可信封装”：只要内存里的带水印图像通过了 PSNR/SSIM 画质门限，就直接交给签名库写入元数据并上传归档。然而在工程实测中我们发现，这种假设潜藏着极高的工程风险——部分容器封装实现向 PNG、JPEG 或 WebP 插入 JUMBF 清单数据块时，可能会规范化辅助数据块顺序、重排色彩索引甚至触发有损子块的隐式重编码。如果仅凭签名前的内存缓冲就判定发布成功，系统完全可能对外交付一份“签名表面合法但水印已被削弱”或“解码像素与签名前不一致”的缺陷文件。',
+            "The encoder and signer operate after watermark insertion. A check on the decoded input says nothing about changes made by those later operations. OriginMark therefore treats the completed file as a new verification input before releasing it.",
+            "编码和签名都发生在水印嵌入之后。只检查内存中的图像，无法看见后续环节可能带来的变化。因此，OriginMark 在交付前把已经编码、签名的文件作为新输入重新核验。",
           ),
           copy(
-            'OriginMark enforces a strict closed-loop final-byte gate on every protected release. After the Rust core embeds the watermark and verifies perceptual quality against the clean reference, the worker invokes the C2PA signer to produce the exact candidate release bytes. Before any database commit occurs, the worker feeds those final encoded file bytes back through the full verification stack from scratch: re-decoding the container under strict memory limits, asserting bit-for-bit equality of the post-signing BLAKE3 normalized pixel digest against the pre-signing buffer, validating the C2PA JUMBF cryptographic signature and certificate chain, and executing live watermark readback on the decoded final pixels. Only when all four post-signing assertions succeed is the artifact promoted to released status.',
-            '为此，OriginMark 在“发布保护”链路中强制实施了严苛的“签后最终字节闭环门禁”。当工作节点完成水印嵌入并通过参照图画质阈值校验后，先调用 C2PA 签名器生成完整的候选交付文件字节；在向数据库提交任何成功状态之前，节点必须将这串最终编码字节视作全新外部输入，完整倒灌回核验管线重跑一遍：重新解码容器并断言签后像素的 BLAKE3 摘要与签名前零比特偏差、完整校验 JUMBF 清单密码学哈希与证书结构，并在解码出的最终像素上实测回读水印信号。四项签后复核但凡有一项未通过，整个发布即被中止拦截。',
-          ),
-          copy(
-            'On the forensic verification side, OriginMark deliberately rejects collapsing provenance into a single binary "Authentic / Fake" traffic light. Instead, every verification report models evidence as four orthogonal, independently typed channels: zero-bit spectral watermark detection (such as TIDE), multi-bit watermark payload extraction, C2PA manifest cryptographic integrity, and X.509 certificate issuer trust. This orthogonality captures real-world nuances cleanly: a TIDE-generated image shared through WeChat or X loses its C2PA container metadata, so the report states "Watermark: Detected · C2PA: No credential · Issuer trust: Not evaluated" rather than falsely flagging tampering; conversely, an unwatermarked photograph signed by an unknown self-signed key reports intact signature structure alongside untrusted issuer status and absent watermark signal.',
-            '与之对应，在取证核验端，OriginMark 刻意拒绝把复杂的溯源事实粗暴折叠成一个非黑即白的“真图 / 假图”单选标签，而是将证据严格建模为四个正交且强类型的独立维度：零比特频谱水印检出（如 TIDE）、多比特水印载荷解码、C2PA 清单密码学完整性，以及 X.509 签发机构证书信任链。正交建模让系统能够诚实、精准地刻画真实传播场景：一张由 TIDE 原生生成的图片经微信或社交平台转发后丢失了容器元数据，核验报告会清晰呈现“水印：已检出 · 签名：无凭证 · 签发者信任：未评估”，而不会误判为伪造；反之，一张被陌生自签名证书重新封装的无水印网图，则会如实报告“签名结构未篡改、签发者不在受信根内、未检出水印信号”，确保每一条结论都严格止步于字节本身所能证明的技术边界。',
+            "The receipt links the report to the released bytes. A recovered payload can identify a record, while an intact signature can authenticate the signed claims. Signer trust depends on a separate trust policy. Each observation remains visible even when another channel returns no evidence.",
+            "回执将报告绑定到交付字节。恢复出的载荷可以指向一条记录，完好的签名可以认证已签署的声明，而是否信任签名者取决于核验方的信任策略。即使某一路没有证据，其他观测仍分别保留。",
           ),
         ],
         figure: 'originmark-teapot-report',
@@ -196,35 +192,28 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'originmark-matrix',
       },
       {
-        title: copy('4. Null-Distribution Tail Theory Under Codec Shift and Version-Pinned Profiles', '四、跨编码分布偏移下的零假设尾部分析与不可变校准档案'),
+        title: copy("Calibration under a change of codec", "编码格式变化后的阈值校准"),
         paragraphs: [
           copy(
-            'A continuous spectral distance D_wm only becomes a scientifically defensible provenance verdict when evaluated against a rigorously specified null hypothesis H₀ (the distribution of D_wm over unmarked images inverted to step τ). Under H₀, if Fourier coefficients inside the annular mask M of cardinality |M| are modeled as weakly correlated complex random variables, the normalized ℓ₁ distance D_wm concentrates around its null expectation μ₀ with tail variance governed by the high-frequency power spectral density of the input family. In real deployments, however, lossless synthetic PNGs, natural camera photographs (with sensor shot noise and demosaicing correlations), and 8×8 block-DCT quantized JPEGs exhibit distinct mid-to-high-frequency spectral tails. Applying a threshold τ_α calibrated solely on clean synthetic PNGs directly to wild re-compressed images shifts the standardization baseline and distorts the target significance level α.',
-            '连续的频谱匹配距离 D_wm 本身只是一个标量检验统计量，唯有置于严格定义的零假设分布 H₀（即无水印图像经部分反演至第 τ 步后在环形掩码 M 内的自然残差分布）之下，才能转化为经得起推敲的溯源证据。从数理统计视角看，当掩码环 M 包含 |M| 个频域分量时，无水印样本的归一化 ℓ₁ 距离 D_wm 围绕零假设均值 μ₀ 集中分布，其左尾分布形态直接受图像家族的中高频功率谱密度支配。然而在真实业务流转中，无损合成 PNG、带传感器散粒噪声与拜耳去马赛克相关性的自然相机照片，以及经历 8×8 分块离散余弦截断的有损 JPEG 图像，在中高频傅里叶尾部具有截然不同的方差与偏度结构；若将单一无损分布下标定的临界阈值 τ_α 直接外推至异构编码图像，零假设分布的尾概率积分就会发生系统性偏移。',
+            "A raw detector distance takes its meaning from a reference population of unmarked samples. Changing the model, preprocessing or codec can move that distribution. Reusing a threshold from a different profile can therefore change how often clean images are flagged.",
+            "检测距离的含义来自无水印样本的参照分布。模型、预处理或编码格式的变化都可能移动这个分布。直接套用另一套配置的阈值，便可能改变无水印图像被误报的频率。",
           ),
           copy(
-            'OriginMark enforces statistical rigor by treating calibration profiles as first-class versioned immutable entities keyed by the exact four-tuple of generator weight digest, DDIM scheduler configuration, partial inversion timestep τ, and Fourier ring mask geometry M. Each profile pins the complete empirical null cumulative distribution function F̂₀(D_wm) across codec families so any observed distance maps to an exact non-parametric p-value and false-positive bound α. Whenever an incoming verification request specifies an experimental or uncalibrated parameter tuple, the engine still computes and displays the raw spectral distance D_wm for diagnostic inspection, but structurally locks the categorical verdict to "Inconclusive (Uncalibrated Profile)"—ensuring uncalibrated scalar distances can never masquerade as formal forensic proof.',
-            '为了在工程上彻底杜绝阈值失配，OriginMark 将“阈值校准档案（Calibration Profile）”设计为一等公民级别的不可变版本化实体，每份档案均以（生成模型权重哈希、采样调度器配置、部分反演步数 τ、频域圆环掩码几何 M）四元组作为唯一复合主键。每份冻结档案完整固化了跨编码族群的零假设经验累积分布函数 F̂₀(D_wm)，使得任意实测频谱距离都能精确映射为非参数尾概率 p 值与受控误报边界 α。一旦某次实验性核验请求所使用的模型或反演步数尚未挂载对应的冻结校准档案，引擎虽仍会完整算出并展示原始频谱距离 D_wm 供研究诊断，但会在类型系统层面将定性结论强制锁定为“未定（缺少匹配校准档案）”，从制度上杜绝未标定裸分数冒充正式取证结论。',
+            "Recording the calibration profile alongside the report ties the decision to a specific reference. The distance remains available for inspection if a later deployment adopts a different profile.",
+            "把校准配置与报告一起保存，可以追溯做出判定时采用的参照。后续部署若更换配置，原始距离仍可供复查。",
           ),
         ],
       },
       {
-        title: copy('5. Design Q&A: Why Not Redis Distributed Locks or Pure Python Asyncio?', '五、深度追问：为什么不用 Redis 分布式锁或纯 Python 异步管线？'),
+        title: copy("Lease ownership at commit time", "提交结果时核对租约"),
         paragraphs: [
-          copy(
-            'A frequent systems question is why OriginMark enforces leases directly inside PostgreSQL rather than using a lightweight Redis TTL lock (such as SETNX with an expiry timer). Consider the failure timeline: Worker A acquires a Redis lock, pauses during CUDA memory compaction until its Redis key expires, and loses ownership while Worker B acquires the new Redis lock; Worker A then resumes and writes to PostgreSQL. Because the relational database does not participate in Redis’s lock epoch, Worker A’s stale write still commits! Embedding the monotonic fencing token claim_version inside the exact same ACID transaction that promotes the release record closes that Time-of-Check-to-Time-of-Use (TOCTOU) window completely.',
-            '在架构评审中，一个最常被追问的问题是：为什么不直接用现成的 Redis 分布式锁（如带过期时间的 SETNX）来管理 GPU 任务互斥，而非要在 PostgreSQL 里维护单调递增的 claim_version？不妨推演一个真实故障时序：节点 A 拿到 Redis 锁后遭遇显存碎片整理停顿，期间 Redis 键自动超时过期并被节点 B 合法接管；紧接着节点 A 恢复运行并直接向业务数据库发起写入——由于关系型数据库本身对 Redis 里的锁世代毫不知情，节点 A 的过期写请求依然会畅通无阻地落盘覆盖！唯有把单调递增的围栏版本号（Fencing Token）直接放进记录最终产物的同一笔 PostgreSQL ACID 事务内做原子条件比对，才能从数学上彻底封闭这扇检查与使用脱节（TOCTOU）的时间差窗口。',
-          ),
-          copy(
-            'Similarly, why couldn’t Python asyncio + Pillow ImageFile.MAX_IMAGE_PIXELS replace the Rust Media Core? Setting a pixel count cap stops giant headers, yet Python still materializes separate intermediate heap arrays when converting ICC profiles in LittleCMS, casting uint8 H×W×C buffers into float64 arrays for DWT/DCT frequency routines, evaluating structural similarity, and serializing bytes into C2PA bindings—multiplying per-request memory bandwidth by 5× to 6× under concurrent load. Rust’s ownership and borrowing model guarantees one canonical sRGB allocation shared as zero-copy read-only slices (&[u8]) across every parallel verification lane.',
-            '同理，也有读者会问：给 Python Pillow 设一个最大像素上限，能不能替代 Rust 媒体核心？像素总数上限确实能拦住超大尺寸文件头，却拦不住运行时的内存带宽放大：一张常规的高清摄影原图在 Python 生态内依次经历 LittleCMS 色彩配置转换、扩展为双精度浮点数组做 DWT/DCT 频域变换、计算结构相似性 SSIM 再序列化送入 C2PA 绑定时，每一次跨库调用都会在堆上物化出一份全新的全画幅中间副本，使单次请求的瞬态内存开销放大五至六倍；而在 Rust 核心内，所有权与借用检查机制保证了全流程仅存在唯一一份归一化 sRGB 内存缓冲，后续所有并发频域与画质算子均以零拷贝只读切片（&[u8]）共享访问，内存水位始终平坦可控。',
-          ),
+          copy("A paused worker can resume after another worker has claimed its job. Expiring the first lease makes the job available again, but it cannot retract work already in flight. Checking the claim version when the result is written lets the database reject a stale completion.", "进程可能在暂停期间失去租约，恢复时另一进程已接管任务。租约过期允许重新分配任务，却无法撤回已经在途的计算。因此在结果写入的同一事务里核对认领版本，才能拒绝旧进程迟到的提交。"),
         ],
       },
     ),
     section(
       'decisions',
-      copy("What a verification report establishes", "一份核验报告能说明什么"),
+      copy("Reading a verification report", "解读核验报告"),
       {
         paragraphs: [
           copy(
@@ -276,10 +265,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
   'epub-toolkit': [
     section(
       'preview',
-      copy("Two volumes, one chapter name", "两卷书里都有同名章节"),
+      copy("A reversible EPUB collection", "可拆回分卷的 EPUB 合订本"),
       { paragraphs: [
-        copy("Open two EPUB files as ZIP archives. Each can legally contain a chapter named Text/chapter.xhtml. In a single combined archive that path now has two possible owners. Renaming the file alone leaves the table of contents, images and stylesheet links pointing to the old location.", "分别打开两卷 EPUB，它们都可以合法地包含 Text/chapter.xhtml。合订后，同一路径有了两个来源。只给文件改名，目录、图片和样式表中的引用还会指向旧位置。"),
-        copy("The engine first gives each source volume its own path mapping. References can then be resolved in the source book and expressed relative to the new document. A merge record travels in the collection so a later split can recover which resources each book owned. The downloadable Light and Shade example uses this collision directly.", "引擎先为各卷建立路径映射。它在来源卷中解析引用，再相对新文档写出目标路径。合并记录随书保存，拆分时可查回各卷的资源归属。下文可下载的《光与影》样书就包含这组同名章节。"),
+        copy("EPUB Toolkit combines multiple EPUB volumes into a navigable collection and splits collections produced by the toolkit back into their constituent books. A reader sees one publication with a single reading order. Underneath it, each source volume still owns its metadata, documents and resource references.", "EPUB Toolkit 可以将多卷 EPUB 合并成一本有完整目录和阅读顺序的合订本，也能把由工具生成的合订本拆回分卷。读者面对的是一本书，引擎仍需区分各卷的元数据、正文、字体、图片及其引用关系。"),
+        copy("The engine reads each package and its spine, builds a map of archive paths, rewrites document references and writes the combined package. A merge record preserves the information needed for splitting. The browser worker and command-line tools expose these operations in different environments.", "引擎先解析各卷的包文档与书脊，再建立归档路径映射、改写正文引用并输出合订包。书内的合并记录保留拆分所需的信息。浏览器工作线程和命令行工具让这套流程可以用于交互整理和批处理。"),
       ] },
       {
         title: copy('Three-stage reversible archive pipeline', '三阶段可逆归档编译链路'),
@@ -307,7 +296,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture',
-      copy("What the three runtimes share", "三种运行环境共享什么"),
+      copy("The archive engine across runtimes", "不同运行环境中的归档引擎"),
       {
         paragraphs: [
           copy(
@@ -327,31 +316,30 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'implementation',
       copy("Inside the archive engine", "归档引擎内部"),
       {
-        title: copy('1. The ZIP-vs-URI Boundary: Preventing Double-Decoding Corruption in Relative Link Rewriting', '一、跨越 ZIP 字面路径与 RFC 3986 引用边界：根治二次解码与相对深度漂移'),
+        title: copy("Archive paths and document references", "归档路径与文档引用"),
         paragraphs: [
           copy(
-            'The hardest bug class in any EPUB processor lives at the boundary between ZIP archive entry names and XML/CSS URI references. Inside a ZIP central directory, entry filenames are stored as raw literal UTF-8 strings—meaning real books routinely contain spaces, CJK characters, brackets, or even literal percent signs such as OEBPS/Images/100%_chart.png or OEBPS/Text/第01章 序幕.xhtml. Inside XHTML href/src attributes, SVG xlink:href attributes, NCX navPoints, and CSS url(...) declarations, however, those exact targets are referenced as RFC 3986 relative URIs with percent-escaping and #fragment identifiers.',
-            '在电子书归档处理领域，最隐蔽也最致命的一类缺陷，潜伏在“ZIP 归档字面文件名”与“文档内部 URI 相对引用”的协议交界处。在 ZIP 中央目录表里，每个成员条目的路径都是未经转义的原始字面 UTF-8 字符串——真实书源中大量存在空格、中文字符、方括号乃至字面百分号（例如 OEBPS/Images/100%_chart.png 或 OEBPS/Text/第01章 序幕.xhtml）。然而在 XHTML 的 href/src 属性、SVG 的图像属性、EPUB 2 的 NCX 导航点以及 CSS 样式表的 url(...) 声明中，指向这些文件的链接却遵循 RFC 3986 规范，以百分号编码并携带 #章节锚点 的形式出现。',
+            "A ZIP member name is a literal archive path. An XHTML or CSS reference is a URI relative to the document that contains it. The engine resolves the reference in the source volume before it looks up the corresponding destination path.",
+            "ZIP 成员名是归档中的字面路径，XHTML 或 CSS 中的引用则是相对当前文档的 URI。引擎先在来源卷中解析引用，再通过路径映射查出它在合订包中的位置。",
           ),
           copy(
-            'If a compiler decodes URI references eagerly or runs multiple normalization passes, a file named 100%_chart.png encoded in XHTML as 100%25_chart.png gets decoded once to 100%_chart.png and then decoded a second time—either throwing a malformed URI exception or mutating %25 into a broken character and leaving a dead image in the output book. Simultaneously, when Volume 2’s stylesheet moves from OEBPS/Styles/book.css to OEBPS/v2/OEBPS/Styles/book.css while its shared ornament PNG is deduplicated into Volume 1’s asset pool at OEBPS/v1/OEBPS/Images/pixel.png, the stylesheet’s relative reference ../Images/pixel.png must be recomputed across the exact POSIX directory delta to ../../../v1/OEBPS/Images/pixel.png—and then reversed back to ../Images/pixel.png upon splitting.',
-            '倘若编译器在路径归一化过程中发生多次解码（Double-decoding），XHTML 中合法编码的 100%25_chart.png 第一次解码还原为字面路径 100%_chart.png，第二次经过通用路由函数时就会因把字面“%_”误判为残缺转义序列而直接抛出异常，或将含十六进制字符的文件名静默篡改为死链。与此同时，资源池化还会改变引用双方的相对目录深度：当第二卷的样式表从 OEBPS/Styles/book.css 迁入隔离目录 OEBPS/v2/OEBPS/Styles/book.css，而它引用的公共插图因与第一卷字节一致被池化复用至 OEBPS/v1/OEBPS/Images/pixel.png 时，样式表内的 ../Images/pixel.png 必须精准重算目录树相对深度并改写为 ../../../v1/OEBPS/Images/pixel.png；而在日后执行拆书时，这条路径又必须分毫不差地逆向还原回 ../Images/pixel.png。',
-          ),
-          copy(
-            'EPUB Toolkit enforces a strict single-pass codec discipline across every markup and stylesheet parser. External schemes (http:, https:, mailto:, data:) and pure intra-document fragments (#note-1) short-circuit untouched. Local relative references strip query and #fragment suffixes first, percent-decode each path segment exactly once to resolve against the source document’s literal POSIX directory, look up the relocated or hash-pooled destination in an immutable manifest map—halting immediately with a structured diagnostic if a source book contains a broken target—compute the new relative POSIX path from the relocated host file, and percent-encode path segments once before reattaching the exact original fragment.',
-            '为此，EPUB Toolkit 在所有标记文档与 CSS 解析器之上建立了一套严格的“单遍编解码不变量”：凡属外部协议（http/https/mailto/data）或纯页内锚点（#note-1）一律原样短路放行；凡属包内相对引用，先无损剥离查询参数与 #锚点后缀，对路径分段严格执行且仅执行一次百分号解码，结合宿主文档所在的原始字面目录解析出唯一源归档键；随后在不可变重定位映射表中查找该资源的新位置（无论它是进入了本卷隔离目录还是跨卷哈希共享池，一旦发现源书存在悬空断链立即前置报错中止），算出相对于新宿主文件目录的最小化 POSIX 相对路径后，再单次编码分段并拼回原锚点，彻底杜绝了转义污染与断链隐患。',
+            "Moving a stylesheet changes the base for every relative URL inside it. The rewritten URL must be relative to the new stylesheet and preserve the fragment where one exists. Repeated percent decoding can change the identity of a file whose name contains a literal percent sign.",
+            "样式表一旦移动，内部每条相对 URL 的基准也随之改变。改写后的 URL 必须相对新样式表，并保留原有片段标识符。文件名中的百分号可能是字面字符，多解码一次就可能指向另一个成员。",
           ),
         ],
         figure: 'epub-pipeline',
       },
       {
-        title: copy('2. Two-Phase Lazy ZIP Inflation and Monotonic Epoch-Fenced Web Workers', '二、两阶段按需 ZIP 解压与单调 Epoch 围栏异步取消机制'),
+        title: copy("Lazy decompression and worker cancellation", "按需解压与任务取消"),
         paragraphs: [
           copy(
-            'Running an archive compiler entirely inside a client browser exposes harsh memory and responsiveness constraints—especially on mobile Safari and tablets. If a user drops a multi-volume illustrated series into the workspace and the app eagerly unzips all member payloads into ArrayBuffers or clones raw buffers across postMessage, tab memory scales with total uncompressed payload size and the main thread stalls before the user can even reorder Volume 2 ahead of Volume 3.',
-            '将多卷归档编译器搬进纯前端浏览器本地运行，最大的工程挑战来自移动端和平板浏览器严苛的单标签页内存上限与主线程响应要求。如果用户一次性拖入整套带高清彩插与内嵌字体的多卷丛书，而前端像传统脚本那样在入队瞬间就把所有 ZIP 条目全量解压进内存缓冲，甚至通过 postMessage 在线程间克隆传递庞大字节数组，页面内存占用会随解压后总字节数急剧攀升，用户还没来得及拖拽调整第 2 卷和第 3 卷的先后顺序，浏览器标签页就会陷入长帧阻塞甚至崩溃。',
+            "Reading the package document and navigation is enough to build an initial inventory. Fonts and illustrations can remain compressed until the merge needs them. This matters when the archive is larger than the set of files required for inspection.",
+            "初步清点一本书，只需读取包文档和导航。字体与插图可以保留压缩状态，等合并真正需要时再展开。面对资源较大的书，这让检查阶段无需承担整本书的解压成本。",
           ),
-          copy("Queue analysis reads a compressed input buffer and inflates its container, package and navigation. It skips image and font inflation at this stage. Merge takes one source at a time and inflates documents individually. Large input files still cost memory for their compressed bytes. Cancelling terminates the worker and invalidates its request, so an old result cannot replace the current one.", "队列分析仍会读入一卷的压缩数据，只展开容器描述、包清单和导航；图片与字体留到处理阶段。合并逐卷读取，并逐篇展开文档。大文件的压缩字节本身仍占内存。取消操作会终止 Worker、让请求失效，旧结果因此无法替换当前结果。"),
+          copy(
+            "The browser runs the archive engine in a worker. Each request has an identity. When a user cancels or starts another operation, a late progress message from the previous worker must not update the new operation’s output.",
+            "浏览器在 Worker 中运行归档引擎，每次请求都带有标识。用户取消任务或重新开始后，旧 Worker 迟到的进度消息不能覆盖新操作的界面或输出。",
+          ),
         ],
         figure: 'epub-worker-handoff',
       },
@@ -359,15 +347,15 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'epub-calculator',
       },
       {
-        title: copy('3. Stylesheet Path Round-Tripping and Live Omnibus Specimen Verification', '三、跨卷样式表路径往返还原与真书合订本实证校验'),
+        title: copy("Restoring stylesheet references", "还原样式表引用"),
         paragraphs: [
           copy(
-            'Deduplicating shared binary assets across volumes introduces a subtle asymmetry between merging and splitting. During merge, N source paths from different volumes collapse onto 1 canonical archive entry (a many-to-one mapping), and every volume’s CSS and XHTML references are rewritten toward whichever canonical slot holds that asset. During split, that mapping must invert cleanly into a one-to-many hydration pass: the single pooled PNG or OTF byte stream is copied back into each standalone volume at that volume’s exact historical path, while every rewritten ../../../v1/... link inside Volume 2’s stylesheets is restored to its original intra-volume relative path.',
-            '跨卷池化共享二进制资源，在合并与拆分两个方向上构成了一对非对称映射：合并是多对一的折叠过程——原本分散在 N 个分卷不同目录下的同内容字体或装饰插图，收敛为合订本内唯一一份物理存储，各卷样式表与章节统一改写指向该共享槽位；而拆分则是一对多的扇出还原过程——引擎读取内嵌合并记录中的双向资源表，将那一份共享字节流分别复制回每一卷最初所在的原始字面路径，同时把第二卷样式表中跨目录层级的 ../../../v1/... 引用重新局部化还原为最初的卷内相对路径。',
+            "Resource pooling changes physical storage without changing which volumes refer to a resource. During a split, the engine uses the record of original paths to restore each volume’s local reference graph, including assets reached indirectly through a stylesheet.",
+            "资源池改变的是实际存储位置，各卷对资源的引用仍需保存。拆分时，引擎根据原路径记录还原每一卷的局部引用关系，包括通过样式表间接引用的资源。",
           ),
           copy(
-            'Rather than asking readers to trust synthetic unit-test mocks alone, EPUB Toolkit ships with downloadable real-world multi-volume specimens—such as Light and Shade, where both source volumes name their opening chapter chapters/01.xhtml and share pooled styling assets—and verifies every single merge and split artifact across both the TypeScript and Python engines against the industry-standard W3C EPUBCheck validator.',
-            '为了让这套可逆归档机制可被任何人直观检验，我们不仅构建了覆盖重名章节、共享图片、中文百分号路径与跨端交叉拆分的自动化测试矩阵，还在页面内直接提供了真实的双卷合成样本《光与影》（两卷源书均包含同名的 chapters/01.xhtml 与共享资源）供读者下载实测。无论是合并产出的合订本，还是用浏览器或 Python 命令行拆回的独立单卷，均须零错误通过 W3C 官方标准校验器 EPUBCheck 的完整结构与引用检查。',
+            "The downloadable example uses overlapping chapter names. Following a reference from its source document into the collection and back into a restored volume shows exactly which path changes at each boundary.",
+            "可下载样例包含同名章节。沿着一条引用，从来源文档走到合订包，再回到还原卷，就可以逐步核对每个边界上发生的路径变化。",
           ),
         ],
         figure: 'epub-path-roundtrip',
@@ -376,16 +364,9 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'merge-record',
       },
       {
-        title: copy('4. Design Q&A: Why Not Copy Raw Deflate Streams or Split by Regex Chapter Titles?', '四、深度追问：为什么不直接复用原始压缩数据块，也不靠章节标题正则切分？'),
+        title: copy("Resource identity and volume ownership", "资源身份与分卷归属"),
         paragraphs: [
-          copy(
-            'When optimizing ZIP export speed, an appealing shortcut is raw deflate passthrough: copying unmodified compressed byte ranges straight from the source EPUB into the output ZIP without inflating and re-deflating them. We built and benchmarked that prototype—and discarded it for two reasons. First, computing SHA-256 content hashes to deduplicate identical fonts and illustrations across volumes published by different tools (which may use different zlib compression levels for the exact same font bytes!) already requires inspecting uncompressed payloads; raw passthrough missed cross-level duplicates and performed worse on image-heavy books due to scattered Blob slice seeks. Second, maintaining one canonical streaming deflate pipeline guarantees deterministic CRC-32 and local header flags across Browser, Node.js, and Python.',
-            '在优化归档导出性能时，一个非常诱人的直觉捷径是“原始压缩块直通（Raw deflate passthrough）”：对于不需要改写文本内容的图片与字体，直接把源 ZIP 里的压缩字节流原封不动拷进目标合订本，省去解压与重压缩。我们曾专门实现并实测过这一原型，最终却果断将其淘汰，原因有二：其一，不同分卷哪怕内嵌了逐字节完全一致的同一款字体，只要当初打包时选用了不同的 zlib 压缩等级，它们的压缩后字节流就截然不同——如果不解压计算原始内容哈希，去重池就会漏掉大量同源重型资产；其二，浏览器端碎片化的压缩块随机切片读取在多插图样本上反而慢于顺序流式处理，坚持单一标准解压写出路径还能严格保证三端（Web、Node、Python）产出的 CRC-32 与归档头标志位完全一致。',
-          ),
-          copy(
-            'Similarly, why refuse to split arbitrary third-party omnibuses by matching "Volume 1 / 第1卷" regular expressions in the TOC? Because heuristic splitting silently loses per-volume OPF metadata (ISBNs, series indices, translators, publication dates), drops non-linear frontmatter and backmatter unlisted in the TOC, and leaves orphaned CSS/font files behind—producing archives that look plausible at first glance yet fail EPUBCheck or render with missing glyphs.',
-            '同理，为什么我们坚决拒绝为没有内嵌合并记录的外部合订本提供“按目录标题正则猜分卷”的启发式拆分？因为启发式切分看似方便，实则会静默丢失各卷独立的 ISBN、译者、出版日期等 OPF 元数据，遗漏未挂入可视目录树的扉页、版权页与注释页，并造成跨卷引用的样式与字体残缺——交付一本“表面能翻开、实则丢页少字且无法通过规范校验”的残损电子书，违背了归档编译器最核心的无损契约。',
-          ),
+          copy("Two byte-identical resources can share storage in the collection while belonging to different volumes. The merge record preserves both source paths. A chapter title cannot reconstruct that relationship, or indicate which volume owned a font never listed in the table of contents.", "两个字节完全相同的资源可以在合订本内共用一份存储，却分别属于不同分卷。合并记录保存两个来源路径。只看章节标题，无法还原这种归属，也无法判断一款从未列入可视目录的字体属于哪卷。"),
         ],
       },
     ),
@@ -435,10 +416,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
   'personal-agent': [
     section(
       'preview',
-      copy("How does a reading note reach its reader?", "一份阅读笔记怎样到达收件人？"),
+      copy("A personal workspace for recurring work", "个人工作台中的持续任务"),
       { paragraphs: [
-        copy("A reader subscribes to a topic and later opens a note in a web inbox or linked chat. By that time the workflow author may have edited the draft, the source may have changed and the process that started the task may have restarted. The delivered note needs an identifiable source and a record of the workflow that produced it.", "读者订阅一个主题，稍后在网页收件箱或关联聊天中打开笔记。这段时间里，作者可能改过工作流草稿，信息源可能更新，最初启动任务的进程也可能重启。送达的笔记需要能查到来源，也需要能查到生成它的工作流版本。"),
-        copy("Studio publishes a workflow release. A run binds that release to the member, records step results in SQLite and routes the resulting artifact to the selected destination. Separating the run from delivery lets the operator inspect a completed reading step even if a channel still needs to retry.", "Studio 将工作流发布为版本。运行时绑定版本与成员，将步骤结果记录在 SQLite 中，并把产物投递到指定目的地。分开记录运行与投递后，即使渠道还在重试，操作者也能复查已经完成的阅读步骤。"),
+        copy("Personal Agent connects a self-hosted inbox, a workflow authoring Studio and chat channels. A member can request a task in a conversation or subscribe to recurring work. The system binds each run to a workflow release, executes its steps and delivers the resulting artifact to the intended member.", "Personal Agent 把自托管收件箱、工作流编排 Studio 和聊天渠道连接起来。成员可以在会话中委托任务，也可以订阅周期性工作。系统把每次运行绑定到一个已发布版本，逐步执行，再把产物投递给对应成员。"),
+        copy("The architecture separates member identity and channel bindings, workflow definitions, execution state and delivery. A reading note illustrates the boundary: the note can be complete even while a chat delivery is retrying. Persisting both states lets an operator recover the failed part without repeating the reading step.", "架构依次处理成员身份与渠道绑定、工作流定义、运行状态和消息投递。以阅读笔记为例，内容可能已经完成，聊天投递却仍在重试。分开保存这两种状态，恢复时便只需重试未完成的部分。"),
       ] },
       {
         title: copy('End-to-end lifecycle of a recurring watch', '一次周期性关注任务的完整执行闭环'),
@@ -466,7 +447,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture',
-      copy("Where a workflow keeps its state", "工作流在哪里保存状态"),
+      copy("Workflow state and delivery", "工作流状态与投递"),
       {
         paragraphs: [
           copy("The application must remember which release produced a note even if the model session has already ended. SQLite holds the run and step history. A model call consumes the context assembled for one step and returns an output that can be attached to the run.", "模型会话结束后，系统仍需能查到一份笔记由哪个发布版本生成。SQLite 保存运行和步骤历史。模型调用只消费当前步骤组装的上下文，返回的结果再关联到这次运行。"),
@@ -486,43 +467,43 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'implementation',
       copy("Following a run across retries", "追踪一次运行如何经历重试"),
       {
-        title: copy('1. Lease-Fenced Step Checkpoints and Zero-Worker-Hold Human Approval Gates', '一、步骤级租约检查点与零工作线程占用的外部写入审批门'),
+        title: copy("Checkpoints and human approval", "步骤检查点与人工审批"),
         paragraphs: [
           copy(
-            'Delegating real utility to a personal agent inevitably crosses from passive reading into state-changing writes—creating calendar entries, filing issue tickets, updating external notes, or sending messages to third parties. Blocking an async worker coroutine in memory while waiting for a human to approve a write on their phone wastes resources and fails across restarts; worse, if the underlying request parameters drift or a duplicate approval webhook arrives twice, an unfenced executor can run an unapproved or duplicated action.',
-            '要让个人智能体真正承担实用工作，就不可避免地要从“只读信息搜集”跨越到“改变外部状态的写入操作”——例如写入日程、提交工单、修改外部知识库或向指定群组推送通知。如果在等待人工审批期间让工作协程一直挂在内存里阻塞轮询，不仅长时间白白占用执行槽位，一旦期间服务重启还会导致审批上下文丢失；更危险的是，倘若审批回调因网络重试触发了两次，或者挂起期间底层配置发生了漂移，缺乏围栏保护的执行器就可能重复执行副作用甚至执行未经确认的参数。',
+            "A workflow step can finish reading, require approval for an external write, or become eligible for retry. Recording these as persistent states lets the worker release its slot while a decision is pending. The operator can still inspect the proposed action.",
+            "工作流步骤可以完成读取、等待外部写入审批，或进入可重试状态。将这些状态持久化后，等待决定时工作线程可以释放执行槽位，操作者仍能复查待执行动作。",
           ),
           copy(
-            'Personal Agent models human write approval as a first-class persisted state transition rather than a blocking callback. Before executing any step, a worker acquires a monotonic step lease token in SQLite. Read-only steps commit their structured output and source citations atomically upon verifying that their lease token is still current. Whenever a step proposes an external write capability, the same SQLite transaction transitions the step to awaiting_approval, computes a cryptographic SHA-256 digest over the exact canonicalized tool name and arguments, writes the approval request row, and immediately frees the worker thread (zero worker hold). Whether the owner approves ten seconds or twelve hours later via Web or WeChat, any available worker can reload the prior step checkpoints from disk, verify that the approved action digest matches the serialized payload byte-for-byte, and execute the write exactly once—requiring explicit fresh re-approval if any input or instruction was edited.',
-            'Personal Agent 将人工写入审批从底层设计为持久化的状态机跃迁，而非阻塞式的内存回调。工作节点在执行任意步骤前，先在 SQLite 中原子获取单调递增的步骤租约令牌（lease_token）；纯只读步骤完成后，凭未过期的匹配令牌在同一事务内落盘结构化输出与引文证据。一旦某个步骤产出了涉及外部写入的工具请求，同一笔 SQLite 事务会将该步骤状态原子切换为“等待审批”，同时对规范化后的目标工具名与完整参数负载计算确定性哈希摘要写入审批表，随即立刻释放工作线程（实现零线程驻留等待）。无论主人是在十秒后还是十二小时后从网页或微信点击通过，任意空闲工作线程均可从磁盘检查点无缝接续，严格比对获批摘要与待执行载荷一字不差后方才放行单次写入；只要期间修改过任何输入或指令导致摘要变化，系统都会强制要求重新发起审批。',
+            "A checkpoint binds a result to the step and its current attempt. On resume the coordinator can distinguish a pending action from a completed step. It checks the current lease before accepting results from a worker that may have outlived its claim.",
+            "检查点把结果绑定到步骤和当前执行尝试。恢复时，编排层能够区分尚待审批的动作与已经完成的步骤。接收工作进程的结果前还需核对租约，因为该进程的认领权可能已经过期。",
           ),
         ],
         figure: 'agent-pipeline',
       },
       {
-        title: copy('2. Idempotent Schedule-to-Run Attachment Across Daemon Restarts', '二、排期实例与应用子运行的幂等绑定与守护进程重启恢复'),
+        title: copy("Attaching a scheduled run after restart", "重启后关联排期与运行"),
         paragraphs: [
           copy(
-            'In a self-hosted environment—a home Mac mini, a lab workstation, or a lightweight VPS—daemon restarts, OS sleep cycles, and container upgrades are routine events rather than rare anomalies. A naive cron scheduler that simply spawns a child workflow whenever the clock passes a due timestamp will either miss runs that fell inside a maintenance window or spawn duplicate child runs when restarted while a previous scheduled run is still executing.',
-            '在真实的个人自托管环境（如家中的常开主机、实验室工作站或轻量云服务器）中，系统休眠唤醒、进程更新重启与网络闪断都是家常便饭。朴素的定时任务触发器往往只在内存中比对当前时刻：一旦错过触发窗口就会静默漏跑；反过来，若守护进程在某次长耗时关注任务仍在运行时重启，恢复后的调度器看到排期尚未标记完成，又极易重复拉起第二个相同的子运行，导致用户收件箱收到多份重复轰炸。',
+            "A recurring schedule describes when work is due. Each due occurrence has its own identity, distinct from the child run doing the work. This matters if the scheduler restarts after creating a run but before receiving its completion.",
+            "周期排期描述工作何时到期。每个到期实例有独立标识，与实际处理工作的子运行分开。这一拆分在调度器已创建运行、尚未收到完成通知就重启时尤其重要。",
           ),
           copy(
-            'Personal Agent separates schedule timing from workflow execution through two explicitly linked SQLite entities: a scheduled_occurrence record (owning the canonical due timestamp, pinned app version, and target delivery channel) enforced by a composite unique index on (task_id, scheduled_for_utc), and the child workflow_run record. Creating the child run and transitioning the occurrence to awaiting_app happen inside one atomic SQLite transaction. On startup, the recovery sweep joins awaiting occurrences directly against their linked child runs—re-attaching seamlessly to any in-flight run, resuming from its last committed step checkpoint if a step lease expired during downtime, and running a fresh channel-permission and quiet-hour check before delivering the finished report.',
-            'Personal Agent 通过将“排期触发实例（scheduled_occurrence）”与“工作流子运行（workflow_run）”建模为一对强关联的持久化实体，彻底解决了重启漏跑与重复拉起问题。排期表在（任务 ID，标准计划触发时间）二元组上建立了唯一性索引约束，并在创建子运行的同一笔 SQLite 事务中原子写入父子关联键并将排期置为“等待子运行完成”状态。每当守护进程重启恢复时，启动巡检直接通过外键联表扫描所有未决排期：若关联子运行仍在推进则无缝重挂监听；若子运行因刚才的停机导致当前步骤租约过期，则直接从上一个已提交的步骤检查点精准续跑，绝不重头浪费已完成的检索与推理；待子运行抵达终态后，再经过最新的渠道绑定与免打扰复核完成唯一次投递。',
+            "Persisting the link lets recovery reattach to the existing run. If it has completed, delivery can continue from its artifact. If it is still active, the occurrence continues waiting on the same execution.",
+            "把父子关系存入数据库后，恢复过程可以重新关联已有运行。运行已经完成时，后续投递可以从已有产物继续；如仍在执行，对应的到期实例就继续等待同一项工作。",
           ),
         ],
         figure: 'agent-run-link',
       },
       {
-        title: copy('3. Deterministic Upstream Diffing, Context Budgeting, and Group-Chat Memory Isolation', '三、确定性信源增量去重、上下文预算装配与单聊/群聊记忆硬隔离'),
+        title: copy("Collecting sources and assembling context", "信源采集与上下文组装"),
         paragraphs: [
           copy(
-            'Feeding raw arXiv RSS feeds, documentation changelogs, or GitHub release pages directly into an LLM on every schedule tick wastes tokens and invites hallucinated diffs: if the model omits an item or times out on one run, stateful prompt-only trackers lose track of what was already delivered. Personal Agent places a deterministic feed-diffing layer ahead of any model invocation: upstream items are canonicalized by URL, identifier, and content hash in SQLite first. Only genuinely new or changed items enter the model turn for synthesis—and even if LLM commentary is disabled or times out, the raw verified items and source links are still preserved and deliverable.',
-            '如果每次定时任务触发都把原始的 arXiv 列表、文档变更日志或软件发布页全文直接塞进大模型，让他自己判断“今天有哪些新内容”，不仅平白消耗海量上下文预算，还会使增量追踪沦为脆弱的概率游戏——一旦某次模型漏提某篇论文或中途超时，后续排期就会彻底搞混已读边界。Personal Agent 在任何模型回合之前前置了一层纯确定性的信源指纹去重器：先按规范化链接、条目唯一标识与正文摘要哈希在 SQLite 中完成精确集合求差，唯有真正新增或发生实质修订的条目才会进入本轮模型提炼；即便用户关闭了模型解读或遇到上游推理接口超时，经过去重的原始更新条目与出处链接依然能够完整落库交付。',
+            "A recurring watch should carry forward the identity of material it has already read. The collection step identifies new source items before assembling context. Source references travel with each selected item so a reader can trace a sentence in the delivered note back to its input.",
+            "周期性关注任务需要记住已读资料的身份。采集层先识别新增来源，再组装上下文。入选条目携带来源引用，读者可以从笔记中的具体表述回查依据。",
           ),
           copy(
-            'When assembling the prompt for a model turn, the context assembler enforces both a deterministic token budget and a hard privacy firewall. Recent turns from the active conversation claim the primary budget share; only when the session’s channel kind is verified as a private 1-on-1 direct session does the assembler query confirmed, revocable personal memories to fill the remaining budget. Whenever the agent is invoked from a multi-member QQ or WeChat group chat, personal memory retrieval is structurally short-circuited at the assembler entry point—making cross-context leakage of private notes impossible regardless of prompt phrasing or adversarial group messages. Every delivered reading note in the inbox carries clickable citations to both the external primary manual/paper and the exact originating run receipt.',
-            '在进入模型推理前的上下文装配阶段，系统同时实施了确定性的容量预算分配与架构级的隐私防火墙。当前会话的最近数轮对话优先获得主预算配额；唯有当会话入口被严格核实为“成员本人一对一私聊或个人工作台”时，装配器才会按相关性与确认时间检索可随时撤回的个人长期记忆填入剩余配额。一旦当前触发源自多成员共享的 QQ 群或微信群，装配器在函数入口处即对个人记忆表执行硬性短路拦截——这意味着无论群内出现何种诱导性提问，模型上下文里从物理上就不存在任何个人私有记忆字节。最终送达收件箱与私聊的每一份阅读笔记，均同时内嵌指向外部原始文献的引文链接以及一键跳回本次运行检查点的回执锚点。',
+            "Context size and access are independent constraints. The channel and member determine which stores are eligible. The assembler then selects material from that set within the available token budget. This ordering keeps private material outside a group task even when the prompt has spare space.",
+            "上下文容量与访问权限是两个独立约束。先由渠道和成员身份决定哪些存储可读，再在允许的资料中按词元预算取舍。即使群聊任务还有剩余上下文空间，也不会因此获得私有资料。",
           ),
         ],
         figure: 'agent-reading-note',
@@ -531,16 +512,9 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'agent-firewall',
       },
       {
-        title: copy('4. Architecture Q&A: Why Local SQLite WAL Instead of Temporal—and Why Prompt Firewalls Fail', '四、深度追问：为什么单机 SQLite WAL 足以替代重型编排集群，而提示词防火墙必然失效？'),
+        title: copy("Local transactions and context boundaries", "本地事务与上下文边界"),
         paragraphs: [
-          copy(
-            'Engineers familiar with cloud microservices often ask why Personal Agent builds its own step state machine on SQLite rather than adopting Temporal or Celery + Redis. For a personal or small-lab assistant running a few hundred scheduled watches and interactive runs per day, operating a multi-container JVM/Go orchestrator, external database, and message broker consumes gigabytes of idle RAM and introduces network configuration fragility. In SQLite’s Write-Ahead Logging (WAL) mode on local NVMe storage, an atomic transaction that verifies a step lease token, records structured output, and enqueues an approval row completes in under 0.3 milliseconds—giving deterministic ACID durability inside a single backup-friendly file.',
-            '熟悉云原生微服务的读者可能会问：为什么不直接引入 Temporal 或 Celery + Redis，而要基于 SQLite 自研一套步骤检查点状态机？原因在于场景尺度的精确匹配：对于个人或小型课题组自托管场景（每日数百次定时信源巡检与交互委派），维护一套由多容器编排服务、独立数据库与消息队列组成的集群，仅空载内存就要消耗数 GB，且任何容器间网络配置抖动都会增加自运维负担。而在本地固态硬盘上开启 WAL（预写日志）模式的 SQLite 中，一笔同时完成“核对步骤租约令牌 + 写入检查点证据 + 登记待审批摘要”的完整 ACID 事务仅耗时不到 0.3 毫秒，且全部状态浓缩在单个可直接快照备份的本地文件中。',
-          ),
-          copy(
-            'Equally important is why privacy isolation lives in TypeScript/SQL control code rather than LLM instructions. Any system prompt saying "You are in a group chat; do not mention the owner’s private notes" still loads those private notes into the KV cache—where indirect prompt injection from an external webpage or a playful group message can coax the model into summarizing or hinting at them. By short-circuiting personal memory queries before prompt construction whenever channelKind !== "direct", private tokens never enter model memory in the first place.',
-            '另一个值得深究的设计点是：为什么群聊隐私隔离必须写在确定性代码里，而不能靠提示词约束？任何试图把个人记忆先塞进上下文、再用系统提示词叮嘱模型“当前是群聊，请勿透露上述私人信息”的做法，在注意力机制层面都是不设防的——无论是被抓取网页里的间接提示词注入，还是群友构造的旁敲侧击提问，都有概率诱导模型泄露已进入 KV 缓存的敏感信息。唯有在上下文装配函数入口根据渠道类型直接物理短路数据库查询，让私有记忆在群聊回合中连一个字节都不曾进入模型输入窗口，才能实现真正可证明的隐私边界。',
-          ),
+          copy("For a self-hosted instance, SQLite can keep the step checkpoint and its lease in one transaction. Channel privacy needs a separate decision earlier in the request: the context builder determines which stores it may read before it assembles the model input. A group conversation therefore need not receive material retrieved from private memory.", "在自托管实例中，SQLite 可以在一个事务里核对租约并更新步骤检查点。渠道隐私则要更早处理：上下文构建器先按渠道决定可以读取哪些存储，再组装模型输入。这样，群聊回合无需取出成员的私有记忆。"),
         ],
       },
     ),

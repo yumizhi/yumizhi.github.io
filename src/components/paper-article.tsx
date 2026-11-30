@@ -1,10 +1,8 @@
 import { studyOpenings } from './paper-figures/study-openings';
-import { TideCover } from './research-experiment/tide-cover';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { papers, type Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
-import { ArticleProgress } from './article-progress';
 import { CitationBlock } from './citation-popover';
 import { Localized } from './language';
 import { TransitionLink } from './providers';
@@ -21,10 +19,11 @@ type PaperArticleProps = {
   authorNotes: string[];
   affiliations: string[];
   poster?: { preview: string; pdf: string };
+  methodPoster?: { image: string; alt: string };
   children: ReactNode;
 };
 
-export function PaperArticle({ paper, title, authorNotes, affiliations, poster, children }: PaperArticleProps) {
+export function PaperArticle({ paper, title, authorNotes, affiliations, poster, methodPoster, children }: PaperArticleProps) {
   const opening = studyOpenings[paper.slug as keyof typeof studyOpenings];
   const nextIndex = (papers.findIndex(item => item.slug === paper.slug) + 1) % papers.length;
   const current = { slug: paper.slug, shortTitle: paper.shortTitle, venue: paper.venue, year: paper.year };
@@ -39,7 +38,6 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
 
   return (
     <article className="tide-paper editorial-paper" data-study={paper.slug}>
-      <ArticleProgress />
       <div className="paper-reader-sticky">
         <PaperReaderToolbar current={current} choices={paperLinks}>
           <PaperNav />
@@ -75,20 +73,16 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
       </header>
       <div className="paper-body-grid">
         <div className="tide-document">
+          {poster ? <PaperFeature primary image={poster.preview} width={2600} height={1672} pdf={poster.pdf}
+            alt="TIDE conference poster showing the method, benchmark results, and qualitative comparisons"
+            title={{ en: 'Conference Poster · NeurIPS 2026', zh: '会议海报 · NeurIPS 2026' }} /> : methodPoster && <PaperFeature primary image={methodPoster.image} width={1280} height={720}
+            alt={methodPoster.alt} title={{en: paper.shortTitle + ' · Method overview', zh: paper.shortTitle + ' · 方法概览'}} />}
+          {abstract}
           <section id="overview" className="tide-abstract tide-bound" aria-labelledby="paper-overview-heading">
             <h2 id="paper-overview-heading"><Localized {...opening.title} /></h2>
-            {opening.paragraphs.map((paragraph, index) => (
-              <div key={paragraph.en}>
-                <p><Localized {...paragraph} /></p>
-                {paper.slug === 'tide' && index === 0 && <div className="opening-comparison"><TideCover priority /></div>}
-              </div>
-            ))}
+            {opening.paragraphs.map(paragraph => <p key={paragraph.en}><Localized {...paragraph} /></p>)}
           </section>
           {children}
-          {abstract}
-          {poster && <PaperFeature primary image={poster.preview} width={2600} height={1672} pdf={poster.pdf}
-            alt="TIDE conference poster showing the method, benchmark results, and qualitative comparisons"
-            title={{ en: 'Conference Poster · NeurIPS 2026', zh: '会议海报 · NeurIPS 2026' }} />}
           <section className="tide-citation" id="citation">
             <div className="tide-reading">
               <CitationBlock paper={paper} />

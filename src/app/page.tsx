@@ -1,6 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CopyEmailAction } from '@/components/copy-email';
-import { SpectralRelief } from '@/components/home/spectral-relief';
 import { HomeBackground } from '@/components/home-background';
 import { SasboCover } from '@/components/home/research-plates';
 import { ProjectCard } from '@/components/project-card';
@@ -57,7 +56,6 @@ export default function Home() {
     <div className="portfolio-home">
       <div className="ph-shell">
         <section className="ph-intro" id="about-me" aria-labelledby="my-name">
-          <SpectralRelief />
           <img className="ph-portrait" src={asset('/images/profile-avatar.webp')} width={400} height={400} alt="" fetchPriority="high" />
           <div className="ph-identity">
             <h1 id="my-name"><Localized en={site.name} zh={site.chineseName} /></h1>

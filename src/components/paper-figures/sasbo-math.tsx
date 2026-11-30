@@ -1,5 +1,5 @@
 import { Localized } from '../language';
-import { SasboArmIntervalSchematic } from '../pedagogical-schematics';
+import { ScrollStudy } from './scroll-study';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -11,19 +11,19 @@ export function SasboMaskMath() {
   return <>
     <PaperEquation number="2" math={tex`\delta=M\odot E,\qquad M_j\in\{0,1\}`} />
     <p className="tide-prose"><Localized
-      en="Equation 2 factorizes the perturbation tensor δ ∈ ℝ^d into an elementwise Hadamard product of a strictly binary topological gate vector M ∈ {0, 1}^d and a bounded continuous amplitude vector E ∈ [−ε, +ε]^d. Here d = C × H × W counts individual color-channel coordinates in the flattened image tensor: activating only the red channel at pixel (h, w) increments ‖M‖₀ by one, whereas activating both red and green at that pixel increments ‖M‖₀ by two. This channel-level granularity explains why the spatial perturbation map in Figure 1 resolves individual primary-color coordinate activations."
-      zh="公式（2）将扰动张量 δ ∈ ℝ^d 显式分解为二值拓扑门控向量 M ∈ {0, 1}^d 与有界连续幅度向量 E ∈ [−ε, +ε]^d 的阿达马逐元素乘积（Hadamard Product）。此处维度 d = C × H × W 对应展平后图像张量的全部独立颜色通道坐标：若某像素 (h, w) 仅红色通道被激活，则向 ‖M‖₀ 贡献 1；若同一像素的红、绿双通道同时被激活，则向 ‖M‖₀ 贡献 2。论文图 1 的狗图扰动分布之所以按通道分别着色，正是为了直观呈现这种亚像素通道级的自由度拆解。"
+      en="The mask chooses individual channel coordinates. Changing red and green at the same pixel uses two coordinates. Once a gate is open, its amplitude sets both the sign and size of the change."
+      zh="掩码选择的是颜色通道坐标。同一个像素若同时改动红、绿通道，就占用两个坐标。开关打开后，幅度变量决定改动的正负和大小。"
     /></p>
     <p className="tide-prose"><Localized
-      en="From an optimization standpoint, M and E play dual roles. When the support M is held fixed, the active coordinates of E span an axis-aligned hypercube [−ε, +ε]^{‖M‖₀} on which the classification loss is smooth and differentiable. Conversely, toggling a single gate M_j ∈ {0, 1} discontinuously adds or annihilates an entire coordinate axis E_j. SASBO bridges this discrete-continuous gap by introducing a continuous Bernoulli probability p_j = σ(φ_j) for each gate while restricting every forward classifier evaluation to exact binary realizations M ∼ Bernoulli(p)."
-      zh="从优化几何视角来看，M 与 E 扮演着互补的对偶角色：当支撑集掩码 M 固定时，被选中的激活坐标在连续空间内张成一个轴对齐的有界超立方体 [−ε, +ε]^{‖M‖₀}，分类损失函数在其内部处处连续可微；反之，一旦翻转某个离散门控 M_j ∈ {0, 1}，整根坐标轴上的扰动分量 E_j 就会瞬间涌现或湮灭。SASBO 通过为每个门控引入服从伯努利分布的连续选中概率 p_j = σ(φ_j)，并在每一次分类器前向计算时严格抽样纯二值实现 M ∼ Bernoulli(p)，在不牺牲离散准确性的前提下打通了梯度回传链路。"
+      en="An ordinary gradient can refine the amplitude on an open gate. A hard on/off decision has no useful derivative with respect to its threshold. SASBO instead learns the probability that each gate is open. Each sampled mask is still binary, and the average loss over such masks varies smoothly with their probabilities."
+      zh="已打开的坐标可以按梯度微调幅度。开关若直接按阈值取零或一，对阈值求导无法描述换一个位置带来的收益。SASBO 转而学习每个开关打开的概率。每次采样得到的仍是二值掩码，但对这些掩码求期望后的损失，可以随概率连续变化。"
     /></p>
   </>;
 }
 
 export function SasboArmMath() {
   return <>
-    <h3 className="paper-subsection"><Localized en="Learning selection probabilities" zh="学习坐标选择概率" /></h3>
+    <h3 id="sasbo-arm-intervals" className="paper-subsection"><Localized en="Learning selection probabilities" zh="学习坐标选择概率" /></h3>
     <PaperEquation math={tex`\begin{aligned}
       p_j &= \sigma(\phi_j),\quad M_j\sim\operatorname{Bernoulli}(p_j) \\
       M_j^- &= \mathbf 1[u_j<p_j] \\
@@ -34,6 +34,7 @@ export function SasboArmMath() {
       zh="两张掩码共用一次均匀抽样。对坐标 j，一张取区间的低端，另一张取高端，各自选中它的概率都是 pⱼ。若其余坐标固定，两张掩码都选中 j 或都不选时，分类损失相同。只有一张选中 j 时，损失差才反映这个位置的影响。"
     /></p>
 
+    <ScrollStudy kind="masks" />
     <PaperEquation number="5, 8" math={tex`\begin{aligned}
       R(\phi)&=\mathbb E_M[F(M)] + \sum_j e_j p_j
     \end{aligned}`} />
@@ -59,14 +60,13 @@ export function SasboArmMath() {
       zh="如果打开开关能降低损失，L₁−L₀ 就为负。随机数落在只有下端掩码选中的区域时，下端对应 L₁，居中的随机数为负。落在只有上端选中的区域时，两项损失互换，居中的随机数也换成正号。两类抽样得到同号的梯度，经梯度下降会把开关的概率往上推。很多坐标一起参与时，每次损失值来自一整张掩码，因此配对估计能看到开关共同变化的影响，同时免去枚举所有组合。稀疏正则项直接依赖选择概率，单独求导即可。"
     /></p>
     <p className="tide-prose"><Localized
-      en="For p below one half, the two tails each have length p. Their loss differences have opposite signs, as do the integrals of the centered draw shown below. The two contributions therefore add to the derivative of the expected loss. For p above one half the tails overlap. The loss difference vanishes on that overlap, leaving two exclusive intervals of length 1−p."
-      zh="当 p 小于 ½ 时，两端区间的长度都是 p。两端的损失差符号相反，居中随机数在两端的积分也恰好互为相反数，所以两项贡献相加后正好得到期望损失的导数。当 p 大于 ½，两个区间有一部分重叠，重叠处的损失差为零，两侧各剩下长度为 1−p 的独占区间。"
+      en="When p is below one half, the two selected intervals are disjoint. Above one half they overlap. On the overlap both masks select this coordinate, so its own on/off state contributes no difference to the paired comparison."
+      zh="当 p 小于一半时，两端的选中区间互不相交。超过一半后，区间有了交集。抽样落在交集内，两张掩码都选中这个坐标，这一位的开关状态便不会造成差别。"
     /></p>
     <PaperEquation math={tex`\begin{aligned}
       \int_{0}^{p}(u-\tfrac12)\,du &= -\tfrac12 p(1-p) \\
       \int_{1-p}^{1}(u-\tfrac12)\,du &= \phantom{-}\tfrac12 p(1-p)
     \end{aligned}`} />
-    <SasboArmIntervalSchematic />
     <p className="tide-prose"><Localized
       en="A single pair of masks gives a noisy gradient estimate. Averaging over draws recovers the gradient in expectation. The learned probabilities supply a ranking for the amplitude update and subsequent pruning."
       zh="单对掩码给出的估计会有波动，无偏性指的是对随机抽样取期望后的结果。学得的概率决定坐标的排序，后面的幅度优化和剪枝都用得上这份排序。"

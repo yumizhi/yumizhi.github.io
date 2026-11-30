@@ -1,5 +1,4 @@
 import { Localized } from '../language';
-import { SamPixelSavingsSchematic } from '../pedagogical-schematics';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -51,13 +50,12 @@ export function SamProjectionMath() {
         \left[d_{ij}^{\,2}-(d_{ij}-\bar d_{ij})^2\right]
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Dropping a spatial position p incurs the full squared Frobenius magnitude Σ_{j ∈ {R,G,B}} d_{pj}² of its proposed RGB displacement. Retaining and box-clipping that position to [−ε, +ε]³ incurs only the squared excess Σ_{j ∈ {R,G,B}} (d_{pj} − d̄_{pj})² beyond the permitted channel ceiling. Their difference S_p ≥ 0 quantifies the exact net reduction in projection error achieved by allocating one spatial budget slot to pixel p. Because the squared Frobenius objective decomposes as a separable sum over all H × W spatial locations, sorting S_p in descending order and selecting the top k pixels yields a deterministic, globally optimal closed-form solution in O(HW log(HW)) time."
-      zh="从代数分解来看，若在投影中舍弃某个空间像素位置 p（令其回退为原图值 x_{p,:}），目标函数将承担该点三通道候选位移的完整平方和误差 Σ_{j ∈ {R,G,B}} d_{pj}²；反之，若保留该像素并将其各通道截断至盒式区间 [−ε, +ε]，则仅需承担超出 ±ε 边界的残差平方和 Σ_{j ∈ {R,G,B}} (d_{pj} − d̄_{pj})²。两项误差之差 S_p ≥ 0 精确刻画了向像素 p 分配一个空间预算名额所能挽回的净平方误差削减量。由于平方 Frobenius 范数在全部 H × W 个空间位置上具有严格的线性可加性，只需对全图像素的净收益 S_p 按降序排列并截取前 k 项，即可在 O(HW log(HW)) 时间内一步获得该非凸混合约束问题的全局最优闭式解。"
+      en="At one pixel, compare two costs. Dropping it discards the whole proposed RGB change. Keeping it incurs only the error from clipping its channels. Their difference is the saving Sᵢ. Squared distance adds over pixels, so keeping the k largest savings minimizes the projection error under the budget."
+      zh="在一个像素上可以计算两笔代价。舍弃它，整组三通道候选改动都计入误差。保留它，只需承担通道截断的残差。两者之差就是收益 Sᵢ。总平方距离等于各像素误差之和，因此保留收益最大的 k 项，就能在预算内使投影误差最小。"
     /></p>
-    <p className="tide-prose"><Localized
-      en="Notice how box-clipping changes the ranking compared to naive unclipped Euclidean norm: a single-channel spike with one large coordinate d = (a, 0, 0) (where a > ε) loses (a − ε)² to clipping and saves only 2aε − ε², whereas a balanced three-channel displacement d = (ε, ε, −ε) suffers zero clipping loss and saves the full 3ε². Thus S_p naturally favors pixels where all three RGB channels contribute coherently within the l_∞ budget."
-      zh="值得注意的是，扣除截断损耗后的净收益 S_p 与朴素的未截断欧氏范数排序存在本质差异：对于单个通道出现极端尖峰的候选点 d = (a, 0, 0)（其中 a > ε），超出 ε 的部分在截断中被悉数削去，其实际净收益仅为 2aε − ε²；而对于红、绿、蓝三通道均衡发力的候选点 d = (ε, ε, −ε)，由于三通道均未越界、截断损耗为零，其净收益可完整达到 3ε²。这一代数特性使得闭式投影算子天然偏爱三通道协同一致的语义边缘像素。"
+    <p id="sam-pixel-paradox" className="tide-prose"><Localized
+      en="For example, a candidate (a, 0, 0) with a above ε saves 2aε − ε². A candidate (ε, ε, −ε) saves 3ε². The two tie at a = 2ε. Ranking by raw perturbation size alone would place the crossover elsewhere because it ignores how much of a proposed change can actually be retained."
+      zh="例如，单通道候选 (a, 0, 0) 在 a 大于 ε 时可挽回 2aε − ε² 的误差，三通道候选 (ε, ε, −ε) 的收益是 3ε²。两者在 a = 2ε 时持平。若只按原始候选大小排序，交点会不同，因为超出幅度上限的部分无法全部保留。"
     /></p>
-    <SamPixelSavingsSchematic />
   </>;
 }

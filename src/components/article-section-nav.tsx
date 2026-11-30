@@ -16,7 +16,6 @@ export function ArticleSectionNav({ sections, label, showLabel = false, embedded
   showLabel?: boolean;
 }) {
   const { language } = useLanguage();
-  const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(sections[0].id);
   const current = sections.find(section => section.id === active) ?? sections[0];
 
@@ -30,10 +29,6 @@ export function ArticleSectionNav({ sections, label, showLabel = false, embedded
       const reached = targets.findLast(target => target && target.getBoundingClientRect().top <= cutoff);
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       setActive(atEnd ? sections[sections.length - 1].id : reached?.id ?? sections[0].id);
-      if (embedded) {
-        const article = first?.closest('article')?.getBoundingClientRect();
-        if (article) setProgress(Math.min(1, Math.max(0, -article.top / Math.max(1, article.height - window.innerHeight))));
-      }
       frame = 0;
     }
 
@@ -50,7 +45,7 @@ export function ArticleSectionNav({ sections, label, showLabel = false, embedded
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [sections, embedded]);
+  }, [sections]);
 
   return (
     <nav className="article-section-nav" aria-label={label[language]}>
@@ -59,11 +54,7 @@ export function ArticleSectionNav({ sections, label, showLabel = false, embedded
           {!embedded && <LensRefraction />}
           {embedded ? (
             <>
-              <svg className="reader-progress-ring" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity=".22" strokeWidth="1.5" />
-                <circle cx="8" cy="8" r="6" pathLength="1" stroke="currentColor" strokeWidth="1.5"
-                  strokeDasharray="1" strokeDashoffset={1 - progress} strokeLinecap="round" transform="rotate(-90 8 8)" />
-              </svg>
+              <List size={16} aria-hidden="true" />
               <span className="reader-contents-label"><Localized en="Guide" zh="导读" /></span>
             </>
           ) : <><List size={16} aria-hidden="true" /><span>{showLabel ? label[language] : current[language]}</span></>}

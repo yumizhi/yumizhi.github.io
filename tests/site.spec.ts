@@ -43,8 +43,8 @@ test('home conveys identity and research in the first desktop viewport',async({p
  const box=await study.boundingBox();expect(box!.y+box!.height).toBeLessThan(900);
  await expect(page.getByRole('link',{name:'Scholar',exact:true})).toHaveAttribute('href',/sMZ0X6sAAAAJ/);
 });
-test('TIDE opens the same published car example from home and research', async ({ page }) => {
- const images = ['/images/tide-paper/clean-car.webp', '/images/tide-paper/tree-car.webp', '/images/tide-paper/tide-car.webp'];
+test('TIDE opens the paper and supports search from both directories', async ({ page }) => {
+ const images = ['/images/tide-paper/clean-street.webp', '/images/tide-paper/tree-street.webp', '/images/tide-paper/tide-street.webp'];
  const coverImages = () => page.locator('[data-testid="research-card-tide"] .comparison-cover img')
    .evaluateAll(nodes => nodes.map(img => img.getAttribute('src')));
  await page.goto('/');
@@ -54,7 +54,7 @@ test('TIDE opens the same published car example from home and research', async (
  await expect(page.getByText('Same prompt, same seed')).toHaveCount(0);
  await tide.getByRole('link', { name: /Read TIDE/ }).click();
  await expect(page).toHaveURL(/research\/tide\/\?from=home/);
- await expect(page.locator('#image-comparison img').first()).toHaveAttribute('src', images[0]);
+ await expect(page.locator('#image-comparison img').first()).toHaveAttribute('src', '/images/tide-paper/clean-street.webp');
 
  await page.goto('/research/');
  await page.getByRole('button', { name: 'Watermarking', exact: true }).click();
@@ -123,40 +123,24 @@ test('the paper keeps the poster, abstract and citation accessible',async({page,
  await expect(dialog.getByRole('region')).toHaveAttribute('data-zoomed', 'true');
  await page.keyboard.press('Escape');
  await expect(inspect).toBeFocused();
- await expect(page.locator('#image-comparison').getByRole('img', { name: 'TIDE · Sports car' })).toBeVisible();
+ await expect(page.locator('#image-comparison').getByRole('img', { name: 'TIDE · Street' })).toBeVisible();
  await jumpToSection(page, 'Abstract');
  await expect(page).toHaveURL(/#abstract$/);
  await expect(page.locator('#abstract')).toContainText('Watermarking text-to-image diffusion models');
  await page.getByRole('button',{name:'Copy BibTeX'}).first().click();await expect(page.getByRole('button',{name:'Copied',exact:true}).first()).toBeVisible();
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('meng2026tide');
 });
-test('paper figures show the TIDE edits, paired masks, and the SAM query update inline', async ({ page }) => {
- await page.emulateMedia({ reducedMotion: 'reduce' });
- await page.goto('/research/tide/#verification');
- const edits = page.locator('#verification');
- await edits.scrollIntoViewIfNeeded();
- for (const [value, name, operator] of [['rotate', 'Rotation', 'ℱ(R_θ x)(ω) = ℱ(x)(R_θ ω)'], ['crop', 'Crop', 'ℱ(w · S_s x) = 𝒲 ∗ [s⁻² ℱ(x)(ω / s)]'], ['blur', 'Blur', 'ℱ(G_σ ∗ x)(ω) = exp(−½σ²‖ω‖²) · ℱ(x)(ω)'], ['noise', 'Noise', 'ℱ(x + η)(ω) = ℱ(x)(ω) + 𝒩(0, σ²I)'], ['jpeg', 'JPEG', 'Q_Δ(DCT_{8×8}(x))']]) {
-  const pill = edits.getByRole('button', { name, exact: true });
-  await pill.click();
-  await expect(pill).toHaveAttribute('aria-pressed', 'true');
-  await expect(edits.locator('.tide-edit-notes')).toContainText(operator);
-  await expect(edits.locator('.tide-edit-row img:nth-child(2)')).toHaveCount(2);
-  for (const image of await edits.locator('.tide-edit-row img:nth-child(2)').all()) {
-   await expect(image).toHaveAttribute('src', new RegExp('-' + value + '\\.webp$'));
-  }
+test('TIDE editing examples present both sources under every transformation', async ({ page }) => {
+ await page.goto('/research/tide/#timing');
+ const figure = page.locator('#timing');
+ await expect(figure.getByRole('button')).toHaveCount(0);
+ await expect(figure.locator('img')).toHaveCount(12);
+ for (const scene of ['street','car']) {
+   for (const edit of ['rotate','crop','blur','noise','jpeg']) {
+     await expect(figure.locator('img[src$="' + scene + '-' + edit + '.webp"]')).toBeVisible();
+   }
  }
-
- await edits.locator('.tide-edit-figure').scrollIntoViewIfNeeded();
- await page.screenshot({ path: 'docs/qa/screenshots/research-tide-attack-jpeg.png' });
- await page.goto('/research/sasbo/#mask-figure');
- const masks = page.locator('#mask-figure');
- await expect(masks.locator('canvas.apple-visual-canvas')).toBeVisible();
- await expect(page.getByRole('link', { name: 'Complete figure' })).toHaveAttribute('href', '/images/sasbo-original.webp');
-
- await page.goto('/research/sparse-meta-learning/#handoff-figure');
- const handoff = page.locator('#handoff-figure');
- await expect(handoff.locator('canvas.apple-visual-canvas')).toBeVisible();
- await expect(page.getByRole('link', { name: 'Table VI in the paper' })).toHaveAttribute('href', '/files/sparse-meta-learning-ijcnn-2024.pdf');
+ await expect(figure.getByRole('link', {name:'Figure 5'})).toHaveAttribute('href', /#page=14$/);
 });
 test('worked paper equations fit the mobile reading column', async ({ page }) => {
  await page.setViewportSize({ width: 320, height: 800 });
@@ -254,7 +238,7 @@ test('paper and project details keep the white editorial frame', async ({ page }
  }
  await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
  await expect(page.locator('.reader-dock a')).toHaveCount(0);
- await expect(page.locator('.reader-progress-ring')).toHaveAttribute('width', '16');
+ await expect(page.locator('.reader-progress-ring')).toHaveCount(0);
  for (const path of details) {
    await page.goto(path);
    const detail = page.locator(path.startsWith('/research') ? '.paper-body-grid' : '.project-detail');
@@ -372,29 +356,19 @@ test('device controls switch to the captured mobile screenshot', async ({ page }
  }
 });
 
-test('TIDE playback pauses off-screen and resumes when the diagram is visible', async ({ page }) => {
- await page.goto('/research/tide/#trajectory-figure');
+test('TIDE projection follows reading position and holds when scrolling stops', async ({ page }) => {
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/research/tide/');
  const figure = page.locator('#trajectory-figure');
- await figure.getByRole('button', { name: 'Generate', exact: true }).click();
- const frame = () => figure.locator('canvas.apple-visual-canvas').evaluate(el => (el as HTMLCanvasElement).toDataURL());
- await expect(figure.getByRole('button', { name: 'Pause' })).toBeVisible();
- await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
- await expect(figure).not.toBeInViewport();
- await page.waitForTimeout(200);
- const paused = await frame();
- await page.waitForTimeout(350);
- expect(await frame() === paused).toBe(true);
- await figure.scrollIntoViewIfNeeded();
- await expect.poll(async () => await frame() !== paused).toBe(true);
- await figure.getByRole('button', {name: 'Pause'}).click();
- const resume = figure.getByRole('button', {name: 'Resume'});
- await expect(resume).toBeVisible();
- const held = await frame();
+ const line = figure.locator('line.ink');
+ const position = await figure.evaluate(el => el.getBoundingClientRect().top + scrollY);
+ await page.evaluate(top => scrollTo({top,behavior:'instant'}), position - 850);
+ await expect.poll(async () => Number(await line.getAttribute('x2'))).toBeGreaterThan(230);
+ await page.evaluate(top => scrollTo({top,behavior:'instant'}), position);
+ await expect.poll(async () => Number(await line.getAttribute('x2'))).toBeLessThan(125);
+ const held = await line.getAttribute('x2');
  await page.waitForTimeout(180);
- expect(await frame()).toBe(held);
- await resume.click();
- await expect(figure.getByRole('button', {name: 'Pause'})).toBeVisible();
- await expect.poll(async () => await frame() !== held).toBe(true);
+ expect(await line.getAttribute('x2')).toBe(held);
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -593,7 +567,7 @@ test('the reader switches papers from a deep section and returns to its entry li
  await page.goto('/');
  await page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study' }).click();
  await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
- await jumpToSection(page, 'Empirical Verification & Scope');
+ await jumpToSection(page, 'Interpretation & scope');
  const picker = page.getByRole('button', { name: /switch publication/i });
  await expect(picker).toBeInViewport();
  await picker.focus();
@@ -723,7 +697,7 @@ test('comparison pills switch real scenes without styling the document', async (
  await expect(page.locator('[data-optical-target]')).toHaveCount(0);
 });
 
-test('reading rails clear the article, and small windows keep the sticky wrapper transparent', async ({ page }) => {
+test('reading rails clear the article and the mobile guide has an opaque reading surface', async ({ page }) => {
  await page.goto('/research/tide/#method');
  for (const width of [1440, 1024, 834, 768, 390, 320]) {
    await page.setViewportSize({ width, height: 800 });
@@ -738,7 +712,7 @@ test('reading rails clear the article, and small windows keep the sticky wrapper
      expect(dock.x).toBeGreaterThan(eq.x + eq.width);
      await expect(page.locator('.reader-contents-label')).toBeVisible();
    } else {
-     await expect(page.locator('.paper-reader-sticky')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+     await expect(page.locator('.paper-reader-sticky')).toHaveCSS('background-color', await page.locator('.paper-masthead-band').evaluate(el => getComputedStyle(el).backgroundColor));
      expect(dock.y + dock.height).toBeLessThanOrEqual(eq.y + 1);
    }
  }
@@ -874,10 +848,11 @@ test('printed research figures keep their composition and omit playback controls
  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
  for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
   await page.goto('/research/' + slug + '/');
-  const figure = page.locator('.remotion-figure');
-  await expect(figure.locator('canvas.apple-visual-canvas')).toBeVisible();
-  await expect(figure.locator('.remotion-timeline-bar')).toBeHidden();
-  await expect(figure.locator('.apple-visual-controls')).toBeHidden();
+  const figure = page.locator('.scroll-study');
+  await expect(figure.locator('svg')).toBeVisible();
+  await expect(figure.getByRole('button')).toHaveCount(0);
+  await expect(figure.locator('figcaption')).toBeVisible();
+  if (slug === 'tide') await expect(figure.locator('line.ink')).toHaveAttribute('x2', '106');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
  }
 });

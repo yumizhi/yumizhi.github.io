@@ -14,7 +14,7 @@ const scenes = [
 const sample = (method: string, scene: string) => asset(`/images/tide-paper/${method}-${scene}.webp`);
 
 export function TideComparison({ original, caption }: { original: string; caption: Paper['imageCaption'] }) {
-  const [sceneId, setSceneId] = useState('car');
+  const [sceneId, setSceneId] = useState('street');
   const scene = scenes.find(item => item.id === sceneId) ?? scenes[0];
   const { language } = useLanguage();
   return <figure id="image-comparison" className="tide-comparison">

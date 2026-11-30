@@ -10,7 +10,8 @@ const copy = (en: string, zh: string) => ({ en, zh });
 
 const systems = {
   originmark: {
-    title: copy('From a request to a published artifact', '一次请求怎样变成可发布的产物'),
+    title: copy('Image provenance system', '图像溯源系统'),
+    roles: [copy('Entry','接入'), copy('Dispatch','调度'), copy('Compute','执行'), copy('Storage','存储')],
     layers: [
       [
         copy('Studio and API', '工作台与 API'),
@@ -47,7 +48,8 @@ const systems = {
     ),
   },
   'epub-toolkit': {
-    title: copy('Where a book travels in the browser', '一本书在浏览器里经过哪些层'),
+    title: copy('EPUB processing in the browser', '浏览器中的 EPUB 处理架构'),
+    roles: [copy('Interface','交互'), copy('Runtime','运行时'), copy('Compiler','编译'), copy('I/O','输入输出')],
     layers: [
       [
         copy('Reader workspace', '读者工作台'),
@@ -84,7 +86,8 @@ const systems = {
     ),
   },
   'personal-agent': {
-    title: copy('From a published workflow to a reading note', '从发布工作流到收到阅读笔记'),
+    title: copy('Workflow execution and delivery', '工作流执行与投递架构'),
+    roles: [copy('Entry','接入'), copy('Orchestration','编排'), copy('Execution','执行'), copy('Delivery','交付')],
     layers: [
       [
         copy('Studio and channels', '工作台与渠道'),
@@ -124,7 +127,7 @@ const systems = {
 const pipelines = {
   'originmark-pipeline': {
     id: 'originmark-media-pipeline',
-    title: copy('What happens when a worker loses its lease?', '工作进程的租约过期后会发生什么？'),
+    title: copy('Recovering a job after lease expiry', '租约过期后的任务接管'),
     steps: [
       [
         copy('Claim', '认领'),
@@ -215,9 +218,6 @@ export function LayeredDiagram({ kind }: { kind: ProjectVisualKind }) {
         <Localized {...system.title} />
       </h4>
       <div className="system-tree" role="group" aria-labelledby={id + '-title'}>
-        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d="M50 16 V31 H25 V50 M50 31 H75 V50 M25 50 V69 H50 V84 M75 50 V69 H50" />
-        </svg>
         {system.layers.map(([name], i) => (
           <button
             key={name.en}
@@ -226,7 +226,8 @@ export function LayeredDiagram({ kind }: { kind: ProjectVisualKind }) {
             aria-pressed={selected === i}
             aria-controls={id + '-note'}
           >
-            <Localized {...name} />
+            <span className="layer-role"><Localized {...system.roles[i]} /></span>
+            <span><Localized {...name} /></span>
           </button>
         ))}
       </div>

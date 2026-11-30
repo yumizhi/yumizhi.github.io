@@ -14,9 +14,9 @@ export function ComparisonCover({ panels, priority }: { panels: Panel[]; priorit
 }
 
 const panels = [
-  { image: '/images/tide-paper/clean-car.webp', en: 'Reference', zh: '无水印', alt: 'Front view of the reference car' },
-  { image: '/images/tide-paper/tree-car.webp', en: 'Tree-Ring', zh: 'Tree-Ring', alt: 'Rear view of the car' },
-  { image: '/images/tide-paper/tide-car.webp', en: 'TIDE', zh: 'TIDE', alt: 'Front view with TIDE' },
+  { image: '/images/tide-paper/clean-street.webp', en: 'Reference', zh: '无水印', alt: 'Unmarked generation of the street scene' },
+  { image: '/images/tide-paper/tree-street.webp', en: 'Tree-Ring', zh: 'Tree-Ring', alt: 'Street generated with Tree-Ring' },
+  { image: '/images/tide-paper/tide-street.webp', en: 'TIDE', zh: 'TIDE', alt: 'Street generated with TIDE' },
 ];
 
 export function TideCover({ priority = false }: { priority?: boolean }) {

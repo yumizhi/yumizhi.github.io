@@ -1,11 +1,10 @@
 .system-map, .subsystem-path { margin: 2rem auto; padding-block: 1.4rem; border-block: 1px solid var(--border-subtle); }
 .system-map h4, .subsystem-path figcaption { font: 550 clamp(1.2rem, 2.5vw, 1.6rem)/1.3 var(--font-display); color: var(--foreground); }
-.system-tree { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3, 3.8rem); align-items: center; justify-items: center; margin-block: 1rem; }
-.system-tree svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.system-tree path { stroke: var(--muted-foreground); fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .6; }
-.system-tree button { padding: .6rem .8rem; max-width: 95%; border-radius: 4px; font: 540 .92rem/1.35 var(--font-sans); background: var(--background); color: var(--foreground); cursor: pointer; border: 1px solid var(--border-subtle); }
-.system-tree button:first-of-type, .system-tree button:last-of-type { grid-column: span 2; }
-.system-tree button[aria-pressed=true] { background: var(--nju); color: var(--background); border-color: var(--nju); box-shadow: 0 3px 12px var(--nju-soft); }
+.system-tree { display: grid; gap: 0; margin-block: 1.35rem; border-left: 1px solid var(--border-subtle); }
+.system-tree button { display: grid; grid-template-columns: minmax(5.8rem, 28%) 1fr; align-items: baseline; gap: .6rem; padding: .66rem 1rem; min-height: 44px; text-align: start; font: 550 1rem/1.4 var(--font-sans); color: var(--foreground); cursor: pointer; }
+.system-tree .layer-role { color: var(--muted-foreground); font-size: .84rem; font-weight: 400; }
+.system-tree button[aria-pressed=true] { box-shadow: inset 2px 0 var(--nju); color: var(--nju); background: linear-gradient(90deg,var(--nju-soft),transparent 83%); }
+.system-tree button:hover { color: var(--nju); }
 .layer-note { font-size: .96rem; line-height: 1.65; min-height: 5em; }
 .layer-note p[data-selected=false] { display: none; }
 .system-map figcaption { font-size: .83rem; line-height: 1.5; color: var(--muted-foreground); padding-top: .75rem; }

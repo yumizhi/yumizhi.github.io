@@ -16,9 +16,9 @@ for (const language of ['en', 'zh'] as const) {
       await expect(article.locator('details, [data-slot="accordion"]')).toHaveCount(0);
 
       if (paper) {
-        const order = ['h1', '.tide-byline', '.paper-affiliation-trigger', '.tide-paper-actions', '#overview', '#method', '#verification', '#abstract', ...(entry.slug === 'tide' ? ['#paper-feature'] : []), '#citation'];
+        const order = ['h1', '.tide-byline', '.paper-affiliation-trigger', '.tide-paper-actions', '#paper-feature', '#abstract', '#overview', '#method', '#verification', '#citation'];
         await expect(article.locator('#key-results, #technical-notes')).toHaveCount(0);
-        await expect(article.locator('#paper-feature')).toHaveCount(entry.slug === 'tide' ? 1 : 0);
+        await expect(article.locator('#paper-feature')).toHaveCount(1);
         let previous = -1;
         for (const selector of order) {
           const node = article.locator(selector);
@@ -67,44 +67,19 @@ for (const language of ['en', 'zh'] as const) {
   });
 }
 
-test('SASBO and SAM expose theoretical mechanism analysis and interactive mathematical schematics without benchmark tables', async ({ page }) => {
-  await page.goto('/research/sasbo/');
-  await expect(page.locator('.sparse-count-figure, .sparse-amplitude-figure, table')).toHaveCount(0);
-  const armSchematic = page.locator('#sasbo-arm-intervals');
-  await expect(armSchematic).toBeVisible();
-  const tabs = armSchematic.locator('.ped-tab');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(2).click();
-  await expect(tabs.nth(2)).toHaveAttribute('aria-pressed', 'true');
-  await expect(armSchematic).toContainText('M⁻ = M⁺ = 1');
-  await expect(page.locator('#verification')).toContainText('Why Exact Binary Gates Avoid the Shrinkage Bias');
-
-  await page.goto('/research/sparse-meta-learning/');
-  await expect(page.locator('.sam-transfer, table')).toHaveCount(0);
-  const pixelSchematic = page.locator('#sam-pixel-paradox');
-  await expect(pixelSchematic).toBeVisible();
-  await expect(pixelSchematic).toContainText('S_A = 2aε − ε²');
-  await expect(pixelSchematic).toContainText('S_B = 3ε²');
-  await expect(page.locator('#verification')).toContainText('First-Order Taylor Analysis of the Held-Out Query Step');
-});
-
-test('TIDE’s article and prior links reach the same write and verification story', async ({ page }) => {
+test('paper mechanisms remain readable without motion or playback controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/research/tide/#timing-study');
-  const process = page.locator('#trajectory-figure');
-  await expect(process.locator('canvas.apple-visual-canvas')).toBeVisible();
-  for (const [name, direction] of [['Read back', 'read'], ['Generate', 'generate']]) {
-    await process.getByRole('button', { name, exact: true }).click();
-    await expect(process.locator('.tide-field')).toHaveAttribute('data-direction', direction);
+  for (const [slug, id] of [['tide','trajectory-figure'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
+    await page.goto('/research/' + slug + '/#' + id);
+    const figure = page.locator('#' + id);
+    await expect(figure.locator('svg')).toBeVisible();
+    await expect(figure.locator('figcaption')).toBeVisible();
+    await expect(figure.getByRole('button')).toHaveCount(0);
+    await expect(page.locator('#method .paper-equation').first()).toBeVisible();
+    await expect(page.locator('#method, #verification').filter({ hasText: /27.1%|64.3%|144.21/ })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   }
-  const sections = page.getByRole('navigation', { name: 'Paper sections' });
-  await sections.getByRole('button').click();
-  await page.getByRole('menuitem', { name: 'Empirical Verification & Scope' }).click();
-  await expect(page).toHaveURL(/#verification$/);
-  await expect(page.locator('#verification').getByRole('group', { name: 'Image edit' })).toBeVisible();
-  await page.goto('/research/tide/#timing');
-  await expect(page.locator('#timing')).toBeInViewport();
 });
 
 test('desktop research captions share the same baseline', async ({ page }) => {
@@ -137,19 +112,18 @@ test('desktop figures and prose share both column edges', async ({ page }) => {
   }
 });
 
-test('paper examples expose the selected operating point and the pixel crossover', async ({ page }) => {
-  await page.goto('/research/tide/#tide-tau-explorer');
-  const timing = page.locator('#tide-tau-explorer');
-  await timing.getByRole('button').last().click();
-  await expect(timing.locator('[aria-live]')).toContainText('27.1%');
-  await expect(timing.locator('[aria-live]')).toContainText('93%');
-  await page.goto('/research/sparse-meta-learning/#sam-pixel-paradox');
-  const example = page.locator('#sam-pixel-paradox');
-  const amplitude = example.getByRole('slider');
-  await amplitude.focus();
-  await amplitude.press('Home');
-  for (let i = 0; i < 10; i++) await amplitude.press('ArrowRight');
-  await expect(example.locator('[aria-live]')).toContainText('A = B');
-  await amplitude.press('End');
-  await expect(example.locator('[aria-live]')).toContainText('A > B');
+test('method posters load at their intrinsic aspect ratios and legacy figure links resolve', async ({ page }) => {
+  for (const [slug, legacy] of [
+    ['tide', ['timing-study', 'tide-tau-explorer', 'hyperparameters']],
+    ['sasbo', ['sasbo-arm-intervals']],
+    ['sparse-meta-learning', ['sam-pixel-paradox']],
+  ] as const) {
+    await page.goto('/research/' + slug + '/');
+    const poster = page.locator('#paper-feature img');
+    await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(1000);
+    for (const anchor of legacy) {
+      await page.evaluate(id => { location.hash = id; }, anchor);
+      await expect(page.locator('#' + anchor)).toBeInViewport();
+    }
+  }
 });
