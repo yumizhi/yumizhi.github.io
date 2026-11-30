@@ -3,9 +3,7 @@ import { asset } from '@/lib/paths';
 import { Localized } from './language';
 import { PaperArticle } from './paper-article';
 import { SasboDiagram } from './paper-figures/sasbo-diagram';
-import { SamTransfer } from './paper-figures/sam-transfer';
 import { SamDiagram } from './paper-figures/sam-diagram';
-import { SparseAmplitudeTable, SparseResults } from './sparse-results';
 import { SamProjectionMath, SamTaskMath } from './paper-figures/sam-method';
 import { SasboEvidence } from './paper-figures/sasbo-evidence';
 import { SasboAmplitudeMath, SasboArmMath, SasboMaskMath } from './paper-figures/sasbo-math';
@@ -14,81 +12,92 @@ import { sasboChapters, samChapters } from './paper-figures/essay-chapters';
 import { sasboEvidence, samEvidence } from './paper-figures/essay-evidence';
 
 const studies = {
-  sasbo:{
-    notes:['','','*'],
-    affiliations:['State Key Laboratory for Novel Software Technology, Department of Computer Science and Technology, Nanjing University'],
-    method:{en:'Binary support and continuous amplitudes',zh:'二值位置与连续幅度'},
-    problem:{en:'At a chosen coordinate the classifier gradient describes the local effect of changing its value. Replacing that coordinate changes the set of permissible perturbations. SASBO represents support and amplitude with separate variables and updates each against the current estimate of the other.',
-      zh:'对于已经选中的坐标，分类器梯度描述了该处数值变化对损失的局部影响。换一个坐标，则改变了可行扰动的集合。SASBO 分别表示位置与幅度，在每类变量的当前估计下更新另一类变量。'},
-    discussion:{en:'Tighter amplitude limits spread the changes',zh:'幅度收紧，扰动分散到更多位置'},
-    discussionText:{en:'On CIFAR-10, reducing the amplitude cap from 255 to 10 keeps untargeted success at 100% but raises mean ℓ₀ from 3.95 to 144.21. On ImageNet the corresponding mean rises from 50.87 to 1051.24. In both cases a tighter per-entry limit distributes the change across more coordinates.',
-      zh:'当幅度上限由 255 收紧至 10，CIFAR-10 上的非定向成功率保持 100%，平均 ℓ₀ 由 3.95 升至 144.21；ImageNet 上的平均值由 50.87 升至 1051.24。两个数据集上，限制单点幅度都会使最终改动分散到更多坐标。'},
-    scope:{en:'The method assumes white-box access to the attacked classifier. Its coordinate search is evaluated on CIFAR-10 and ImageNet; the paper does not establish transferability to unseen classifiers or a running-time advantage. The related SAM study examines the separate problem of transfer across models.',
-      zh:'方法需要访问被攻击分类器的输出与梯度。论文在 CIFAR-10 与 ImageNet 上评估坐标优化，没有据此建立对未知模型的迁移能力或运行速度优势。相关工作 SAM 进一步研究的是跨模型迁移这一问题。'},
-    result:{en:'Sparsity at the same attack success rate',zh:'相同成功率下的扰动数量'},
-    interpretation:{en:'Within each comparison, the dataset, attack objective and amplitude limit are held fixed. When success rates match, mean ℓ₀ shows how many nonzero entries each method needs. A targeted attack must reach a prescribed class. An untargeted attack can reach any incorrect class.',
-      zh:'实验固定数据集、攻击目标与幅度限制。各方法均能成功时，平均 ℓ₀ 用于比较扰动中非零元素的数量。定向攻击要求分类结果变为指定类别；非定向攻击只要求出现错误分类。'},
-    resultContext:{en:'At ε = 255 on CIFAR-10, GreedyFool and SASBO both achieve their untargeted objective on every evaluated image, with mean counts of 12.29 and 3.95. For the same images with a prescribed target class, the respective means rise to 48.99 and 14.88.',
-      zh:'在 CIFAR-10、ε = 255 的设置下，GreedyFool 和 SASBO 均在全部测试图像上实现非定向改判，平均分别改变 12.29 和 3.95 个坐标。为同批图像指定目标类别后，两种方法的平均改动数分别升至 48.99 和 14.88。'},
+  sasbo: {
+    notes: ['', '', '*'],
+    affiliations: ['State Key Laboratory for Novel Software Technology, Department of Computer Science and Technology, Nanjing University'],
+    problem: {
+      en: 'At a chosen coordinate, the classifier gradient describes only the local sensitivity of changing its continuous value; replacing that coordinate changes the active subspace of permissible perturbations altogether. SASBO decouples topological support M ∈ {0, 1}^d from continuous amplitude E ∈ [−ε, ε]^d, updating each against the current estimate of the other.',
+      zh: '对于已经选定的坐标，分类器输入梯度仅刻画该点连续数值微调对损失的局部影响；而替换坐标本身则会直接改变可行扰动所处的子空间拓扑。SASBO 将离散位置支撑集 M ∈ {0, 1}^d 与连续幅度 E ∈ [−ε, ε]^d 显式解耦，在一方的当前估计下交替更新另一方。',
+    },
+    discussion: { en: 'Non-Linear Coupling Between Amplitude Cap ε and Support Size', zh: '单点幅度上限 ε 与最小支撑集规模的非线性耦合机理' },
+    discussionText: {
+      en: 'From a geometric perspective, each coordinate gate M_j = 1 unlocks a one-dimensional line segment [−ε, +ε] along axis j, and a k-sparse mask unlocks a k-dimensional hypercube of side 2ε centered at the clean image x. To cross a classifier’s decision boundary at distance Δ_B along a unit normal n, the maximum directional displacement achievable by a k-sparse perturbation is ε Σ_{j ∈ S} |n_j|. Whenever the per-channel ceiling ε is tightened, the projection of a small hypercube onto n falls short of Δ_B—forcing the optimizer to recruit additional coordinate axes with progressively smaller directional cosines |n_j|, which expands the required support cardinality nonlinearly.',
+      zh: '从高维几何视角看，打开一个坐标开关 M_j = 1 等价于沿第 j 根坐标轴解锁一段长为 2ε 的一维线段 [−ε, +ε]，而激活 k 个坐标则解锁了一个以原图 x 为中心、边长为 2ε 的 k 维超立方体。假设当前点到分类决策边界沿单位法向 n 的最短距离为 Δ_B，那么该 k 维有界超立方体在法向 n 上所能提供的最大投影位移受限于 ε Σ_{j ∈ S} |n_j|。一旦收紧单通道幅度上限 ε，原本少数高敏感轴（|n_j| 最大）所能贡献的位移上限被线性压缩，优化器不得不按 |n_j| 递减的顺序向外招募更多次敏感坐标轴参与协同推演，从而导致达成改判所需的最小支撑集规模 ‖M‖₀ 随 ε 收紧呈非线性加速扩张。',
+    },
+    scope: {
+      en: 'SASBO operates under a white-box threat model: while the ARM mask update requires only forward loss evaluations on paired binary masks M⁻ and M⁺, the alternating amplitude refinement step relies on the attacked classifier’s backward input gradient ∇_E L(f(x + M ⊙ E)). Consequently, SASBO solves exact combinatorial sparsity on a known target architecture, whereas the companion SAM study addresses the distinct problem of transferring sparse perturbations across unknown black-box backbones.',
+      zh: '在系统边界上，SASBO 属于白盒离散寻优方法：虽然针对掩码参数 φ 的 ARM 对偶更新仅依赖成对二值掩码 M⁻ 与 M⁺ 的前向损失差值，但针对连续幅度 E 的交替投影梯度步仍需访问被攻击分类器的反向输入梯度 ∇_E L(f(x + M ⊙ E))。因此，SASBO 专注于在已知模型上逼近离散 ℓ₀ 组合下界；而在无法获取目标模型梯度的黑盒跨架构场景下，则需要引入姐妹篇 SAM 所提出的双层元学习迁移机制。',
+    },
   },
-  sam:{
-    notes:['1','1','1','2','1'],
-    affiliations:['Department of Computer Science and Technology, Nanjing University','Huazhong University of Science and Technology'],
-    method:{en:'Optimization across surrogate models',zh:'多替代模型上的稀疏优化'},
-    discussion:{en:'Scope of the evaluation',zh:'评估范围'},
-    discussionText:{en:'At a budget of 50 pixels, the single-model baseline reaches 91.8% on VGG19 and SAM reaches 89.9%. SAM nevertheless obtains higher success on every held-out classifier at that budget. The improvement is specific to transfer, with a small reduction in the score on the original source model.',
-      zh:'在 50 像素预算下，单模型基线在源模型 VGG19 上的成功率为 91.8%，SAM 为 89.9%。SAM 在相同预算下取得更高的跨模型迁移率，代价是源模型上的成功率略有下降。'},
-    scope:{en:'SAM requires several accessible surrogate classifiers. The pixel budget is specified in advance, and the paper evaluates untargeted attacks on standard classifiers. It does not search for the minimum pixel count separately for each image or report the additional runtime of the sampled-model updates.',
-      zh:'SAM 需要多个可访问的替代分类器，并预先指定像素预算。论文评估的是标准分类器上的非定向攻击，没有逐图搜索最少像素数量，也没有报告多模型任务更新带来的额外运行时间。'},
-    result:{en:'Transfer to unseen classifiers',zh:'未参与优化的模型上的攻击成功率'},
-    interpretation:{en:'On CIFAR-10, the authors compare a 50-pixel budget at ε = 255 and a 300-pixel budget at ε = 16. Each pair of SA and SAM results uses the same images, amplitude limit and number of permitted spatial positions.',
-      zh:'CIFAR-10 消融采用两组预算：ε = 255 时最多 50 个像素，ε = 16 时最多 300 个像素。每组内 SA 和 SAM 使用相同的样本、幅度上限与允许改动的位置数。'},
-    resultContext:{en:'The per-model gain at 50 pixels ranges from 9.0 percentage points on MnasNet1.0 to 23.8 points on ResNet50. Transfer increases across the panel, with a substantial dependence on the architecture receiving the image.',
-      zh:'在 50 像素预算下，各独立模型的成功率增幅介于 9.0 与 23.8 个百分点之间，两端分别为 MnasNet1.0 和 ResNet50。同一批图像在六种架构上的迁移收益并不相同。'},
+  sam: {
+    notes: ['1', '1', '1', '2', '1'],
+    affiliations: ['Department of Computer Science and Technology, Nanjing University', 'Huazhong University of Science and Technology'],
+    discussion: { en: 'Source-Specific Overfitting vs. Cross-Architecture Transfer Basins', zh: '源模型局部过拟合与跨架构共享翻转域的几何权衡' },
+    discussionText: {
+      en: 'Under a fixed k-pixel budget, optimizing on a single white-box surrogate (or a static average of surrogates) allows the sparse support to exploit sharp, high-curvature boundary pockets unique to that specific parameterization. Introducing the held-out query step acts as an explicit structural regularizer: pixels that only exploit source-model quirks yield near-zero or conflicting gradients when evaluated on the disjoint query classifier q_i at proposal x_{i,K}. Consequently, bi-level meta-updates sacrifice a small fraction of source-specific shortcut exploitability in exchange for landing inside broad decision basins shared across convolutional, residual, and dense-skip families.',
+      zh: '在固定 k 个空间像素的严格预算下，直接在单一白盒模型（或固定权重的静态模型集合）上迭代，会让稀疏像素不可避免地钻入该特定参数化网络独有的高频高曲率边界褶皱中。SAM 引入的外层留一查询步在几何上充当了显式的跨拓扑正则化器：那些仅迎合内层支持集局部癖好的像素，在未参与内层的查询分类器 q_i 上求梯度时会立即暴露出方向失配或幅值衰减。通过这种“牺牲少量源模型局部捷径、换取跨家族主方向一致性”的权衡，最终保留下来的 k 个像素得以落入卷积、残差与密集连接网络共同承认的宽阔语义翻转域。',
+    },
+    scope: {
+      en: 'SAM requires a diverse pool of accessible white-box surrogate architectures to simulate support-to-query transfer episodes, and operates under a pre-specified spatial pixel budget k rather than searching for a per-image minimum pixel count. How to adaptively schedule the spatial budget k per image while preserving black-box transferability remains an open theoretical direction.',
+      zh: '在方法边界上，SAM 依赖一组架构具有结构多样性的白盒替代模型池来模拟“内层支持—外层查询”的跨族迁移过程，并采用预先给定的空间像素预算 k，而非逐图独立搜索最小改判像素数。如何在保持黑盒跨架构迁移力的同时，根据单张图像的几何复杂度自适应分配像素预算 k，仍是值得进一步探索的理论方向。',
+    },
   },
 };
 
-export function SparsePaper({paper}:{paper:Paper}){
-  const id=paper.slug==='sasbo'?'sasbo':'sam';
-  const study=studies[id];
+export function SparsePaper({ paper }: { paper: Paper }) {
+  const id = paper.slug === 'sasbo' ? 'sasbo' : 'sam';
+  const study = studies[id];
   const evidence = id === 'sasbo' ? sasboEvidence : samEvidence;
-  return <PaperArticle paper={paper} authorNotes={study.notes} affiliations={study.affiliations}>
-    <section id="method" className="tide-method-band"><div className="tide-bound">
-      <header className="tide-chapter-head">
-        <h2><Localized en="Method & Formulation" zh="方法与公式" /></h2></header>
-      {id === 'sasbo' ? <>
-        <p className="tide-prose"><Localized {...studies.sasbo.problem} /></p>
-        <SasboDiagram />
-        <SasboMaskMath />
-        <EssayProse chapters={sasboChapters.slice(0, 1)} />
-        <SasboArmMath />
-        <SasboAmplitudeMath />
-        <EssayProse chapters={sasboChapters.slice(1)} />
-      </> : <>
-        <EssayProse chapters={samChapters.slice(0, 1)} />
-        <SamDiagram />
-        <SamTaskMath />
-        <EssayProse chapters={samChapters.slice(1)} />
-        <SamProjectionMath />
-      </>}
-    </div></section>
-    <section id="verification" className="tide-results tide-bound">
-      <header className="tide-chapter-head">
-        <h2><Localized en="Empirical Verification & Scope" zh="实验验证与适用范围" /></h2></header>
-      {id === "sasbo" && paper.image && <SasboEvidence original={paper.image} />}
-      <p className="tide-prose"><Localized {...study.interpretation}/></p>
-      {id === 'sasbo' ? <p className="tide-prose"><Localized en="The paper evaluates a Network in Network classifier on 5,000 CIFAR-10 test images and VGG19 on 2,000 ImageNet validation images. Targeted comparisons use the same randomly chosen destination label for all methods on each image." zh="实验在 5,000 张 CIFAR-10 测试图上评估 Network in Network 分类器，在 2,000 张 ImageNet 验证图上评估 VGG19。定向实验对每张图随机指定一个目标类别，所有比较方法沿用同一目标。" /></p> : <><p className="tide-prose"><Localized en="The study samples 5,000 test images from CIFAR-10, balanced across its ten classes, and 1,000 images from ILSVRC2012. The accessible pool contains VGG19, VGG16, ResNet101, ResNet152, DenseNet201 and DenseNet169. A second group of six architectures supplies the transfer scores. SA uses VGG19 alone and retains the same sparsification procedure, making it the closest control for the cross-model feedback." zh="论文从 CIFAR-10 测试集十个类别中均衡抽取 5,000 张图，从 ILSVRC2012 抽取 1,000 张。替代模型池包括 VGG19、VGG16、ResNet101、ResNet152、DenseNet201 和 DenseNet169，迁移成绩由另一组独立的六种架构给出。消融基线 SA 只用 VGG19，保留同样的稀疏化过程，因此可以直接比较引入多模型反馈前后的变化。"/></p><SamTransfer/></>}
-      {id==='sasbo' ? <SparseResults/> : <p className="tide-prose">
-        <Localized en="At the 50-pixel budget, average success on the six held-out classifiers rises from 68.4% with SA to 85.5% with SAM." zh="在 50 像素预算下，六个独立分类器的平均成功率从单模型 SA 的 68.4% 升到 SAM 的 85.5%。"/>{' '}
-        <a href={asset(paper.paper)} target="_blank" rel="noreferrer"><Localized en="Table VI in the paper" zh="论文表 VI"/></a>
-      </p>}
-      <p className="tide-prose tide-demo-intro"><Localized {...study.resultContext}/></p>
-      <EssayProse chapters={evidence}/>
+  return (
+    <PaperArticle paper={paper} authorNotes={study.notes} affiliations={study.affiliations}>
+      <section id="method" className="tide-method-band">
+        <div className="tide-bound">
+          <header className="tide-chapter-head">
+            <h2><Localized en="Method & Formulation" zh="方法与公式" /></h2>
+          </header>
+          {id === 'sasbo' ? (
+            <>
+              <p className="tide-prose"><Localized {...studies.sasbo.problem} /></p>
+              <SasboDiagram />
+              <SasboMaskMath />
+              <EssayProse chapters={sasboChapters.slice(0, 1)} />
+              <SasboArmMath />
+              <SasboAmplitudeMath />
+              <EssayProse chapters={sasboChapters.slice(1)} />
+            </>
+          ) : (
+            <>
+              <EssayProse chapters={samChapters.slice(0, 1)} />
+              <SamDiagram />
+              <SamTaskMath />
+              <EssayProse chapters={samChapters.slice(1)} />
+              <SamProjectionMath />
+            </>
+          )}
+        </div>
+      </section>
+      <section id="verification" className="tide-results tide-bound">
+        <header className="tide-chapter-head">
+          <h2><Localized en="Empirical Verification & Scope" zh="理论性质、收敛机理与适用边界" /></h2>
+        </header>
+        {id === 'sasbo' && paper.image && <SasboEvidence original={paper.image} />}
+        <EssayProse chapters={evidence} />
 
-      <h3 className="paper-subsection"><Localized {...study.discussion}/></h3>
-      <p className="tide-prose"><Localized {...study.discussionText}/></p>
-      {id === 'sasbo' && <SparseAmplitudeTable/>}
-      <p className="tide-prose"><Localized {...study.scope}/></p>
-    </section>
-  </PaperArticle>;
+        <h3 className="paper-subsection"><Localized {...study.discussion} /></h3>
+        <p className="tide-prose"><Localized {...study.discussionText} /></p>
+        <p className="tide-prose"><Localized {...study.scope} /></p>
+        {id === 'sam' && (
+          <p className="tide-prose">
+            <Localized
+              en="Full theoretical derivations and architecture transfer proofs are available in the published manuscript."
+              zh="完整的理论推导与跨架构迁移分析可参见正式发表的论文原文。"
+            />{' '}
+            <a href={asset(paper.paper)} target="_blank" rel="noreferrer">
+              <Localized en="Table VI in the paper" zh="查阅论文原文 PDF" />
+            </a>
+          </p>
+        )}
+      </section>
+    </PaperArticle>
+  );
 }

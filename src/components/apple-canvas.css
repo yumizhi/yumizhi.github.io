@@ -1,19 +1,35 @@
 :root {
-  --elevated-bg: linear-gradient(180deg, #ffffff 0%, #fafafc 100%);
-  --elevated-ring: rgba(24, 20, 34, 0.075);
+  --elevated-bg: linear-gradient(180deg, #ffffff 0%, #faf9fc 100%);
+  --elevated-ring: rgba(24, 20, 34, 0.08);
   --elevated-shadow:
     0 0 0 1px var(--elevated-ring),
-    0 2px 6px rgba(20, 16, 32, 0.035),
-    0 16px 38px -12px rgba(24, 18, 38, 0.09);
+    0 2px 6px rgba(20, 16, 32, 0.03),
+    0 14px 34px -12px rgba(24, 18, 38, 0.075);
+  --mono-surface: #f6f5f8;
+  --mono-surface-strong: #efedf4;
+  --mono-ink: #18181b;
+  --mono-muted: #52525b;
+  --mono-faint: rgba(24, 24, 27, 0.14);
+  --plum-accent: #6a005f;
+  --plum-soft: rgba(106, 0, 95, 0.075);
+  --plum-border: rgba(106, 0, 95, 0.34);
 }
 
 .dark {
-  --elevated-bg: linear-gradient(180deg, #17171f 0%, #121218 100%);
+  --elevated-bg: linear-gradient(180deg, #16161d 0%, #121218 100%);
   --elevated-ring: rgba(255, 255, 255, 0.09);
   --elevated-shadow:
     0 0 0 1px var(--elevated-ring),
-    0 4px 12px rgba(0, 0, 0, 0.3),
-    0 20px 44px -12px rgba(0, 0, 0, 0.56);
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    0 18px 40px -12px rgba(0, 0, 0, 0.52);
+  --mono-surface: #1b1a23;
+  --mono-surface-strong: #23222d;
+  --mono-ink: #f4f4f6;
+  --mono-muted: #a1a1aa;
+  --mono-faint: rgba(244, 244, 246, 0.14);
+  --plum-accent: #d8a4ec;
+  --plum-soft: rgba(216, 164, 236, 0.12);
+  --plum-border: rgba(216, 164, 236, 0.38);
 }
 
 .apple-visual {
@@ -25,7 +41,7 @@
 .apple-visual-stage {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--elevated-bg);
   box-shadow: var(--elevated-shadow);
 }
@@ -38,7 +54,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem 1rem;
-  padding: 0.9rem 1.25rem;
+  padding: 0.88rem 1.2rem;
   border-bottom: 1px solid var(--elevated-ring);
 }
 
@@ -52,11 +68,7 @@
   font: 620 0.7rem/1.3 var(--font-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--nju);
-}
-
-.dark .apple-visual-title > span {
-  color: #e8a8ff;
+  color: var(--plum-accent);
 }
 
 .apple-visual-title > strong {
@@ -79,7 +91,7 @@
   padding: 0.28rem 0.7rem;
   border-radius: 999px;
   border: 1px solid var(--elevated-ring);
-  background: color-mix(in srgb, var(--background) 82%, transparent);
+  background: color-mix(in srgb, var(--background) 86%, transparent);
   color: var(--foreground);
   font: 560 0.75rem/1.2 var(--font-sans);
   cursor: pointer;
@@ -87,102 +99,86 @@
 }
 
 .apple-visual-btn:hover {
-  border-color: color-mix(in srgb, var(--nju) 38%, var(--elevated-ring));
+  border-color: var(--plum-border);
 }
 
 .apple-visual-btn[data-active='true'] {
-  background: color-mix(in srgb, var(--nju) 12%, var(--background));
-  border-color: color-mix(in srgb, var(--nju) 48%, transparent);
-  color: var(--nju);
+  background: var(--plum-soft);
+  border-color: var(--plum-border);
+  color: var(--plum-accent);
 }
 
-.dark .apple-visual-btn[data-active='true'] {
-  background: rgba(232, 121, 249, 0.16);
-  border-color: rgba(232, 121, 249, 0.48);
-  color: #f0abfc;
-}
-
-/* Remotion Viewport & Interactive Chapter Timeline Scrubber */
+/* Remotion Viewport & Restrained Monochrome-Plum Timeline Bar */
 .remotion-viewport {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: #0f0d17;
+  background: var(--mono-surface);
 }
 
 .remotion-timeline-bar {
   position: relative;
   z-index: 2;
-  background: color-mix(in srgb, var(--background) 92%, transparent);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
   border-top: 1px solid var(--elevated-ring);
 }
 
 .remotion-progress-track {
   width: 100%;
-  height: 3px;
+  height: 2px;
   background: color-mix(in srgb, var(--foreground) 8%, transparent);
   overflow: hidden;
 }
 
 .remotion-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%);
+  background: var(--plum-accent);
   transition: width 70ms linear;
 }
 
 .remotion-act-pills {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: 0.4rem;
-  padding: 0.55rem 0.85rem;
+  gap: 0.38rem;
+  padding: 0.5rem 0.85rem;
 }
 
 .remotion-act-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 2.15rem;
-  padding: 0.32rem 0.68rem;
-  border-radius: 10px;
+  min-height: 2.1rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted-foreground);
-  font: 560 0.76rem/1.3 var(--font-sans);
+  font: 560 0.75rem/1.3 var(--font-sans);
   text-align: start;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .remotion-act-pill:hover {
-  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
   color: var(--foreground);
 }
 
 .remotion-act-pill[data-active='true'] {
-  background: color-mix(in srgb, var(--nju) 9%, var(--background));
-  border-color: color-mix(in srgb, var(--nju) 28%, transparent);
+  background: var(--plum-soft);
+  border-color: var(--plum-border);
   color: var(--foreground);
 }
 
-.dark .remotion-act-pill[data-active='true'] {
-  background: rgba(217, 70, 239, 0.14);
-  border-color: rgba(232, 121, 249, 0.34);
-}
-
 .remotion-act-num {
-  font: 700 0.68rem/1 var(--font-mono);
-  color: var(--nju);
-  opacity: 0.85;
-}
-
-.dark .remotion-act-num {
-  color: #e879f9;
+  font: 680 0.68rem/1 var(--font-mono);
+  color: var(--plum-accent);
 }
 
 .apple-visual > figcaption {
   width: 100%;
   max-width: 100%;
-  margin: 0.8rem 0 0;
+  margin: 0.78rem 0 0;
   color: var(--muted-foreground);
   font-size: 0.83rem;
   line-height: 1.62;
@@ -195,13 +191,13 @@
 }
 
 /* ==========================================================================
-   Block-and-Pill System Architecture & Subsystem Pipeline Diagrams
+   Monochrome-Plum Block-and-Pill System Architecture & Pipeline Diagrams
    ========================================================================== */
 .struct-arch-frame {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  padding: clamp(1.2rem, 3vw, 1.9rem);
+  border-radius: 18px;
+  padding: clamp(1.25rem, 3vw, 1.85rem);
   background: var(--elevated-bg);
   box-shadow: var(--elevated-shadow);
 }
@@ -209,12 +205,12 @@
 .struct-arch-shader {
   position: absolute;
   inset: 0;
-  opacity: 0.45;
+  opacity: 0.25;
   pointer-events: none;
 }
 
 .dark .struct-arch-shader {
-  opacity: 0.28;
+  opacity: 0.16;
 }
 
 .struct-arch-canvas {
@@ -227,89 +223,64 @@
 .struct-pipeline-eyebrow {
   position: relative;
   z-index: 1;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 
 .struct-pipeline-eyebrow > span {
-  font: 650 0.72rem/1.3 var(--font-mono);
+  font: 640 0.71rem/1.3 var(--font-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--nju);
+  color: var(--plum-accent);
 }
 
-.dark .struct-pipeline-eyebrow > span {
-  color: #e8a8ff;
-}
-
-/* Top & Foundation Banners */
+/* Top & Foundation Banners — Pure Neutral Graphite Surface */
 .struct-banner {
-  border-radius: 13px;
-  padding: 0.85rem 1.15rem;
+  border-radius: 12px;
+  padding: 0.82rem 1.15rem;
   text-align: center;
-  background: rgba(241, 243, 247, 0.92);
-  border: 1px solid rgba(30, 41, 59, 0.08);
-  color: #18181b;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.dark .struct-banner {
-  background: rgba(30, 32, 44, 0.86);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #f4f4f6;
+  background: var(--mono-surface);
+  border: 1px solid var(--elevated-ring);
+  color: var(--mono-ink);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .struct-banner strong {
-  font: 680 clamp(0.92rem, 1.5vw, 1.06rem)/1.35 var(--font-sans);
+  font: 660 clamp(0.9rem, 1.45vw, 1.03rem)/1.35 var(--font-sans);
   letter-spacing: -0.01em;
 }
 
-/* Control Zone (Soft Cool Indigo-Blue Glass) */
+/* Control Zone — Subtle Warm Alabaster / Plum-Tinted Neutral */
 .struct-zone--control {
-  border-radius: 15px;
-  padding: 1.05rem 1.25rem;
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
   text-align: center;
-  background: linear-gradient(180deg, rgba(238, 244, 255, 0.92) 0%, rgba(232, 239, 255, 0.86) 100%);
-  border: 1.5px solid rgba(99, 130, 246, 0.38);
-  box-shadow: 0 8px 22px -14px rgba(59, 130, 246, 0.22);
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.dark .struct-zone--control {
-  background: linear-gradient(180deg, rgba(30, 41, 75, 0.62) 0%, rgba(23, 31, 58, 0.68) 100%);
-  border-color: rgba(129, 140, 248, 0.42);
-  box-shadow: 0 10px 26px -14px rgba(79, 70, 229, 0.35);
+  background: color-mix(in srgb, var(--plum-accent) 4.5%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--plum-accent) 24%, var(--elevated-ring));
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .struct-zone--compact {
-  padding: 0.88rem 1.15rem;
+  padding: 0.85rem 1.1rem;
 }
 
 .struct-zone--compact strong {
-  font: 660 clamp(0.88rem, 1.4vw, 1rem)/1.38 var(--font-sans);
+  font: 650 clamp(0.87rem, 1.35vw, 0.98rem)/1.38 var(--font-sans);
   color: var(--foreground);
 }
 
 .struct-zone--control h4 {
   margin: 0;
-  font: 720 clamp(0.98rem, 1.6vw, 1.14rem)/1.3 var(--font-sans);
-  color: #172554;
-}
-
-.dark .struct-zone--control h4 {
-  color: #e0e7ff;
+  font: 700 clamp(0.95rem, 1.55vw, 1.1rem)/1.3 var(--font-sans);
+  color: var(--mono-ink);
 }
 
 .struct-zone--control p {
-  margin: 0.36rem 0 0;
-  font: 530 clamp(0.8rem, 1.2vw, 0.9rem)/1.45 var(--font-sans);
-  color: #334155;
+  margin: 0.34rem 0 0;
+  font: 520 clamp(0.79rem, 1.15vw, 0.88rem)/1.45 var(--font-sans);
+  color: var(--mono-muted);
 }
 
-.dark .struct-zone--control p {
-  color: rgba(224, 231, 255, 0.78);
-}
-
-/* Dual Compute Containers */
+/* Dual Compute Containers — Unified Restrained Neutral Glass (Zero Multi-Color Clash!) */
 .struct-dual-cores {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr);
@@ -324,45 +295,22 @@
 
 .struct-peer-bridge > span {
   width: 100%;
-  border-top: 2px dashed rgba(100, 116, 139, 0.42);
+  border-top: 1.5px dashed var(--mono-faint);
 }
 
 .struct-core {
-  border-radius: 16px;
-  padding: 1.15rem 1.15rem 1.2rem;
-  backdrop-filter: blur(12px);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-}
-
-/* Left Core: Warm Amber-Sand Glass (inspired by Native Compute reference) */
-.struct-core--native {
-  background: linear-gradient(180deg, rgba(254, 248, 242, 0.94) 0%, rgba(251, 241, 232, 0.88) 100%);
-  border: 1.5px solid rgba(217, 155, 118, 0.46);
-  box-shadow: 0 10px 26px -16px rgba(180, 105, 62, 0.2);
-}
-
-.dark .struct-core--native {
-  background: linear-gradient(180deg, rgba(58, 38, 32, 0.56) 0%, rgba(42, 28, 25, 0.62) 100%);
-  border-color: rgba(251, 169, 124, 0.36);
-}
-
-/* Right Core: Soft Sage-Emerald Glass (inspired by Neural Compute reference) */
-.struct-core--neural {
-  background: linear-gradient(180deg, rgba(240, 252, 246, 0.94) 0%, rgba(231, 248, 239, 0.88) 100%);
-  border: 1.5px solid rgba(94, 186, 138, 0.46);
-  box-shadow: 0 10px 26px -16px rgba(22, 163, 74, 0.18);
-}
-
-.dark .struct-core--neural {
-  background: linear-gradient(180deg, rgba(22, 52, 42, 0.56) 0%, rgba(18, 39, 33, 0.62) 100%);
-  border-color: rgba(74, 222, 128, 0.34);
+  border-radius: 15px;
+  padding: 1.1rem 1.1rem 1.15rem;
+  background: var(--mono-surface);
+  border: 1px solid var(--elevated-ring);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .struct-core h4 {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.8rem;
   text-align: center;
-  font: 720 clamp(0.96rem, 1.5vw, 1.1rem)/1.3 var(--font-sans);
-  color: var(--foreground);
+  font: 700 clamp(0.94rem, 1.45vw, 1.06rem)/1.3 var(--font-sans);
+  color: var(--mono-ink);
 }
 
 .struct-pill-list {
@@ -370,72 +318,49 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.52rem;
+  gap: 0.48rem;
 }
 
 .struct-pill-list > li {
-  border-radius: 9px;
-  padding: 0.54rem 0.78rem;
+  border-radius: 8px;
+  padding: 0.52rem 0.75rem;
   text-align: center;
-  font: 570 clamp(0.8rem, 1.2vw, 0.88rem)/1.35 var(--font-sans);
-  color: var(--foreground);
-}
-
-.struct-core--native .struct-pill-list > li {
-  background: rgba(242, 224, 212, 0.72);
-}
-
-.dark .struct-core--native .struct-pill-list > li {
-  background: rgba(251, 169, 124, 0.13);
-}
-
-.struct-core--neural .struct-pill-list > li {
-  background: rgba(212, 239, 224, 0.72);
-}
-
-.dark .struct-core--neural .struct-pill-list > li {
-  background: rgba(74, 222, 128, 0.13);
+  font: 550 clamp(0.79rem, 1.15vw, 0.86rem)/1.35 var(--font-sans);
+  color: var(--mono-ink);
+  background: var(--background);
+  border: 1px solid var(--elevated-ring);
 }
 
 .struct-zone[data-focused='true'],
 .struct-core[data-focused='true'],
 .struct-banner[data-focused='true'] {
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--nju) 45%, transparent),
-    0 12px 28px -12px rgba(90, 32, 120, 0.18);
+  border-color: var(--plum-border);
+  box-shadow: 0 0 0 1.5px var(--plum-border);
 }
 
 /* Subsystem Fan-Out / Fan-In Pipeline Container */
 .struct-pipeline-core {
-  border-radius: 16px;
-  padding: 1.2rem clamp(0.95rem, 2.5vw, 1.4rem);
-  background: linear-gradient(180deg, rgba(254, 249, 244, 0.94) 0%, rgba(250, 241, 233, 0.88) 100%);
-  border: 1.5px solid rgba(217, 155, 118, 0.48);
-}
-
-.dark .struct-pipeline-core {
-  background: linear-gradient(180deg, rgba(48, 34, 32, 0.58) 0%, rgba(36, 26, 28, 0.64) 100%);
-  border-color: rgba(251, 169, 124, 0.36);
+  border-radius: 15px;
+  padding: 1.15rem clamp(0.95rem, 2.5vw, 1.35rem);
+  background: var(--mono-surface);
+  border: 1px solid var(--elevated-ring);
 }
 
 .struct-pipeline-core > h4 {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.8rem;
   text-align: center;
-  font: 730 clamp(1rem, 1.6vw, 1.15rem)/1.3 var(--font-sans);
-  color: var(--foreground);
+  font: 700 clamp(0.96rem, 1.5vw, 1.1rem)/1.3 var(--font-sans);
+  color: var(--mono-ink);
 }
 
 .struct-pipeline-bar {
-  border-radius: 11px;
-  padding: 0.72rem 1rem;
+  border-radius: 10px;
+  padding: 0.68rem 0.95rem;
   text-align: center;
-  font: 600 clamp(0.82rem, 1.25vw, 0.93rem)/1.4 var(--font-sans);
-  background: rgba(242, 224, 212, 0.72);
-  color: var(--foreground);
-}
-
-.dark .struct-pipeline-bar {
-  background: rgba(251, 169, 124, 0.14);
+  font: 580 clamp(0.81rem, 1.2vw, 0.9rem)/1.4 var(--font-sans);
+  background: var(--background);
+  border: 1px solid var(--elevated-ring);
+  color: var(--mono-ink);
 }
 
 .struct-pipeline-lanes {
@@ -444,34 +369,29 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .struct-pipeline-lanes > li {
-  border-radius: 11px;
-  padding: 0.78rem 0.65rem;
+  border-radius: 10px;
+  padding: 0.74rem 0.6rem;
   text-align: center;
   display: grid;
   place-items: center;
-  font: 620 clamp(0.8rem, 1.2vw, 0.9rem)/1.35 var(--font-sans);
-  background: rgba(242, 224, 212, 0.8);
-  border: 1px solid rgba(217, 155, 118, 0.28);
-  color: var(--foreground);
-}
-
-.dark .struct-pipeline-lanes > li {
-  background: rgba(251, 169, 124, 0.16);
-  border-color: rgba(251, 169, 124, 0.26);
+  font: 600 clamp(0.79rem, 1.15vw, 0.88rem)/1.35 var(--font-sans);
+  background: color-mix(in srgb, var(--plum-accent) 5%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--plum-accent) 22%, var(--elevated-ring));
+  color: var(--mono-ink);
 }
 
 .struct-pipeline-traits {
-  margin: 0.85rem 0 0;
+  margin: 0.8rem 0 0;
   text-align: center;
-  font: 560 0.82rem/1.4 var(--font-sans);
-  color: var(--muted-foreground);
+  font: 540 0.8rem/1.4 var(--font-sans);
+  color: var(--mono-muted);
 }
 
-/* Orthogonal Buses + Smooth Luminous AnimatedBeams */
+/* Orthogonal Buses + Subtle Restrained Plum Pulse */
 .struct-bus {
   width: 100%;
   display: block;
@@ -480,56 +400,48 @@
 
 .struct-bus--single svg {
   width: 120px;
-  height: 24px;
+  height: 22px;
   margin-inline: auto;
   display: block;
 }
 
 .struct-bus--split svg {
   width: 100%;
-  height: 34px;
+  height: 32px;
   display: block;
 }
 
 .struct-bus--tri svg {
   width: 100%;
-  height: 30px;
+  height: 28px;
   display: block;
 }
 
 .struct-bus-rail {
   fill: none;
-  stroke: rgba(100, 116, 139, 0.46);
-  stroke-width: 1.8;
+  stroke: var(--mono-faint);
+  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
-}
-
-.dark .struct-bus-rail {
-  stroke: rgba(148, 163, 184, 0.38);
 }
 
 .struct-bus-beam {
   fill: none;
-  stroke: var(--nju);
-  stroke-width: 2.4;
+  stroke: var(--plum-accent);
+  stroke-width: 2;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 28 180;
-  animation: struct-beam-glide 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  opacity: 0.72;
-}
-
-.dark .struct-bus-beam {
-  stroke: #e879f9;
+  stroke-dasharray: 24 190;
+  animation: struct-beam-glide 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  opacity: 0.55;
 }
 
 .struct-bus-beam--delay {
-  animation-delay: -1.4s;
+  animation-delay: -1.8s;
 }
 
 @keyframes struct-beam-glide {
   from {
-    stroke-dashoffset: 208;
+    stroke-dashoffset: 214;
   }
   to {
     stroke-dashoffset: 0;
@@ -538,64 +450,56 @@
 
 /* Quiet Inspector Footer Inside Architecture Frame */
 .struct-inspector-bar {
-  margin-top: 1rem;
-  padding-top: 0.8rem;
+  margin-top: 0.95rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--elevated-ring);
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
 }
 
 .struct-inspector-dot {
   flex: none;
-  width: 0.46rem;
-  height: 0.46rem;
+  width: 0.42rem;
+  height: 0.42rem;
   border-radius: 50%;
-  background: var(--nju);
-}
-
-.dark .struct-inspector-dot {
-  background: #e879f9;
+  background: var(--plum-accent);
 }
 
 .struct-inspector-bar > p {
   flex: 1;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   line-height: 1.5;
-  color: var(--muted-foreground);
+  color: var(--mono-muted);
 }
 
 .struct-inspector-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
+  gap: 0.3rem;
 }
 
 .struct-inspector-pill {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.45);
+  background: var(--mono-faint);
   cursor: pointer;
-  transition: width 180ms ease, background-color 180ms ease;
+  transition: width 160ms ease, background-color 160ms ease;
 }
 
 .struct-inspector-pill[data-active='true'] {
-  width: 1.35rem;
-  background: var(--nju);
-}
-
-.dark .struct-inspector-pill[data-active='true'] {
-  background: #e879f9;
+  width: 1.25rem;
+  background: var(--plum-accent);
 }
 
 @media (max-width: 42rem) {
   .struct-dual-cores {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    gap: 0.7rem;
   }
   .struct-peer-bridge,
   .struct-bus--split,
@@ -603,14 +507,14 @@
     display: none;
   }
   .struct-zone--control {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.7rem;
   }
   .struct-banner--foundation {
-    margin-top: 0.75rem;
+    margin-top: 0.7rem;
   }
   .struct-pipeline-lanes {
     grid-template-columns: minmax(0, 1fr);
-    margin-block: 0.65rem;
+    margin-block: 0.6rem;
   }
   .remotion-act-pills {
     grid-template-columns: repeat(2, minmax(0, 1fr));

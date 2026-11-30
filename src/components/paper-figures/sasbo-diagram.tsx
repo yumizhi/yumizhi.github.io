@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useEffect, useRef, useState } from 'react';
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { GrainGradient } from '@paper-design/shaders-react';
+import { useTheme } from 'next-themes';
 import { asset } from '@/lib/paths';
 import { useLanguage } from '../language';
-import { RemotionStage, useCompositionAppearance, type RemotionAct } from '../remotion-stage';
+import { RemotionStage, type RemotionAct } from '../remotion-stage';
 
 const ACTS: readonly RemotionAct[] = [
   {
@@ -14,8 +15,8 @@ const ACTS: readonly RemotionAct[] = [
     endFrame: 99,
     label: { en: 'Antithetic ARM Masks', zh: '对偶伯努利抽样' },
     summary: {
-      en: 'Shared uniform draw u ~ U(0,1) couples M⁻ and M⁺, isolating gradient signal on uncertain coordinates',
-      zh: '单次均匀抽样 u ~ U(0,1) 耦合对偶掩码 M⁻ 与 M⁺，自动抵消确定性坐标方差',
+      en: 'Couples binary gates M⁻ = 1[u < p] and M⁺ = 1[u > 1 − p] through a shared uniform draw u ~ U(0,1)',
+      zh: '通过同一次均匀抽样 u ~ U(0,1) 耦合对偶二值掩码 M⁻ 与 M⁺，在整张掩码上估计离散坐标梯度',
     },
   },
   {
@@ -24,8 +25,8 @@ const ACTS: readonly RemotionAct[] = [
     endFrame: 199,
     label: { en: 'Bounded Amplitude E', zh: '有界连续幅度更新' },
     summary: {
-      en: 'Optimizes continuous RGB channel amplitudes E ∈ [−ε, +ε] strictly on active binary gates',
-      zh: '固定当前二值掩码，在 [−ε, +ε] 区间内联合优化激活通道的连续扰动幅度 E',
+      en: 'Holds binary support M fixed while refining continuous amplitudes E ∈ [−ε, +ε] on active coordinates',
+      zh: '保持当前二值掩码 M 固定，仅在已打开的坐标子集上沿输入梯度优化有界连续幅度 E ∈ [−ε, +ε]',
     },
   },
   {
@@ -34,8 +35,8 @@ const ACTS: readonly RemotionAct[] = [
     endFrame: 299,
     label: { en: 'Binary Prefix Pruning', zh: '概率排序二分剪枝' },
     summary: {
-      en: 'Ranks active channels by p_j = σ(φ_j) and halves redundant prefixes to ‖δ‖₀ = 4 channels',
-      zh: '按伯努利概率 p_j = σ(φ_j) 降序排列，二分搜索剔除冗余通道至 ‖δ‖₀ = 4',
+      en: 'Orders active coordinates by p_j = σ(φ_j) and halves prefix length logarithmically to remove scaffolding gates',
+      zh: '按伯努利选中概率 p_j = σ(φ_j) 降序排列，对前缀长度执行对数二分搜索以剥离早期过渡坐标',
     },
   },
 ] as const;
@@ -44,9 +45,8 @@ const CELLS = Array.from({ length: 36 }, (_, idx) => {
   const r = Math.floor(idx / 6);
   const c = idx % 6;
   const rank = [14, 21, 15, 27, 8, 20, 9, 26, 22, 13, 3, 31].indexOf(idx);
-  const baseProb = rank === 0 ? 0.96 : rank === 1 ? 0.93 : rank === 2 ? 0.89 : rank === 3 ? 0.85 : rank > 3 ? 0.64 - rank * 0.03 : 0.14;
-  const channel = idx % 3 === 0 ? 'R' : idx % 3 === 1 ? 'G' : 'B';
-  return { idx, r, c, rank, baseProb, channel };
+  const baseProb = rank === 0 ? 0.94 : rank === 1 ? 0.9 : rank === 2 ? 0.86 : rank === 3 ? 0.82 : rank > 3 ? 0.62 - rank * 0.03 : 0.14;
+  return { idx, r, c, rank, baseProb };
 });
 
 function ArmWaveCanvas({ frame, dark }: { frame: number; dark: boolean }) {
@@ -58,30 +58,27 @@ function ArmWaveCanvas({ frame, dark }: { frame: number; dark: boolean }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const W = 380;
-    const H = 86;
+    const H = 82;
     ctx.clearRect(0, 0, W, H);
 
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(24,20,38,0.12)';
+    const plum = dark ? '#d8a4ec' : '#6a005f';
+    const faint = dark ? 'rgba(244,244,246,0.14)' : 'rgba(24,24,27,0.12)';
+
+    ctx.strokeStyle = faint;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(8, H / 2);
     ctx.lineTo(W - 8, H / 2);
     ctx.stroke();
 
-    // Variance envelope shrinking across frames
     const shrink = interpolate(frame, [0, 260], [1, 0.22], { extrapolateRight: 'clamp' });
-    const grad = ctx.createLinearGradient(0, 0, W, 0);
-    grad.addColorStop(0, dark ? '#818cf8' : '#4f46e5');
-    grad.addColorStop(0.55, dark ? '#e879f9' : '#9333ea');
-    grad.addColorStop(1, '#10b981');
-
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = plum;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     for (let x = 8; x <= W - 8; x += 4) {
       const t = (x - 8) / (W - 16);
-      const env = (1 - 0.72 * t) * shrink;
-      const y = H / 2 + Math.sin(t * 18 - frame * 0.16) * 26 * env * Math.cos(t * 7 + frame * 0.05);
+      const env = (1 - 0.7 * t) * shrink;
+      const y = H / 2 + Math.sin(t * 17 - frame * 0.14) * 24 * env * Math.cos(t * 6 + frame * 0.04);
       if (x === 8) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -92,9 +89,9 @@ function ArmWaveCanvas({ frame, dark }: { frame: number; dark: boolean }) {
     <canvas
       ref={ref}
       width={380}
-      height={86}
+      height={82}
       className="apple-visual-canvas"
-      style={{ width: '100%', height: 74, display: 'block' }}
+      style={{ width: '100%', height: 70, display: 'block' }}
       aria-label="ARM gradient variance trace"
     />
   );
@@ -105,108 +102,97 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
   const { fps } = useVideoConfig();
 
   const act = frame < 100 ? 0 : frame < 200 ? 1 : 2;
-  const sweepCol = (frame * 0.11) % 6;
+  const sweepCol = (frame * 0.1) % 6;
   const ampSpring = spring({
     frame: Math.max(0, frame - 100),
     fps,
-    config: { damping: 15, stiffness: 110 },
+    config: { damping: 16, stiffness: 110 },
   });
-  const pruneStep = frame < 200 ? 12 : frame < 235 ? 8 : frame < 268 ? 6 : 4;
-  const marginScore = frame < 100
-    ? interpolate(frame, [0, 99], [-0.42, 0.08])
-    : frame < 200
-      ? interpolate(frame, [100, 180], [0.08, 0.74], { extrapolateRight: 'clamp' })
-      : interpolate(frame, [200, 299], [0.74, 0.58]);
+  const pruneStep = frame < 200 ? 10 : frame < 235 ? 7 : frame < 268 ? 5 : 4;
 
-  const cardBg = dark ? 'rgba(22, 20, 32, 0.8)' : 'rgba(255, 255, 255, 0.86)';
-  const border = dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(106, 0, 95, 0.12)';
-  const ink = dark ? '#f8fafc' : '#181523';
-  const muted = dark ? 'rgba(226, 232, 240, 0.7)' : 'rgba(55, 48, 74, 0.72)';
-  const accent = dark ? '#e879f9' : '#7e22ce';
-  const indigo = dark ? '#818cf8' : '#4f46e5';
+  // Strict Monochrome + Restrained NJU Plum Palette
+  const cardBg = dark ? 'rgba(24, 23, 31, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+  const border = dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(24, 20, 34, 0.1)';
+  const ink = dark ? '#f4f4f6' : '#18181b';
+  const muted = dark ? '#a1a1aa' : '#52525b';
+  const plum = dark ? '#d8a4ec' : '#6a005f';
+  const plumSoft = dark ? 'rgba(216, 164, 236, 0.14)' : 'rgba(106, 0, 95, 0.08)';
 
-  const topChannels = CELLS.filter(c => c.rank >= 0).sort((a, b) => a.rank - b.rank);
+  const topChannels = CELLS.filter(c => c.rank >= 0 && c.rank < 10).sort((a, b) => a.rank - b.rank);
 
   return (
     <AbsoluteFill
       style={{
         fontFamily: '"Inter Variable", "Noto Sans SC Variable", system-ui, sans-serif',
         color: ink,
-        background: dark
-          ? 'radial-gradient(circle at 78% 20%, #29173b 0%, #12111b 58%, #0d0c14 100%)'
-          : 'radial-gradient(circle at 78% 20%, #f3e8ff 0%, #f8f7fc 58%, #f1eef8 100%)',
+        background: dark ? '#131218' : '#f8f7fa',
         padding: '26px 30px',
         display: 'grid',
-        lineHeight: 1.3,
-        gridTemplateRows: 'minmax(0, 1fr)',
-        gridTemplateColumns: '1.08fr 1.18fr',
+        gridTemplateColumns: '1.08fr 1.15fr',
         gap: 22,
         overflow: 'hidden',
       }}
     >
       {hasWebGL && (
-        <div style={{ position: 'absolute', inset: 0, opacity: dark ? 0.3 : 0.38, pointerEvents: 'none' }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: dark ? 0.2 : 0.26, pointerEvents: 'none' }}>
           <GrainGradient
             style={{ width: '100%', height: '100%' }}
-            colorBack={dark ? '#0e0d16' : '#faf8fd'}
-            colors={dark ? ['#6b21a8', '#312e81', '#86198f', '#1e1b4b'] : ['#e9d5ff', '#e0e7ff', '#fae8ff', '#ede9fe']}
-            softness={0.8}
-            intensity={0.36}
-            noise={0.15}
+            colorBack={dark ? '#131218' : '#f8f7fa'}
+            colors={dark ? ['#2b1933', '#1c1b24', '#23162b', '#16151c'] : ['#f1eaf5', '#efedf4', '#f5eff8', '#eceaf0']}
+            softness={0.88}
+            intensity={0.26}
+            noise={0.08}
             speed={0}
-            frame={frame * 0.5}
+            frame={frame * 0.45}
           />
         </div>
       )}
 
-      {/* LEFT PANEL: Antithetic Superpixel Tensor Microscope */}
+      {/* LEFT PANEL: Binary Coordinate Gate Matrix M ∈ {0, 1} */}
       <div
         style={{
           position: 'relative',
           zIndex: 2,
           background: cardBg,
-          backdropFilter: 'blur(16px)',
-          borderRadius: 20,
-          border: `1.5px solid ${act === 0 ? accent : border}`,
+          borderRadius: 18,
+          border: `1.5px solid ${act === 0 ? plum : border}`,
           padding: '18px 20px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          boxShadow: '0 14px 36px -14px rgba(15, 12, 28, 0.16)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', color: accent }}>
-              {zh ? '离散张量显微镜 · δ = M ⊙ E' : 'TENSOR MICROSCOPE · δ = M ⊙ E'}
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: plum }}>
+              {zh ? '离散—连续显式分解 · δ = M ⊙ E' : 'EXACT FACTORIZATION · δ = M ⊙ E'}
             </span>
-            <h4 style={{ margin: '3px 0 0', fontSize: 16, fontWeight: 750 }}>
-              {zh ? '对偶掩码 M⁻ / M⁺ 与存活支撑集' : 'Antithetic Masks M⁻ / M⁺ & Active Support'}
+            <h4 style={{ margin: '3px 0 0', fontSize: 15.5, fontWeight: 720 }}>
+              {zh ? '严格二值坐标开关 M_j ∈ {0, 1}' : 'Strictly Binary Coordinate Gates M_j ∈ {0, 1}'}
             </h4>
           </div>
-          <div
+          <code
             style={{
-              padding: '6px 12px',
-              borderRadius: 12,
-              background: dark ? 'rgba(232, 121, 249, 0.14)' : 'rgba(126, 34, 206, 0.1)',
-              fontFamily: 'ui-monospace, monospace',
-              fontSize: 13.5,
-              fontWeight: 750,
-              color: accent,
+              padding: '5px 10px',
+              borderRadius: 9,
+              background: plumSoft,
+              fontSize: 12,
+              fontWeight: 700,
+              color: plum,
             }}
           >
-            ‖M‖₀ = {act === 0 ? 12 : pruneStep}
-          </div>
+            {act < 2 ? 'M⁻ ⇄ M⁺' : 'Prefix k*'}
+          </code>
         </div>
 
-        {/* 6x6 Superpixel Grid Overlaid on Real Dog Patch */}
+        {/* 6x6 Monochrome-Plum Gate Grid Over Subtle Image Patch */}
         <div
           style={{
             position: 'relative',
-            borderRadius: 16,
+            borderRadius: 14,
             overflow: 'hidden',
             border: `1px solid ${border}`,
-            aspectRatio: '1.36 / 1',
+            aspectRatio: '1.38 / 1',
           }}
         >
           <img
@@ -218,8 +204,8 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              opacity: dark ? 0.34 : 0.28,
-              filter: 'saturate(0.85) contrast(1.05)',
+              opacity: dark ? 0.24 : 0.2,
+              filter: 'grayscale(0.65) contrast(1.05)',
             }}
           />
           <div
@@ -236,49 +222,41 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
             }}
           >
             {CELLS.map(cell => {
-              const isRanked = cell.rank >= 0;
+              const isRanked = cell.rank >= 0 && cell.rank < 10;
               const survives = isRanked && cell.rank < pruneStep;
               const distToSweep = Math.abs(cell.c - sweepCol);
-              const inSweep = act === 0 && distToSweep < 0.9;
-              const chColor = cell.channel === 'R' ? '#be123c' : cell.channel === 'G' ? '#047857' : '#4338ca';
+              const inSweep = act === 0 && distToSweep < 0.85;
 
               return (
                 <div
                   key={cell.idx}
                   style={{
-                    borderRadius: 8,
+                    borderRadius: 7,
                     border: survives
-                      ? `2px solid ${act === 2 && cell.rank < 4 ? '#10b981' : accent}`
+                      ? `1.8px solid ${plum}`
                       : inSweep && isRanked
-                        ? `1.5px solid ${indigo}`
-                        : `1px solid ${dark ? 'rgba(255,255,255,0.12)' : 'rgba(24,20,38,0.12)'}`,
+                        ? `1.4px solid ${ink}`
+                        : `1px solid ${border}`,
                     background: survives
-                      ? (dark ? 'rgba(168, 85, 247, 0.34)' : 'rgba(147, 51, 234, 0.22)')
+                      ? plumSoft
                       : inSweep
-                        ? (dark ? 'rgba(129, 140, 248, 0.22)' : 'rgba(99, 102, 241, 0.16)')
-                        : (dark ? 'rgba(15, 14, 24, 0.42)' : 'rgba(255, 255, 255, 0.52)'),
+                        ? (dark ? 'rgba(244,244,246,0.1)' : 'rgba(24,24,27,0.07)')
+                        : (dark ? 'rgba(18, 17, 24, 0.48)' : 'rgba(255, 255, 255, 0.6)'),
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    position: 'relative',
-                    transform: survives ? `scale(${act === 2 && cell.rank < 4 ? 1.05 : 1})` : 'scale(0.96)',
-                    opacity: act === 2 && isRanked && !survives ? 0.28 : 1,
+                    opacity: act === 2 && isRanked && !survives ? 0.25 : 1,
                   }}
                 >
                   {survives && (
                     <span
                       style={{
-                        fontSize: 10.5,
-                        fontWeight: 800,
-                        fontFamily: 'ui-monospace, monospace',
-                        padding: '1px 5px',
-                        borderRadius: 5,
-                        background: chColor,
-                        color: '#fff',
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: plum,
                       }}
-                    >
-                      {cell.channel}
-                    </span>
+                    />
                   )}
                 </div>
               );
@@ -289,91 +267,87 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
         {/* Coupled ARM Variance Trace */}
         <div
           style={{
-            borderRadius: 12,
+            borderRadius: 11,
             padding: '8px 12px',
-            background: dark ? 'rgba(255,255,255,0.04)' : 'rgba(106,0,95,0.045)',
+            background: dark ? 'rgba(255,255,255,0.03)' : 'rgba(24,20,34,0.03)',
             border: `1px solid ${border}`,
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: muted, marginBottom: 2 }}>
-            <span>{zh ? 'ARM 对偶差分梯度振荡 (F(M⁺)−F(M⁻))(u−½)' : 'ARM antithetic estimator (F(M⁺)−F(M⁻))(u−½)'}</span>
-            <strong style={{ color: ink }}>{zh ? '零基线无偏收敛' : 'Zero-baseline unbiased'}</strong>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.2, color: muted, marginBottom: 2 }}>
+            <span>{zh ? '对偶损失差分梯度 (F(M⁺) − F(M⁻))(u − ½)' : 'Antithetic difference (F(M⁺) − F(M⁻))(u − ½)'}</span>
+            <strong style={{ color: ink }}>{zh ? '确定性坐标方差归零' : 'Settled gates cancel'}</strong>
           </div>
           <ArmWaveCanvas frame={frame} dark={dark} />
         </div>
       </div>
 
-      {/* RIGHT PANEL: Ranked Probabilities, Bounded RGB Equalizer & Binary Search Pruner */}
+      {/* RIGHT PANEL: Symbolic Probability Ordering, Bounded Amplitude E & Prefix Halving */}
       <div
         style={{
           position: 'relative',
           zIndex: 2,
           background: cardBg,
-          backdropFilter: 'blur(16px)',
-          borderRadius: 20,
-          border: `1.5px solid ${act > 0 ? accent : border}`,
+          borderRadius: 18,
+          border: `1.5px solid ${act > 0 ? plum : border}`,
           padding: '18px 20px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          boxShadow: '0 14px 36px -14px rgba(15, 12, 28, 0.16)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <div>
-            <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', color: indigo }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: plum }}>
               {act === 0
-                ? (zh ? '阶段 01 · 伯努利概率排序 p_j = σ(φ_j)' : 'ACT 01 · BERNOULLI LOGITS p_j = σ(φ_j)')
+                ? (zh ? '阶段 01 · 伯努利门控概率 p_j = σ(φ_j)' : 'ACT 01 · BERNOULLI LOGITS p_j = σ(φ_j)')
                 : act === 1
-                  ? (zh ? '阶段 02 · 有界连续幅度 E ∈ [−ε, +ε]' : 'ACT 02 · BOUNDED AMPLITUDES E ∈ [−ε, +ε]')
-                  : (zh ? '阶段 03 · 对数前缀二分剪枝' : 'ACT 03 · LOGARITHMIC PREFIX PRUNING')}
+                  ? (zh ? '阶段 02 · 有界连续幅度更新 E_j ∈ [−ε, +ε]' : 'ACT 02 · BOUNDED AMPLITUDES E_j ∈ [−ε, +ε]')
+                  : (zh ? '阶段 03 · 概率降序前缀二分搜索' : 'ACT 03 · MONOTONE PREFIX BINARY SEARCH')}
             </span>
-            <h4 style={{ margin: '3px 0 0', fontSize: 16, fontWeight: 750 }}>
-              {zh ? '12 个候选通道的概率排序与幅度裁剪' : 'Ranked Candidate Channels & Prefix Halving'}
+            <h4 style={{ margin: '3px 0 0', fontSize: 15.5, fontWeight: 720 }}>
+              {zh ? '候选坐标排序、幅度精修与对数剪枝' : 'Coordinate Ranking, Amplitude Refinement & Pruning'}
             </h4>
           </div>
-          <span style={{ fontSize: 12, fontFamily: 'ui-monospace, monospace', color: marginScore > 0 ? (dark ? '#34d399' : '#065f46') : muted, fontWeight: 700 }}>
-            {marginScore > 0
-              ? (zh ? `已跨越决策边界 (+${marginScore.toFixed(2)})` : `Boundary crossed (+${marginScore.toFixed(2)})`)
-              : (zh ? `分类间隔 ${marginScore.toFixed(2)}` : `Logit margin ${marginScore.toFixed(2)}`)}
-          </span>
+          <code style={{ fontSize: 11.5, color: muted, fontWeight: 650 }}>
+            {act === 0 ? '∇_φ R(φ)' : act === 1 ? '−ε ≤ E_j ≤ +ε' : 'O(log ‖M‖₀)'}
+          </code>
         </div>
 
-        {/* 12 Ranked Channel Bars */}
-        <div style={{ display: 'grid', gap: 9, margin: '8px 0' }}>
+        {/* 10 Symbolic Coordinate Rows (Monochrome + Plum) */}
+        <div style={{ display: 'grid', gap: 10, margin: '8px 0' }}>
           {topChannels.map((ch, idx) => {
             const alive = idx < pruneStep;
             const prob = act === 0
-              ? interpolate(frame, [0, 90], [0.45, ch.baseProb], { extrapolateRight: 'clamp' })
+              ? interpolate(frame, [0, 90], [0.48, ch.baseProb], { extrapolateRight: 'clamp' })
               : ch.baseProb;
-            const signedAmp = ((idx % 2 === 0 ? 1 : -0.82) * (0.95 - idx * 0.05) * (act >= 1 ? ampSpring : 0.25));
-            const barColor = idx < 4 ? (dark ? '#e879f9' : '#7e22ce') : indigo;
+            const signedAmp = ((idx % 2 === 0 ? 1 : -0.82) * (0.94 - idx * 0.06) * (act >= 1 ? ampSpring : 0.25));
 
             return (
               <div
                 key={ch.idx}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '86px 1fr 68px',
+                  gridTemplateColumns: '62px 1fr 74px',
                   alignItems: 'center',
                   gap: 10,
+                  opacity: alive ? 1 : 0.28,
                 }}
               >
                 <span style={{ fontSize: 11.5, fontFamily: 'ui-monospace, monospace', fontWeight: 650, whiteSpace: 'nowrap', color: alive ? ink : muted }}>
-                  #{idx + 1} · {ch.channel}_{ch.idx}
+                  c_({idx + 1})
                 </span>
                 <div
                   style={{
-                    height: 15,
-                    borderRadius: 6,
-                    background: dark ? 'rgba(255,255,255,0.07)' : 'rgba(24,20,38,0.065)',
+                    height: 14,
+                    borderRadius: 5,
+                    background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(24,20,38,0.06)',
                     position: 'relative',
                     overflow: 'hidden',
                   }}
                 >
                   {act === 1 ? (
                     <>
-                      <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1.5, background: muted }} />
+                      <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: muted }} />
                       <div
                         style={{
                           position: 'absolute',
@@ -381,8 +355,8 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
                           bottom: 2,
                           left: signedAmp >= 0 ? '50%' : `${50 + signedAmp * 46}%`,
                           width: `${Math.abs(signedAmp) * 46}%`,
-                          borderRadius: 4,
-                          background: signedAmp >= 0 ? accent : indigo,
+                          borderRadius: 3,
+                          background: signedAmp >= 0 ? plum : ink,
                         }}
                       />
                     </>
@@ -391,40 +365,41 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
                       style={{
                         width: `${prob * 100}%`,
                         height: '100%',
-                        borderRadius: 6,
-                        background: alive
-                          ? `linear-gradient(90deg, ${indigo}, ${barColor})`
-                          : 'rgba(148, 163, 184, 0.4)',
+                        borderRadius: 5,
+                        background: alive ? (idx < 4 ? plum : ink) : muted,
                       }}
                     />
                   )}
                 </div>
-                <span style={{ fontSize: 11.5, fontFamily: 'ui-monospace, monospace', textAlign: 'right', fontWeight: 650, color: alive ? ink : muted }}>
-                  {act === 1 ? `${signedAmp >= 0 ? '+' : ''}${(signedAmp * 1).toFixed(2)}ε` : `p=${prob.toFixed(2)}`}
+                <span style={{ fontSize: 11, fontFamily: 'ui-monospace, monospace', textAlign: 'right', fontWeight: 600, color: alive ? ink : muted }}>
+                  {act === 1
+                    ? (signedAmp >= 0 ? '+E_j ≤ ε' : '−E_j ≥ −ε')
+                    : alive
+                      ? 'M_j = 1'
+                      : 'M_j = 0'}
                 </span>
               </div>
             );
           })}
         </div>
 
-        {/* Bottom Benchmark Comparison Strip */}
+        {/* Bottom Conceptual Invariant Note */}
         <div
           style={{
-            padding: '12px 14px',
-            borderRadius: 14,
-            background: dark ? 'rgba(16, 185, 129, 0.1)' : 'rgba(5, 150, 105, 0.08)',
-            border: `1px solid ${dark ? 'rgba(52, 211, 153, 0.25)' : 'rgba(5, 150, 105, 0.2)'}`,
+            padding: '10px 13px',
+            borderRadius: 11,
+            background: plumSoft,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontSize: 12.5,
+            fontSize: 12,
           }}
         >
-          <span>
-            {zh ? 'CIFAR-10 (100% 成功率) 平均改动通道数' : 'CIFAR-10 mean ℓ₀ at 100% attack success'}
+          <span style={{ color: muted }}>
+            {zh ? '当 M_j = 0 时，对应幅度与范数贡献恒为零' : 'When M_j = 0, amplitude & norm contribution vanish'}
           </span>
-          <strong style={{ fontFamily: 'ui-monospace, monospace', color: dark ? '#34d399' : '#047857' }}>
-            SASBO 3.95 vs. GreedyFool 12.29
+          <strong style={{ fontFamily: 'ui-monospace, monospace', color: ink }}>
+            p_(1) ≥ p_(2) ≥ … ≥ p_(k*)
           </strong>
         </div>
       </div>
@@ -433,30 +408,37 @@ function SasboComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; 
 }
 
 export function SasboDiagram() {
-  const { dark, hasWebGL } = useCompositionAppearance();
+  const [hasWebGL, setHasWebGL] = useState(false);
+  const dark = useTheme().resolvedTheme === 'dark';
   const { language } = useLanguage();
   const zh = language === 'zh';
+
+  useEffect(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    setHasWebGL(Boolean(gl));
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }, []);
 
   return (
     <RemotionStage
       id="mask-figure"
       eyebrow={{
-        en: 'SASBO · Exact Binary Coordinate Gates & Continuous Amplitudes',
-        zh: 'SASBO · 离散伯努利坐标掩码与有界幅度协同优化',
+        en: 'SASBO · Stochastic Binary Coordinate Gates & Bounded Amplitudes',
+        zh: 'SASBO · 随机二值坐标掩码与有界连续幅度交替优化',
       }}
       captionLead={{
-        en: 'Combinatorial ℓ₀ optimization without ℓ₁ convex relaxation.',
-        zh: '无需 ℓ₁ 凸松弛的精确离散 ℓ₀ 组合优化。',
+        en: 'Direct discrete subset optimization without ℓ₁ relaxation.',
+        zh: '不依赖 ℓ₁ 凸松弛的直接离散子集寻优。',
       }}
       captionBody={{
-        en: 'Antithetic ARM draws update Bernoulli selection probabilities across full masks, continuous gradient steps sculpt bounded RGB amplitudes on active gates, and probability-ranked binary search prunes redundant channels down to minimal support.',
-        zh: '对偶 ARM 抽样在完整二值掩码上无偏更新各通道选中概率，连续梯度步在激活位置上精细调整有界 RGB 幅度，最终经概率排序二分搜索剔除早期冗余坐标。',
+        en: 'Paired antithetic uniform draws estimate Bernoulli logit gradients across full binary masks M⁻ and M⁺, projected gradient steps refine bounded continuous amplitudes E on active gates, and monotone prefix binary search strips away redundant scaffolding coordinates.',
+        zh: '成对对偶抽样在完整二值掩码 M⁻ 与 M⁺ 上无偏估计伯努利门控梯度，投影梯度步在激活位置上精修有界连续幅度 E，最后依选中概率降序做对数级二分前缀搜索以剔除早期过渡坐标。',
       }}
       acts={ACTS}
       durationInFrames={300}
       fps={30}
       width={1120}
-      height={580}
+      height={560}
       defaultReducedFrame={275}
       component={SasboComposition}
       inputProps={{ dark, zh, hasWebGL }}

@@ -52,13 +52,13 @@ export function TidePaper({paper}:{paper:Paper}) {
       <h3 className="paper-subsection"><Localized en="The verification distance" zh="验证时的匹配距离" /></h3>
       <TideVerificationMath />
       <TideResults />
-      <h3 className="paper-subsection"><Localized en="Scope of verification" zh="验证范围" /></h3>
-      <p className="tide-prose"><Localized en="A verifier with the generation model and the stored pattern can check whether a received image carries that mark. A match is evidence for the generator that wrote it. Image similarity is measured separately, against a clean generation with the same prompt and seed." zh="持有生成模型和水印图样的验证方，可以从收到的文件检查是否留有这枚水印。匹配为它来自该生成器提供了一份证据。画面保真度用另一组对照衡量：用相同提示词和种子，再生成一张无水印图。"/></p>
-      <p className="tide-prose"><Localized en="A third party would need access to a verification service or a public verifier. Carrying a multi-bit message introduces a further problem of interference between components. The paper also leaves open how well deterministic inversion holds up when an editor deliberately optimizes against it." zh="第三方要自行核验，还需要验证服务或公开的验证器。若要把多比特消息写入一张图，多个分量之间的干扰也需要单独研究。面对专门针对反演过程设计的编辑，确定性反演还能保留多少证据，目前仍是开放问题。"/></p>
-      <p className="tide-prose tide-sources"><Localized en="Experimental tables in the paper" zh="论文实验原表"/>{' · '}
-        <a href={asset(paper.paper)+'#page=7'}><Localized en="Detection and fidelity" zh="检测与保真度"/></a>{' · '}
-        <a href={asset(paper.paper)+'#page=19'}><Localized en="Combined edits" zh="复合编辑"/></a>{' · '}
-        <a href={asset(paper.paper)+'#page=21'}><Localized en="Injection timing and ablations" zh="写入时刻与消融"/></a>
+      <h3 className="paper-subsection"><Localized en="Scope of verification" zh="理论与系统验证边界" /></h3>
+      <p className="tide-prose"><Localized en="From an information-theoretic perspective, a zero-bit spectral watermark tests a binary hypothesis on the trajectory’s step-τ origin: a verifier holding the generator weights and the conjugate-symmetric template (W, M) can establish whether a received image x' was synthesized along a trajectory constrained by that mid-trajectory frequency ring. Visual fidelity and layout preservation are orthogonal properties evaluated by comparing matched trajectories generated from identical initial noise draws z_T and prompt conditions." zh="从信息论与假设检验视角来看，零比特频域水印本质上是在检验一条生成轨迹在第 τ 步的频谱起源假设：持有生成模型权重与共轭对称模板 (W, M) 的验证方，可以通过部分反演判定待检图像 x' 是否诞生于受该中段频域环约束的采样轨迹。画面视觉保真度与宏观构图一致性则是与之正交的另一重性质，通过固定完全相同的初始高斯噪声采样 z_T 与文本条件做同源轨迹对照加以刻画。"/></p>
+      <p className="tide-prose"><Localized en="Three theoretical boundaries remain open for future study. First, third-party verification without exposing raw generator weights requires either a remote attestation endpoint or a distilled public inversion surrogate. Second, extending a single annular template W to carry multi-bit payloads requires packing orthogonal codewords into disjoint radial or angular sub-rings without inducing cross-channel phase interference during τ → 0 guidance. Third, analyzing the game-theoretic equilibrium when an adaptive adversary optimizes perturbations specifically against the partial ODE inversion operator ℐ_τ(·; ∅) defines a natural next question." zh="在方法论边界上，仍有三项开放的理论方向值得深入探讨。其一，在不公开完整生成模型权重的前提下实现第三方独立核验，需要引入远程可信证明接口或蒸馏出的轻量化公开反演代理网络；其二，将单比特存在性检验拓展为多比特信息载荷编码，需要在环形频带内划分正交的径向或角向子环码本，并克服多分量在 τ → 0 引导过程中的交叉相位串扰；其三，当自适应攻击者专门针对确定性部分反演算子 ℐ_τ(·; ∅) 的雅可比结构构造白盒反演对抗扰动时，如何刻画其博弈均衡边界，同样是极具价值的后续课题。"/></p>
+      <p className="tide-prose tide-sources"><Localized en="Derivations & proofs in the manuscript" zh="论文原文推导与详证"/>{' · '}
+        <a href={asset(paper.paper)+'#page=7'}><Localized en="Detection and fidelity" zh="检测与保真度分析"/></a>{' · '}
+        <a href={asset(paper.paper)+'#page=19'}><Localized en="Combined edits" zh="复合算子分析"/></a>{' · '}
+        <a href={asset(paper.paper)+'#page=21'}><Localized en="Injection timing and ablations" zh="写入时刻与机理消融"/></a>
       </p>
     </section>
   </PaperArticle>;

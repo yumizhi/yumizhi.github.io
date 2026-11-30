@@ -67,14 +67,25 @@ for (const language of ['en', 'zh'] as const) {
   });
 }
 
-test('SASBO distinguishes coordinate counts from attack success rates', async ({ page }) => {
+test('SASBO and SAM expose theoretical mechanism analysis and interactive mathematical schematics without benchmark tables', async ({ page }) => {
   await page.goto('/research/sasbo/');
-  const figure = page.locator('.sparse-count-figure');
-  await expect(figure.locator('figcaption')).toContainText('100% success');
-  const table = figure.getByRole('table', { name: /Tables 1 and 3/ });
-  await expect(table.getByRole('row', { name: /SASBO/ })).toContainText('14.88');
-  await expect(table.getByRole('row', { name: /SparseFool/ })).toContainText('—');
-  await expect(table.locator('tbody')).not.toContainText('%');
+  await expect(page.locator('.sparse-count-figure, .sparse-amplitude-figure, table')).toHaveCount(0);
+  const armSchematic = page.locator('#sasbo-arm-intervals');
+  await expect(armSchematic).toBeVisible();
+  const tabs = armSchematic.locator('.ped-tab');
+  await expect(tabs).toHaveCount(3);
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(armSchematic).toContainText('M⁻ = M⁺ = 1');
+  await expect(page.locator('#verification')).toContainText('Why Exact Binary Gates Avoid the Shrinkage Bias');
+
+  await page.goto('/research/sparse-meta-learning/');
+  await expect(page.locator('.sam-transfer, table')).toHaveCount(0);
+  const pixelSchematic = page.locator('#sam-pixel-paradox');
+  await expect(pixelSchematic).toBeVisible();
+  await expect(pixelSchematic).toContainText('S_A = 2aε − ε²');
+  await expect(pixelSchematic).toContainText('S_B = 3ε²');
+  await expect(page.locator('#verification')).toContainText('First-Order Taylor Analysis of the Held-Out Query Step');
 });
 
 test('TIDE’s article and prior links reach the same write and verification story', async ({ page }) => {

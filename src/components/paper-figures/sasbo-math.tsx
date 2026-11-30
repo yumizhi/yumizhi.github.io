@@ -11,12 +11,12 @@ export function SasboMaskMath() {
   return <>
     <PaperEquation number="2" math={tex`\delta=M\odot E,\qquad M_j\in\{0,1\}`} />
     <p className="tide-prose"><Localized
-      en="SASBO counts entries in the flattened image tensor. Changing only the red channel of one pixel adds one to ℓ₀. Changing red and green at that same pixel adds two. This is why the perturbation map in the dog example distinguishes individual channels."
-      zh="论文按图像张量的元素计算 ℓ₀。某个像素只有红色通道被改动，计作一项；同一像素的红、绿两个通道都变了，就计作两项。狗图的扰动位置用不同颜色标记，正是为了区分这些情况。"
+      en="Equation 2 factorizes the perturbation tensor δ ∈ ℝ^d into an elementwise Hadamard product of a strictly binary topological gate vector M ∈ {0, 1}^d and a bounded continuous amplitude vector E ∈ [−ε, +ε]^d. Here d = C × H × W counts individual color-channel coordinates in the flattened image tensor: activating only the red channel at pixel (h, w) increments ‖M‖₀ by one, whereas activating both red and green at that pixel increments ‖M‖₀ by two. This channel-level granularity explains why the spatial perturbation map in Figure 1 resolves individual primary-color coordinate activations."
+      zh="公式（2）将扰动张量 δ ∈ ℝ^d 显式分解为二值拓扑门控向量 M ∈ {0, 1}^d 与有界连续幅度向量 E ∈ [−ε, +ε]^d 的阿达马逐元素乘积（Hadamard Product）。此处维度 d = C × H × W 对应展平后图像张量的全部独立颜色通道坐标：若某像素 (h, w) 仅红色通道被激活，则向 ‖M‖₀ 贡献 1；若同一像素的红、绿双通道同时被激活，则向 ‖M‖₀ 贡献 2。论文图 1 的狗图扰动分布之所以按通道分别着色，正是为了直观呈现这种亚像素通道级的自由度拆解。"
     /></p>
     <p className="tide-prose"><Localized
-      en="With M fixed, an amplitude can vary continuously within its bounds. Changing one entry of M instead switches the entire corresponding amplitude on or off. SASBO assigns each entry a probability and optimizes that probability while using binary masks for every classifier evaluation."
-      zh="掩码固定时，选中位置的扰动幅度可以在上下界之间连续变化。位置的取舍则是离散的，一旦撤掉一个坐标，它的整项扰动就会消失。SASBO 为每个位置引入一个可优化的选择概率，每次计算分类损失时仍使用二值掩码。"
+      en="From an optimization standpoint, M and E play dual roles. When the support M is held fixed, the active coordinates of E span an axis-aligned hypercube [−ε, +ε]^{‖M‖₀} on which the classification loss is smooth and differentiable. Conversely, toggling a single gate M_j ∈ {0, 1} discontinuously adds or annihilates an entire coordinate axis E_j. SASBO bridges this discrete-continuous gap by introducing a continuous Bernoulli probability p_j = σ(φ_j) for each gate while restricting every forward classifier evaluation to exact binary realizations M ∼ Bernoulli(p)."
+      zh="从优化几何视角来看，M 与 E 扮演着互补的对偶角色：当支撑集掩码 M 固定时，被选中的激活坐标在连续空间内张成一个轴对齐的有界超立方体 [−ε, +ε]^{‖M‖₀}，分类损失函数在其内部处处连续可微；反之，一旦翻转某个离散门控 M_j ∈ {0, 1}，整根坐标轴上的扰动分量 E_j 就会瞬间涌现或湮灭。SASBO 通过为每个门控引入服从伯努利分布的连续选中概率 p_j = σ(φ_j)，并在每一次分类器前向计算时严格抽样纯二值实现 M ∼ Bernoulli(p)，在不牺牲离散准确性的前提下打通了梯度回传链路。"
     /></p>
   </>;
 }

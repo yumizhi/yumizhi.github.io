@@ -335,12 +335,12 @@ export function LayeredDiagram({ kind }: { kind: ProjectVisualKind }) {
         <div className="struct-arch-shader" aria-hidden="true">
           <GrainGradient
             style={{ width: '100%', height: '100%' }}
-            colorBack={dark ? '#13121a' : '#fcfbfe'}
-            colors={dark ? ['#312e81', '#4c1d95', '#1e293b', '#171522'] : ['#eef2ff', '#f5f3ff', '#ecfdf5', '#fff7ed']}
-            softness={0.9}
-            intensity={0.28}
-            noise={0.08}
-            speed={0.35}
+            colorBack={dark ? '#14131b' : '#fcfbfd'}
+            colors={dark ? ['#261a2e', '#1c1b24', '#221829', '#16151d'] : ['#f6f2f8', '#f3f1f6', '#f7f4f9', '#f2f0f5']}
+            softness={0.92}
+            intensity={0.22}
+            noise={0.06}
+            speed={0.25}
           />
         </div>
 

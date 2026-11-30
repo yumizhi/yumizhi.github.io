@@ -135,11 +135,11 @@ test('paper figures show the TIDE edits, paired masks, and the SAM query update 
  await page.goto('/research/tide/#verification');
  const edits = page.locator('#verification');
  await edits.scrollIntoViewIfNeeded();
- for (const [value, name, rate] of [['rotate', 'Rotation', '96.4%'], ['crop', 'Crop', '99.9%'], ['blur', 'Blur', '98.3%'], ['noise', 'Noise', '98.4%'], ['jpeg', 'JPEG', '98.3%']]) {
+ for (const [value, name, operator] of [['rotate', 'Rotation', 'ℱ(R_θ x)(ω) = ℱ(x)(R_θ ω)'], ['crop', 'Crop', 'ℱ(w · S_s x) = 𝒲 ∗ [s⁻² ℱ(x)(ω / s)]'], ['blur', 'Blur', 'ℱ(G_σ ∗ x)(ω) = exp(−½σ²‖ω‖²) · ℱ(x)(ω)'], ['noise', 'Noise', 'ℱ(x + η)(ω) = ℱ(x)(ω) + 𝒩(0, σ²I)'], ['jpeg', 'JPEG', 'Q_Δ(DCT_{8×8}(x))']]) {
   const pill = edits.getByRole('button', { name, exact: true });
   await pill.click();
   await expect(pill).toHaveAttribute('aria-pressed', 'true');
-  await expect(edits.locator('.tide-edit-notes')).toContainText(rate);
+  await expect(edits.locator('.tide-edit-notes')).toContainText(operator);
   await expect(edits.locator('.tide-edit-row img:nth-child(2)')).toHaveCount(2);
   for (const image of await edits.locator('.tide-edit-row img:nth-child(2)').all()) {
    await expect(image).toHaveAttribute('src', new RegExp('-' + value + '\\.webp$'));

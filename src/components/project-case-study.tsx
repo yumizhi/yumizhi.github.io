@@ -14,24 +14,6 @@ import { projects, type Project } from '@/lib/content';
 import { decisionTags, projectArticles, projectHeaders, type CaseBlock } from '@/lib/project-chapters';
 import './project-case-study.css';
 
-function OriginCalibration() {
-  const cohorts = [
-    { en: 'Generated JPEGs', zh: '生成 JPEG', count: '12 / 2,500', rate: 0.48 },
-    { en: 'Photographs', zh: '照片', count: '52 / 2,500', rate: 2.08 },
-    { en: 'Additional PNG controls', zh: '额外 PNG 对照', count: '24 / 1,000', rate: 2.40 },
-  ];
-  return <Diagram id="originmark-calibration" title={{en:'False positives at one frozen threshold',zh:'同一固定阈值下的误报'}}
-    caption={{en:'False-positive rates on unedited, unmarked images. The vertical line marks the 1% calibration target. Some PNG controls share image content with the JPEG group.',zh:'未经编辑的无水印图像上的误报率。竖线是 1% 的校准目标，部分 PNG 对照与 JPEG 组共享图像内容。'}}>
-    <div className="calibration-plot">
-      {cohorts.map(row=><div className="calibration-row" key={row.en}>
-        <strong><Text en={row.en} zh={row.zh} /></strong>
-        <div className="calibration-track" aria-hidden="true"><i style={{width:row.rate/3*100+'%'}} /></div>
-        <div className="calibration-readout">{row.rate.toFixed(2)}% <small>{row.count}</small></div>
-      </div>)}
-    </div>
-  </Diagram>;
-}
-
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
@@ -42,7 +24,6 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'originmark-matrix': return <OriginMarkEvidenceMatrix />;
     case 'epub-calculator': return <EpubPoolSavingsSchematic />;
     case 'agent-firewall': return <AgentContextFirewallSchematic />;
-    case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
     case 'tide-link': return <div className="case-project-reference"><TransitionLink href="/research/tide/"><Text en="The research behind Generate · TIDE" zh="生成能力背后的研究 · TIDE" /></TransitionLink></div>;

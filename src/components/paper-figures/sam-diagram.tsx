@@ -1,27 +1,19 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useEffect, useRef, useState } from 'react';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { GrainGradient } from '@paper-design/shaders-react';
+import { useTheme } from 'next-themes';
 import { useLanguage } from '../language';
-import { RemotionStage, useCompositionAppearance, type RemotionAct } from '../remotion-stage';
+import { RemotionStage, type RemotionAct } from '../remotion-stage';
 
 const SURROGATES = [
   { name: 'VGG19', family: 'Plain Conv' },
   { name: 'VGG16', family: 'Plain Conv' },
-  { name: 'ResNet101', family: 'Residual' },
-  { name: 'ResNet152', family: 'Residual' },
-  { name: 'DenseNet201', family: 'Dense Skip' },
-  { name: 'DenseNet169', family: 'Dense Skip' },
-] as const;
-
-const TARGETS = [
-  { name: 'ResNet50', sa: 64.3, sam: 88.1 },
-  { name: 'DenseNet161', sa: 68.2, sam: 91.5 },
-  { name: 'ResNeXt50', sa: 67.2, sam: 88.5 },
-  { name: 'GoogleNet', sa: 73.8, sam: 86.6 },
-  { name: 'MobileNetV2', sa: 67.3, sam: 79.4 },
-  { name: 'MnasNet1.0', sa: 69.8, sam: 78.8 },
+  { name: 'ResNet101', family: 'Residual Skip' },
+  { name: 'ResNet152', family: 'Residual Skip' },
+  { name: 'DenseNet201', family: 'Dense Concat' },
+  { name: 'DenseNet169', family: 'Dense Concat' },
 ] as const;
 
 const ACTS: readonly RemotionAct[] = [
@@ -29,30 +21,30 @@ const ACTS: readonly RemotionAct[] = [
     id: 'ep1',
     frame: 0,
     endFrame: 99,
-    label: { en: 'Episode 1 · Query ResNet152', zh: '第 1 轮 · 留一查询 ResNet152' },
+    label: { en: 'Episode i · Query ResNet152', zh: '第 i 轮 · 留一查询 ResNet152' },
     summary: {
-      en: '4 support surrogates cancel conflicting sign noise; held-out ResNet152 validates cross-family direction',
-      zh: '4 个支持模型加权抵消单架构高频梯度噪声，留出的 ResNet152 检验跨残差族泛化梯度',
+      en: 'Inner support set S_i sums normalized gradients before sign() to cancel single-model curvature noise',
+      zh: '内层支持集 S_i 先对归一化输入梯度加权求和再取符号，抵消单一架构特有的高频梯度振荡',
     },
   },
   {
     id: 'ep2',
     frame: 100,
     endFrame: 199,
-    label: { en: 'Episode 2 · Query DenseNet201', zh: '第 2 轮 · 留一查询 DenseNet201' },
+    label: { en: 'Episode i+1 · Query DenseNet201', zh: '第 i+1 轮 · 留一查询 DenseNet201' },
     summary: {
-      en: 'Roles rotate with frozen weights: DenseNet201 becomes outer query before exact k-pixel projection',
-      zh: '分类器权重全程冻结并轮换角色：DenseNet201 接任外层查询，随后执行闭式 k 像素投影',
+      en: 'Frozen surrogates rotate roles: held-out query q_i evaluates cross-architecture direction at proposal x_{i,K}',
+      zh: '冻结权重并轮换角色：未参与内层的查询模型 q_i 在候选点 x_{i,K} 处检验更新方向是否具备跨架构泛化性',
     },
   },
   {
-    id: 'transfer',
+    id: 'project',
     frame: 200,
     endFrame: 299,
-    label: { en: 'Closed-Form Projection & Transfer', zh: '闭式投影与黑盒迁移评估' },
+    label: { en: 'Closed-Form Pixel Projection', zh: '空间像素级闭式投影' },
     summary: {
-      en: 'Retains top-50 pixels maximizing squared-error savings S_i, lifting 6 unseen black-box targets to 85.5%',
-      zh: '按像素级平方误差削减量 S_i 闭式保留前 50 个像素，6 个未知黑盒目标平均成功率跃升至 85.5%',
+      en: 'Solves min ‖v_i − z‖_F² in closed form by retaining the k spatial pixels with largest clipped savings S_p',
+      zh: '按空间位置可加分解闭式求解 min ‖v_i − z‖_F²，动态保留三通道截断净收益 S_p 最大的前 k 个像素',
     },
   },
 ] as const;
@@ -69,8 +61,10 @@ function SpatialPixelCanvas({ frame, dark }: { frame: number; dark: boolean }) {
     const H = 132;
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle spatial grid
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(24,20,38,0.07)';
+    const plum = dark ? '#d8a4ec' : '#6a005f';
+    const faint = dark ? 'rgba(255,255,255,0.08)' : 'rgba(24,20,38,0.07)';
+
+    ctx.strokeStyle = faint;
     ctx.lineWidth = 1;
     for (let x = 20; x < W; x += 24) {
       ctx.beginPath();
@@ -85,18 +79,15 @@ function SpatialPixelCanvas({ frame, dark }: { frame: number; dark: boolean }) {
       ctx.stroke();
     }
 
-    // Top-k spatial pixel constellation (50 pixels)
-    for (let i = 0; i < 28; i++) {
-      const angle = i * 2.39996 + frame * 0.012;
-      const rad = 12 + Math.sqrt(i / 28) * 44;
+    for (let i = 0; i < 26; i++) {
+      const angle = i * 2.39996 + frame * 0.01;
+      const rad = 12 + Math.sqrt(i / 26) * 44;
       const px = W / 2 + Math.cos(angle) * rad * 1.45;
       const py = H / 2 + Math.sin(angle) * rad * 0.92;
-      const keep = i < 18;
-      ctx.fillStyle = keep
-        ? (dark ? '#e879f9' : '#7e22ce')
-        : (dark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.28)');
+      const keep = i < 16;
+      ctx.fillStyle = keep ? plum : (dark ? 'rgba(244,244,246,0.22)' : 'rgba(24,24,27,0.22)');
       ctx.beginPath();
-      ctx.arc(px, py, keep ? 3.3 : 1.8, 0, Math.PI * 2);
+      ctx.arc(px, py, keep ? 3.2 : 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }, [frame, dark]);
@@ -115,80 +106,67 @@ function SpatialPixelCanvas({ frame, dark }: { frame: number; dark: boolean }) {
 
 function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; hasWebGL: boolean }) {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
   const episode = frame < 100 ? 0 : frame < 200 ? 1 : 2;
-  const localFrame = frame % 100;
   const queryIdx = episode === 0 ? 3 : episode === 1 ? 4 : 2;
   const omittedIdx = (queryIdx + 2) % 6;
 
-  const transferSpring = spring({
-    frame: Math.max(0, frame - 185),
-    fps,
-    config: { damping: 16, stiffness: 95 },
-  });
-
-  const pulseOffset = (localFrame / 100) * 100;
-  const cardBg = dark ? 'rgba(22, 20, 32, 0.8)' : 'rgba(255, 255, 255, 0.86)';
-  const border = dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(106, 0, 95, 0.12)';
-  const ink = dark ? '#f8fafc' : '#181523';
-  const muted = dark ? 'rgba(226, 232, 240, 0.7)' : 'rgba(55, 48, 74, 0.72)';
-  const accent = dark ? '#e879f9' : '#7e22ce';
-  const indigo = dark ? '#818cf8' : '#4f46e5';
+  // Strict Monochrome + Restrained NJU Plum Palette
+  const cardBg = dark ? 'rgba(24, 23, 31, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+  const border = dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(24, 20, 34, 0.1)';
+  const ink = dark ? '#f4f4f6' : '#18181b';
+  const muted = dark ? '#a1a1aa' : '#52525b';
+  const faint = dark ? 'rgba(244, 244, 246, 0.2)' : 'rgba(24, 24, 27, 0.18)';
+  const plum = dark ? '#d8a4ec' : '#6a005f';
+  const plumSoft = dark ? 'rgba(216, 164, 236, 0.14)' : 'rgba(106, 0, 95, 0.08)';
 
   return (
     <AbsoluteFill
       style={{
         fontFamily: '"Inter Variable", "Noto Sans SC Variable", system-ui, sans-serif',
         color: ink,
-        background: dark
-          ? 'radial-gradient(circle at 50% 24%, #27193c 0%, #12111b 58%, #0d0c14 100%)'
-          : 'radial-gradient(circle at 50% 24%, #f4ebff 0%, #f8f7fc 58%, #f1eef8 100%)',
+        background: dark ? '#131218' : '#f8f7fa',
         padding: '24px 28px',
         display: 'grid',
-        lineHeight: 1.3,
-        gridTemplateRows: 'minmax(0, 1fr)',
-        gridTemplateColumns: '1fr 74px 1.05fr 74px 1.15fr',
+        gridTemplateColumns: '1fr 64px 1.08fr 64px 1.12fr',
         alignItems: 'stretch',
         overflow: 'hidden',
       }}
     >
       {hasWebGL && (
-        <div style={{ position: 'absolute', inset: 0, opacity: dark ? 0.32 : 0.4, pointerEvents: 'none' }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: dark ? 0.2 : 0.26, pointerEvents: 'none' }}>
           <GrainGradient
             style={{ width: '100%', height: '100%' }}
-            colorBack={dark ? '#0e0d16' : '#faf8fd'}
-            colors={dark ? ['#581c87', '#3730a3', '#86198f', '#1e1b4b'] : ['#e9d5ff', '#e0e7ff', '#fae8ff', '#ede9fe']}
-            softness={0.8}
-            intensity={0.35}
-            noise={0.14}
+            colorBack={dark ? '#131218' : '#f8f7fa'}
+            colors={dark ? ['#2b1933', '#1c1b24', '#23162b', '#16151c'] : ['#f1eaf5', '#efedf4', '#f5eff8', '#eceaf0']}
+            softness={0.88}
+            intensity={0.26}
+            noise={0.08}
             speed={0}
-            frame={frame * 0.55}
+            frame={frame * 0.45}
           />
         </div>
       )}
 
-      {/* COLUMN 1: 6 Frozen White-Box Surrogate Models */}
+      {/* COLUMN 1: Frozen White-Box Surrogate Pool (Rotating S_i vs q_i) */}
       <div
         style={{
           position: 'relative',
           zIndex: 2,
           background: cardBg,
-          backdropFilter: 'blur(16px)',
-          borderRadius: 20,
+          borderRadius: 18,
           border: `1px solid ${border}`,
           padding: '15px 16px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
         }}
       >
         <div>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: indigo }}>
-            {zh ? '白盒替代池 (权重冻结)' : 'FROZEN SURROGATE POOL'}
+          <span style={{ fontSize: 10.8, fontWeight: 700, letterSpacing: '0.05em', color: plum }}>
+            {zh ? '白盒替代池 (网络权重冻结)' : 'FROZEN SURROGATE POOL'}
           </span>
-          <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
+          <h4 style={{ margin: '2px 0 0', fontSize: 14.8, fontWeight: 720 }}>
             {zh ? '支持子集 S_i 与留一查询 q_i' : 'Support S_i & Held-Out Query q_i'}
           </h4>
         </div>
@@ -202,36 +180,32 @@ function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; ha
                 key={model.name}
                 style={{
                   padding: '9px 12px',
-                  borderRadius: 12,
-                  border: isQuery
-                    ? `1.8px solid ${accent}`
-                    : `1px solid ${isIdle ? 'transparent' : border}`,
+                  borderRadius: 11,
+                  border: isQuery ? `1.5px solid ${plum}` : `1px solid ${border}`,
                   background: isQuery
-                    ? (dark ? 'rgba(217, 70, 239, 0.18)' : 'rgba(147, 51, 234, 0.11)')
-                    : isIdle
-                      ? (dark ? 'rgba(255,255,255,0.025)' : 'rgba(24,20,38,0.03)')
-                      : (dark ? 'rgba(99, 102, 241, 0.12)' : 'rgba(79, 70, 229, 0.06)'),
+                    ? plumSoft
+                    : (dark ? 'rgba(255,255,255,0.03)' : 'rgba(24,20,38,0.025)'),
+                  opacity: isIdle ? 0.42 : 1,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  boxShadow: isQuery ? `0 6px 18px -6px ${dark ? 'rgba(232,121,249,0.45)' : 'rgba(126,34,206,0.25)'}` : 'none',
                 }}
               >
                 <div>
-                  <strong style={{ fontSize: 13, display: 'block' }}>{model.name}</strong>
+                  <strong style={{ fontSize: 12.8, display: 'block' }}>{model.name}</strong>
                   <span style={{ fontSize: 10.5, color: muted }}>{model.family}</span>
                 </div>
                 <span
                   style={{
-                    fontSize: 10.5,
-                    fontWeight: 750,
+                    fontSize: 10.2,
+                    fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: 999,
-                    background: isQuery ? accent : isIdle ? 'transparent' : indigo,
-                    color: isIdle ? muted : dark ? '#181523' : '#ffffff',
+                    background: isQuery ? plum : isIdle ? 'transparent' : (dark ? '#2e2d3a' : '#e4e2ea'),
+                    color: isQuery ? (dark ? '#131218' : '#ffffff') : isIdle ? muted : ink,
                   }}
                 >
-                  {isQuery ? (zh ? '外层查询' : 'QUERY') : isIdle ? (zh ? '轮休' : 'IDLE') : (zh ? '内层支持' : 'SUPPORT')}
+                  {isQuery ? (zh ? '留一查询 q_i' : 'QUERY q_i') : isIdle ? (zh ? '轮休' : 'OMITTED') : (zh ? '支持集 S_i' : 'SUPPORT S_i')}
                 </span>
               </div>
             );
@@ -239,39 +213,27 @@ function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; ha
         </div>
       </div>
 
-      {/* ANIMATED BEAMS: Surrogates -> Meta Core */}
-      <svg viewBox="0 0 74 530" style={{ minHeight: 0, width: '100%', height: '100%', zIndex: 2, overflow: 'visible' }} aria-hidden="true">
-        <defs>
-          <linearGradient id="sam-support-beam" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={indigo} stopOpacity="0.15" />
-            <stop offset={`${pulseOffset}%`} stopColor={indigo} stopOpacity="0.95" />
-            <stop offset="100%" stopColor={indigo} stopOpacity="0.15" />
-          </linearGradient>
-          <linearGradient id="sam-query-beam" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.2" />
-            <stop offset={`${pulseOffset}%`} stopColor={accent} stopOpacity="1" />
-            <stop offset="100%" stopColor={accent} stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
+      {/* CONNECTORS: Surrogates -> Bi-Level Core */}
+      <svg viewBox="0 0 64 530" style={{ width: '100%', height: '100%', zIndex: 2, overflow: 'visible' }} aria-hidden="true">
         {SURROGATES.map((_, idx) => {
           if (idx === omittedIdx) return null;
           const yStart = 98 + idx * 72;
           const isQuery = idx === queryIdx;
-          const yEnd = isQuery ? 255 : 168;
+          const yEnd = isQuery ? 248 : 165;
           return (
             <path
               key={idx}
-              d={`M 0 ${yStart} C 36 ${yStart}, 38 ${yEnd}, 74 ${yEnd}`}
+              d={`M 0 ${yStart} C 32 ${yStart}, 32 ${yEnd}, 64 ${yEnd}`}
               fill="none"
-              stroke={isQuery ? 'url(#sam-query-beam)' : 'url(#sam-support-beam)'}
-              strokeWidth={isQuery ? 3.2 : 2}
+              stroke={isQuery ? plum : faint}
+              strokeWidth={isQuery ? 2.4 : 1.5}
               strokeLinecap="round"
             />
           );
         })}
       </svg>
 
-      {/* COLUMN 2: Meta-Consensus Core & Closed-Form Spatial Projection */}
+      {/* COLUMN 2: Bi-Level Meta Update & Closed-Form Spatial Projection */}
       <div
         style={{
           position: 'relative',
@@ -281,174 +243,181 @@ function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; ha
           gap: 14,
         }}
       >
-        {/* Top Core: Inner Support Consensus + Outer Query Check */}
         <div
           style={{
             background: cardBg,
-            backdropFilter: 'blur(16px)',
-            borderRadius: 20,
-            border: `1.5px solid ${episode < 2 ? accent : border}`,
+            borderRadius: 18,
+            border: `1.5px solid ${episode < 2 ? plum : border}`,
             padding: '15px 17px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
           }}
         >
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: accent }}>
-              {zh ? '双层元梯度合成' : 'BI-LEVEL META UPDATE'}
+            <span style={{ fontSize: 10.8, fontWeight: 700, letterSpacing: '0.05em', color: plum }}>
+              {zh ? '双层元梯度合成' : 'BI-LEVEL META GRADIENT'}
             </span>
-            <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
-              {zh ? '符号共识消噪 + 留一跨族校验' : 'Sign Consensus + Query Step'}
+            <h4 style={{ margin: '2px 0 0', fontSize: 14.8, fontWeight: 720 }}>
+              {zh ? '内层符号共识 + 外层留一回代' : 'Inner Consensus + Outer Query'}
             </h4>
           </div>
 
           <div style={{ display: 'grid', gap: 8 }}>
-            <div style={{ padding: '9px 11px', borderRadius: 11, background: dark ? 'rgba(99,102,241,0.12)' : 'rgba(79,70,229,0.07)' }}>
+            <div style={{ padding: '9px 11px', borderRadius: 10, background: dark ? 'rgba(255,255,255,0.035)' : 'rgba(24,20,38,0.035)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
-                <strong style={{ color: indigo }}>{zh ? '内层 K 步共识' : 'Inner K-step consensus'}</strong>
+                <strong style={{ color: ink }}>{zh ? '1. 内层 K 步共识' : '1. Inner K-step consensus'}</strong>
                 <code>sign(Σ w_s ∇L_s)</code>
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: 11.5, color: muted }}>
-                {zh ? '正负冲突梯度相消，提取共享脆弱方向' : 'Cancels conflicting model-specific curvature'}
+              <p style={{ margin: '4px 0 0', fontSize: 11.2, color: muted }}>
+                {zh ? '取符号前加权求和，抵消单架构局部高频曲率振荡' : 'Sums before sign() to cancel discordant backbone noise'}
               </p>
             </div>
 
-            <div style={{ padding: '9px 11px', borderRadius: 11, background: dark ? 'rgba(217,70,239,0.14)' : 'rgba(147,51,234,0.08)' }}>
+            <div style={{ padding: '9px 11px', borderRadius: 10, background: plumSoft }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
-                <strong style={{ color: accent }}>{zh ? `外层查询 (${SURROGATES[queryIdx].name})` : `Outer query (${SURROGATES[queryIdx].name})`}</strong>
+                <strong style={{ color: plum }}>{zh ? `2. 外层查询 (${SURROGATES[queryIdx].name})` : `2. Outer query (${SURROGATES[queryIdx].name})`}</strong>
                 <code>v_i = x_i + β sign(q_i)</code>
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: 11.5, color: muted }}>
-                {zh ? '在未参与内层的架构上检验迁移梯度' : 'Tests generalization on held-out backbone'}
+              <p style={{ margin: '4px 0 0', fontSize: 11.2, color: muted }}>
+                {zh ? '在候选点 x_{i,K} 求跨族梯度并回代更新本轮起点 x_i' : 'Evaluates q_i at proposal x_{i,K} and updates base x_i'}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Bottom Core: Exact Closed-Form (l0, l_inf) Spatial Aperture */}
         <div
           style={{
             background: cardBg,
-            backdropFilter: 'blur(16px)',
-            borderRadius: 20,
-            border: `1.5px solid ${episode === 2 ? accent : border}`,
+            borderRadius: 18,
+            border: `1.5px solid ${episode === 2 ? plum : border}`,
             padding: '15px 17px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <div>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: accent }}>
-                {zh ? '精确闭式空间投影' : 'EXACT SPATIAL PROJECTION'}
+              <span style={{ fontSize: 10.8, fontWeight: 700, letterSpacing: '0.05em', color: plum }}>
+                {zh ? '闭式空间投影算子' : 'CLOSED-FORM PROJECTION'}
               </span>
-              <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
-                {zh ? '像素级 (ℓ₀ ≤ k, ℓ∞ ≤ ε) 裁剪' : 'Top-k Pixel Savings P(v_i)'}
+              <h4 style={{ margin: '2px 0 0', fontSize: 14.8, fontWeight: 720 }}>
+                {zh ? '像素级 (ℓ₀ ≤ k, ℓ∞ ≤ ε) 算子 𝒫(v_i)' : 'Spatial Pixel Operator 𝒫(v_i)'}
               </h4>
             </div>
-            <code style={{ fontSize: 11.5, fontWeight: 750, color: accent }}>k = 50 px</code>
+            <code style={{ fontSize: 11.2, fontWeight: 700, color: plum }}>#{'{p}'} ≤ k</code>
           </div>
 
-          <div style={{ borderRadius: 12, background: dark ? 'rgba(255,255,255,0.03)' : 'rgba(106,0,95,0.04)', border: `1px solid ${border}` }}>
+          <div style={{ borderRadius: 11, background: dark ? 'rgba(255,255,255,0.025)' : 'rgba(24,20,34,0.025)', border: `1px solid ${border}` }}>
             <SpatialPixelCanvas frame={frame} dark={dark} />
           </div>
 
-          <div style={{ fontSize: 11.5, color: muted, display: 'flex', justifyContent: 'space-between' }}>
-            <span>{zh ? '单像素三通道共享 1 个名额' : 'RGB channels share 1 pixel slot'}</span>
-            <strong style={{ color: ink }}>max Σ S_i</strong>
+          <div style={{ fontSize: 11.2, color: muted, display: 'flex', justifyContent: 'space-between' }}>
+            <span>{zh ? '按像素三通道净误差削减量排序' : 'Ranks pixels by clipped RGB savings'}</span>
+            <strong style={{ color: ink }}>S_p = Σ [d² − (d−d̄)²]</strong>
           </div>
         </div>
       </div>
 
-      {/* ANIMATED BEAMS: Projection Aperture -> 6 Unseen Black-Box Targets */}
-      <svg viewBox="0 0 74 530" style={{ minHeight: 0, width: '100%', height: '100%', zIndex: 2, overflow: 'visible' }} aria-hidden="true">
-        <defs>
-          <linearGradient id="sam-transfer-beam" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.25" />
-            <stop offset={`${(pulseOffset + 35) % 100}%`} stopColor="#10b981" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.25" />
-          </linearGradient>
-        </defs>
-        {/* Zero-feedback black-box barrier line */}
-        <line x1="37" y1="26" x2="37" y2="504" stroke={muted} strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="5 5" />
-        {TARGETS.map((_, idx) => {
-          const yEnd = 96 + idx * 72;
-          return (
-            <path
-              key={idx}
-              d={`M 0 380 C 34 380, 40 ${yEnd}, 74 ${yEnd}`}
-              fill="none"
-              stroke="url(#sam-transfer-beam)"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-          );
-        })}
+      {/* CONNECTORS: Projection -> Decision Geometry */}
+      <svg viewBox="0 0 64 530" style={{ width: '100%', height: '100%', zIndex: 2, overflow: 'visible' }} aria-hidden="true">
+        <line x1="32" y1="26" x2="32" y2="504" stroke={faint} strokeWidth="1.5" strokeDasharray="5 5" />
+        <path d="M 0 375 C 28 375, 34 265, 64 265" fill="none" stroke={plum} strokeWidth="2.2" strokeLinecap="round" />
       </svg>
 
-      {/* COLUMN 3: 6 Unseen Black-Box Target Classifiers (Zero Gradient Feedback) */}
+      {/* COLUMN 3: Pure Decision-Boundary Generalization Geometry (Zero Benchmark Scorebars!) */}
       <div
         style={{
           position: 'relative',
           zIndex: 2,
           background: cardBg,
-          backdropFilter: 'blur(16px)',
-          borderRadius: 20,
+          borderRadius: 18,
           border: `1px solid ${border}`,
-          padding: '15px 16px',
+          padding: '16px 18px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <div>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: dark ? '#34d399' : '#065f46' }}>
-              {zh ? '零梯度反馈 · 独立黑盒评估' : 'ZERO FEEDBACK · UNSEEN TARGETS'}
-            </span>
-            <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
-              {zh ? '6 种未知架构迁移成功率' : '6 Unseen Black-Box Classifiers'}
-            </h4>
-          </div>
-          <strong style={{ fontSize: 12.5, fontFamily: 'ui-monospace, monospace', whiteSpace: 'nowrap', flexShrink: 0, color: dark ? '#34d399' : '#065f46' }}>
-            85.5% avg
-          </strong>
+        <div>
+          <span style={{ fontSize: 10.8, fontWeight: 700, letterSpacing: '0.05em', color: plum }}>
+            {zh ? '跨架构决策边界几何' : 'DECISION BOUNDARY GEOMETRY'}
+          </span>
+          <h4 style={{ margin: '2px 0 0', fontSize: 14.8, fontWeight: 720 }}>
+            {zh ? '为什么单模型稀疏步容易陷入局部褶皱' : 'Why Single-Model Sparse Steps Trap Locally'}
+          </h4>
         </div>
 
-        <div style={{ display: 'grid', gap: 9 }}>
-          {TARGETS.map(target => {
-            const lift = interpolate(episode === 2 ? transferSpring : 0.78, [0, 1], [target.sa, target.sam]);
-            const gain = +(target.sam - target.sa).toFixed(1);
-            return (
-              <div
-                key={target.name}
-                style={{
-                  padding: '8px 11px',
-                  borderRadius: 11,
-                  background: dark ? 'rgba(255,255,255,0.035)' : 'rgba(24,20,38,0.035)',
-                  border: `1px solid ${border}`,
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 5 }}>
-                  <strong>{target.name}</strong>
-                  <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11.5 }}>
-                    <span style={{ color: muted }}>{target.sa}% → </span>
-                    <strong style={{ color: dark ? '#34d399' : '#047857' }}>{lift.toFixed(1)}%</strong>
-                    <span style={{ color: accent, marginLeft: 5 }}>(+{gain})</span>
-                  </span>
-                </div>
-                <div style={{ height: 6, borderRadius: 999, background: dark ? 'rgba(255,255,255,0.08)' : 'rgba(24,20,38,0.08)', position: 'relative', overflow: 'hidden' }}>
-                  <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${target.sa}%`, background: 'rgba(148,163,184,0.45)', borderRadius: 999 }} />
-                  <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${lift}%`, background: `linear-gradient(90deg, ${indigo}, ${accent}, #10b981)`, borderRadius: 999, opacity: 0.9 }} />
-                </div>
-              </div>
-            );
-          })}
+        {/* Loss Landscape & Decision Boundary Schematic */}
+        <svg viewBox="0 0 300 285" style={{ width: '100%', height: 270, overflow: 'visible' }} aria-hidden="true">
+          {/* Shared Target Decision Basin */}
+          <path
+            d="M 24 68 C 110 72, 195 145, 272 245"
+            fill="none"
+            stroke={ink}
+            strokeWidth="2.2"
+          />
+          {/* High-curvature single-surrogate boundary wiggle */}
+          <path
+            d="M 24 96 C 95 95, 118 32, 162 118 C 202 195, 232 215, 265 262"
+            fill="none"
+            stroke={muted}
+            strokeWidth="1.5"
+            strokeDasharray="5 4"
+          />
+
+          {/* Shared adversarial region shading */}
+          <path
+            d="M 24 68 C 110 72, 195 145, 272 245 L 278 24 L 24 24 Z"
+            fill={plumSoft}
+          />
+
+          {/* Starting clean image x_i */}
+          <circle cx="72" cy="198" r="5" fill={ink} />
+          <text x="72" y="218" textAnchor="middle" fontSize="11" fontWeight="650" fill={ink}>
+            {zh ? '起点 x_i' : 'Base x_i'}
+          </text>
+
+          {/* Single-surrogate greedy trajectory trapped in local pocket */}
+          <line x1="72" y1="198" x2="128" y2="76" stroke={muted} strokeWidth="1.8" strokeDasharray="3 3" />
+          <circle cx="128" cy="76" r="4.5" fill={muted} />
+          <text x="126" y="58" textAnchor="middle" fontSize="10.2" fill={muted}>
+            {zh ? '单模型局部过拟合点' : 'Single-model pocket'}
+          </text>
+
+          {/* SAM Meta-Consensus + Query Projected Trajectory crossing shared boundary */}
+          <line x1="72" y1="198" x2="196" y2="96" stroke={plum} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="196" cy="96" r="11" fill={plum} opacity="0.16" />
+          <circle cx="196" cy="96" r="5" fill={plum} />
+          <text x="198" y="76" textAnchor="middle" fontSize="11" fontWeight="720" fill={plum}>
+            {zh ? '元共识投影解 x_{i+1} = 𝒫(v_i)' : 'Meta-projected x_{i+1} = 𝒫(v_i)'}
+          </text>
+
+          <text x="272" y="44" textAnchor="end" fontSize="10.5" fontWeight="680" fill={plum}>
+            {zh ? '跨架构公共翻转域' : 'Shared transfer basin'}
+          </text>
+          <text x="24" y="256" fontSize="10.2" fill={muted}>
+            {zh ? '虚线：单一源模型局部高曲率边界' : 'Dashed: single-surrogate boundary'}
+          </text>
+          <text x="24" y="274" fontSize="10.2" fill={ink}>
+            {zh ? '实线：未知黑盒架构共享语义边界' : 'Solid: unseen target semantic boundary'}
+          </text>
+        </svg>
+
+        <div
+          style={{
+            padding: '10px 12px',
+            borderRadius: 10,
+            background: plumSoft,
+            fontSize: 11.5,
+            lineHeight: 1.48,
+            color: ink,
+          }}
+        >
+          {zh
+            ? '留一查询步过滤掉仅对源模型生效的局部褶皱，将 k 个稀疏像素推入跨架构公共翻转域。'
+            : 'Held-out query feedback filters out source-only pockets, steering the k sparse pixels into the shared transfer basin.'}
         </div>
       </div>
     </AbsoluteFill>
@@ -456,24 +425,31 @@ function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; ha
 }
 
 export function SamDiagram() {
-  const { dark, hasWebGL } = useCompositionAppearance();
+  const [hasWebGL, setHasWebGL] = useState(false);
+  const dark = useTheme().resolvedTheme === 'dark';
   const { language } = useLanguage();
   const zh = language === 'zh';
+
+  useEffect(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    setHasWebGL(Boolean(gl));
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }, []);
 
   return (
     <RemotionStage
       id="handoff-figure"
       eyebrow={{
-        en: 'SAM · Episodic Meta-Learning & Spatial Pixel Projection',
-        zh: 'SAM · 多替代模型元学习共识与空间像素级闭式投影',
+        en: 'SAM · Bi-Level Meta-Consensus & Spatial Pixel Projection',
+        zh: 'SAM · 双层元学习符号共识与空间像素级闭式投影',
       }}
       captionLead={{
-        en: 'Cross-architecture sparse transfer without touching target weights.',
-        zh: '零黑盒梯度交互下的跨架构稀疏迁移。',
+        en: 'Escaping single-backbone curvature traps under a strict k-pixel budget.',
+        zh: '在严格 k 像素预算下跳出单一骨干网的局部高曲率陷阱。',
       }}
       captionBody={{
-        en: 'Frozen white-box surrogates rotate between inner sign-consensus and held-out query verification before closed-form (ℓ₀, ℓ∞) pixel projection, raising average transfer success across six unseen classifiers from 68.4% to 85.5%.',
-        zh: '白盒替代池在冻结参数下轮换承担内层符号共识与外层留一查询校验，配合精确的空间像素级 (ℓ₀, ℓ∞) 闭式投影，在六个完全未知的黑盒分类器上将平均迁移率由 68.4% 提升至 85.5%。',
+        en: 'Frozen surrogates rotate between inner pre-sign gradient consensus and outer held-out query verification, while closed-form spatial projection 𝒫(v_i) reallocates the k pixel slots toward directions that cross shared decision boundaries.',
+        zh: '冻结权重的替代模型池在内层符号共识与外层留一查询之间动态轮换，配合空间像素级闭式投影算子 𝒫(v_i) 每轮重分配 k 个像素位置，迫使扰动越过跨架构共享决策边界。',
       }}
       acts={ACTS}
       durationInFrames={300}

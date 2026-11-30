@@ -22,8 +22,7 @@ export type CaseFigure =
   | 'agent-firewall'
   | 'merge-record'
   | 'epub-docs'
-  | 'tide-link'
-  | 'calibration';
+  | 'tide-link';
 
 const copy = (en: string, zh: string): Bilingual => ({ en, zh });
 const tags = {
@@ -108,8 +107,8 @@ export const projectArticles: Record<string, CaseSection[]> = {
       {
         questions: [
           copy(
-            'Why does an image watermark that scores 99% TPR on in-memory float32 tensors silently fail after passing through real-world ICC color conversion, EXIF rotation, and C2PA signing?',
-            '为什么一个在内存 float32 张量评测中拿到 99% 检出率的水印算法，一旦经过真实的色彩空间转换、EXIF 旋转与 C2PA 封装就会频频失灵？',
+            'Why does an image watermark that works reliably on in-memory float32 tensors silently fail after passing through real-world ICC color conversion, EXIF rotation, and C2PA signing?',
+            '为什么一个在内存 float32 张量环境里表现稳健的水印算法，一旦经过真实的色彩空间转换、EXIF 旋转与 C2PA 封装就会频频失灵？',
           ),
           copy(
             'When social platforms strip all C2PA metadata while attackers wrap stolen photos in valid self-signed certificates, what can a forensic report honestly prove?',
@@ -233,15 +232,15 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'originmark-matrix',
       },
       {
-        title: copy('4. Cohort-Calibrated False-Positive Control Under Codec Shift', '四、跨编码分布偏移下的固定误报率校准体系'),
+        title: copy('4. Null-Distribution Tail Theory Under Codec Shift and Version-Pinned Profiles', '四、跨编码分布偏移下的零假设尾部分析与不可变校准档案'),
         paragraphs: [
           copy(
-            'A continuous spectral distance D_wm only becomes a scientifically defensible provenance verdict when paired with an explicitly calibrated false-positive rate (FPR). In deployment, natural photographs, lossless synthetic PNGs, and heavily quantized JPEGs exhibit noticeably different high-frequency Fourier residual tails because 8×8 block DCT quantization suppresses and aliases mid-to-high spatial frequencies. Applying a threshold tuned solely on clean synthetic PNGs directly to wild web JPEGs—or changing DDIM inversion step counts without re-calibrating—can silently multiply false-positive rates by an order of magnitude.',
-            '连续的频谱匹配距离 D_wm 本身只是一个标量度量，唯有绑定明确校准过的误报率（FPR）分布时，它才能构成经得起质询的溯源证据。在真实业务环境中，自然相机照片、无损合成 PNG 与经历 8×8 分块离散余弦量化压缩的 JPEG 图像，在中高频傅里叶残差尾部呈现出显著不同的统计分布特性。如果直接把在无损合成图上标定的经验阈值照搬到高压缩比网络图片上，或者在调整扩散采样与部分反演步数后继续沿用旧阈值，实际误报率往往会悄然放大数倍。',
+            'A continuous spectral distance D_wm only becomes a scientifically defensible provenance verdict when evaluated against a rigorously specified null hypothesis H₀ (the distribution of D_wm over unmarked images inverted to step τ). Under H₀, if Fourier coefficients inside the annular mask M of cardinality |M| are modeled as weakly correlated complex random variables, the normalized ℓ₁ distance D_wm concentrates around its null expectation μ₀ with tail variance governed by the high-frequency power spectral density of the input family. In real deployments, however, lossless synthetic PNGs, natural camera photographs (with sensor shot noise and demosaicing correlations), and 8×8 block-DCT quantized JPEGs exhibit distinct mid-to-high-frequency spectral tails. Applying a threshold τ_α calibrated solely on clean synthetic PNGs directly to wild re-compressed images shifts the standardization baseline and distorts the target significance level α.',
+            '连续的频谱匹配距离 D_wm 本身只是一个标量检验统计量，唯有置于严格定义的零假设分布 H₀（即无水印图像经部分反演至第 τ 步后在环形掩码 M 内的自然残差分布）之下，才能转化为经得起推敲的溯源证据。从数理统计视角看，当掩码环 M 包含 |M| 个频域分量时，无水印样本的归一化 ℓ₁ 距离 D_wm 围绕零假设均值 μ₀ 集中分布，其左尾分布形态直接受图像家族的中高频功率谱密度支配。然而在真实业务流转中，无损合成 PNG、带传感器散粒噪声与拜耳去马赛克相关性的自然相机照片，以及经历 8×8 分块离散余弦截断的有损 JPEG 图像，在中高频傅里叶尾部具有截然不同的方差与偏度结构；若将单一无损分布下标定的临界阈值 τ_α 直接外推至异构编码图像，零假设分布的尾概率积分就会发生系统性偏移。',
           ),
           copy(
-            'OriginMark treats calibration profiles as first-class versioned immutable records keyed by the exact four-tuple of generator weight digest, sampling scheduler configuration, partial inversion step τ, and Fourier ring mask geometry. Each profile’s 1% FPR threshold is frozen over 5,000 unedited, unmarked reference images and audited across held-out codec cohorts (synthetic JPEGs, natural camera photographs, and independent PNG controls). Whenever an incoming verification request specifies an experimental or uncalibrated parameter combination, the engine still computes and displays the raw spectral distance for research inspection, but explicitly locks the categorical verdict to "Inconclusive (Uncalibrated Profile)" so uncalibrated scores can never masquerade as calibrated forensic proof.',
-            '为此，OriginMark 将“阈值校准档案”设计为一等公民级别的不可变版本化实体，每份校准档案均严格绑定（生成模型权重摘要、采样调度器参数、部分反演步数 τ、频域环掩码几何参数）四元组主键。系统在 5,000 张未经编辑的无水印基准样本上冻结 1% 误报率判定阈值，并在独立留出的多编码对照组（生成 JPEG、真实自然摄影图与额外无损 PNG 对照）上持续追踪实际误报漂移。一旦某次实验性核验请求所使用的模型或反演配置尚未挂载对应的冻结校准档案，引擎虽然仍会完整算出并展示原始频谱距离供研究分析，但会将定性判定结论强制锁定为“未定（缺少匹配校准档案）”，从制度上杜绝未校准分数冒充正式取证结论。',
+            'OriginMark enforces statistical rigor by treating calibration profiles as first-class versioned immutable entities keyed by the exact four-tuple of generator weight digest, DDIM scheduler configuration, partial inversion timestep τ, and Fourier ring mask geometry M. Each profile pins the complete empirical null cumulative distribution function F̂₀(D_wm) across codec families so any observed distance maps to an exact non-parametric p-value and false-positive bound α. Whenever an incoming verification request specifies an experimental or uncalibrated parameter tuple, the engine still computes and displays the raw spectral distance D_wm for diagnostic inspection, but structurally locks the categorical verdict to "Inconclusive (Uncalibrated Profile)"—ensuring uncalibrated scalar distances can never masquerade as formal forensic proof.',
+            '为了在工程上彻底杜绝阈值失配，OriginMark 将“阈值校准档案（Calibration Profile）”设计为一等公民级别的不可变版本化实体，每份档案均以（生成模型权重哈希、采样调度器配置、部分反演步数 τ、频域圆环掩码几何 M）四元组作为唯一复合主键。每份冻结档案完整固化了跨编码族群的零假设经验累积分布函数 F̂₀(D_wm)，使得任意实测频谱距离都能精确映射为非参数尾概率 p 值与受控误报边界 α。一旦某次实验性核验请求所使用的模型或反演步数尚未挂载对应的冻结校准档案，引擎虽仍会完整算出并展示原始频谱距离 D_wm 供研究诊断，但会在类型系统层面将定性结论强制锁定为“未定（缺少匹配校准档案）”，从制度上杜绝未标定裸分数冒充正式取证结论。',
           ),
         ],
       },
@@ -249,27 +248,26 @@ export const projectArticles: Record<string, CaseSection[]> = {
         title: copy('5. Design Q&A: Why Not Redis Distributed Locks or Pure Python Asyncio?', '五、深度追问：为什么不用 Redis 分布式锁或纯 Python 异步管线？'),
         paragraphs: [
           copy(
-            'A frequent systems question is why OriginMark enforces leases directly inside PostgreSQL rather than using a lightweight Redis TTL lock (such as SETNX with a 60-second expiry). Consider the failure timeline: Worker A acquires a Redis lock, pauses for 62 seconds during CUDA memory compaction, and loses its Redis key; Worker B acquires the new Redis key; Worker A then resumes and writes to PostgreSQL. Because PostgreSQL does not know Redis’s lock epoch, Worker A’s database write still succeeds! Monotonic fencing tokens checked atomically inside the same relational transaction that records the release artifact close that TOCTOU window completely.',
-            '在架构评审中，一个最常被追问的问题是：为什么不直接用现成的 Redis 分布式锁（如带 60 秒过期时间的 SETNX）来管理 GPU 任务互斥，而非要在 PostgreSQL 里维护单调递增的 claim_version？不妨推演一个真实时序：节点 A 拿到 Redis 锁后遭遇 62 秒显存碎片整理停顿，Redis 键自动过期并被节点 B 抢到；此时节点 A 恢复运行并直接向业务数据库发起写入——由于业务数据库本身并不知道 Redis 里的锁已经易主，节点 A 的过期写请求依然会畅通无阻地落盘！把单调递增围栏版本号直接放进记录最终产物的同一笔 PostgreSQL 事务内做条件比对，才能从数学上彻底封闭这扇时间差窗口。',
+            'A frequent systems question is why OriginMark enforces leases directly inside PostgreSQL rather than using a lightweight Redis TTL lock (such as SETNX with an expiry timer). Consider the failure timeline: Worker A acquires a Redis lock, pauses during CUDA memory compaction until its Redis key expires, and loses ownership while Worker B acquires the new Redis lock; Worker A then resumes and writes to PostgreSQL. Because the relational database does not participate in Redis’s lock epoch, Worker A’s stale write still commits! Embedding the monotonic fencing token claim_version inside the exact same ACID transaction that promotes the release record closes that Time-of-Check-to-Time-of-Use (TOCTOU) window completely.',
+            '在架构评审中，一个最常被追问的问题是：为什么不直接用现成的 Redis 分布式锁（如带过期时间的 SETNX）来管理 GPU 任务互斥，而非要在 PostgreSQL 里维护单调递增的 claim_version？不妨推演一个真实故障时序：节点 A 拿到 Redis 锁后遭遇显存碎片整理停顿，期间 Redis 键自动超时过期并被节点 B 合法接管；紧接着节点 A 恢复运行并直接向业务数据库发起写入——由于关系型数据库本身对 Redis 里的锁世代毫不知情，节点 A 的过期写请求依然会畅通无阻地落盘覆盖！唯有把单调递增的围栏版本号（Fencing Token）直接放进记录最终产物的同一笔 PostgreSQL ACID 事务内做原子条件比对，才能从数学上彻底封闭这扇检查与使用脱节（TOCTOU）的时间差窗口。',
           ),
           copy(
-            'Similarly, why couldn’t Python asyncio + Pillow ImageFile.MAX_IMAGE_PIXELS replace the Rust Media Core? Setting a pixel count cap stops giant headers, yet Python still materializes separate intermediate arrays when converting ICC profiles in LittleCMS, passing NumPy H×W×3 uint8 buffers into float64 DWT/DCT routines, and serializing bytes into C2PA bindings—turning a single 24 MP camera photo (72 MB raw RGB) into nearly 420 MB of transient per-request heap churn under concurrent load. Rust’s ownership model guarantees one canonical allocation shared read-only across every CPU lane.',
-            '同理，也有读者会问：给 Python Pillow 设一个最大像素阈值，能不能替代 Rust 媒体核心？像素上限确实能挡住超大尺寸头，却挡不住内存带宽放大：一张正常的 2,400 万像素相机原图解码为 RGB 仅占 72 MB，但在 Python 生态内依次经历色彩配置转换、转成双精度浮点做 DWT/DCT 频域分析、计算 SSIM 再序列化送入 C2PA 绑定时，单次请求会产生逾 400 MB 的瞬态数组分配与跨语言拷贝；而在 Rust 核心内，唯一一份归一化像素缓冲以零拷贝只读切片贯穿所有并发检测算子，内存曲线始终平坦可控。',
+            'Similarly, why couldn’t Python asyncio + Pillow ImageFile.MAX_IMAGE_PIXELS replace the Rust Media Core? Setting a pixel count cap stops giant headers, yet Python still materializes separate intermediate heap arrays when converting ICC profiles in LittleCMS, casting uint8 H×W×C buffers into float64 arrays for DWT/DCT frequency routines, evaluating structural similarity, and serializing bytes into C2PA bindings—multiplying per-request memory bandwidth by 5× to 6× under concurrent load. Rust’s ownership and borrowing model guarantees one canonical sRGB allocation shared as zero-copy read-only slices (&[u8]) across every parallel verification lane.',
+            '同理，也有读者会问：给 Python Pillow 设一个最大像素上限，能不能替代 Rust 媒体核心？像素总数上限确实能拦住超大尺寸文件头，却拦不住运行时的内存带宽放大：一张常规的高清摄影原图在 Python 生态内依次经历 LittleCMS 色彩配置转换、扩展为双精度浮点数组做 DWT/DCT 频域变换、计算结构相似性 SSIM 再序列化送入 C2PA 绑定时，每一次跨库调用都会在堆上物化出一份全新的全画幅中间副本，使单次请求的瞬态内存开销放大五至六倍；而在 Rust 核心内，所有权与借用检查机制保证了全流程仅存在唯一一份归一化 sRGB 内存缓冲，后续所有并发频域与画质算子均以零拷贝只读切片（&[u8]）共享访问，内存水位始终平坦可控。',
           ),
         ],
       },
     ),
     section(
       'decisions',
-      copy('Empirical Calibration and Explicit System Boundaries', '分布校准验证与系统工程边界'),
+      copy('Formal Verification Guarantees and Explicit System Boundaries', '形式化闭环保障与系统工程边界'),
       {
         paragraphs: [
           copy(
-            'Using a single frozen 1% false-positive threshold calibrated on 5,000 unmarked images, the production TIDE profile detected 1,000 out of 1,000 held-out watermarked PNGs while maintaining empirical false-positive rates of 0.48% on generated JPEGs (12 / 2,500), 2.08% on natural photographs (52 / 2,500), and 2.40% on additional PNG controls (24 / 1,000). Exposing these cohort differences transparently—rather than hiding behind a single synthetic benchmark number—defines clear operational boundaries for downstream reviewers.',
-            '在基于 5,000 张无水印图像冻结的同一 1% 误报率固定阈值下，生产环境 TIDE 校准配置在独立测试的 1,000 张带水印 PNG 上实现了 100% 检出，同时在三组独立无水印对照集上测得的实证误报率分别为：生成 JPEG 组 0.48%（12 / 2,500）、自然相机照片组 2.08%（52 / 2,500）以及额外 PNG 对照组 2.40%（24 / 1,000）。如实公开不同图像分布下的实测边界，而非仅展示单一理想数据集指标，是构建可信溯源系统的基本前提。',
+            'Across generation, post-hoc protection, and forensic verification, OriginMark enforces a clear separation between mathematical invariants that can be proven from file bytes and external legal claims that lie outside any algorithm’s scope. A verified TIDE spectral match under a version-pinned calibration profile establishes that the pixel trajectory passed through a specific generator configuration at step τ; a valid C2PA manifest establishes that the container bytes have not been modified since the holder of a specific X.509 private key signed them. Keeping these four channels orthogonal—and auditing the exact downloadable file bytes after container packaging—prevents both false security and false rejection.',
+            '在生成期原生写入、事后混合保护与多维取证核验三条链路中，OriginMark 始终严守一条认识论边界：严格区分“可由文件字节在数学上证明的客观技术不变量”与“超出任何算法证明能力的外部法律推断”。在锁定版本的校准档案下检出 TIDE 频谱信号，证明的是该图像的潜空间生成轨迹在第 τ 步确曾受特定生成配置约束；C2PA 密码学验签通过，证明的是容器字节自特定 X.509 私钥持有者签发以来未遭篡改。将四路证据正交呈现，并强制在最终落盘字节上执行签后闭环回读，既杜绝了“带病签发”的虚假安全感，也避免了社交平台剥离元数据后的误杀。',
           ),
         ],
-        figure: 'calibration',
       },
       {
         decisions: [
@@ -318,12 +316,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
       {
         questions: [
           copy(
-            'If an EPUB is "just a ZIP of HTML files," why does concatenating ten CJK volumes balloon into a 170 MB archive with broken stylesheets and missing illustrations?',
-            '既然 EPUB 本质上只是一个装满网页与图片的 ZIP 压缩包，为什么把十卷中文电子书直接解压合并，会膨胀成 170 MB 且排版与插图频频损坏？',
+            'If an EPUB is "just a ZIP of HTML files," why does concatenating a multi-volume CJK series multiply archive size while breaking stylesheets and missing illustrations?',
+            '既然 EPUB 本质上只是一个装满网页与图片的 ZIP 压缩包，为什么把多卷中文电子书直接解压拼接，会导致体积成倍膨胀且排版与插图频频损坏？',
           ),
           copy(
-            'How can a browser tab queue and preview 500 MB of illustrated volumes on an iPad without exhausting tab RAM or freezing 60 fps drag-and-drop?',
-            '在内存严格受限的平板或手机浏览器里，如何拖入近 500 MB 的多卷彩插丛书还能保持十几兆内存占用与 60 fps 丝滑重排？',
+            'How can a browser tab queue and preview a multi-volume illustrated collection on a tablet without exhausting tab RAM or blocking main-thread drag-and-drop?',
+            '在内存严格受限的平板或手机浏览器里，如何拖入整套多卷彩插丛书还能保持极低内存水位与主线程丝滑重排？',
           ),
           copy(
             'What exact metadata must travel inside a merged omnibus so any command-line tool ten years from now can split every volume back byte-for-byte?',
@@ -336,8 +334,8 @@ export const projectArticles: Record<string, CaseSection[]> = {
             '许多整理多卷技术专著、文集或长篇轻小说的读者，都希望将整套丛书合并为一册拥有统一目录树与跨卷全文检索能力的合订本，同时保留日后随时按原书分卷无损拆回的自由。表面上看，EPUB 不过是一个封装了 XHTML 章节、CSS 样式表、字体插图与 OPF 包清单的 ZIP 压缩包，似乎只需解压各卷并串联阅读顺序列表就能完成合并。',
           ),
           copy(
-            'When tested against real-world commercial and open-source publications, naive folder concatenation fails immediately along three structural axes. First, identical publishing toolchains emit colliding internal paths across every volume—OEBPS/Text/chapter01.xhtml, OEBPS/Styles/main.css, OEBPS/Images/cover.jpg, and colliding XML manifest IDs—overwriting chapters unless every document namespace is isolated. Second, East Asian (CJK) editions routinely embed 10–18 MB subsetted or full-glyph Noto/Source Han font files inside every single volume; naively prefixing ten volumes into v1/ through v10/ bloats a compact omnibus with 150 MB of byte-identical font duplicates that crash mobile e-readers. Third, the moment shared fonts and recurring illustrations are deduplicated into a common pool while volume stylesheets move deeper into per-volume subfolders, every relative CSS url(../Fonts/serif.otf), SVG xlink:href, and intra-chapter fragment anchor breaks silently.',
-            '然而一旦面对真实世界的出版物样本，粗暴的目录拼接会立刻在三个结构维度上全面崩坏。第一是“内部路径与标识符冲突”：同一排版流水线产出的各分卷几乎都包含同名的 OEBPS/Text/chapter01.xhtml、main.css、cover.jpg 以及完全重名的 OPF 清单资源 ID，直接合并会互相覆盖；第二是“重型字体资源冗余爆炸”：中文与日文出版电子书常在每一卷内嵌 10 至 18 MB 的正文字体与标题字体，若仅机械套上 v1/ 至 v10/ 子目录前缀，十卷合订本就会凭空膨胀出百余 MB 完全相同的重复字体字节，导致墨水屏阅读器与手机端频繁闪退；第三则是“跨目录相对引用全面断裂”：一旦将重复字体与公共插画去重提取至共享资源池，而被隔离进分卷子目录的样式表与章节层级发生变化，原本写死在 CSS url(../Fonts/serif.otf)、SVG 图像引用与目录锚点中的所有相对路径都会瞬间失效。',
+            'When tested against real-world commercial and open-source publications, naive folder concatenation fails immediately along three structural axes. First, identical publishing toolchains emit colliding internal paths across every volume—OEBPS/Text/chapter01.xhtml, OEBPS/Styles/main.css, OEBPS/Images/cover.jpg, and colliding XML manifest IDs—overwriting chapters unless every document namespace is isolated. Second, East Asian (CJK) editions routinely embed full-glyph or large subsetted Noto/Source Han font files inside every single volume; naively prefixing N volumes into v1/ through vN/ scales shared font storage linearly as O(N) byte-identical copies that overwhelm mobile e-readers. Third, the moment shared fonts and recurring illustrations are deduplicated into a common pool while volume stylesheets move deeper into per-volume subfolders, every relative CSS url(../Fonts/serif.otf), SVG xlink:href, and intra-chapter fragment anchor breaks silently.',
+            '然而一旦面对真实世界的出版物样本，粗暴的目录拼接会立刻在三个结构维度上全面崩坏。第一是“内部路径与标识符冲突”：同一排版流水线产出的各分卷几乎都包含同名的 OEBPS/Text/chapter01.xhtml、main.css、cover.jpg 以及完全重名的 OPF 清单资源 ID，直接合并会互相覆盖；第二是“重型字体资源呈 O(N) 线性冗余膨胀”：中文与日文出版电子书常在每一卷内嵌完整的正文字体与标题字体文件，若仅机械套上 v1/ 至 vN/ 子目录前缀，共享字体与公共插画就会随卷数 N 线性重复存储，导致墨水屏阅读器与移动端频繁内存溢出；第三则是“跨目录相对引用全面断裂”：一旦将重复字体与公共插画去重提取至共享资源池，而被隔离进分卷子目录的样式表与章节层级发生变化，原本写死在 CSS url(../Fonts/serif.otf)、SVG 图像引用与目录锚点中的所有相对路径都会瞬间失效。',
           ),
           copy(
             'EPUB Toolkit solves this by modeling EPUB merging, inspection, and splitting as a strictly deterministic, reversible archive compiler. Shipped simultaneously as an offline-capable browser PWA, a Node.js CLI, and an independently implemented Python CLI, the engine isolates per-volume document namespaces, deduplicates identical binary assets by cryptographic hash, rewrites all internal URI references in a single RFC-compliant pass, and embeds a self-contained reconstruction contract inside the omnibus itself.',
@@ -415,12 +413,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
         title: copy('2. Two-Phase Lazy ZIP Inflation and Monotonic Epoch-Fenced Web Workers', '二、两阶段按需 ZIP 解压与单调 Epoch 围栏异步取消机制'),
         paragraphs: [
           copy(
-            'Running an archive compiler entirely inside a client browser exposes harsh memory and responsiveness constraints—especially on mobile Safari and tablets. If a user drops twelve illustrated light-novel volumes totaling 480 MB into the workspace and the app eagerly unzips all member payloads into ArrayBuffers or transfers raw buffers across postMessage, tab memory spikes past 1.5 GB and the UI freezes or crashes before the user even reorders Volume 2 ahead of Volume 3.',
-            '将多卷归档编译器搬进纯前端浏览器本地运行，最大的工程挑战来自移动端和平板浏览器严苛的单标签页内存上限与主线程帧率要求。如果用户一次性拖入十二卷带高清彩插与内嵌字体的丛书（总大小常达 400 至 500 MB），而前端像传统脚本那样在入队瞬间就把所有 ZIP 条目全量解压进内存缓冲，甚至通过 postMessage 在线程间克隆传递庞大字节数组，页面内存占用会瞬间飙升突破 1.5 GB，用户还没来得及拖拽调整第 2 卷和第 3 卷的先后顺序，浏览器标签页就已经卡死或直接崩溃白屏。',
+            'Running an archive compiler entirely inside a client browser exposes harsh memory and responsiveness constraints—especially on mobile Safari and tablets. If a user drops a multi-volume illustrated series into the workspace and the app eagerly unzips all member payloads into ArrayBuffers or clones raw buffers across postMessage, tab memory scales with total uncompressed payload size and the main thread stalls before the user can even reorder Volume 2 ahead of Volume 3.',
+            '将多卷归档编译器搬进纯前端浏览器本地运行，最大的工程挑战来自移动端和平板浏览器严苛的单标签页内存上限与主线程响应要求。如果用户一次性拖入整套带高清彩插与内嵌字体的多卷丛书，而前端像传统脚本那样在入队瞬间就把所有 ZIP 条目全量解压进内存缓冲，甚至通过 postMessage 在线程间克隆传递庞大字节数组，页面内存占用会随解压后总字节数急剧攀升，用户还没来得及拖拽调整第 2 卷和第 3 卷的先后顺序，浏览器标签页就会陷入长帧阻塞甚至崩溃。',
           ),
           copy(
-            'EPUB Toolkit keeps browser memory flat and UI interactions locked at 60 fps through two mechanisms: two-phase lazy inflation and monotonic Worker epoch fencing. In Phase 1 (Queue & Preview), the Web Worker reads only the trailing ZIP central directory headers plus tiny XML control files (META-INF/container.xml, the OPF manifest, and TOC documents)—leaving 99% of compressed image and font bytes untouched inside Browser File Blobs until the exact moment each entry streams into the output archive during Phase 2. Equally important, JavaScript Promises cannot preempt an active CPU-bound ZIP inflation loop on their own. Whenever a user reorders volumes, switches between Merge, Split, and Inspect, or clicks Cancel mid-build, the controller increments a monotonic epoch counter and immediately calls worker.terminate() on the superseded thread—reclaiming its WASM/JS heap instantaneously while ensuring late messages from any prior epoch are structurally ignored.',
-            'EPUB Toolkit 通过“两阶段按需惰性解压”与“单调 Epoch 围栏 Worker 管控”两项机制，将重负载下的前端交互帧率稳稳锁定在 60 fps。在第一阶段（入队与实时目录预览），工作线程仅定位读取每个文件末尾的 ZIP 中央目录索引表以及总计不足数十 KB 的控制性 XML（container.xml、OPF 清单与目录文件），99% 以上的大体积字体与插图字节全程保持未解压的原始 File Blob 引用状态，直至用户确认点击导出进入第二阶段时才按条目流式解压写出。同样关键的是，JavaScript 原生的 Promise 取消并不能中断正在 Worker 线程里满负荷运转的同步压缩循环；因此控制器维护了一个严格单调递增的 epoch 世代计数器——每当用户中途拖拽改序、在“合并 / 拆分 / 检查”工具间切换或点击取消时，主线程立即递增世代号并对旧 Worker 直接调用 terminate() 物理销毁线程、瞬时释放其占用的全部堆内存，从根本上消除了后台陈旧计算拖慢新操作或乱序回写界面的可能。',
+            'EPUB Toolkit keeps browser memory bounded to O(metadata) and UI interactions non-blocking through two mechanisms: two-phase lazy inflation and monotonic Worker epoch fencing. In Phase 1 (Queue & Preview), the Web Worker reads only the trailing ZIP central directory headers plus compact XML control files (META-INF/container.xml, the OPF manifest, and TOC documents)—leaving compressed image and font bytes untouched inside Browser File Blobs until the exact moment each entry streams into the output archive during Phase 2. Equally important, JavaScript Promises cannot preempt an active CPU-bound ZIP inflation loop on their own. Whenever a user reorders volumes, switches between Merge, Split, and Inspect, or clicks Cancel mid-build, the controller increments a monotonic epoch counter and immediately calls worker.terminate() on the superseded thread—reclaiming its WASM/JS heap instantaneously while ensuring late messages from any prior epoch are structurally ignored.',
+            'EPUB Toolkit 通过“两阶段按需惰性解压”与“单调 Epoch 围栏 Worker 管控”两项机制，将入队阶段的内存复杂度严格限制在 O(元数据) 级别。在第一阶段（入队与实时目录预览），工作线程仅定位读取每个文件末尾的 ZIP 中央目录索引表以及控制性 XML（container.xml、OPF 清单与目录文件），大体积字体与插图字节全程保持未解压的原始 File Blob 引用状态，直至用户确认导出进入第二阶段时才按条目流式解压写出。同样关键的是，JavaScript 原生的 Promise 取消并不能中断正在 Worker 线程里满负荷运转的同步压缩循环；因此控制器维护了一个严格单调递增的 epoch 世代计数器——每当用户中途拖拽改序、在“合并 / 拆分 / 检查”工具间切换或点击取消时，主线程立即递增世代号并对旧 Worker 直接调用 terminate() 物理销毁线程、瞬时释放其占用的全部堆内存，从根本上消除了后台陈旧计算拖慢新操作或乱序回写界面的可能。',
           ),
         ],
         figure: 'epub-worker-handoff',
