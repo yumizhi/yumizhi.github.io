@@ -4,7 +4,6 @@ import { useId, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { Tabs as CossTabs, TabsList, TabsTab, TabsPanel } from '@/components/ui/coss/tabs';
-import { ArrowUpRight } from 'lucide-react';
 import { TransitionPanel } from '@/components/ui/motion-primitives/transition-panel';
 import { useLanguage } from '@/components/language';
 import { asset } from '@/lib/paths';
@@ -85,7 +84,7 @@ export function TideStudyBanner({ compact = false }: { compact?: boolean }) {
               </button>
             ))}
           </div>
-          {!compact && <a className={styles.fullFigure} href={asset('/images/tide-results-original.webp')} target="_blank" rel="noreferrer">{zh ? '完整图像' : 'Full figure'}<ArrowUpRight size={13} /></a>}
+          {!compact && <a className={styles.fullFigure} href={asset('/images/tide-results-original.webp')} target="_blank" rel="noreferrer">{zh ? '完整图像' : 'Full figure'}</a>}
         </div>
         {!compact && <figcaption className={styles.caption}>Qualitative comparison of different methods.</figcaption>}
       </figure>

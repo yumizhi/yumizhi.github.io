@@ -1,0 +1,189 @@
+.writing-featured {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: center;
+  padding: clamp(1.1rem, 2.5vw, 1.65rem);
+  border-radius: 1.15rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  transition: border-color 180ms ease;
+}
+.writing-featured:hover {
+  border-color: var(--nju-border);
+}
+
+.writing-cover-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: .85rem;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+.writing-cover-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.writing-cover-caption {
+  position: absolute;
+  inset-block-end: .6rem;
+  inset-inline: .75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .04em;
+  color: var(--ink-tertiary);
+  pointer-events: none;
+}
+
+.writing-featured-copy {
+  min-inline-size: 0;
+}
+.writing-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .55rem;
+  margin-bottom: .75rem;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+}
+.writing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .18rem .52rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+}
+.writing-badge--accent {
+  background: var(--nju-soft);
+  border-color: var(--nju-border);
+  color: var(--nju-accent);
+  font-weight: 560;
+}
+
+.writing-featured-copy h2 {
+  margin: 0;
+  font: 570 clamp(1.35rem, 1.1rem + .8vw, 1.72rem)/1.32 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+.writing-featured-copy h2:lang(zh) {
+  letter-spacing: .015em;
+}
+.writing-featured-copy h2 a:hover {
+  color: var(--nju-accent);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  text-decoration-thickness: 1.5px;
+}
+.writing-featured-copy p {
+  margin-top: .7rem;
+  color: var(--ink-secondary);
+  font-size: .95rem;
+  line-height: 1.78;
+}
+.writing-topic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .85rem;
+}
+.writing-topic-tags span {
+  padding: .16rem .5rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: .68rem;
+}
+.writing-read-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-top: 1rem;
+  color: var(--nju-accent);
+  font-size: .875rem;
+  font-weight: 560;
+}
+.writing-read-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+/* Reading & Drafting Shelf */
+.writing-shelf {
+  margin-top: clamp(2.25rem, 5vw, 3.25rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.writing-shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: 1rem;
+}
+.writing-shelf-head h2 {
+  font: 560 1.125rem/1.3 var(--font-display);
+  margin: 0;
+}
+.writing-shelf-head span {
+  color: var(--ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+}
+.writing-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.writing-shelf-item {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: 1rem 1.05rem;
+  border-radius: .85rem;
+  border: 1px dashed var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface) 60%, transparent);
+}
+.writing-shelf-status {
+  align-self: flex-start;
+  padding: .12rem .45rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .03em;
+}
+.writing-shelf-item h3 {
+  margin: 0;
+  font: 560 .94rem/1.4 var(--font-display);
+  color: var(--ink-primary);
+}
+.writing-shelf-item p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: .8125rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .writing-featured {
+    grid-template-columns: 1fr;
+  }
+  .writing-shelf-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -69,6 +69,13 @@ test('research filters, search, empty state, and compact list',async({page})=>{
  await page.keyboard.press('Space');
  await expect(watermarking).toHaveAttribute('aria-pressed', 'true');await expect(page.getByRole('status')).toContainText('1 publication');await expect(page.getByTestId('research-card-sasbo')).toHaveCount(0);
  await page.getByRole('button',{name:'All',exact:true}).click();await page.getByRole('button',{name:'List view',exact:true}).click();await expect(page.locator('.publication-row')).toHaveCount(3);
+ const first = page.locator('.publication-row').first();
+ await expect(first.locator('.authors strong')).toHaveText('Yihan Meng');
+ const abstract = first.getByRole('button', {name:'Abstract', exact:true});
+ await expect(abstract).toHaveAttribute('aria-expanded', 'false');
+ await abstract.click();
+ await expect(first.locator('.publication-row-abstract')).toBeVisible();
+ await expect(first.getByRole('button', {name:'Hide abstract'})).toHaveAttribute('aria-expanded', 'true');
  await page.getByRole('textbox',{name:'Search research'}).fill('unfindable');await expect(page.getByText('No matching publications')).toBeVisible();await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('.publication-row')).toHaveCount(3);
 });
 test('command search supports keyboard selection and Escape',async({page})=>{
@@ -173,7 +180,8 @@ test('home and the directories share their outside edges during navigation', asy
 });
 test('resource preview has native open/download and useful empty category',async({page})=>{
  await page.goto('/resources/');await page.getByRole('button',{name:'Preview TIDE — NeurIPS 2026',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await expect(dialog.getByRole('link',{name:'Open PDF'})).toHaveAttribute('href',/tide-neurips-2026.pdf/);await expect(dialog.getByRole('link',{name:'Download',exact:true})).toHaveAttribute('download','');
- await dialog.getByRole('button',{name:'Close',exact:true}).click();await page.getByRole('button',{name:'Posters',exact:true}).click();await expect(page.getByRole('heading',{name:'No posters published yet'})).toBeVisible();
+ await dialog.getByRole('button',{name:'Close',exact:true}).click();await page.getByRole('button',{name:'Posters',exact:true}).click();await expect(page.getByRole('heading',{name:'TIDE — NeurIPS 2026 Poster'})).toBeVisible();
+ await page.getByRole('button',{name:'Slides',exact:true}).click();await expect(page.getByRole('heading',{name:'No slides published yet'})).toBeVisible();
 });
 test('writing links to the published diffusion article', async ({ page }) => {
  await page.goto('/writing/');
@@ -183,8 +191,133 @@ test('writing links to the published diffusion article', async ({ page }) => {
 test('project detail changes the actual screenshot',async({page})=>{
  await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Inspect');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-inspect/);
 });
-for(const route of ['/','/research/','/research/tide/','/projects/epub-toolkit/','/resources/','/cv/'])test(`accessibility ${route}`,async({page})=>{
+for(const route of ['/','/research/','/research/tide/','/projects/epub-toolkit/','/writing/','/resources/','/cv/'])test(`accessibility ${route}`,async({page})=>{
  await page.goto(route);const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations).toEqual([]);
+});
+
+test('dark editorial routes maintain accessible contrast', async ({ page }) => {
+ await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+ for (const route of ['/research/', '/research/tide/', '/projects/epub-toolkit/', '/writing/', '/resources/', '/cv/']) {
+   await page.goto(route);
+   await expect(page.locator('html')).toHaveClass(/dark/);
+   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+   expect(result.violations, route).toEqual([]);
+ }
+});
+
+test('paper and project details keep the white editorial frame', async ({ page }) => {
+ await page.setViewportSize(sizes[0]);
+ await page.emulateMedia({ colorScheme: 'light' });
+ await page.goto('/');
+ const home = (await page.locator('.ph-shell').boundingBox())!;
+ expect(home.width).toBe(816);
+ await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+ const read = page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study', exact: true });
+ await expect(read.locator('svg')).toHaveCount(0);
+ await read.click();
+ for (const selector of ['.tide-masthead', '.paper-body-grid']) {
+   const detail = (await page.locator(selector).boundingBox())!;
+   expect([detail.x, detail.width]).toEqual([home.x, home.width]);
+ }
+ await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+ await expect(page.locator('.reader-dock a')).toHaveCount(0);
+ await expect(page.locator('.reader-progress-ring')).toHaveAttribute('width', '16');
+ await page.goto('/projects/epub-toolkit/');
+ const project = (await page.locator('.project-detail').boundingBox())!;
+ expect([project.x, project.width]).toEqual([home.x, home.width]);
+});
+
+test('contact buttons copy the email and offer to open mail', async ({ page, context }) => {
+ await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await page.goto('/');
+ for (const selector of ['.ph-contact', '.site-footer']) {
+   await page.locator(selector).getByRole('button', { name: /Copy email/ }).click();
+   await expect(page.getByRole('button', { name: 'Open mail' })).toBeVisible();
+   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('mengyihan@smail.nju.edu.cn');
+ }
+});
+
+test('citations switch formats with the keyboard and download BibTeX', async ({ page, context }) => {
+ await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await page.goto('/');
+ await page.getByRole('button', { name: 'Cite TIDE' }).click();
+ const popover = page.getByRole('dialog', { name: 'Cite TIDE' });
+ await popover.getByRole('tab', { name: 'BibTeX' }).focus();
+ await page.keyboard.press('ArrowRight');
+ await expect(popover.getByRole('tab', { name: 'APA' })).toHaveAttribute('aria-selected', 'true');
+ await expect(popover.getByRole('tabpanel')).toContainText('Meng, Y.');
+ await popover.getByRole('tab', { name: 'GB/T 7714' }).click();
+ await popover.getByRole('button', { name: 'Copy', exact: true }).click();
+ await expect(popover.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+ expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('[C]');
+ const download = page.waitForEvent('download');
+ await popover.getByRole('button', { name: 'Download .bib for TIDE' }).click();
+ expect((await download).suggestedFilename()).toBe('tide-2026.bib');
+ await page.keyboard.press('Escape');
+ await expect(popover).toBeHidden();
+});
+
+test('command quick actions are below research and the TIDE citation copies', async ({ page, context }) => {
+ await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await page.goto('/');
+ await page.keyboard.press('Meta+k');
+ const dialog = page.getByRole('dialog');
+ await expect(dialog.getByText('Quick Actions', { exact: true })).toBeVisible();
+ const search = dialog.getByRole('combobox');
+ await search.fill('TIDE');
+ await expect(dialog.getByRole('option').first()).toHaveText(/Trajectory-Aware Watermark/);
+ await search.fill('copy tide bibtex');
+ await page.keyboard.press('Enter');
+ await expect(dialog).toBeHidden();
+ expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('meng2026tide');
+ await page.getByRole('button', {name:'Search site'}).click();
+ await dialog.getByRole('combobox').fill('conference poster');
+ await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(/resources\/\?file=tide-poster$/);
+ await expect(page.getByRole('dialog', { name: 'TIDE — NeurIPS 2026 Poster' })).toBeVisible();
+});
+
+test('resources use first-page previews and switch with arrow keys', async ({ page, context }) => {
+ await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await page.goto('/resources/');
+ await expect(page.locator('.resource-thumb-btn img')).toHaveCount(5);
+ await page.getByRole('button', { name: 'Open first-page preview of TIDE — NeurIPS 2026', exact: true }).click();
+ await page.keyboard.press('ArrowRight');
+ await expect(page.getByRole('dialog', { name: 'SASBO — PAKDD 2024' })).toBeVisible();
+ await page.keyboard.press('ArrowLeft');
+ const dialog = page.getByRole('dialog', { name: 'TIDE — NeurIPS 2026', exact: true });
+ await expect(dialog.getByRole('img')).toHaveAttribute('src', /tide-page\.webp/);
+ await dialog.getByRole('button', { name: 'Copy link', exact: true }).click();
+ expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/files\/tide-neurips-2026\.pdf$/);
+});
+
+test('writing and CV retain their editorial reading controls', async ({ page }) => {
+ await page.goto('/writing/');
+ await expect(page.locator('.writing-featured svg').first()).toBeVisible();
+ await expect(page.locator('.writing-shelf-item')).toHaveCount(3);
+ await page.goto('/cv/');
+ await expect(page.getByText('Updated Nov 2026')).toBeVisible();
+ const sheet = page.getByRole('button', { name: 'Print Sheet' });
+ const web = page.getByRole('button', { name: 'Interactive Web' });
+ await expect(web).toHaveAttribute('aria-pressed', 'true');
+ await expect(page.locator('.resume-study-pill').first()).toHaveAttribute('href', '/research/tide/');
+ await sheet.click();
+ await expect(page.locator('.resume-study-pill').first()).toBeHidden();
+ await expect(page.locator('.resume-sheet')).toHaveCount(2);
+ await web.click();
+ await page.getByRole('navigation', { name: 'CV sections' }).getByRole('link', { name: 'Research' }).click();
+ await expect(page).toHaveURL(/#cv-research$/);
+});
+
+test('device controls switch to the captured mobile screenshot', async ({ page }) => {
+ for (const [slug, pattern] of [['personal-agent', /workspace-mobile/], ['epub-toolkit', /merge-mobile/]] as const) {
+   await page.goto('/projects/' + slug + '/');
+   await page.getByRole('button', { name: 'Mobile frame' }).click();
+   await expect(page.locator('.stage-window')).toHaveAttribute('data-device', 'mobile');
+   await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src', pattern);
+   await page.getByRole('button', { name: 'Desktop frame' }).click();
+   await expect(page.locator('.stage-window')).toHaveAttribute('data-device', 'desktop');
+ }
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -353,7 +486,7 @@ test('publication previews share a size and shift from two columns to a single r
 test('the reader switches papers from a deep section and returns to its entry list', async ({ page }) => {
  await page.goto('/');
  await page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study' }).click();
- await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/#publications');
+ await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
  await jumpToSection(page, 'Discussion');
  const picker = page.getByRole('button', { name: /switch publication/i });
  await expect(picker).toBeInViewport();
@@ -365,11 +498,12 @@ test('the reader switches papers from a deep section and returns to its entry li
  await picker.click();
  await page.getByRole('menuitem', { name: /SASBO/ }).click();
  await expect(page).toHaveURL(/research\/sasbo\/\?from=home$/);
- await page.getByRole('link', { name: 'Back to home' }).click();
- await expect(page).toHaveURL(/\/#publications$/);
- await expect(page.getByRole('heading', { name: 'Research', exact: true })).toBeInViewport();
+ await page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true }).click();
+ await expect(page).toHaveURL(new URL('/', page.url()).href);
+ await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+ await expect(page.getByRole('heading', { name: 'Yihan Meng', exact: true })).toBeInViewport();
  await page.goto('/research/tide/');
- await expect(page.getByRole('group', { name: 'Publication navigation' }).getByRole('link', { name: 'All publications' })).toHaveAttribute('href', '/research/');
+ await expect(page.locator('.tide-masthead').getByRole('link', { name: 'All publications' })).toHaveAttribute('href', '/research/');
 });
 
 test('the mobile paper chooser opens from the bottom and keeps the entry route', async ({ page }) => {
@@ -390,7 +524,7 @@ test('the mobile paper chooser opens from the bottom and keeps the entry route',
  await picker.click();
  await sheet.getByRole('link', { name: /SASBO/ }).click();
  await expect(page).toHaveURL(/research\/sasbo\/\?from=home$/);
- await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/#publications');
+ await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
 });
 
 test('product poster stays composed and its interface has inner framing',async({page})=>{

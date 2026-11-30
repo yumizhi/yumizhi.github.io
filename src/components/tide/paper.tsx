@@ -1,5 +1,4 @@
 import type { Paper } from '@/lib/content';
-import { ArrowUpRight } from 'lucide-react';
 import { asset } from '@/lib/paths';
 import { Localized } from '../language';
 import { PaperArticle } from '../paper-article';
@@ -18,11 +17,10 @@ const affiliations = [
 ];
 
 export function TidePaper({paper}:{paper:Paper}) {
-  const [methodTitle, modelScope] = paper.title.split(' for ');
   return <PaperArticle paper={paper} authorNotes={authorNotes} affiliations={affiliations}
     poster={{ preview: '/images/tide-paper/poster.webp', pdf: '/files/tide-neurips-2026-poster.pdf' }}
     overviewFigure={paper.image && <TideComparison original={paper.image} caption={paper.imageCaption}/>}
-    title={<><PaperTitle>{methodTitle}</PaperTitle> <span className="tide-title-scope">for <PaperTitle>{modelScope}</PaperTitle></span></>}>
+    title={<PaperTitle>{paper.title}</PaperTitle>}>
 
     <section id="method" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head"><h2><Localized en="A watermark written while the image takes shape" zh="在画面成形时写下水印"/></h2></header>
@@ -42,8 +40,8 @@ export function TidePaper({paper}:{paper:Paper}) {
 
     <section id="technical-notes" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head"><h2><Localized en="Architecture and equations" zh="方法原图与公式"/></h2></header>
-      <figure className="tide-overview"><img loading="lazy" width="1800" height="1383" src={asset('/images/tide-paper/overview.webp')} alt="TIDE generation, adaptive guidance and partial inversion"/>
-        <figcaption><span><Localized en="The top branch learns the intermediate write. The central branch adjusts each remaining update. The bottom branch starts with the received file and inverts back to the write." zh="图 1。上方为中途写入与联合训练，中部为写入之后每一步的自适应引导。下方的验证分支从收到的文件出发，反演至写入步骤。"/></span><span className="paper-figure-actions"><a href={asset('/images/tide-paper/overview.webp')} target="_blank" rel="noreferrer"><Localized en="Full figure" zh="完整原图"/><ArrowUpRight size={13}/></a></span></figcaption>
+      <figure className="tide-overview paper-plate"><img loading="lazy" width="1800" height="1383" src={asset('/images/tide-paper/overview.webp')} alt="TIDE generation, adaptive guidance and partial inversion"/>
+        <figcaption><span><Localized en="The top branch learns the intermediate write. The central branch adjusts each remaining update. The bottom branch starts with the received file and inverts back to the write." zh="图 1。上方为中途写入与联合训练，中部为写入之后每一步的自适应引导。下方的验证分支从收到的文件出发，反演至写入步骤。"/></span><span className="paper-figure-actions"><a href={asset('/images/tide-paper/overview.webp')} target="_blank" rel="noreferrer"><Localized en="Full figure" zh="完整原图"/></a></span></figcaption>
       </figure>
       <h3 className="paper-subsection" id="learning"><Localized en="Learning the write and its condition" zh="水印与辅助条件的联合学习"/></h3>
       <TideInjectionMath/><TideTrainingMath/>

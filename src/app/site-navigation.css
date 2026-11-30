@@ -210,3 +210,57 @@ header.site-header { position: relative; }
 .site-segments:has(> [data-slot="segmented-control-indicator"]:not([hidden])) [data-slot="segmented-control-item"] {
   background: transparent; box-shadow: none;
 }
+
+/* Frosted glass tooltips for compact nav rail & utility actions */
+.nav-tooltip[data-slot="tooltip-content"] {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .34rem .62rem;
+  border-radius: .6rem;
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px -10px oklch(0.16 0.02 295 / 0.28);
+  font-size: .75rem;
+  font-weight: 530;
+}
+.nav-tooltip[data-slot="tooltip-content"] > svg {
+  display: none;
+}
+.nav-tooltip-kbd {
+  height: 1.15rem;
+  min-width: 1.15rem;
+  font-size: .65rem;
+  border: 1px solid var(--border-subtle);
+}
+@media screen and (min-width: 73rem) and (min-height: 32rem) {
+  .nav-rail-tooltip[data-slot="tooltip-content"] {
+    display: none;
+  }
+}
+@media (max-width: 50.99rem) {
+  .nav-rail-tooltip[data-slot="tooltip-content"] {
+    display: none;
+  }
+}
+
+.footer-email-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.footer-email-action:hover {
+  color: var(--nju);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}

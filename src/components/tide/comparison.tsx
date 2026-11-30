@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
 import { asset } from '@/lib/paths';
 import type { Paper } from '@/lib/content';
 import { Localized, useLanguage } from '../language';
@@ -45,7 +44,7 @@ export function TideComparison({ original, caption }: { original: string; captio
       </div>
       <figcaption className="tide-figure-note">
         <span><strong><Localized en="Figure 2." zh="图 2。" /></strong>{' '}<Localized {...caption} /></span>
-        <a href={asset(original)} target="_blank" rel="noreferrer"><Localized en="Full figure" zh="完整原图" /><ArrowUpRight size={14} /></a>
+        <a href={asset(original)} target="_blank" rel="noreferrer"><Localized en="Full figure" zh="完整原图" /></a>
       </figcaption>
     </figure>
   );

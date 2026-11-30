@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowUpRight, Download, FileText } from 'lucide-react';
 import { papers, type Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { ArticleProgress } from './article-progress';
-import { CopyButton } from './disclosure';
+import { CitationBlock } from './citation-popover';
 import { Localized } from './language';
 import { TransitionLink } from './providers';
 import { PaperNav } from './tide/paper-controls';
-import { PaperReaderToolbar, PaperReadNext } from './paper-navigation';
+import { PaperMastheadBack, PaperReaderToolbar, PaperReadNext } from './paper-navigation';
 import './tide/paper.css';
 import './article-editorial.css';
 
@@ -45,6 +45,7 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, overview
       </div>
       <header className="paper-masthead-band">
         <div className="tide-masthead">
+          <PaperMastheadBack />
           <h1 lang="en">{title ?? paper.title}</h1>
           <ul className="tide-byline" aria-label="Authors" lang="en">
             {paper.authors.map((author, i) => <li key={author}>{author}<sup>{authorNotes[i]}</sup></li>)}
@@ -64,11 +65,11 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, overview
               </div>
             </div>
             {poster && (
-              <a className="paper-poster" href={asset(poster.pdf)} target="_blank" rel="noreferrer">
+              <a className="paper-poster paper-plate" href={asset(poster.pdf)} target="_blank" rel="noreferrer">
                 <img src={asset(poster.preview)} alt="" width={840} height={540} />
                 <span className="paper-poster-caption">
                   <Localized en="Conference poster" zh="会议海报" />
-                  <span className="paper-poster-format">PDF <ArrowUpRight size={14} aria-hidden="true" /></span>
+                  <span className="paper-poster-format">PDF</span>
                 </span>
               </a>
             )}
@@ -88,8 +89,7 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, overview
           {abstract}
           <section className="tide-citation" id="citation">
             <div className="tide-reading">
-              <div className="tide-bib-heading"><h2>BibTeX</h2><CopyButton text={paper.bibtex} /></div>
-              <pre className="bibtex"><code>{paper.bibtex}</code></pre>
+              <CitationBlock paper={paper} />
             </div>
           </section>
           <footer className="tide-paper-footer">

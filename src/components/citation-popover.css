@@ -1,0 +1,205 @@
+.citation-positioner {
+  z-index: 60;
+}
+
+.citation-popup.reader-glass {
+  --glass-solid: var(--bg-elevated);
+  --glass-wash: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  --frost: 16px;
+  width: min(31rem, calc(100vw - 1.5rem));
+  padding: .625rem;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px var(--border-subtle),
+    0 18px 46px -16px oklch(0.16 0.02 295 / 0.28);
+  transform-origin: var(--transform-origin);
+  outline: none;
+}
+
+.dark .citation-popup.reader-glass {
+  --glass-wash: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    0 22px 54px -16px oklch(0 0 0 / 0.62);
+}
+
+.citation-popup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-bottom: .55rem;
+  margin-bottom: .55rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.citation-format-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: .55rem;
+  background: var(--bg-surface);
+}
+
+.citation-format-tab {
+  border: 0;
+  border-radius: .42rem;
+  padding: .26rem .55rem;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  font-weight: 520;
+  line-height: 1.25;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.citation-format-tab:hover {
+  color: var(--ink-primary);
+}
+
+.citation-format-tab[aria-selected="true"] {
+  background: var(--bg-elevated);
+  color: var(--nju-accent);
+  box-shadow: 0 1px 2px oklch(0.2 0.01 295 / 0.08);
+}
+
+.citation-popup-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.citation-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 1.75rem;
+  padding: .22rem .55rem;
+  border-radius: .45rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: .72rem;
+  font-weight: 540;
+  line-height: 1.2;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.citation-mini-btn:hover {
+  border-color: var(--nju-border);
+  color: var(--ink-primary);
+}
+
+.citation-mini-btn:active {
+  transform: scale(0.97);
+}
+
+.citation-mini-btn--primary {
+  background: var(--nju-soft);
+  border-color: var(--nju-border);
+  color: var(--nju-accent);
+}
+
+.citation-mini-btn--primary:hover {
+  color: var(--nju-accent);
+  background: color-mix(in oklch, var(--nju-accent) 14%, transparent);
+}
+
+.citation-code {
+  margin: 0;
+  padding: .7rem .8rem;
+  border-radius: .65rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: .71rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 13.5rem;
+}
+
+.citation-row-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 1.85rem;
+  padding: .2rem .55rem;
+  margin-top: .5rem;
+  border-radius: .45rem;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 530;
+}
+
+.citation-row-trigger:hover {
+  color: var(--nju-accent);
+  background: var(--nju-soft);
+}
+
+/* Paper detail inline CitationBlock */
+.citation-block {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.citation-block .tide-bib-heading {
+  flex-wrap: wrap;
+  row-gap: .75rem;
+}
+
+.citation-block-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem .9rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.citation-block-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  max-width: 100%;
+}
+
+.citation-format-tabs {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.citation-download-btn {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--ink-secondary);
+}
+
+.citation-download-btn:hover {
+  color: var(--nju-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .citation-popup.reader-glass {
+    transition: opacity 160ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .citation-popup.reader-glass:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@media (pointer: coarse) {
+  .citation-format-tab,
+  .citation-mini-btn {
+    min-height: 2.25rem;
+  }
+}

@@ -1,0 +1,160 @@
+/* Duotone active state for navigation icons */
+.icon-duotone-fill {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity 180ms cubic-bezier(.2, .8, .2, 1);
+}
+:is([data-selected], [aria-current="page"]) .icon-duotone-fill {
+  fill-opacity: 0.22;
+}
+
+/* 1. Copy -> Check smooth path morph */
+.anim-copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.anim-copy-glyph,
+.anim-check-glyph {
+  position: absolute;
+  inset: 0;
+  transition: opacity 160ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1);
+}
+.anim-copy-glyph[data-copied] {
+  opacity: 0;
+  transform: scale(0.72);
+}
+.anim-check-glyph {
+  opacity: 0;
+  transform: scale(0.72);
+  color: var(--sci-reference);
+}
+.anim-check-glyph[data-copied] {
+  opacity: 1;
+  transform: scale(1);
+}
+.anim-check-path {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  transition: stroke-dashoffset 220ms cubic-bezier(.22, 1, .36, 1) 40ms;
+}
+.anim-check-glyph[data-copied] .anim-check-path {
+  stroke-dashoffset: 0;
+}
+
+/* 2. Sun <-> Moon rotational morph */
+.anim-theme-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.anim-theme-sun,
+.anim-theme-moon {
+  position: absolute;
+  inset: 0;
+  transition: opacity 200ms ease, transform 360ms cubic-bezier(.34, 1.45, .64, 1);
+}
+.anim-theme-sun {
+  opacity: 0;
+  transform: rotate(-75deg) scale(0.68);
+}
+.anim-theme-sun[data-active] {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+.anim-theme-moon {
+  opacity: 0;
+  transform: rotate(75deg) scale(0.68);
+}
+.anim-theme-moon[data-active] {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+@media (hover: hover) {
+  .anim-icon-host:hover .anim-theme-sun[data-active] {
+    transform: rotate(35deg) scale(1.04);
+  }
+  .anim-icon-host:hover .anim-theme-moon[data-active] {
+    transform: rotate(-16deg) scale(1.04);
+  }
+}
+
+/* 3. Search lens hover wiggle */
+.anim-search-lens {
+  transform-origin: 11px 11px;
+}
+@media (hover: hover) {
+  .anim-icon-host:hover .anim-search-lens {
+    animation: anim-search-wiggle 480ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+@keyframes anim-search-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  35% { transform: rotate(-11deg) scale(1.06); }
+  70% { transform: rotate(7deg) scale(1.03); }
+}
+
+/* 4. Dual-arrow external link swap */
+.anim-ext-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: none;
+}
+.anim-ext-out,
+.anim-ext-in {
+  position: absolute;
+  inset: 0;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
+}
+.anim-ext-in {
+  transform: translate(-10px, 10px);
+  opacity: 0;
+  color: var(--nju-accent);
+}
+@media (hover: hover) {
+  :is(a, button, .anim-icon-host):hover .anim-ext-out {
+    transform: translate(10px, -10px);
+    opacity: 0;
+  }
+  :is(a, button, .anim-icon-host):hover .anim-ext-in {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+/* 5. Download shaft drop-and-bounce */
+@media (hover: hover) {
+  :is(a, button, .anim-icon-host):hover .anim-dl-shaft {
+    animation: anim-dl-drop 560ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+@keyframes anim-dl-drop {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(2.6px); }
+  76% { transform: translateY(-0.8px); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-duotone-fill,
+  .anim-copy-glyph,
+  .anim-check-glyph,
+  .anim-check-path,
+  .anim-theme-sun,
+  .anim-theme-moon,
+  .anim-ext-out,
+  .anim-ext-in {
+    transition: none !important;
+  }
+  .anim-search-lens,
+  .anim-dl-shaft {
+    animation: none !important;
+  }
+}

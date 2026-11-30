@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CopyEmailAction } from '@/components/copy-email';
 import { HomeBackground } from '@/components/home-background';
 import { SasboPlate } from '@/components/home/research-plates';
 import { ProjectCard } from '@/components/project-card';
@@ -78,8 +79,8 @@ export default function Home() {
             <ul className="ph-contact">
               <li><a href={site.scholar} target="_blank" rel="noreferrer">Scholar <ArrowUpRight size={14} aria-hidden="true" /></a></li>
               <li><a href={site.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a></li>
-              <li><a href={`mailto:${site.email}`}><Localized en="Email" zh="邮箱" /> <Mail size={14} aria-hidden="true" /></a></li>
-              <li><TransitionLink href="/cv/"><Localized en="CV" zh="简历" /> <ArrowRight size={14} aria-hidden="true" /></TransitionLink></li>
+              <li><CopyEmailAction /></li>
+              <li><TransitionLink href="/cv/"><Localized en="CV" zh="简历" /></TransitionLink></li>
             </ul>
           </div>
         </section>
@@ -88,7 +89,7 @@ export default function Home() {
           <div className="ph-section-heading">
             <h2 id="selected-research"><Localized en="Research" zh="研究成果" /></h2>
             <TransitionLink className="ph-link" href="/research/">
-              <Localized en="All publications" zh="全部论文" /> <ArrowRight size={16} aria-hidden="true" />
+              <Localized en="All publications" zh="全部论文" />
             </TransitionLink>
           </div>
           <div className="ph-study-list">
@@ -100,7 +101,7 @@ export default function Home() {
           <div className="ph-section-heading">
             <h2 id="home-projects"><Localized en="Projects" zh="项目" /></h2>
             <TransitionLink className="ph-link" href="/projects/">
-              <Localized en="All projects" zh="全部项目" /> <ArrowRight size={16} aria-hidden="true" />
+              <Localized en="All projects" zh="全部项目" />
             </TransitionLink>
           </div>
           <div className="project-card-list">
@@ -112,7 +113,7 @@ export default function Home() {
           <div className="ph-section-heading">
             <h2 id="background-heading"><Localized en="Background" zh="教育与经历" /></h2>
             <TransitionLink className="ph-link" href="/cv/">
-              <Localized en="Full CV" zh="完整简历" /> <ArrowRight size={16} aria-hidden="true" />
+              <Localized en="Full CV" zh="完整简历" />
             </TransitionLink>
           </div>
           <HomeBackground />
@@ -122,7 +123,7 @@ export default function Home() {
           <div className="ph-section-heading">
             <h2 id="writing-heading"><Localized en="Writing & notes" zh="文章与笔记" /></h2>
             <TransitionLink className="ph-link" href="/writing/">
-              <Localized en="All writing" zh="全部文章" /> <ArrowRight size={16} aria-hidden="true" />
+              <Localized en="All writing" zh="全部文章" />
             </TransitionLink>
           </div>
           <ul className="ph-notes">
@@ -133,7 +134,7 @@ export default function Home() {
                     <h3>{post.title}</h3>
                     <p>{post.description}</p>
                   </div>
-                  {post.external ? <ArrowUpRight size={19} aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}
+                  <span className="ph-note-meta">{post.external ? 'Notion' : null}{post.external && ' · '}{post.language === 'zh' ? '中文' : 'EN'}{post.external && <ArrowUpRight size={14} aria-hidden="true" />}</span>
                 </TransitionLink>
               </li>
             ))}

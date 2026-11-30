@@ -4,22 +4,36 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { ArrowUpRight, BookOpen, FileText, Folder, House, LibraryBig, Languages, ChevronDown, Monitor, X, Menu, Moon, NotebookPen, Search, Sun } from 'lucide-react';
+import { ChevronDown, Languages, Menu, Monitor, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from './ui/coss/button';
+import { Kbd } from './ui/coss/kbd';
 import { SegmentedControl } from './ui/coss/segmented-control';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from './ui/sheet';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+import {
+  GitHubIcon,
+  NavCvIcon,
+  NavHomeIcon,
+  NavProjectsIcon,
+  NavResearchIcon,
+  NavResourcesIcon,
+  NavWritingIcon,
+} from './icons/academic-icons';
+import { ExternalArrowIcon, SearchAnimatedIcon, ThemeToggleIcon } from './icons/animated-icons';
+import { CopyEmailAction } from './copy-email';
 import { TransitionLink } from './providers';
 import { Localized, useLanguage } from './language';
 import type { SearchItem } from '@/lib/search';
 
 const SiteSearch = dynamic(() => import('./site-search'));
 const destinations = [
-  { href: '/', en: 'Home', zh: '首页', icon: House },
-  { href: '/research/', en: 'Research', zh: '研究', icon: BookOpen },
-  { href: '/projects/', en: 'Projects', zh: '项目', icon: Folder },
-  { href: '/writing/', en: 'Writing', zh: '写作', icon: NotebookPen },
-  { href: '/resources/', en: 'Resources', zh: '资源', icon: LibraryBig },
-  { href: '/cv/', en: 'CV', zh: '简历', icon: FileText },
+  { href: '/', en: 'Home', zh: '首页', icon: NavHomeIcon },
+  { href: '/research/', en: 'Research', zh: '研究', icon: NavResearchIcon },
+  { href: '/projects/', en: 'Projects', zh: '项目', icon: NavProjectsIcon },
+  { href: '/writing/', en: 'Writing', zh: '写作', icon: NavWritingIcon },
+  { href: '/resources/', en: 'Resources', zh: '资源', icon: NavResourcesIcon },
+  { href: '/cv/', en: 'CV', zh: '简历', icon: NavCvIcon },
 ];
 
 function sectionOf(path: string, href: string) {
@@ -37,7 +51,6 @@ export function Header({ index }: { index: SearchItem[] }) {
   const [mounted, setMounted] = useState(false);
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const dark = mounted && resolvedTheme === 'dark';
-  const ThemeIcon = dark ? Sun : Moon;
 
   useEffect(() => {
     setMounted(true);
@@ -59,34 +72,92 @@ export function Header({ index }: { index: SearchItem[] }) {
     setOpen(false);
   }, [pathname]);
 
-  const toggleLanguage = () => setLanguage(language === 'en' ? 'zh' : 'en');
+  const toggleLanguage = () => {
+    const next = language === 'en' ? 'zh' : 'en';
+    setLanguage(next);
+    toast(next === 'zh' ? '已切换为中文' : 'Switched to English');
+  };
   const toggleTheme = () => setTheme(dark ? 'light' : 'dark');
   const languageLabel = language === 'en' ? '中文 (Switch to Chinese)' : 'EN (Switch to English)';
   const themeLabel = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  const themeTip = language === 'zh' ? (dark ? '切换浅色主题' : '切换深色主题') : (dark ? 'Light theme' : 'Dark theme');
 
   return <>
     <header className="site-header">
       <div className="header-inner">
         <SegmentedControl render={<nav aria-label="Main navigation" data-glass-selection="" />} className="site-rail reader-glass">
           {destinations.map(({ href, icon: Icon, ...name }) => (
-            <TransitionLink key={href} className="destination" href={href}
-              onNavigate={() => setPending(href)} aria-label={name[language]} title={name[language]}
-              aria-current={sectionOf(pathname, href) ? 'page' : undefined}
-              data-selected={sectionOf(pending ?? pathname, href) || undefined}>
-              <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
-              <span>{name[language]}</span>
-            </TransitionLink>
+            <Tooltip key={href}>
+              <TooltipTrigger asChild>
+                <TransitionLink
+                  className="destination"
+                  href={href}
+                  onNavigate={() => setPending(href)}
+                  aria-label={name[language]}
+                  aria-current={sectionOf(pathname, href) ? 'page' : undefined}
+                  data-selected={sectionOf(pending ?? pathname, href) || undefined}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{name[language]}</span>
+                </TransitionLink>
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10} className="nav-tooltip nav-rail-tooltip">
+                {name[language]}
+              </TooltipContent>
+            </Tooltip>
           ))}
         </SegmentedControl>
         <div className="header-actions reader-glass">
-          <button className="language-switch header-preference" onClick={toggleLanguage} aria-label={languageLabel}>
-            {language === 'en' ? '中文' : 'EN'}
-          </button>
-          <Button ref={searchTrigger} variant="ghost" size="icon" aria-label={language === 'en' ? 'Search site' : '站内搜索'}
-            onClick={() => { setHasSearched(true); setOpen(true); }}><Search size={18} /></Button>
-          <Button variant="ghost" size="icon" className="header-preference" onClick={toggleTheme} aria-label={themeLabel}><ThemeIcon size={18} /></Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button className="language-switch header-preference" onClick={toggleLanguage} aria-label={languageLabel}>
+                {language === 'en' ? '中文' : 'EN'}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
+              {language === 'en' ? 'Switch to 中文' : 'Switch to English'}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                ref={searchTrigger}
+                variant="ghost"
+                size="icon"
+                className="anim-icon-host"
+                aria-label={language === 'en' ? 'Search site' : '站内搜索'}
+                onClick={() => { setHasSearched(true); setOpen(true); }}
+              >
+                <SearchAnimatedIcon size={18} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
+              <span>{language === 'en' ? 'Search' : '站内搜索'}</span>
+              <Kbd className="nav-tooltip-kbd">⌘K</Kbd>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="header-preference anim-icon-host"
+                onClick={toggleTheme}
+                aria-label={themeLabel}
+              >
+                <ThemeToggleIcon dark={dark} size={18} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
+              {themeTip}
+            </TooltipContent>
+          </Tooltip>
           <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger asChild><Button variant="ghost" size="icon" className="mobile-menu" aria-label={language === 'en' ? 'Open navigation' : '打开导航'}><Menu size={20} /></Button></SheetTrigger>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="mobile-menu" aria-label={language === 'en' ? 'Open navigation' : '打开导航'}>
+                <Menu size={20} strokeWidth={1.7} />
+              </Button>
+            </SheetTrigger>
             <SheetContent className="site-drawer" showCloseButton={false} aria-describedby={undefined}>
               <div className="mobile-nav-heading">
                 <SheetTitle><Localized en="Explore" zh="浏览" /></SheetTitle>
@@ -130,8 +201,10 @@ export function Footer() {
   return <footer className="site-footer shell">
     <p><Localized en="Nanjing University · Computer Science" zh="南京大学 · 计算机科学" /></p>
     <div className="footer-links">
-      <a href="mailto:mengyihan@smail.nju.edu.cn"><Localized en="Get in touch" zh="联系我" /> <ArrowUpRight size={14} /></a>
-      <a href="https://github.com/yumizhi" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a>
+      <CopyEmailAction labelEn="Get in touch" labelZh="联系我" className="footer-email-action" />
+      <a href="https://github.com/yumizhi" target="_blank" rel="noreferrer" className="anim-icon-host">
+        <GitHubIcon size={14} />GitHub <ExternalArrowIcon size={13} />
+      </a>
       <span>© {new Date().getFullYear()}</span>
     </div>
   </footer>;

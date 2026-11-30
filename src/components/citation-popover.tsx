@@ -1,0 +1,174 @@
+'use client';
+
+import { useState } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
+import { Popover } from '@base-ui/react/popover';
+import { toast } from 'sonner';
+import type { Paper } from '@/lib/content';
+import { downloadPaperBibtex, formatPaperCitation, type CitationFormat } from '@/lib/citations';
+import { BibtexIcon } from './icons/academic-icons';
+import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
+import { Localized, useLanguage } from './language';
+import { Button } from './ui/coss/button';
+import './citation-popover.css';
+
+const formats: { id: CitationFormat; label: string }[] = [
+  { id: 'bibtex', label: 'BibTeX' },
+  { id: 'apa', label: 'APA' },
+  { id: 'gbt', label: 'GB/T 7714' },
+];
+
+function CitationFormats({ zh }: { zh: boolean }) {
+  return (
+    <Tabs.List className="citation-format-tabs" aria-label={zh ? '引用格式' : 'Citation format'}>
+      {formats.map(item => (
+        <Tabs.Trigger key={item.id} value={item.id} className="citation-format-tab">{item.label}</Tabs.Trigger>
+      ))}
+    </Tabs.List>
+  );
+}
+
+export function CitationPopover({
+  paper,
+  compact = false,
+}: {
+  paper: Paper;
+  compact?: boolean;
+}) {
+  const { language } = useLanguage();
+  const zh = language === 'zh';
+  const [format, setFormat] = useState<CitationFormat>('bibtex');
+  const [copied, setCopied] = useState(false);
+
+  const text = formatPaperCitation(paper, format);
+  function selectFormat(value: string) {
+    setFormat(value as CitationFormat);
+    setCopied(false);
+  }
+  const activeLabel = formats.find(item => item.id === format)?.label ?? 'BibTeX';
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success(zh ? `已复制 ${paper.shortTitle} 的 ${activeLabel} 引用` : `Copied ${activeLabel} citation for ${paper.shortTitle}`);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error(zh ? '无法访问剪贴板，请手动选中复制' : 'Clipboard unavailable. Select the text to copy.');
+    }
+  }
+
+  function handleDownload() {
+    downloadPaperBibtex(paper);
+    toast.success(zh ? `已下载 ${paper.slug}-${paper.year}.bib` : `Downloaded ${paper.slug}-${paper.year}.bib`);
+  }
+
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className={compact ? 'citation-row-trigger' : 'publication-action publication-file citation-trigger'}
+            aria-label={zh ? `引用 ${paper.shortTitle}` : `Cite ${paper.shortTitle}`}
+          />
+        }
+      >
+        <BibtexIcon size={14} />
+        <Localized en="Cite" zh="引用" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={12} className="citation-positioner">
+          <Popover.Popup className="citation-popup reader-glass">
+            <Popover.Title className="sr-only">
+              {zh ? `${paper.shortTitle} 引用格式` : `Cite ${paper.shortTitle}`}
+            </Popover.Title>
+            <Tabs.Root value={format} onValueChange={selectFormat}>
+            <div className="citation-popup-bar">
+              <CitationFormats zh={zh} />
+              <div className="citation-popup-actions">
+                <button
+                  type="button"
+                  className="citation-mini-btn anim-icon-host"
+                  onClick={handleDownload}
+                  aria-label={zh ? `下载 ${paper.shortTitle} 的 .bib 文件` : `Download .bib for ${paper.shortTitle}`}
+                  title=".bib"
+                >
+                  <DownloadAnimatedIcon size={14} />
+                  <span>.bib</span>
+                </button>
+                <button
+                  type="button"
+                  className="citation-mini-btn citation-mini-btn--primary"
+                  onClick={handleCopy}
+                >
+                  <CopyCheckIcon copied={copied} size={13} />
+                  <span>{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
+                </button>
+              </div>
+            </div>
+            {formats.map(({ id }) => <Tabs.Content key={id} value={id}><pre className="citation-code"><code>{text}</code></pre></Tabs.Content>)}
+            </Tabs.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export function CitationBlock({ paper }: { paper: Paper }) {
+  const { language } = useLanguage();
+  const zh = language === 'zh';
+  const [format, setFormat] = useState<CitationFormat>('bibtex');
+  const [copied, setCopied] = useState(false);
+
+  const text = formatPaperCitation(paper, format);
+  function selectFormat(value: string) {
+    setFormat(value as CitationFormat);
+    setCopied(false);
+  }
+  const activeLabel = formats.find(item => item.id === format)?.label ?? 'BibTeX';
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success(zh ? `已复制 ${activeLabel} 引用` : `Copied ${activeLabel} citation`);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error(zh ? '无法访问剪贴板，请手动选中复制' : 'Clipboard unavailable. Select the text below to copy.');
+    }
+  }
+
+  function handleDownload() {
+    downloadPaperBibtex(paper);
+    toast.success(zh ? `已下载 ${paper.slug}-${paper.year}.bib` : `Downloaded ${paper.slug}-${paper.year}.bib`);
+  }
+
+  const copyLabelEn = `Copy ${activeLabel}`;
+  const copyLabelZh = `复制 ${activeLabel}`;
+
+  return (
+    <Tabs.Root className="citation-block" value={format} onValueChange={selectFormat}>
+      <div className="tide-bib-heading">
+        <div className="citation-block-title">
+          <h2><Localized en="Citation" zh="引用" /></h2>
+          <CitationFormats zh={zh} />
+        </div>
+        <div className="citation-block-actions">
+          <Button variant="ghost" size="sm" className="citation-download-btn anim-icon-host" onClick={handleDownload}>
+            <DownloadAnimatedIcon size={14} />
+            <span>.bib</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleCopy}>
+            <CopyCheckIcon copied={copied} size={14} />
+            {copied ? <Localized en="Copied" zh="已复制" /> : <Localized en={copyLabelEn} zh={copyLabelZh} />}
+          </Button>
+        </div>
+      </div>
+      {formats.map(({ id }) => <Tabs.Content key={id} value={id}><pre className="bibtex"><code>{text}</code></pre></Tabs.Content>)}
+      <span className="sr-only" role="status">{copied ? 'Copied to clipboard' : ''}</span>
+    </Tabs.Root>
+  );
+}

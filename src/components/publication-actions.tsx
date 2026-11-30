@@ -1,5 +1,7 @@
-import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { Button } from './ui/coss/button';
+import { CitationPopover } from './citation-popover';
+import { PdfIcon } from './icons/academic-icons';
+import { ExternalArrowIcon } from './icons/animated-icons';
 import { Localized } from './language';
 import { TransitionLink } from './providers';
 import { asset } from '@/lib/paths';
@@ -11,13 +13,14 @@ export function PublicationActions({ paper, fromHome = false }: { paper: Paper; 
   return <div className="publication-actions">
     <Button variant="ghost" size="sm" className="publication-action"
       render={<TransitionLink href={href} />}>
-      <Localized en="Read the study" zh="阅读研究" /><ArrowRight size={14} aria-hidden="true" />
+      <Localized en="Read the study" zh="阅读研究" />
     </Button>
     <Button variant="ghost" size="sm" className="publication-action publication-file"
       render={<a href={asset(paper.paper)} target="_blank" rel="noreferrer" />}>
-      <FileText size={14} aria-hidden="true" />PDF
+      <PdfIcon size={14} />PDF
     </Button>
-    {paper.code && <Button variant="ghost" size="sm" className="publication-action publication-file"
-      render={<a href={paper.code} target="_blank" rel="noreferrer" />}>Code<ArrowUpRight size={14} aria-hidden="true" /></Button>}
+    <CitationPopover paper={paper} />
+    {paper.code && <Button variant="ghost" size="sm" className="publication-action publication-file anim-icon-host"
+      render={<a href={paper.code} target="_blank" rel="noreferrer" />}>Code<ExternalArrowIcon size={13} /></Button>}
   </div>;
 }

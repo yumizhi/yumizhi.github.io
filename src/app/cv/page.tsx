@@ -3,7 +3,8 @@ import {ArrowUpRight, Mail, Globe, CodeXml} from 'lucide-react';
 import {absoluteURL, asset} from '@/lib/paths';
 import {education, experience, awards, site} from '@/lib/content';
 import {cvResearch, cvCollaboration, cvIndustry, cvProject, type CVBullet, type CVResearchEntry} from '@/lib/cv';
-import {CVActions} from '@/components/cv-actions';
+import {CVWorkspace} from '@/components/cv-view';
+import Link from 'next/link';
 import {Localized} from '@/components/language';
 import './cv.css';
 
@@ -21,7 +22,10 @@ function ResearchEntry({item}:{item:CVResearchEntry}){
  return <article className="resume-entry">
   <header className="resume-entry-heading"><h3>{item.paper.shortTitle}<span className="resume-topic"><Localized {...item.topic}/></span></h3><div className="resume-entry-meta"><strong>{item.paper.venue} {item.paper.year}</strong><span><Localized {...item.role}/></span></div></header>
   <p className="resume-stack"><Localized {...item.keywords}/></p>
-  <a className="resume-paper-title" href={absoluteURL(item.paper.paper)}>{item.paper.title}<ArrowUpRight size={11}/></a>
+  <div className="resume-paper-links">
+   <a className="resume-paper-title" href={absoluteURL(item.paper.paper)}>{item.paper.title}</a>
+   <Link className="resume-study-pill" href={`/research/${item.paper.slug}/`}><Localized en="Interactive study" zh="交互解读"/></Link>
+  </div>
   <p className="resume-intro"><Localized {...item.intro}/></p>
   <Bullets items={item.bullets}/>
   {item.result&&<p className="resume-result"><strong><Localized {...item.result}/></strong></p>}
@@ -29,8 +33,7 @@ function ResearchEntry({item}:{item:CVResearchEntry}){
 }
 
 export default function CV(){
- return <div className="shell cv-page">
-  <div className="cv-page-toolbar"><p><Localized en="Curriculum Vitae" zh="个人简历"/></p><CVActions/></div>
+ return <CVWorkspace>
   <article className="resume-document asu-resume">
    <div className="resume-sheet">
     <header className="resume-header">
@@ -48,16 +51,16 @@ export default function CV(){
      <a href={site.scholar}>Google Scholar <ArrowUpRight size={11}/></a>
     </div>
 
-    <section className="resume-section resume-education">
+    <section id="cv-education" className="resume-section resume-education">
      <h2><Localized en="Education" zh="教育背景"/></h2>
      {education.map((e,i)=><div className="resume-education-row" key={e.period}><div className="resume-school"><img src={asset('/images/nju-seal.svg')} alt="" width="14" height="17"/><div><strong><Localized en="Nanjing University" zh="南京大学"/></strong><Localized en={i===0?'Ph.D. candidate, Computer Science and Technology':'B.S., Computer Science and Technology'} zh={i===0?'计算机科学与技术 · 博士研究生':'计算机科学与技术 · 本科'}/></div></div><time><Localized en={e.dates} zh={i===0?'2023.09 — 至今':'2019.09 — 2023.06'}/></time></div>)}
     </section>
 
-    <section className="resume-section resume-honors"><h2><Localized en="Honors & awards" zh="荣誉奖励"/></h2>
+    <section id="cv-honors" className="resume-section resume-honors"><h2><Localized en="Honors & awards" zh="荣誉奖励"/></h2>
      <ul className="resume-award-list">{awards.map(a=><li key={a.title}><span><Localized en={a.title} zh={a.titleZh}/></span><time dateTime={a.year}>{a.year}</time></li>)}</ul>
     </section>
 
-    <section className="resume-section">
+    <section id="cv-research" className="resume-section">
      <h2><Localized en="Selected research" zh="代表性研究"/></h2>
      {cvResearch.map(item=><ResearchEntry item={item} key={item.paper.slug}/>)}
     </section>
@@ -67,14 +70,14 @@ export default function CV(){
 
    <div className="resume-sheet resume-sheet-next">
     <header className="resume-running-head"><strong><Localized en="Yihan Meng" zh="蒙一涵"/></strong><span><Localized en="Industry research & software engineering" zh="企业研发与工程项目"/></span></header>
-    <section className="resume-section resume-industry">
+    <section id="cv-industry" className="resume-section resume-industry">
      <h2><Localized en="Industry experience" zh="企业研发经历"/></h2>
      <div className="resume-company"><img src={asset('/images/guodian.webp')} width="24" height="24" alt=""/><div><strong><Localized en={experience[0].institution} zh="国电南京自动化股份有限公司"/></strong><span><Localized en="Research Intern · Visual algorithm development" zh="研究实习生 · 视觉算法开发"/></span></div><time><Localized en={experience[0].dates} zh="2025.07 — 至今"/></time></div>
      <header className="resume-entry-heading"><h3><Localized {...cvIndustry.title}/></h3><time className="resume-project-date"><Localized en="Completed Jun 2026" zh="2026.06 结项"/></time></header>
      <p className="resume-intro"><Localized {...cvIndustry.intro}/></p>
      <Bullets items={cvIndustry.bullets}/>
     </section>
-    <section className="resume-section resume-engineering">
+    <section id="cv-engineering" className="resume-section resume-engineering">
      <h2><Localized en="Open-source engineering" zh="独立开源项目"/></h2>
      <header className="resume-entry-heading"><h3>EPUB Toolkit</h3><div className="resume-entry-meta"><strong><Localized en="Independent project" zh="独立开源项目"/></strong><span>2026</span></div></header>
      
@@ -91,5 +94,5 @@ export default function CV(){
     <div className="resume-folio"><span><Localized en="Yihan Meng · AI Research & Engineering" zh="蒙一涵 · AI 算法研发"/></span><span>2 / 2</span></div>
    </div>
   </article>
- </div>;
+ </CVWorkspace>;
 }

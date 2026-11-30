@@ -5,11 +5,11 @@
 - EPUB Toolkit screenshots: https://github.com/yumizhi/lightweight_epub_merge_tool, Apache-2.0. Copyright belongs to its authors. Saved real application captures are cropped and framed for presentation, then compressed to WebP; no controls are fabricated. Crop coordinates are recorded in docs/design/editorial/.
 - Nanjing University seal: original university identity asset from the existing homepage; used for affiliation identification. University ownership remains unchanged.
 - TIDE and SASBO figures: author-provided/public research figures; ownership remains with their authors and applicable publishers.
-- Inter and Noto Sans SC: SIL Open Font License 1.1, distributed through the official Fontsource packages. License files are included in installed packages.
+- Inter, Noto Sans SC, Newsreader, Noto Serif SC, and JetBrains Mono: SIL Open Font License 1.1, distributed through the official Fontsource packages. License files are included in installed packages.
 - Lucide: ISC license. React, Next.js, Tailwind CSS, Motion and other dependencies retain their respective licenses.
 
 - Manrope: SIL Open Font License 1.1; self-hosted variable font. License: `public/fonts/Manrope-LICENSE.txt`.
-- next-view-transitions 0.3.5: MIT, https://github.com/shuding/next-view-transitions.
+- Sonner: MIT, https://github.com/emilkowalski/sonner.
 
 ## Research material review page
 

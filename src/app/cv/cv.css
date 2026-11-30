@@ -1,8 +1,51 @@
 @import './asu-template.css';
 
 .cv-page{max-width:1010px}
-.cv-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:36px 0 28px}
-.cv-page-toolbar>p{font-size:13px;color:var(--muted-foreground)}
+.cv-page-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px;padding:30px 0 22px}
+.cv-toolbar-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cv-toolbar-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.cv-toolbar-title{font-family:var(--font-display);font-size:1.05rem;font-weight:580;color:var(--ink-primary)}
+.cv-updated-pill{padding:2px 8px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--ink-secondary);font-family:var(--font-mono);font-size:11px;font-variant-numeric:tabular-nums}
+.cv-anchor-nav{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px}
+.cv-anchor-nav a{color:var(--ink-secondary);padding:2px 0;transition:color 140ms ease}
+.cv-anchor-nav a:hover{color:var(--nju-accent);text-decoration:underline;text-underline-offset:3px}
+.cv-toolbar-right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cv-page .resume-section{scroll-margin-top:4.5rem}
+.resume-paper-links{display:contents}
+@media screen {
+.cv-page[data-cv-mode="web"] .resume-paper-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 4px}
+.cv-page[data-cv-mode="web"] .resume-paper-links .resume-paper-title{margin:0}
+.resume-study-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--nju-soft);border:1px solid var(--nju-border);color:var(--nju-accent)!important;font-family:var(--font-mono);font-size:11px;font-weight:560;text-decoration:none!important;transition:background-color 140ms ease}
+.resume-study-pill:hover{background:color-mix(in oklch,var(--nju-accent) 16%,transparent)}
+.cv-page[data-cv-mode="sheet"] .resume-study-pill{display:none}
+
+
+.cv-page[data-cv-mode="web"] .asu-resume{color:var(--ink-primary);font-family:var(--font-sans);--resume-accent:var(--nju-accent)}
+.cv-page[data-cv-mode="web"] .asu-resume .resume-sheet{padding:clamp(22px,3.6vw,40px);background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:16px;box-shadow:0 1px 2px oklch(0.18 0.01 295 / 0.04)}
+.cv-page[data-cv-mode="web"] .asu-resume h1{font-family:var(--font-display);font-weight:580;letter-spacing:-.025em;color:var(--ink-primary)}
+.cv-page[data-cv-mode="web"] .asu-resume h2{font-family:var(--font-display);font-weight:580;padding-bottom:6px;border-bottom:1px solid var(--border-subtle)}
+.cv-page[data-cv-mode="web"] .asu-resume h3{color:var(--ink-primary)}
+.cv-page[data-cv-mode="web"] .asu-resume .resume-affiliation,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-contact,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-topic,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-entry-meta,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-paper-title,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-stack,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-company>div>span,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-project-date,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-engineering-title,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-award-list time{color:var(--ink-secondary)}
+.cv-page[data-cv-mode="web"] .asu-resume .resume-credentials,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-result{color:var(--ink-primary)}
+.cv-page[data-cv-mode="web"] .asu-resume .resume-company{background:transparent}
+.cv-page[data-cv-mode="sheet"] .resume-sheet{max-width:210mm;margin-inline:auto;border:1px solid var(--border-subtle)}
+@media (min-width: 40rem) { .cv-page[data-cv-mode="sheet"] .resume-sheet { min-height: min(297mm, 130vw); display:flex; flex-direction:column; } .cv-page[data-cv-mode="sheet"] .resume-folio { margin-top:auto; padding-top:28px; } }
+.cv-page[data-cv-mode="web"] .asu-resume .resume-running-head,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-folio{display:none}
+.cv-page[data-cv-mode="web"] .asu-resume .resume-header>img,
+.cv-page[data-cv-mode="web"] .asu-resume .resume-school>img{background:var(--paper-plate-mat);border-radius:8px;padding:4px}
+.dark .cv-page[data-cv-mode="web"] .asu-resume .resume-company img{background:var(--paper-plate-mat);border-radius:6px;padding:2px}
+}
 .asu-resume{width:100%;max-width:900px;margin:auto;padding:0;background:transparent;color:#28242b;font:14px/1.65 Arial,'PingFang SC','Microsoft YaHei',sans-serif;--resume-accent:#6a005f}
 .asu-resume *{box-sizing:border-box}
 .asu-resume h1,.asu-resume h2,.asu-resume h3,.asu-resume p,.asu-resume ul{margin:0;letter-spacing:normal;text-wrap:initial}
@@ -66,7 +109,7 @@
 @page{size:A4;margin:10mm 12mm}
 @media print{
  html,body{background:#fff!important;color:#28242b!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- .site-header,.site-footer,.cv-page-toolbar,.skip-link,nextjs-portal{display:none!important}
+ .site-header,.site-footer,.cv-page-toolbar,.skip-link,.resume-study-pill,nextjs-portal{display:none!important}
  #main-content,.cv-page{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
  #main-content>div{opacity:1!important;transform:none!important}
  .asu-resume{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;font-size:10.7pt;line-height:1.55;background:white}

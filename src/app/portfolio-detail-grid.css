@@ -1,15 +1,7 @@
-/* Article measurements are local to the six case studies and research articles.
-   The navigation and article use the same outer width on a desktop display. */
-:root:has(main :is(.editorial-paper, .project-detail)) {
-  --detail-copy: 47.5rem;
-  --detail-visual: 65rem;
+main :is(.editorial-paper, .project-detail) {
+  --detail-copy: var(--editorial-shell-width);
+  --detail-visual: var(--editorial-shell-width);
   --editorial-copy-width: var(--detail-copy);
-  --editorial-shell-width: var(--detail-visual);
-}
-@media screen and (min-width: 51rem) and (min-height: 32rem) {
-  :root:has(main :is(.editorial-paper, .project-detail)) {
-    --editorial-shell-width: min(var(--detail-visual), calc(100vw - 2 * (var(--margin-rail-width) + var(--margin-gap) + 1.125rem)));
-  }
 }
 
 main .project-detail.portfolio-editorial,
@@ -45,7 +37,7 @@ main .editorial-paper .tide-venue {
 }
 main .editorial-paper .tide-paper-actions { margin-top: .25rem; }
 .tide-masthead:has(.paper-poster) { container-type: inline-size; }
-.editorial-paper .tide-masthead:has(.paper-poster) h1 { text-wrap: balance; }
+.editorial-paper .tide-masthead:has(.paper-poster) h1 { font-size: clamp(1.7rem, 3.15vw, 2.1rem); text-wrap: balance; }
 .paper-masthead-details:has(.paper-poster) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -54,6 +46,7 @@ main .editorial-paper .tide-paper-actions { margin-top: .25rem; }
 }
 .paper-poster {
   inline-size: min(100%, 13rem);
+  padding: .55rem;
   display: grid;
   gap: .45rem;
   color: var(--paper-link);
@@ -82,7 +75,6 @@ main .editorial-paper .tide-paper-actions { margin-top: .25rem; }
 }
 .paper-poster:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 @container (min-width: 36rem) {
-  .editorial-paper .tide-title-scope { display: block; }
   .paper-poster { margin-top: .65rem; }
   .paper-masthead-details:has(.paper-poster) {
     grid-template-columns: minmax(0, 1fr) minmax(11rem, 26%);

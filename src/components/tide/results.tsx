@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { asset } from '@/lib/paths';
 import { Localized, useLanguage } from '../language';
 import './results.css';
@@ -87,6 +87,6 @@ export function TideResults() {
     <header id="timing" className="tide-chapter-head"><h2 id="verification"><Localized en="Reading the watermark after an edit" zh="图片经过编辑以后" /></h2></header>
     <p className="tide-prose"><Localized en="The file that comes back may have lost its edges to a crop, or picked up black corners after a rotation. The examples below show the file the verifier has to work with." zh="图片传出去再回来，可能已经裁过边，也可能旋转后多了几个黑角。下图右列就是验证时可能收到的文件。" /></p>
     <EditingPlate />
-    <p className="tide-prose"><Localized en="TIDE works backwards from the file it receives, as far as the point where it originally wrote the mark. It compares the signal recovered there with the stored pattern. A rotated image shifts the positions and orientations the model works from, which helps explain why rotation was the hardest of these five edits in the paper’s SD 2.1 experiments." zh="TIDE 从收到的文件倒推，回到最初写入水印的位置，再把读回的信号和保存的图样比对。旋转连车轮和钟楼尖顶的朝向都改了，倒推所依赖的画面也随之改变。在论文的 SD 2.1 实验里，这五种编辑中最难应对的就是旋转。" />{' '}<a className="tide-results-source" href={pdf+'#page=8'}><Localized en="Table 3" zh="表 3" /><ArrowUpRight size={13} aria-hidden="true" /></a></p>
+    <p className="tide-prose"><Localized en="TIDE works backwards from the file it receives, as far as the point where it originally wrote the mark. It compares the signal recovered there with the stored pattern. A rotated image shifts the positions and orientations the model works from, which helps explain why rotation was the hardest of these five edits in the paper’s SD 2.1 experiments." zh="TIDE 从收到的文件倒推，回到最初写入水印的位置，再把读回的信号和保存的图样比对。旋转连车轮和钟楼尖顶的朝向都改了，倒推所依赖的画面也随之改变。在论文的 SD 2.1 实验里，这五种编辑中最难应对的就是旋转。" />{' '}<a className="tide-results-source" href={pdf+'#page=8'}><Localized en="Table 3" zh="表 3" /></a></p>
   </section>;
 }

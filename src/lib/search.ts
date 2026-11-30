@@ -1,4 +1,4 @@
-import { papers, projects, type Paper } from './content';
+import { papers, projects, resources, type Paper } from './content';
 export type SearchItem={title:string;kind:string;href:string;keywords:string;external?:boolean};
 
 export function paperSearchKeywords(paper: Paper) {
@@ -16,4 +16,5 @@ export const coreSearch:SearchItem[]=[
   ...projects.map(p=>({title:p.title,kind:'Projects',href:`/projects/${p.slug}/`,keywords:[p.description,p.summaryZh,p.category,p.categoryZh].filter(Boolean).join(' ')})),
   {title:'Curriculum Vitae',kind:'About',href:'/cv/',keywords:'education experience resume 蒙一涵'},
   {title:'Papers, slides, and documents',kind:'Resources',href:'/resources/',keywords:'PDF poster CV download'},
+  ...resources.map(r => ({title:r.title,kind:'Resources',href:'/resources/?file='+r.id,keywords:`${r.type} ${r.year} ${r.description} PDF` })),
 ];

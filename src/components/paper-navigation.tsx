@@ -3,7 +3,7 @@
 import { Suspense, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronsUpDown, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, ChevronsUpDown, X } from 'lucide-react';
 import { Button } from './ui/coss/button';
 import { Menu, MenuLinkItem, MenuPopup, MenuTrigger } from './ui/coss/menu';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from './ui/sheet';
@@ -17,6 +17,23 @@ type ReaderLinks = { current: PaperLink; choices: PaperLink[]; children: ReactNo
 const detailUrl = (slug: string, fromHome: boolean) =>
   `/research/${slug}/${fromHome ? '?from=home' : ''}`;
 
+function MastheadLink({ fromHome = false }: { fromHome?: boolean }) {
+  return (
+    <Link className="paper-masthead-back" href={fromHome ? '/' : '/research/'}>
+      <ArrowLeft size={14} aria-hidden="true" />
+      {fromHome ? <Localized en="Home" zh="首页" /> : <Localized en="All publications" zh="全部论文" />}
+    </Link>
+  );
+}
+
+function ContextualMastheadLink() {
+  return <MastheadLink fromHome={useSearchParams().get('from') === 'home'} />;
+}
+
+export function PaperMastheadBack() {
+  return <Suspense fallback={<MastheadLink />}><ContextualMastheadLink /></Suspense>;
+}
+
 function ReaderToolbar({ current, choices, fromHome, children }: ReaderLinks & { fromHome: boolean }) {
   const { language } = useLanguage();
   const pickerLabel = language === 'zh' ? `论文，当前为 ${current.shortTitle}` : `Papers, switch publication, current: ${current.shortTitle}`;
@@ -25,15 +42,6 @@ function ReaderToolbar({ current, choices, fromHome, children }: ReaderLinks & {
   return (
     <div className="paper-reader-toolbar" role="group" aria-label={language === 'zh' ? '论文导航' : 'Publication navigation'}>
       <div className="reader-dock reader-glass">
-        <Button className="reader-back" variant="ghost" size="sm"
-          title={fromHome ? (language === 'zh' ? '回到首页' : 'Back to home') : (language === 'zh' ? '全部论文' : 'All publications')}
-          aria-label={fromHome ? (language === 'zh' ? '回到首页' : 'Back to home') : (language === 'zh' ? '全部论文' : 'All publications')}
-          render={<Link href={fromHome ? '/#publications' : '/research/'} />}>
-          <ArrowLeft aria-hidden="true" />
-          <span className="reader-back-label" aria-hidden="true">
-            {fromHome ? <Localized en="Back to home" zh="回到首页" /> : <Localized en="All papers" zh="全部论文" />}
-          </span>
-        </Button>
         {children}
         <Menu>
           <MenuTrigger render={<Button variant="secondary" size="sm" className="reader-switch reader-switch-menu" />}
@@ -99,7 +107,6 @@ function ReaderNext({ next, fromHome }: { next: PaperLink; fromHome: boolean }) 
   return (
     <Link className="reader-next" href={detailUrl(next.slug, fromHome)}>
       <span><small><Localized en="Next publication" zh="下一篇论文" /></small><strong>{next.shortTitle}</strong></span>
-      <ArrowRight size={18} aria-hidden="true" />
     </Link>
   );
 }

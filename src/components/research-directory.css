@@ -1,0 +1,151 @@
+.research-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .85rem;
+  margin-block: .65rem 0;
+  color: var(--ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+.research-summary-strip strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+.research-summary-dot {
+  color: var(--nju-accent);
+  opacity: .75;
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.15rem;
+  height: 1.1rem;
+  padding-inline: .28rem;
+  margin-inline-start: .3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-primary) 7%, transparent);
+  color: var(--ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+[aria-pressed="true"] .filter-count,
+[data-selected] .filter-count {
+  background: var(--nju-soft);
+  color: var(--nju-accent);
+}
+
+/* Featured spanning magazine card for TIDE in Grid view */
+.research-grid.index-grid > .research-grid-item--featured {
+  grid-column: 1 / -1;
+}
+.research-grid-item--featured .research-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: center;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border-radius: 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+.research-grid-item--featured .research-caption {
+  padding-top: 0;
+}
+.research-grid-item--featured .research-caption h2 {
+  font-size: clamp(1.3rem, 1.1rem + .7vw, 1.65rem);
+  line-height: 1.24;
+}
+
+/* Swiss publication chronicle List view */
+.publication-list .publication-row {
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.publication-row:last-child {
+  border-bottom: 0;
+}
+.publication-row .publication-year {
+  font-family: var(--font-mono);
+  font-size: .88rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-tertiary);
+  padding-top: .25rem;
+}
+.publication-row .authors strong {
+  color: var(--ink-primary);
+  font-weight: 640;
+}
+.publication-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .75rem;
+  margin-top: .55rem;
+}
+.publication-row-actions .citation-row-trigger {
+  margin-top: 0;
+}
+.publication-row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 1.85rem;
+  padding: .2rem .5rem;
+  border-radius: .45rem;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 530;
+  background: transparent;
+  border: 0;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.publication-row-link:hover {
+  color: var(--nju-accent);
+  background: var(--nju-soft);
+}
+.publication-row-abstract {
+  margin-top: .65rem;
+  padding: .75rem .9rem;
+  border-radius: .65rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  font-size: .8125rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+@media (max-width: 720px) {
+  .research-grid-item--featured .research-card {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .filter-toolbar .inline-segments {
+    max-width: 100%;
+  }
+  .filter-toolbar .inline-segments [data-slot="segmented-control-item"] {
+    padding-inline: .55rem;
+    font-size: .74rem;
+  }
+  .filter-count {
+    margin-inline-start: .22rem;
+    min-inline-size: 1rem;
+    height: 1rem;
+    padding-inline: .22rem;
+    font-size: .6rem;
+  }
+}
+
+@media (max-width: 34rem) { .publication-list .publication-row { grid-template-columns: 2.75rem minmax(0, 1fr); gap: .55rem; } }

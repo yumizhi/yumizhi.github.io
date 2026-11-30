@@ -35,7 +35,6 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
   letter-spacing: -.043em;
   text-wrap: pretty;
 }
-.tide-title-scope { display: block; }
 .tide-byline, .tide-affiliations {
   display: flex;
   flex-wrap: wrap;
@@ -154,7 +153,6 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
   .paper-subsection { font-size: 21px; margin-top: 32px; }
   .tide-paper { --paper-inset: 20px; }
   .tide-masthead { padding-block: 26px 22px; }
-  .tide-title-scope { display: inline; }
   .tide-byline { font-size: 14px; gap: 4px 12px; }
   .tide-affiliations { font-size: 11px; }
   .tide-navigation { top: 64px; }

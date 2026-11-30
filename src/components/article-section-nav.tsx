@@ -15,6 +15,7 @@ export function ArticleSectionNav({ sections, label, embedded = false }: {
   embedded?: boolean;
 }) {
   const { language } = useLanguage();
+  const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(sections[0].id);
   const current = sections.find(section => section.id === active) ?? sections[0];
 
@@ -28,6 +29,10 @@ export function ArticleSectionNav({ sections, label, embedded = false }: {
       const reached = targets.findLast(target => target && target.getBoundingClientRect().top <= cutoff);
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       setActive(atEnd ? sections[sections.length - 1].id : reached?.id ?? sections[0].id);
+      if (embedded) {
+        const article = first?.closest('article')?.getBoundingClientRect();
+        if (article) setProgress(Math.min(1, Math.max(0, -article.top / Math.max(1, article.height - window.innerHeight))));
+      }
       frame = 0;
     }
 
@@ -44,16 +49,23 @@ export function ArticleSectionNav({ sections, label, embedded = false }: {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [sections]);
+  }, [sections, embedded]);
 
   return (
     <nav className="article-section-nav" aria-label={label[language]}>
       <Menu modal={false}>
         <MenuTrigger className={embedded ? "glass-trigger" : "glass-trigger reader-glass"} title={label[language]} aria-label={`${label[language]}, ${current[language]}`}>
           {!embedded && <LensRefraction />}
-          <List size={16} aria-hidden="true" />
-          <span className={embedded ? 'reader-current-section' : undefined}>{current[language]}</span>
-          {embedded && <span className="reader-contents-label"><Localized en="Guide" zh="导读" /></span>}
+          {embedded ? (
+            <>
+              <svg className="reader-progress-ring" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity=".22" strokeWidth="1.5" />
+                <circle cx="8" cy="8" r="6" pathLength="1" stroke="currentColor" strokeWidth="1.5"
+                  strokeDasharray="1" strokeDashoffset={1 - progress} strokeLinecap="round" transform="rotate(-90 8 8)" />
+              </svg>
+              <span className="reader-contents-label"><Localized en="Guide" zh="导读" /></span>
+            </>
+          ) : <><List size={16} aria-hidden="true" /><span>{current[language]}</span></>}
           <ChevronDown size={13} aria-hidden="true" />
         </MenuTrigger>
         <MenuPopup align="start" sideOffset={6} className="reader-glass glass-menu">

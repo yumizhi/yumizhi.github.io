@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Localized as Text } from './language';
 import { ProjectCaseEvidence } from './project-case-evidence';
 import { EpubEngineStory } from './epub-engine-story';
@@ -40,7 +40,7 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
-    case 'tide-link': return <div className="case-project-reference"><Link href="/research/tide/"><Text en="The research behind Generate · TIDE" zh="生成能力背后的研究 · TIDE" /><ArrowRight size={15} /></Link></div>;
+    case 'tide-link': return <div className="case-project-reference"><Link href="/research/tide/"><Text en="The research behind Generate · TIDE" zh="生成能力背后的研究 · TIDE" /></Link></div>;
     default: return <ProjectArticleFigure figure={kind} />;
   }
 }
@@ -62,7 +62,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
     <nav className="case-other-projects" aria-label="Other projects">
       <Link href="/projects/"><Text en="All projects" zh="全部项目" /></Link>
       {projects.filter(other => other.slug !== project.slug).map(other =>
-        <Link key={other.slug} href={`/projects/${other.slug}/`} lang="en">{other.title}<ArrowRight size={14} aria-hidden="true" /></Link>
+        <Link key={other.slug} href={`/projects/${other.slug}/`} lang="en">{other.title}</Link>
       )}
     </nav>
   </>;

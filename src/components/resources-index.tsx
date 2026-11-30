@@ -1,12 +1,152 @@
 'use client';
-import {FilterTabs} from './filter-tabs';
-import {useState} from 'react';
-import {motion,AnimatePresence} from 'motion/react';
-import {FileText,Search,Download,Eye} from 'lucide-react';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {resources,type Resource} from '@/lib/content';
-import {asset} from '@/lib/paths';
-import {Localized,useLanguage} from './language';
-import {PDFViewer} from './pdf-viewer';
-export function ResourcesIndex(){const{language}=useLanguage();const[type,setType]=useState('All');const[q,setQ]=useState('');const[selected,setSelected]=useState<Resource|null>(null);const found=resources.filter(r=>(type==='All'||r.type===type)&&`${r.title} ${r.description} ${r.type}`.toLowerCase().includes(q.toLowerCase()));return <><div className="filter-toolbar"><FilterTabs value={type} onChange={setType} label="Resource types" options={['All','Paper','CV','Slides','Poster'].map(t=>({value:t,label:<Localized en={t==='Paper'?'Papers':t==='Poster'?'Posters':t} zh={{All:'全部',Paper:'论文',CV:'简历',Slides:'幻灯片',Poster:'海报'}[t]??t}/>}))}/><label className="search-field"><Search size={16}/><Input aria-label={language==='en'?'Search resources':'搜索资料'} placeholder={language==='en'?'Search resources':'搜索资料'} value={q} onChange={e=>setQ(e.target.value)}/></label></div><p className="result-count" role="status"><Localized en={`${found.length} ${found.length===1?'file':'files'} · PDF`} zh={`${found.length} 份文档 · PDF`}/></p><motion.div layout className="resources-list"><AnimatePresence mode="popLayout" initial={false}>{found.map(r=><motion.article layout key={r.id} className="resource-row" initial={{opacity:0,y:5}} animate={{opacity:1,y:0}} exit={{opacity:0,y:0,transition:{duration:.16}}}><span className="resource-icon"><FileText size={21}/></span><div><h2>{r.title}</h2><p>{r.description}</p></div><span className="resource-type">{r.type} · {r.year}<br/>{r.size}</span><div className="resource-actions"><Button variant="outline" size="sm" onClick={()=>setSelected(r)} aria-label={`Preview ${r.title}`}><Eye size={15}/> <Localized en="Preview" zh="预览"/></Button><Button asChild variant="ghost" size="sm"><a href={asset(r.file)} download aria-label={`Download ${r.title}`}><Download size={15}/><span className="download-label"><Localized en="Download" zh="下载"/></span></a></Button></div></motion.article>)}</AnimatePresence></motion.div>{!found.length&&<div className="empty-state"><h2><Localized en={q?'No matching files':`No ${type==='Slides'?'slides':type.toLowerCase()+'s'} published yet`} zh={q?'未找到匹配文档':'暂无相关资料'}/></h2><p><Localized en={q?'Try another title or clear the filters.':'New resources will appear here when they are available.'} zh={q?'试试其他标题，或清除筛选。':'相关资料发布后会显示在这里。'}/></p><Button variant="outline" onClick={()=>{setQ('');setType('All');}}><Localized en="Show all resources" zh="显示全部资料"/></Button></div>}<PDFViewer resource={selected} onClose={()=>setSelected(null)}/></>;}
+
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'motion/react';
+import { Eye, Link2, Search } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { resources, type Resource } from '@/lib/content';
+import { absoluteURL, asset } from '@/lib/paths';
+import { FilterTabs } from './filter-tabs';
+import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
+import { Localized, useLanguage } from './language';
+import { PDFViewer } from './pdf-viewer';
+import './resources-shelf.css';
+
+function RequestedFile({ onSelect }: { onSelect: (resource: Resource | null) => void }) {
+  const id = useSearchParams().get('file');
+  useEffect(() => {
+    onSelect(resources.find(resource => resource.id === id) ?? null);
+  }, [id, onSelect]);
+  return null;
+}
+
+export function ResourcesIndex() {
+  const { language } = useLanguage();
+  const zh = language === 'zh';
+  const [type, setType] = useState('All');
+  const [q, setQ] = useState('');
+  const [selected, setSelected] = useState<Resource | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const found = resources.filter(
+    r =>
+      (type === 'All' || r.type === type) &&
+      `${r.title} ${r.description} ${r.type}`.toLowerCase().includes(q.toLowerCase()),
+  );
+
+  async function copyLink(r: Resource) {
+    try {
+      await navigator.clipboard.writeText(absoluteURL(r.file));
+      setCopiedId(r.id);
+      toast.success(zh ? `已复制 ${r.title} 链接` : `Copied link to ${r.title}`);
+      window.setTimeout(() => setCopiedId(prev => (prev === r.id ? null : prev)), 1800);
+    } catch {
+      toast.error(zh ? '无法访问剪贴板' : 'Clipboard unavailable.');
+    }
+  }
+
+  return (
+    <>
+      <Suspense><RequestedFile onSelect={setSelected} /></Suspense>
+      <div className="filter-toolbar">
+        <FilterTabs
+          value={type}
+          onChange={setType}
+          label="Resource types"
+          options={['All', 'Paper', 'CV', 'Slides', 'Poster'].map(t => ({
+            value: t,
+            label: (
+              <Localized
+                en={t === 'Paper' ? 'Papers' : t === 'Poster' ? 'Posters' : t}
+                zh={{ All: '全部', Paper: '论文', CV: '简历', Slides: '幻灯片', Poster: '海报' }[t] ?? t}
+              />
+            ),
+          }))}
+        />
+        <label className="search-field">
+          <Search size={16} />
+          <Input
+            aria-label={zh ? '搜索资料' : 'Search resources'}
+            placeholder={zh ? '搜索资料' : 'Search resources'}
+            value={q}
+            onChange={e => setQ(e.target.value)}
+          />
+        </label>
+      </div>
+      <p className="result-count" role="status">
+        <Localized en={`${found.length} ${found.length === 1 ? 'file' : 'files'} · PDF`} zh={`${found.length} 份文档 · PDF`} />
+      </p>
+      <motion.div layout className="resources-list">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {found.map(r => (
+            <motion.article
+              layout
+              key={r.id}
+              className="resource-row"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 0, transition: { duration: 0.16 } }}
+            >
+              <button
+                type="button"
+                className="resource-thumb-btn paper-plate"
+                onClick={() => setSelected(r)}
+                aria-label={zh ? `查看 ${r.title} 首页缩略图` : `Open first-page preview of ${r.title}`}
+              >
+                <img src={asset(r.preview)} width={52} height={68} alt="" loading="lazy" />
+              </button>
+              <div>
+                <h2>{r.title}</h2>
+                <p>{r.description}</p>
+              </div>
+              <span className="resource-type">{r.type} · {r.year}<br />{r.size}</span>
+              <div className="resource-actions">
+                <Button variant="outline" size="sm" onClick={() => setSelected(r)} aria-label={`Preview ${r.title}`}>
+                  <Eye size={15} /> <Localized en="Preview" zh="预览" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => copyLink(r)}
+                  aria-label={zh ? `复制 ${r.title} 链接` : `Copy link for ${r.title}`}
+                >
+                  {copiedId === r.id ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
+                  <Localized en={copiedId === r.id ? 'Copied' : 'Copy link'} zh={copiedId === r.id ? '已复制' : '复制链接'} />
+                </Button>
+                <Button asChild variant="ghost" size="sm" className="anim-icon-host">
+                  <a href={asset(r.file)} download aria-label={`Download ${r.title}`}>
+                    <DownloadAnimatedIcon size={15} />
+                    <span className="download-label"><Localized en="Download" zh="下载" /></span>
+                  </a>
+                </Button>
+              </div>
+            </motion.article>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+      {!found.length && (
+        <div className="empty-state">
+          <h2>
+            <Localized
+              en={q ? 'No matching files' : `No ${type === 'Slides' ? 'slides' : `${type.toLowerCase()}s`} published yet`}
+              zh={q ? '未找到匹配文档' : '暂无相关资料'}
+            />
+          </h2>
+          <p>
+            <Localized
+              en={q ? 'Try another title or clear the filters.' : 'New resources will appear here when they are available.'}
+              zh={q ? '试试其他标题，或清除筛选。' : '相关资料发布后会显示在这里。'}
+            />
+          </p>
+          <Button variant="outline" onClick={() => { setQ(''); setType('All'); }}>
+            <Localized en="Show all resources" zh="显示全部资料" />
+          </Button>
+        </div>
+      )}
+      <PDFViewer resource={selected} items={found} onSelect={setSelected} onClose={() => setSelected(null)} />
+    </>
+  );
+}

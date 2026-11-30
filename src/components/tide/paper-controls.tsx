@@ -9,7 +9,7 @@ const endMatter = [
   { id: 'discussion', en: 'Discussion', zh: '讨论' },
   { id: 'technical-notes', en: 'Equations', zh: '方法与公式' },
   { id: 'abstract', en: 'Abstract', zh: '原文摘要' },
-  { id: 'citation', en: 'BibTeX', zh: '引用' },
+  { id: 'citation', en: 'Citation', zh: '引用' },
 ];
 const baseSections = [...opening, ...endMatter];
 const tideSections = [
