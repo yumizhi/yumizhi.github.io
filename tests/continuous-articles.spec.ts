@@ -45,16 +45,19 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
         await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
         await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
-        await expect(article.locator('.arch-stack')).toHaveCount(1);
-        const layers = article.locator('.arch-layer');
-        await expect(layers).toHaveCount(4);
+        await expect(article.locator('.struct-arch-figure')).toHaveCount(1);
+        await expect(article.locator('.struct-pipeline-figure')).toHaveCount(1);
+        await expect(article.locator('.code-design, pre')).toHaveCount(0);
+        expect(await article.locator('.case-prose p').count()).toBeGreaterThanOrEqual(10);
         if (language === 'zh') {
-          for (const layer of await layers.all()) {
-            await expect(layer.locator('.arch-layer-title')).toContainText(/[\u4e00-\u9fff]/, { useInnerText: true });
+          for (const selector of ['.struct-zone h4', '.struct-core h4', '.struct-pill-list > li', '.struct-pipeline-core h4']) {
+            const labels = article.locator(selector);
+            expect(await labels.count()).toBeGreaterThan(0);
+            for (const label of await labels.all()) {
+              await expect(label).toContainText(/[\u4e00-\u9fff]/, { useInnerText: true });
+            }
           }
         }
-        await expect(article.locator('.code-design')).toHaveCount(3);
-        for (const button of await article.locator('.code-design button').all()) await expect(button).toBeVisible();
         for (const section of await sections.all()) {
           await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
         }
@@ -107,7 +110,7 @@ test('desktop figures and prose share both column edges', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const [route, shell, targets] of [
     ['/research/tide/', '.paper-body-grid', '.tide-prose, #trajectory-figure'],
-    ['/projects/originmark/', '.project-detail', '.case-prose, #originmark-architecture, .code-design'],
+    ['/projects/originmark/', '.project-detail', '.case-prose, #originmark-architecture, #originmark-media-pipeline'],
   ]) {
     await page.goto(route);
     const column = (await page.locator(shell).boundingBox())!;

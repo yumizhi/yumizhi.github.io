@@ -1,395 +1,488 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { animate, useMotionValue, useMotionValueEvent } from 'motion/react';
-import { useReducedMotionPreference } from '../use-reduced-motion-preference';
-import { Pause, Play } from 'lucide-react';
-import { StaticMeshGradient } from '@paper-design/shaders-react';
-import { useTheme } from 'next-themes';
-import { Localized, useLanguage } from '../language';
-import '../apple-canvas.css';
+import { useEffect, useRef } from 'react';
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { GrainGradient } from '@paper-design/shaders-react';
+import { useLanguage } from '../language';
+import { RemotionStage, useCompositionAppearance, type RemotionAct } from '../remotion-stage';
 
-const W = 780;
-const H = 370;
-const lightMesh = ['#fbfbfd', '#ebe5f2', '#f7f6fa', '#f0ecf5'];
-const darkMesh = ['#15151b', '#281e30', '#1b1a23', '#17161e'];
+const SURROGATES = [
+  { name: 'VGG19', family: 'Plain Conv' },
+  { name: 'VGG16', family: 'Plain Conv' },
+  { name: 'ResNet101', family: 'Residual' },
+  { name: 'ResNet152', family: 'Residual' },
+  { name: 'DenseNet201', family: 'Dense Skip' },
+  { name: 'DenseNet169', family: 'Dense Skip' },
+] as const;
 
-const surrogates = ['VGG19', 'VGG16', 'ResNet101', 'ResNet152', 'DenseNet201', 'DenseNet169'];
-const targets = ['ResNet50', 'InceptionV3', 'MobileNetV2', 'MnasNet1.0', 'AlexNet', 'SqueezeNet'];
+const TARGETS = [
+  { name: 'ResNet50', sa: 64.3, sam: 88.1 },
+  { name: 'DenseNet161', sa: 68.2, sam: 91.5 },
+  { name: 'ResNeXt50', sa: 67.2, sam: 88.5 },
+  { name: 'GoogleNet', sa: 73.8, sam: 86.6 },
+  { name: 'MobileNetV2', sa: 67.3, sam: 79.4 },
+  { name: 'MnasNet1.0', sa: 69.8, sam: 78.8 },
+] as const;
 
-function clamp01(v: number) {
-  return Math.max(0, Math.min(1, v));
-}
+const ACTS: readonly RemotionAct[] = [
+  {
+    id: 'ep1',
+    frame: 0,
+    endFrame: 99,
+    label: { en: 'Episode 1 · Query ResNet152', zh: '第 1 轮 · 留一查询 ResNet152' },
+    summary: {
+      en: '4 support surrogates cancel conflicting sign noise; held-out ResNet152 validates cross-family direction',
+      zh: '4 个支持模型加权抵消单架构高频梯度噪声，留出的 ResNet152 检验跨残差族泛化梯度',
+    },
+  },
+  {
+    id: 'ep2',
+    frame: 100,
+    endFrame: 199,
+    label: { en: 'Episode 2 · Query DenseNet201', zh: '第 2 轮 · 留一查询 DenseNet201' },
+    summary: {
+      en: 'Roles rotate with frozen weights: DenseNet201 becomes outer query before exact k-pixel projection',
+      zh: '分类器权重全程冻结并轮换角色：DenseNet201 接任外层查询，随后执行闭式 k 像素投影',
+    },
+  },
+  {
+    id: 'transfer',
+    frame: 200,
+    endFrame: 299,
+    label: { en: 'Closed-Form Projection & Transfer', zh: '闭式投影与黑盒迁移评估' },
+    summary: {
+      en: 'Retains top-50 pixels maximizing squared-error savings S_i, lifting 6 unseen black-box targets to 85.5%',
+      zh: '按像素级平方误差削减量 S_i 闭式保留前 50 个像素，6 个未知黑盒目标平均成功率跃升至 85.5%',
+    },
+  },
+] as const;
 
-function ease(v: number) {
-  const t = clamp01(v);
-  return t * t * (3 - 2 * t);
-}
+function SpatialPixelCanvas({ frame, dark }: { frame: number; dark: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
 
-function paintSam(ctx: CanvasRenderingContext2D, rawProgress: number, dark: boolean, zh: boolean) {
-  ctx.clearRect(0, 0, W, H);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = 240;
+    const H = 132;
+    ctx.clearRect(0, 0, W, H);
 
-  const episode = Math.floor(rawProgress * 3) % 3;
-  const localT = (rawProgress * 3) % 1;
-  const queryIdx = [3, 1, 4][episode];
-  const unusedIdx = [5, 4, 0][episode];
-
-  const ink = dark ? '#f5f5f7' : '#1d1d1f';
-  const muted = dark ? 'rgba(245,245,247,0.52)' : 'rgba(29,29,31,0.52)';
-  const faint = dark ? 'rgba(245,245,247,0.12)' : 'rgba(29,29,31,0.1)';
-  const plum = dark ? '#e1a8f5' : '#6a005f';
-  const plumSoft = dark ? 'rgba(225,168,245,0.24)' : 'rgba(106,0,95,0.17)';
-  const nodeFill = dark ? '#201e27' : '#ffffff';
-
-  const ringCx = 162;
-  const ringCy = 202;
-  const ringR = 84;
-  const proposalX = 366;
-  const proposalY = 202;
-  const gateX = 512;
-  const wallX = 582;
-
-  ctx.strokeStyle = faint;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([3, 4]);
-  ctx.beginPath();
-  ctx.arc(ringCx, ringCy, ringR, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const sPts = surrogates.map((name, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI * 2) / surrogates.length;
-    return { name, x: ringCx + Math.cos(a) * ringR, y: ringCy + Math.sin(a) * ringR };
-  });
-
-  const pSupport = ease(localT / 0.38);
-  const pQuery = ease((localT - 0.34) / 0.34);
-  const pTransfer = ease((localT - 0.64) / 0.34);
-
-  sPts.forEach((pt, i) => {
-    if (i === queryIdx || i === unusedIdx) return;
-    ctx.strokeStyle = dark ? 'rgba(245,245,247,0.16)' : 'rgba(29,29,31,0.14)';
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(pt.x, pt.y);
-    ctx.quadraticCurveTo((pt.x + proposalX) / 2, pt.y * 0.4 + proposalY * 0.6, proposalX, proposalY);
-    ctx.stroke();
-
-    if (localT < 0.55) {
-      const k = pSupport;
-      const cx = (pt.x + proposalX) / 2;
-      const cy = pt.y * 0.4 + proposalY * 0.6;
-      const px = (1 - k) * (1 - k) * pt.x + 2 * (1 - k) * k * cx + k * k * proposalX;
-      const py = (1 - k) * (1 - k) * pt.y + 2 * (1 - k) * k * cy + k * k * proposalY;
-      ctx.fillStyle = ink;
+    // Subtle spatial grid
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(24,20,38,0.07)';
+    ctx.lineWidth = 1;
+    for (let x = 20; x < W; x += 24) {
       ctx.beginPath();
-      ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.moveTo(x, 8);
+      ctx.lineTo(x, H - 8);
+      ctx.stroke();
+    }
+    for (let y = 16; y < H; y += 24) {
+      ctx.beginPath();
+      ctx.moveTo(12, y);
+      ctx.lineTo(W - 12, y);
+      ctx.stroke();
+    }
+
+    // Top-k spatial pixel constellation (50 pixels)
+    for (let i = 0; i < 28; i++) {
+      const angle = i * 2.39996 + frame * 0.012;
+      const rad = 12 + Math.sqrt(i / 28) * 44;
+      const px = W / 2 + Math.cos(angle) * rad * 1.45;
+      const py = H / 2 + Math.sin(angle) * rad * 0.92;
+      const keep = i < 18;
+      ctx.fillStyle = keep
+        ? (dark ? '#e879f9' : '#7e22ce')
+        : (dark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.28)');
+      ctx.beginPath();
+      ctx.arc(px, py, keep ? 3.3 : 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
-  });
+  }, [frame, dark]);
 
-  const qPt = sPts[queryIdx];
-  const qCtrlX = (qPt.x + proposalX) / 2 + 12;
-  const qCtrlY = qPt.y > proposalY ? proposalY + 72 : proposalY - 72;
-  ctx.strokeStyle = plumSoft;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(qPt.x, qPt.y);
-  ctx.quadraticCurveTo(qCtrlX, qCtrlY, proposalX, proposalY);
-  ctx.stroke();
-
-  if (pQuery > 0 && pQuery < 1) {
-    const k = pQuery;
-    const px = (1 - k) * (1 - k) * qPt.x + 2 * (1 - k) * k * qCtrlX + k * k * proposalX;
-    const py = (1 - k) * (1 - k) * qPt.y + 2 * (1 - k) * k * qCtrlY + k * k * proposalY;
-    ctx.fillStyle = plumSoft;
-    ctx.beginPath();
-    ctx.arc(px, py, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = plum;
-    ctx.beginPath();
-    ctx.arc(px, py, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = faint;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(proposalX, proposalY);
-  ctx.lineTo(gateX, proposalY);
-  ctx.stroke();
-
-  ctx.strokeStyle = plum;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(gateX, proposalY - 34);
-  ctx.lineTo(gateX, proposalY - 12);
-  ctx.moveTo(gateX, proposalY + 12);
-  ctx.lineTo(gateX, proposalY + 34);
-  ctx.stroke();
-
-  ctx.fillStyle = muted;
-  ctx.font = '500 10.5px "Inter Variable", "Noto Sans SC Variable", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(zh ? '投影 𝒫(vᵢ)' : 'Project 𝒫(vᵢ)', gateX, proposalY - 42);
-  ctx.fillText('ℓ₀ ≤ k', gateX, proposalY + 50);
-
-  ctx.strokeStyle = dark ? 'rgba(245,245,247,0.24)' : 'rgba(29,29,31,0.22)';
-  ctx.lineWidth = 1.2;
-  ctx.setLineDash([4, 5]);
-  ctx.beginPath();
-  ctx.moveTo(wallX, 104);
-  ctx.lineTo(wallX, H - 48);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const tPts = targets.map((name, i) => ({
-    name,
-    x: 644,
-    y: 120 + (i / (targets.length - 1)) * (H - 178),
-  }));
-
-  tPts.forEach(tp => {
-    ctx.strokeStyle = pTransfer > 0.25 ? plumSoft : faint;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(gateX, proposalY);
-    ctx.quadraticCurveTo(wallX + 10, (proposalY + tp.y) / 2, tp.x, tp.y);
-    ctx.stroke();
-
-    if (pTransfer > 0.05) {
-      const glow = ease((pTransfer - 0.35) / 0.5);
-      if (glow > 0) {
-        ctx.fillStyle = plumSoft;
-        ctx.beginPath();
-        ctx.arc(tp.x, tp.y, 9 * glow, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (pTransfer < 0.92) {
-        const k = pTransfer;
-        const cx = wallX + 10;
-        const cy = (proposalY + tp.y) / 2;
-        const px = (1 - k) * (1 - k) * gateX + 2 * (1 - k) * k * cx + k * k * tp.x;
-        const py = (1 - k) * (1 - k) * proposalY + 2 * (1 - k) * k * cy + k * k * tp.y;
-        ctx.fillStyle = plum;
-        ctx.beginPath();
-        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.fillStyle = pTransfer > 0.65 ? plum : nodeFill;
-    ctx.strokeStyle = pTransfer > 0.65 ? plum : muted;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.arc(tp.x, tp.y, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = muted;
-    ctx.font = '500 10.5px "Inter Variable", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(tp.name, tp.x + 11, tp.y + 3.5);
-  });
-
-  if (pTransfer > 0) {
-    const beamX = proposalX + (gateX - proposalX) * Math.min(1, pTransfer * 2);
-    ctx.strokeStyle = plum;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(proposalX, proposalY);
-    ctx.lineTo(beamX, proposalY);
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = plumSoft;
-  ctx.beginPath();
-  ctx.arc(proposalX, proposalY, 13 + 5 * Math.sin(pQuery * Math.PI), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = nodeFill;
-  ctx.strokeStyle = plum;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(proposalX, proposalY, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = ink;
-  ctx.font = '600 11px "Inter Variable", "Noto Sans SC Variable", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(zh ? '候选图 xᵢ,ₖ' : 'Proposal xᵢ,ₖ', proposalX, proposalY + 25);
-
-  sPts.forEach((pt, i) => {
-    const isQuery = i === queryIdx;
-    const isUnused = i === unusedIdx;
-    if (isQuery) {
-      ctx.fillStyle = plumSoft;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = isQuery ? plum : nodeFill;
-    ctx.strokeStyle = isQuery ? plum : isUnused ? faint : ink;
-    ctx.lineWidth = isQuery ? 2 : 1.4;
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, isQuery ? 6.5 : 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = isQuery ? plum : isUnused ? faint : muted;
-    ctx.font = `${isQuery ? '600' : '500'} 10px "Inter Variable", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText(pt.name, pt.x, pt.y + (pt.y < ringCy ? -11 : 17));
-  });
-
-  ctx.fillStyle = muted;
-  ctx.font = '500 11.5px "Inter Variable", "Noto Sans SC Variable", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(
-    zh ? `第 ${episode + 1} 轮任务 · 当前查询模型：${surrogates[queryIdx]}` : `Episode ${episode + 1} · Query surrogate: ${surrogates[queryIdx]}`,
-    58,
-    H - 18,
+  return (
+    <canvas
+      ref={ref}
+      width={240}
+      height={132}
+      className="apple-visual-canvas"
+      style={{ width: '100%', height: 118, display: 'block' }}
+      aria-label="Top-k spatial pixel budget map"
+    />
   );
-  ctx.textAlign = 'right';
-  ctx.fillText(
-    zh ? '6 个独立黑盒测试模型（零梯度反馈）' : '6 Unseen Black-Box Targets (zero feedback)',
-    W - 36,
-    H - 18,
+}
+
+function SamComposition({ dark, zh, hasWebGL }: { dark: boolean; zh: boolean; hasWebGL: boolean }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const episode = frame < 100 ? 0 : frame < 200 ? 1 : 2;
+  const localFrame = frame % 100;
+  const queryIdx = episode === 0 ? 3 : episode === 1 ? 4 : 2;
+  const omittedIdx = (queryIdx + 2) % 6;
+
+  const transferSpring = spring({
+    frame: Math.max(0, frame - 185),
+    fps,
+    config: { damping: 16, stiffness: 95 },
+  });
+
+  const pulseOffset = (localFrame / 100) * 100;
+  const cardBg = dark ? 'rgba(22, 20, 32, 0.8)' : 'rgba(255, 255, 255, 0.86)';
+  const border = dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(106, 0, 95, 0.12)';
+  const ink = dark ? '#f8fafc' : '#181523';
+  const muted = dark ? 'rgba(226, 232, 240, 0.7)' : 'rgba(55, 48, 74, 0.72)';
+  const accent = dark ? '#e879f9' : '#7e22ce';
+  const indigo = dark ? '#818cf8' : '#4f46e5';
+
+  return (
+    <AbsoluteFill
+      style={{
+        fontFamily: '"Inter Variable", "Noto Sans SC Variable", system-ui, sans-serif',
+        color: ink,
+        background: dark
+          ? 'radial-gradient(circle at 50% 24%, #27193c 0%, #12111b 58%, #0d0c14 100%)'
+          : 'radial-gradient(circle at 50% 24%, #f4ebff 0%, #f8f7fc 58%, #f1eef8 100%)',
+        padding: '24px 28px',
+        display: 'grid',
+        lineHeight: 1.3,
+        gridTemplateRows: 'minmax(0, 1fr)',
+        gridTemplateColumns: '1fr 74px 1.05fr 74px 1.15fr',
+        alignItems: 'stretch',
+        overflow: 'hidden',
+      }}
+    >
+      {hasWebGL && (
+        <div style={{ position: 'absolute', inset: 0, opacity: dark ? 0.32 : 0.4, pointerEvents: 'none' }}>
+          <GrainGradient
+            style={{ width: '100%', height: '100%' }}
+            colorBack={dark ? '#0e0d16' : '#faf8fd'}
+            colors={dark ? ['#581c87', '#3730a3', '#86198f', '#1e1b4b'] : ['#e9d5ff', '#e0e7ff', '#fae8ff', '#ede9fe']}
+            softness={0.8}
+            intensity={0.35}
+            noise={0.14}
+            speed={0}
+            frame={frame * 0.55}
+          />
+        </div>
+      )}
+
+      {/* COLUMN 1: 6 Frozen White-Box Surrogate Models */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          background: cardBg,
+          backdropFilter: 'blur(16px)',
+          borderRadius: 20,
+          border: `1px solid ${border}`,
+          padding: '15px 16px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
+        }}
+      >
+        <div>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: indigo }}>
+            {zh ? '白盒替代池 (权重冻结)' : 'FROZEN SURROGATE POOL'}
+          </span>
+          <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
+            {zh ? '支持子集 S_i 与留一查询 q_i' : 'Support S_i & Held-Out Query q_i'}
+          </h4>
+        </div>
+
+        <div style={{ display: 'grid', gap: 8 }}>
+          {SURROGATES.map((model, idx) => {
+            const isQuery = idx === queryIdx;
+            const isIdle = idx === omittedIdx;
+            return (
+              <div
+                key={model.name}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 12,
+                  border: isQuery
+                    ? `1.8px solid ${accent}`
+                    : `1px solid ${isIdle ? 'transparent' : border}`,
+                  background: isQuery
+                    ? (dark ? 'rgba(217, 70, 239, 0.18)' : 'rgba(147, 51, 234, 0.11)')
+                    : isIdle
+                      ? (dark ? 'rgba(255,255,255,0.025)' : 'rgba(24,20,38,0.03)')
+                      : (dark ? 'rgba(99, 102, 241, 0.12)' : 'rgba(79, 70, 229, 0.06)'),
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  boxShadow: isQuery ? `0 6px 18px -6px ${dark ? 'rgba(232,121,249,0.45)' : 'rgba(126,34,206,0.25)'}` : 'none',
+                }}
+              >
+                <div>
+                  <strong style={{ fontSize: 13, display: 'block' }}>{model.name}</strong>
+                  <span style={{ fontSize: 10.5, color: muted }}>{model.family}</span>
+                </div>
+                <span
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 750,
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    background: isQuery ? accent : isIdle ? 'transparent' : indigo,
+                    color: isIdle ? muted : dark ? '#181523' : '#ffffff',
+                  }}
+                >
+                  {isQuery ? (zh ? '外层查询' : 'QUERY') : isIdle ? (zh ? '轮休' : 'IDLE') : (zh ? '内层支持' : 'SUPPORT')}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ANIMATED BEAMS: Surrogates -> Meta Core */}
+      <svg viewBox="0 0 74 530" style={{ minHeight: 0, width: '100%', height: '100%', zIndex: 2, overflow: 'visible' }} aria-hidden="true">
+        <defs>
+          <linearGradient id="sam-support-beam" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={indigo} stopOpacity="0.15" />
+            <stop offset={`${pulseOffset}%`} stopColor={indigo} stopOpacity="0.95" />
+            <stop offset="100%" stopColor={indigo} stopOpacity="0.15" />
+          </linearGradient>
+          <linearGradient id="sam-query-beam" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.2" />
+            <stop offset={`${pulseOffset}%`} stopColor={accent} stopOpacity="1" />
+            <stop offset="100%" stopColor={accent} stopOpacity="0.2" />
+          </linearGradient>
+        </defs>
+        {SURROGATES.map((_, idx) => {
+          if (idx === omittedIdx) return null;
+          const yStart = 98 + idx * 72;
+          const isQuery = idx === queryIdx;
+          const yEnd = isQuery ? 255 : 168;
+          return (
+            <path
+              key={idx}
+              d={`M 0 ${yStart} C 36 ${yStart}, 38 ${yEnd}, 74 ${yEnd}`}
+              fill="none"
+              stroke={isQuery ? 'url(#sam-query-beam)' : 'url(#sam-support-beam)'}
+              strokeWidth={isQuery ? 3.2 : 2}
+              strokeLinecap="round"
+            />
+          );
+        })}
+      </svg>
+
+      {/* COLUMN 2: Meta-Consensus Core & Closed-Form Spatial Projection */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'grid',
+          gridTemplateRows: '1fr 1.12fr',
+          gap: 14,
+        }}
+      >
+        {/* Top Core: Inner Support Consensus + Outer Query Check */}
+        <div
+          style={{
+            background: cardBg,
+            backdropFilter: 'blur(16px)',
+            borderRadius: 20,
+            border: `1.5px solid ${episode < 2 ? accent : border}`,
+            padding: '15px 17px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
+          }}
+        >
+          <div>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: accent }}>
+              {zh ? '双层元梯度合成' : 'BI-LEVEL META UPDATE'}
+            </span>
+            <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
+              {zh ? '符号共识消噪 + 留一跨族校验' : 'Sign Consensus + Query Step'}
+            </h4>
+          </div>
+
+          <div style={{ display: 'grid', gap: 8 }}>
+            <div style={{ padding: '9px 11px', borderRadius: 11, background: dark ? 'rgba(99,102,241,0.12)' : 'rgba(79,70,229,0.07)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                <strong style={{ color: indigo }}>{zh ? '内层 K 步共识' : 'Inner K-step consensus'}</strong>
+                <code>sign(Σ w_s ∇L_s)</code>
+              </div>
+              <p style={{ margin: '4px 0 0', fontSize: 11.5, color: muted }}>
+                {zh ? '正负冲突梯度相消，提取共享脆弱方向' : 'Cancels conflicting model-specific curvature'}
+              </p>
+            </div>
+
+            <div style={{ padding: '9px 11px', borderRadius: 11, background: dark ? 'rgba(217,70,239,0.14)' : 'rgba(147,51,234,0.08)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                <strong style={{ color: accent }}>{zh ? `外层查询 (${SURROGATES[queryIdx].name})` : `Outer query (${SURROGATES[queryIdx].name})`}</strong>
+                <code>v_i = x_i + β sign(q_i)</code>
+              </div>
+              <p style={{ margin: '4px 0 0', fontSize: 11.5, color: muted }}>
+                {zh ? '在未参与内层的架构上检验迁移梯度' : 'Tests generalization on held-out backbone'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Core: Exact Closed-Form (l0, l_inf) Spatial Aperture */}
+        <div
+          style={{
+            background: cardBg,
+            backdropFilter: 'blur(16px)',
+            borderRadius: 20,
+            border: `1.5px solid ${episode === 2 ? accent : border}`,
+            padding: '15px 17px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <div>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: accent }}>
+                {zh ? '精确闭式空间投影' : 'EXACT SPATIAL PROJECTION'}
+              </span>
+              <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
+                {zh ? '像素级 (ℓ₀ ≤ k, ℓ∞ ≤ ε) 裁剪' : 'Top-k Pixel Savings P(v_i)'}
+              </h4>
+            </div>
+            <code style={{ fontSize: 11.5, fontWeight: 750, color: accent }}>k = 50 px</code>
+          </div>
+
+          <div style={{ borderRadius: 12, background: dark ? 'rgba(255,255,255,0.03)' : 'rgba(106,0,95,0.04)', border: `1px solid ${border}` }}>
+            <SpatialPixelCanvas frame={frame} dark={dark} />
+          </div>
+
+          <div style={{ fontSize: 11.5, color: muted, display: 'flex', justifyContent: 'space-between' }}>
+            <span>{zh ? '单像素三通道共享 1 个名额' : 'RGB channels share 1 pixel slot'}</span>
+            <strong style={{ color: ink }}>max Σ S_i</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* ANIMATED BEAMS: Projection Aperture -> 6 Unseen Black-Box Targets */}
+      <svg viewBox="0 0 74 530" style={{ minHeight: 0, width: '100%', height: '100%', zIndex: 2, overflow: 'visible' }} aria-hidden="true">
+        <defs>
+          <linearGradient id="sam-transfer-beam" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.25" />
+            <stop offset={`${(pulseOffset + 35) % 100}%`} stopColor="#10b981" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0.25" />
+          </linearGradient>
+        </defs>
+        {/* Zero-feedback black-box barrier line */}
+        <line x1="37" y1="26" x2="37" y2="504" stroke={muted} strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="5 5" />
+        {TARGETS.map((_, idx) => {
+          const yEnd = 96 + idx * 72;
+          return (
+            <path
+              key={idx}
+              d={`M 0 380 C 34 380, 40 ${yEnd}, 74 ${yEnd}`}
+              fill="none"
+              stroke="url(#sam-transfer-beam)"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            />
+          );
+        })}
+      </svg>
+
+      {/* COLUMN 3: 6 Unseen Black-Box Target Classifiers (Zero Gradient Feedback) */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          background: cardBg,
+          backdropFilter: 'blur(16px)',
+          borderRadius: 20,
+          border: `1px solid ${border}`,
+          padding: '15px 16px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          boxShadow: '0 12px 32px -14px rgba(15, 12, 28, 0.14)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <div>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: dark ? '#34d399' : '#065f46' }}>
+              {zh ? '零梯度反馈 · 独立黑盒评估' : 'ZERO FEEDBACK · UNSEEN TARGETS'}
+            </span>
+            <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 750 }}>
+              {zh ? '6 种未知架构迁移成功率' : '6 Unseen Black-Box Classifiers'}
+            </h4>
+          </div>
+          <strong style={{ fontSize: 12.5, fontFamily: 'ui-monospace, monospace', color: dark ? '#34d399' : '#065f46' }}>
+            85.5% avg
+          </strong>
+        </div>
+
+        <div style={{ display: 'grid', gap: 9 }}>
+          {TARGETS.map(target => {
+            const lift = interpolate(episode === 2 ? transferSpring : 0.78, [0, 1], [target.sa, target.sam]);
+            const gain = +(target.sam - target.sa).toFixed(1);
+            return (
+              <div
+                key={target.name}
+                style={{
+                  padding: '8px 11px',
+                  borderRadius: 11,
+                  background: dark ? 'rgba(255,255,255,0.035)' : 'rgba(24,20,38,0.035)',
+                  border: `1px solid ${border}`,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 5 }}>
+                  <strong>{target.name}</strong>
+                  <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11.5 }}>
+                    <span style={{ color: muted }}>{target.sa}% → </span>
+                    <strong style={{ color: dark ? '#34d399' : '#047857' }}>{lift.toFixed(1)}%</strong>
+                    <span style={{ color: accent, marginLeft: 5 }}>(+{gain})</span>
+                  </span>
+                </div>
+                <div style={{ height: 6, borderRadius: 999, background: dark ? 'rgba(255,255,255,0.08)' : 'rgba(24,20,38,0.08)', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${target.sa}%`, background: 'rgba(148,163,184,0.45)', borderRadius: 999 }} />
+                  <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${lift}%`, background: `linear-gradient(90deg, ${indigo}, ${accent}, #10b981)`, borderRadius: 999, opacity: 0.9 }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </AbsoluteFill>
   );
 }
 
 export function SamDiagram() {
-  const figure = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const controls = useRef<ReturnType<typeof animate> | null>(null);
-  const onScreen = useRef(true);
-  const userPaused = useRef(false);
-  const progress = useMotionValue(0.28);
-
-  const [episode, setEpisode] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hasShader, setHasShader] = useState(false);
-
-  const reduced = useReducedMotionPreference();
-  const dark = useTheme().resolvedTheme === 'dark';
+  const { dark, hasWebGL } = useCompositionAppearance();
   const { language } = useLanguage();
   const zh = language === 'zh';
 
-  function draw(value: number) {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) paintSam(ctx, value, dark, zh);
-  }
-
-  useMotionValueEvent(progress, 'change', value => {
-    draw(value);
-    setEpisode(Math.floor(value * 3) % 3);
-  });
-
-  useEffect(() => {
-    const probe = document.createElement('canvas').getContext('webgl2');
-    setHasShader(Boolean(probe));
-    probe?.getExtension('WEBGL_lose_context')?.loseContext();
-  }, []);
-
-  useEffect(() => {
-    const node = canvas.current;
-    if (!node) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    node.width = W * ratio;
-    node.height = H * ratio;
-    node.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw(progress.get());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dark, zh]);
-
-  useEffect(() => {
-    if (reduced) {
-      progress.jump(0.28);
-      draw(0.28);
-      return;
-    }
-
-    progress.jump(0);
-    controls.current = animate(progress, 1, {
-      duration: 12.6,
-      ease: 'linear',
-      repeat: Infinity,
-    });
-
-    const node = figure.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen.current = entry.isIntersecting;
-      if (entry.isIntersecting && !userPaused.current) controls.current?.play();
-      else controls.current?.pause();
-    });
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-      controls.current?.stop();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
-
-  function togglePause() {
-    const next = !userPaused.current;
-    userPaused.current = next;
-    setPaused(next);
-    if (next) controls.current?.pause();
-    else if (onScreen.current) controls.current?.play();
-  }
-
-  const queryName = surrogates[[3, 1, 4][episode]];
-
   return (
-    <figure id="handoff-figure" ref={figure} className="apple-visual">
-      <div className="apple-visual-stage" style={{ aspectRatio: `${W} / ${H}` }}>
-        {hasShader && (
-          <StaticMeshGradient
-            className="apple-visual-shader"
-            colors={dark ? darkMesh : lightMesh}
-            positions={18}
-            mixing={0.74}
-            waveX={0.25}
-            grainOverlay={0.05}
-            maxPixelCount={400000}
-            aria-hidden="true"
-          />
-        )}
-        <div className="apple-visual-header">
-          <div className="apple-visual-title">
-            <span><Localized en="SAM · Meta-Transfer Loop" zh="SAM · 元学习跨模型迁移循环" /></span>
-            <strong aria-live="polite">
-              <Localized en={`Support consensus → Query (${queryName}) → Top-k projection`} zh={`支持集共识 → 查询模型 (${queryName}) → 像素预算投影`} />
-            </strong>
-          </div>
-          {!reduced && (
-            <div className="apple-visual-controls">
-              <button type="button" className="apple-visual-btn" onClick={togglePause} aria-label={paused ? (zh ? '播放动画' : 'Play animation') : (zh ? '暂停动画' : 'Pause animation')}>
-                {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-                <span>{paused ? <Localized en="Play" zh="播放" /> : <Localized en="Pause" zh="暂停" />}</span>
-              </button>
-            </div>
-          )}
-        </div>
-        <canvas
-          ref={canvas}
-          className="apple-visual-canvas"
-          width={W}
-          height={H}
-          role="img"
-          aria-label={zh
-            ? 'SAM 元学习迁移过程动画：四个支持模型汇聚梯度，轮换的查询模型提供跨架构反馈，经空间像素预算投影后评估于六个独立黑盒模型。'
-            : 'Animated SAM meta-transfer loop: four support surrogates form consensus proposals, a rotating query model provides cross-architecture feedback, and closed-form top-k projection produces samples tested on six unseen black-box models.'}
-        />
-      </div>
-      <figcaption>
-        <strong><Localized en="Rotating query feedback before projection." zh="轮换查询反馈与空间像素投影。" /></strong>{' '}
-        <Localized
-          en="Surrogate weights stay frozen as models rotate between support consensus and held-out query roles. The six unseen classifiers on the right never supply gradients."
-          zh="替代模型池权重全程冻结，不同架构轮流承担支持共识与留一查询角色；右侧六个独立黑盒目标仅在最终评估时接收对抗样本。"
-        />
-      </figcaption>
-    </figure>
+    <RemotionStage
+      id="handoff-figure"
+      eyebrow={{
+        en: 'SAM · Episodic Meta-Learning & Spatial Pixel Projection',
+        zh: 'SAM · 多替代模型元学习共识与空间像素级闭式投影',
+      }}
+      captionLead={{
+        en: 'Cross-architecture sparse transfer without touching target weights.',
+        zh: '零黑盒梯度交互下的跨架构稀疏迁移。',
+      }}
+      captionBody={{
+        en: 'Frozen white-box surrogates rotate between inner sign-consensus and held-out query verification before closed-form (ℓ₀, ℓ∞) pixel projection, raising average transfer success across six unseen classifiers from 68.4% to 85.5%.',
+        zh: '白盒替代池在冻结参数下轮换承担内层符号共识与外层留一查询校验，配合精确的空间像素级 (ℓ₀, ℓ∞) 闭式投影，在六个完全未知的黑盒分类器上将平均迁移率由 68.4% 提升至 85.5%。',
+      }}
+      acts={ACTS}
+      durationInFrames={300}
+      fps={30}
+      width={1120}
+      height={560}
+      defaultReducedFrame={255}
+      component={SamComposition}
+      inputProps={{ dark, zh, hasWebGL }}
+    />
   );
 }

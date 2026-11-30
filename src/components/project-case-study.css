@@ -193,6 +193,6 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 }
 
 @media print {
-  .project-detail :is(.breadcrumb, .detail-actions, .case-contents, .preview-dock, .preview-expand, .case-other-projects, .code-frame button) { display: none !important; }
-  .project-detail :is(.case-decision, .code-design, .apple-visual, .arch-stack, .arch-layer) { break-inside: avoid; }
+  .project-detail :is(.breadcrumb, .detail-actions, .case-contents, .preview-dock, .preview-expand, .case-other-projects) { display: none !important; }
+  .project-detail :is(.case-decision, .apple-visual, .arch-stack, .arch-layer) { break-inside: avoid; }
 }

@@ -8,6 +8,6 @@ function subscribe(notify: () => void) {
   return () => media.removeEventListener('change', notify);
 }
 
-export function useReducedMotionPreference() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => true);
+export function useReducedMotionPreference(serverPreference = true) {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => serverPreference);
 }

@@ -62,11 +62,11 @@ main .editorial-paper .tide-comparison .tide-pair {
   margin-inline: auto;
 }
 main :is(.editorial-paper, .project-detail) :is(
-  .apple-visual, .code-design, .epub-merge-record, .agent-note-evidence, .architecture-figure,
+  .apple-visual, .struct-arch-figure, .struct-pipeline-figure, .epub-merge-record, .agent-note-evidence, .architecture-figure,
   #trajectory-figure, .tide-comparison, .tide-overview, .tide-edit-figure, .tide-citation
 ) {
-  width: min(100%, var(--detail-copy));
-  max-width: var(--detail-copy);
+  inline-size: min(100%, var(--detail-copy));
+  max-inline-size: var(--detail-copy);
   margin-inline: auto;
 }
 main .editorial-paper .worked-figure,

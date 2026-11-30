@@ -326,12 +326,11 @@ test('resources use first-page previews and switch with arrow keys', async ({ pa
  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/files\/tide-neurips-2026\.pdf$/);
 });
 
-test('project code copies verbatim and CV retains its reading controls', async ({ page }) => {
+test('OriginMark shows its architecture and pipeline and CV retains its reading controls', async ({ page }) => {
  await page.goto('/projects/originmark/');
- await page.context().grantPermissions(['clipboard-read','clipboard-write']);
- await page.locator('.code-design button').first().click();
- await expect(page.locator('.code-design button').first()).toHaveAccessibleName('Copied');
- expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator('.code-design pre').first().textContent());
+ await expect(page.locator('#originmark-architecture')).toBeVisible();
+ await expect(page.locator('#originmark-media-pipeline')).toBeVisible();
+ await expect(page.locator('.code-design')).toHaveCount(0);
  await page.goto('/cv/');
  await expect(page.locator('.cv-toolbar-title').getByText('CV', { exact: true })).toBeVisible();
  await expect(page.getByText('Updated Nov 2026')).toBeVisible();
@@ -386,7 +385,14 @@ test('TIDE playback pauses off-screen and resumes when the diagram is visible', 
  await figure.scrollIntoViewIfNeeded();
  await expect.poll(async () => await frame() !== paused).toBe(true);
  await figure.getByRole('button', {name: 'Pause'}).click();
- await expect(figure.getByRole('button', {name: 'Resume'})).toBeVisible();
+ const resume = figure.getByRole('button', {name: 'Resume'});
+ await expect(resume).toBeVisible();
+ const held = await frame();
+ await page.waitForTimeout(180);
+ expect(await frame()).toBe(held);
+ await resume.click();
+ await expect(figure.getByRole('button', {name: 'Pause'})).toBeVisible();
+ await expect.poll(async () => await frame() !== held).toBe(true);
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -483,7 +489,7 @@ test('mobile project showcases keep private repository links out of the page', a
  await page.getByRole('link', { name: 'EPUB Toolkit', exact: true }).click();
  await expect(page.locator('.project-detail').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /lightweight_epub_merge_tool/);
 });
-test('case studies expose anchored architecture, code, and design decisions', async ({ page }) => {
+test('case studies expose anchored architecture, pipelines, and design decisions', async ({ page }) => {
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/projects/personal-agent/');
  const sections = page.getByRole('navigation', { name: 'Project sections' });
@@ -493,7 +499,8 @@ test('case studies expose anchored architecture, code, and design decisions', as
  await jumpToSection(page, 'Deep-Dive Engineering');
  await expect(page).toHaveURL(/#implementation$/);
  await expect(sections.getByRole('button')).toHaveAccessibleName(/, Deep-Dive Engineering$/);
- await expect(page.locator('.code-design pre').first()).toContainText('paused_for_approval');
+ await expect(page.locator('#implementation #agent-checkpoint-pipeline')).toBeVisible();
+ await expect(page.locator('.code-design')).toHaveCount(0);
  await jumpToSection(page, 'Verification & Trade-offs');
  await expect(page.locator('#decisions')).toContainText('requires fresh owner approval');
  await expect(sections.getByRole('button')).toHaveAccessibleName(/, Verification & Trade-offs$/);
@@ -509,17 +516,18 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  await expect(figure.locator('.arch-stack')).toBeVisible();
+  await expect(figure.locator('.struct-arch-frame')).toBeVisible();
   await expect(figure.locator('figcaption')).not.toBeEmpty();
-  const rows = figure.locator('.arch-stack > :is(.arch-layer, .arch-split-grid)');
-  await expect(rows).toHaveCount(3);
-  const layers = figure.locator('.arch-layer');
-  const dots = figure.locator('.arch-dot');
-  await expect(layers).toHaveCount(4);
-  await expect(dots).toHaveCount(4);
+  await expect(figure.locator('.struct-core')).toHaveCount(2);
+  await expect(figure.locator('.struct-pill-list > li')).toHaveCount(8);
+  const buttons = figure.locator('.struct-inspector-pill');
+  const note = figure.locator('.struct-inspector-bar p');
+  await expect(buttons).toHaveCount(4);
   for (const index of [1, 2, 3, 0]) {
-   await dots.nth(index).click();
-   await expect(layers.nth(index)).toHaveAttribute('data-active', 'true');
+   const previous = await note.innerText();
+   await buttons.nth(index).click();
+   await expect(buttons.nth(index)).toHaveAttribute('data-active', 'true');
+   await expect(note).not.toHaveText(previous, { useInnerText: true });
   }
   await page.setViewportSize({ width:320, height:740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -546,7 +554,7 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(panel.getByText('Not evaluated', { exact: true })).toBeVisible();
 
  await page.goto('/projects/personal-agent/#implementation');
- await expect(page.locator('.code-design pre').filter({ hasText: 'paused_for_approval' })).toBeVisible();
+ await expect(page.locator('#agent-checkpoint-pipeline .struct-pipeline-lanes > li')).toHaveCount(3);
 });
 
 test('project detail switches real screens and expands the selected view',async({page})=>{
@@ -848,16 +856,28 @@ test('print keeps each project architecture, walkthrough and decision visible', 
  await page.emulateMedia({ media: 'print' });
  for (const slug of ['epub-toolkit', 'originmark', 'personal-agent']) {
   await page.goto(`/projects/${slug}/`);
-  for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.code-frame button', '.apple-visual-controls', '.arch-dots']) {
+  for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.remotion-timeline-bar', '.apple-visual-controls', '.struct-inspector-tabs']) {
    await expect(page.locator(selector).first()).toBeHidden();
   }
-  for (const [selector, count] of [['.arch-stack', 1], ['.arch-layer', 4], ['.code-design', 3], ['.case-decision', 4]] as const) {
+  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], ['.case-decision', 4]] as const) {
    const elements = page.locator(selector);
    await expect(elements).toHaveCount(count);
    for (const element of await elements.all()) await expect(element).toBeVisible();
   }
   const widths = await page.evaluate(() => [document.querySelector('main')!.clientWidth, document.querySelector('article')!.clientWidth]);
   expect(widths[1]).toBe(widths[0]);
+ }
+});
+
+test('printed research figures keep their composition and omit playback controls', async ({ page }) => {
+ await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
+ for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
+  await page.goto('/research/' + slug + '/');
+  const figure = page.locator('.remotion-figure');
+  await expect(figure.locator('canvas.apple-visual-canvas')).toBeVisible();
+  await expect(figure.locator('.remotion-timeline-bar')).toBeHidden();
+  await expect(figure.locator('.apple-visual-controls')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
  }
 });
 
@@ -874,6 +894,7 @@ test('capture editorial figures at desktop reading width', async ({ page }) => {
  ]) {
   await page.goto('/' + route + '/#' + id);
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(600);
   await page.locator('#' + id).screenshot({ path: 'docs/qa/screenshots/' + file + '-1440.png' });
  }
 });

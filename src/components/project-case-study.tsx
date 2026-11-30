@@ -1,4 +1,3 @@
-import { CodeDesignBlock } from './code-design-block';
 import { TransitionLink } from './providers';
 import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
@@ -6,6 +5,7 @@ import { Localized as Text } from './language';
 import { EpubEngineStory } from './epub-engine-story';
 import { ProjectCaseFlow } from './project-case-flow';
 import { ProjectArchitecture, Diagram } from './project-architecture';
+import { SubsystemPipelineDiagram } from './layered-architecture';
 import { ProjectStage } from './project-stage';
 import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
@@ -34,6 +34,10 @@ function OriginCalibration() {
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
+    case 'originmark-pipeline':
+    case 'epub-pipeline':
+    case 'agent-pipeline':
+      return <SubsystemPipelineDiagram kind={kind} />;
     case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
@@ -55,7 +59,6 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           {block.paragraphs?.map(p=><p key={p.en}><Text {...p} /></p>)}
         </div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
-        {block.code && <CodeDesignBlock block={block.code} />}
         {block.steps && block.title && <ProjectCaseFlow slug={project.slug} title={block.title} steps={block.steps} />}
         {block.decisions && <ul className="case-decision-grid" role="list">
           {block.decisions.map(item => <li className="case-decision" key={item.title.en} data-decision={item.tag}>

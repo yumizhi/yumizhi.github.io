@@ -323,5 +323,4 @@ body, .site-header { transition: background-color 220ms, color 220ms, border-col
   }
   body:has(:is(.project-detail, .editorial-paper)) :is(.site-header, .site-footer, .article-progress) { display: none !important; }
   body :is(.project-detail, .editorial-paper) { width: 100%; max-width: none; margin: 0; padding: 0; }
-  .project-detail .code-frame pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
