@@ -279,3 +279,5 @@ body:has(.portfolio-home) .site-footer {
 
 .ph-note-meta { display: inline-flex; gap: .35rem; align-items: center; flex: none; color: var(--ph-muted); font: .7rem var(--font-mono); }
 @media (max-width: 33rem) { .ph-notes a { align-items: start; flex-direction: column; gap: .25rem; } }
+
+.ph-study-media > .ph-preview { display: block; border-radius: 10px; }

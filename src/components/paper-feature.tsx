@@ -16,23 +16,18 @@ export function PaperFeature({ image, width, height, alt, title, caption, pdf, p
   const [zoomed, setZoomed] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const { language } = useLanguage();
-  const inspect = { en: 'Inspect full size', zh: '放大查看' };
+  const inspect = { en: 'Zoom', zh: '放大查看' };
 
   return <Dialog.Root open={open} onOpenChange={setOpen}>
-    <figure className="paper-feature paper-plate" id={primary ? 'paper-feature' : undefined}>
+    <figure className="paper-feature" id={primary ? 'paper-feature' : undefined}>
       <button type="button" className="paper-feature-image" aria-label={inspect[language] + ' · ' + title[language]}
         aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; setZoomed(false); setOpen(true); }}>
         <img src={asset(image)} width={width} height={height} alt={alt} loading={primary ? 'eager' : 'lazy'} fetchPriority={primary ? 'high' : undefined} />
+        <span className="paper-zoom"><Maximize2 size={14} aria-hidden="true" /><Localized {...inspect} /></span>
       </button>
-      <figcaption className="paper-feature-caption">
+      {!primary && <figcaption className="paper-feature-caption">
         <div><strong><Localized {...title} /></strong>{caption && <p>{caption}</p>}</div>
-        <div className="paper-feature-actions">
-          <button type="button" aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; setZoomed(false); setOpen(true); }}>
-            <Maximize2 size={14} aria-hidden="true" /><Localized {...inspect} />
-          </button>
-          {pdf && <a href={asset(pdf)} target="_blank" rel="noreferrer"><Localized en="Open PDF" zh="打开 PDF" /><ArrowUpRight size={14} aria-hidden="true" /></a>}
-        </div>
-      </figcaption>
+      </figcaption>}
     </figure>
     <Dialog.Portal>
       <Dialog.Overlay className="paper-lightbox-overlay" />
@@ -42,6 +37,7 @@ export function PaperFeature({ image, width, height, alt, title, caption, pdf, p
           <button type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => setZoomed(!zoomed)}>
             {zoomed ? <Minus size={17} /> : <Plus size={17} />}
           </button>
+          {pdf && <a href={asset(pdf)} target="_blank" rel="noreferrer"><Localized en="Open PDF" zh="打开 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
           <Dialog.Close aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}><X size={19} /></Dialog.Close>
         </div>
         <div className="paper-lightbox-viewport" data-zoomed={zoomed} tabIndex={0} role="region" aria-label={title[language]}>

@@ -16,7 +16,9 @@ for (const language of ['en', 'zh'] as const) {
       await expect(article.locator('details, [data-slot="accordion"]')).toHaveCount(0);
 
       if (paper) {
-        const order = ['h1', '.tide-byline', '.paper-affiliation-trigger', '.tide-paper-actions', '#paper-feature', '#abstract', '#key-results', '#overview', '#method', '#examples', '#discussion', '#technical-notes', '#citation'];
+        const order = ['h1', '.tide-byline', '.paper-affiliation-trigger', '.tide-paper-actions', ...(entry.slug === 'tide' ? ['#paper-feature'] : []), '#abstract', '#overview', '#method', '#verification', '#citation'];
+        await expect(article.locator('#key-results, #technical-notes')).toHaveCount(0);
+        await expect(article.locator('#paper-feature')).toHaveCount(entry.slug === 'tide' ? 1 : 0);
         let previous = -1;
         for (const selector of order) {
           const node = article.locator(selector);
@@ -67,8 +69,8 @@ test('TIDE’s article and prior links reach the same write and verification sto
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/research/tide/#timing-study');
   const process = page.locator('#trajectory-figure');
-  await expect(process.getByRole('button', { name: /Noise/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(process.getByRole('link', { name: /Paper output/ })).toHaveAttribute('href', /tide-results-original/);
+  await expect(process.getByRole('button', { name: /Layout trajectory/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(process.locator('.projection-plane')).toBeVisible();
   await process.getByRole('button', { name: 'Read back' }).click();
   await expect(process.getByRole('button', { name: /Null-prompt inversion/ })).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => page.evaluate(() => {
@@ -79,21 +81,19 @@ test('TIDE’s article and prior links reach the same write and verification sto
   await expect(process.getByRole('button', { name: /Orthogonal guidance/ })).toHaveAttribute('aria-pressed', 'true');
   const sections = page.getByRole('navigation', { name: 'Paper sections' });
   await sections.getByRole('button').click();
-  await page.getByRole('menuitem', { name: 'Reading after edits' }).click();
-  await expect(page).toHaveURL(/#examples$/);
-  await expect(page.locator('#examples').getByRole('group', { name: 'Image edit' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Empirical Verification & Scope' }).click();
+  await expect(page).toHaveURL(/#verification$/);
+  await expect(page.locator('#verification').getByRole('group', { name: 'Image edit' })).toBeVisible();
   await page.goto('/research/tide/#timing');
-  await expect(page.locator('#examples #verification')).toBeInViewport();
+  await expect(page.locator('#timing')).toBeInViewport();
 });
 
-test('SASBO aligns the same coordinate in the mask, amplitude and applied changes', async ({ page }) => {
-  await page.goto('/research/sasbo/#method');
-  const matrix = page.locator('.coordinate-equation');
-  await matrix.getByRole('button', { name: 'E[2,2] = 2' }).hover();
-  await expect(matrix.locator('[data-coordinate-active="true"]')).toHaveCount(3);
-  await expect(page.locator('.coordinate-readout')).toHaveText(/M\[2,2\] · E\[2,2\] = δ\[2,2\]1 · \(2\) = 2/);
-  await matrix.getByRole('button', { name: 'E[2,2] = 2' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(matrix.getByRole('button', { name: 'E[2,3] = 1' })).toBeFocused();
-  await expect(page.locator('.coordinate-readout')).toContainText('0 · (1) = 0');
+test('SASBO pairs the two gates for one uniform draw', async ({ page }) => {
+  await page.goto('/research/sasbo/#mask-figure');
+  const figure = page.locator('#mask-figure');
+  const sample = figure.getByRole('slider', {name: 'u', exact: true});
+  await sample.focus();
+  await page.keyboard.press('End');
+  await expect(figure.getByText('M⁻ = 𝟙[u < p] = 0')).toBeVisible();
+  await expect(figure.getByText('M⁺ = 𝟙[u > 1−p] = 1')).toBeVisible();
 });

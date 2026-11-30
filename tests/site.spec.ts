@@ -23,7 +23,7 @@ for(const viewport of sizes){test(`responsive pages ${viewport.width}x${viewport
  await page.setViewportSize(viewport);
  for(const route of ['/','/research/','/projects/','/writing/','/resources/','/cv/',...details]){
   await page.goto(route);await page.locator('h1').waitFor();await page.waitForTimeout(150);await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode().catch(()=>{});}));});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   const broken=await page.locator('img').evaluateAll(images=>images.filter(i=>i instanceof HTMLImageElement&&i.complete&&i.naturalWidth===0).map(i=>i.getAttribute('src')));expect(broken).toEqual([]);
   const slug=route==='/'?'home':route.split('/').filter(Boolean).join('-');
   await fs.mkdir('docs/qa/screenshots',{recursive:true});await page.screenshot({path:`docs/qa/screenshots/${slug}-${viewport.width}x${viewport.height}.png`,fullPage:!details.includes(route)});
@@ -38,26 +38,27 @@ test('home conveys identity and research in the first desktop viewport',async({p
  await expect(page.getByRole('link',{name:'Scholar',exact:true})).toHaveAttribute('href',/sMZ0X6sAAAAJ/);
 });
 test('TIDE opens the same published car example from home and research', async ({ page }) => {
- const images = ['/images/tide-paper/tree-car.webp', '/images/tide-paper/tide-car.webp'];
- const coverImages = () => page.locator('[data-testid="research-card-tide"] .tide-cover-pair img')
+ const images = ['/images/tide-paper/clean-car.webp', '/images/tide-paper/tree-car.webp', '/images/tide-paper/tide-car.webp'];
+ const coverImages = () => page.locator('[data-testid="research-card-tide"] .comparison-cover img')
    .evaluateAll(nodes => nodes.map(img => img.getAttribute('src')));
  await page.goto('/');
  const tide = page.getByTestId('research-card-tide');
  await expect(tide.getByRole('link', { name: 'PDF', exact: true })).toHaveAttribute('href', /tide-neurips-2026\.pdf/);
  await expect.poll(coverImages).toEqual(images);
+ await expect(page.getByText('Same prompt, same seed')).toHaveCount(0);
  await tide.getByRole('link', { name: /Read TIDE/ }).click();
  await expect(page).toHaveURL(/research\/tide\/\?from=home/);
- await expect(page.locator('#image-comparison img[aria-hidden="false"]')).toHaveAttribute('src', images[0]);
+ await expect(page.locator('#image-comparison img').first()).toHaveAttribute('src', images[0]);
 
  await page.goto('/research/');
  await page.getByRole('button', { name: 'Watermarking', exact: true }).click();
- await page.getByRole('textbox', { name: 'Search research' }).fill('红色跑车');
+ await page.getByRole('textbox', { name: 'Search research' }).fill('正交');
  await expect.poll(coverImages).toEqual(images);
  await page.getByRole('button', { name: 'List view', exact: true }).click();
  await expect(page.locator('.publication-row')).toHaveCount(1);
  await page.getByRole('button', { name: 'Search site' }).click();
  const search = page.getByRole('dialog');
- await search.getByRole('combobox').fill('红色跑车');
+ await search.getByRole('combobox').fill('正交');
  await expect(search.getByRole('option', { name: /^TIDE/ })).toBeVisible();
 });
 test('research filters, search, empty state, and compact list',async({page})=>{
@@ -69,7 +70,7 @@ test('research filters, search, empty state, and compact list',async({page})=>{
  await page.keyboard.press('ArrowRight');
  await expect(watermarking).toBeFocused();
  await page.keyboard.press('Space');
- await expect(watermarking).toHaveAttribute('aria-pressed', 'true');await expect(page.getByRole('status')).toContainText('1 publication');await expect(page.getByTestId('research-card-sasbo')).toHaveCount(0);
+ await expect(watermarking).toHaveAttribute('aria-pressed', 'true');await expect(page.locator('.research-summary-strip, .result-count, .filter-count')).toHaveCount(0);await expect(page.getByTestId('research-card-sasbo')).toHaveCount(0);
  await page.getByRole('button',{name:'All',exact:true}).click();await page.getByRole('button',{name:'List view',exact:true}).click();await expect(page.locator('.publication-row')).toHaveCount(3);
  const first = page.locator('.publication-row').first();
  await expect(first.locator('.authors strong')).toHaveText('Yihan Meng');
@@ -97,18 +98,16 @@ test('the paper opens with the poster and keeps its abstract and citation access
  await page.setViewportSize(sizes[0]);
  await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/research/tide/');
  const poster = page.locator('#paper-feature');
- const inspect = poster.getByRole('button', { name: 'Inspect full size', exact: true });
+ const inspect = poster.getByRole('button', { name: /^Zoom/ });
  await inspect.click();
  const dialog = page.getByRole('dialog', { name: 'Conference Poster · NeurIPS 2026' });
  await expect(dialog.getByRole('img')).toBeVisible();
+ await expect(dialog.getByRole('link', {name: 'Open PDF'})).toHaveAttribute('href', /poster\.pdf$/);
  await page.screenshot({ path: 'docs/qa/screenshots/research-tide-poster-lightbox-1440x900.png' });
  await dialog.getByRole('button', { name: 'Actual size' }).click();
  await expect(dialog.getByRole('region')).toHaveAttribute('data-zoomed', 'true');
  await page.keyboard.press('Escape');
  await expect(inspect).toBeFocused();
- const choice = page.getByRole('group', { name: 'Watermark method' });
- await choice.getByRole('button', { name: 'TIDE', exact: true }).click();
- await expect(choice.getByRole('button', { name: 'TIDE', exact: true })).toHaveAttribute('aria-pressed', 'true');
  await expect(page.locator('#image-comparison').getByRole('img', { name: 'TIDE · Sports car' })).toBeVisible();
  await jumpToSection(page, 'Abstract');
  await expect(page).toHaveURL(/#abstract$/);
@@ -118,8 +117,8 @@ test('the paper opens with the poster and keeps its abstract and citation access
 });
 test('paper figures show the TIDE edits, paired masks, and the SAM query update inline', async ({ page }) => {
  await page.emulateMedia({ reducedMotion: 'reduce' });
- await page.goto('/research/tide/#examples');
- const edits = page.locator('#examples');
+ await page.goto('/research/tide/#verification');
+ const edits = page.locator('#verification');
  await edits.scrollIntoViewIfNeeded();
  for (const [value, name, rate] of [['rotate', 'Rotation', '96.4%'], ['crop', 'Crop', '99.9%'], ['blur', 'Blur', '98.3%'], ['noise', 'Noise', '98.4%'], ['jpeg', 'JPEG', '98.3%']]) {
   const pill = edits.getByRole('button', { name, exact: true });
@@ -136,17 +135,15 @@ test('paper figures show the TIDE edits, paired masks, and the SAM query update 
  await page.screenshot({ path: 'docs/qa/screenshots/research-tide-attack-jpeg.png' });
  await page.goto('/research/sasbo/#mask-figure');
  const masks = page.locator('#mask-figure');
- for (const tail of ['lower', 'upper']) {
-   await expect(masks.locator(`[data-tail="${tail}"] .arm-track[data-selected="true"]`).first()).toBeVisible();
-   await expect(masks.locator(`[data-tail="${tail}"] .arm-track[data-selected="false"]`).first()).toBeVisible();
- }
+ await expect(masks.getByRole('slider')).toHaveCount(2);
+ await expect(masks.getByText('M⁻ = 𝟙[u < p] = 1')).toBeVisible();
  await expect(page.getByRole('link', { name: 'Complete figure' })).toHaveAttribute('href', '/images/sasbo-original.webp');
 
  await page.goto('/research/sparse-meta-learning/#handoff-figure');
  const handoff = page.locator('#handoff-figure');
- await expect(handoff.getByText('Support proposal', { exact: true })).toBeVisible();
- await expect(handoff.locator('.sam-query-signal')).toBeVisible();
- await expect(page.locator('#projection-example tbody tr[data-retained="true"] th')).toHaveText('B');
+ await expect(handoff.locator('.layer-blue')).toContainText('Support set');
+ await expect(handoff.locator('.layer-peach')).toContainText('Held-out query');
+ await expect(handoff.locator('.pixel-pair strong')).toContainText('3ε²');
  await expect(page.getByRole('link', { name: 'Table VI in the paper' })).toHaveAttribute('href', '/files/sparse-meta-learning-ijcnn-2024.pdf');
 });
 test('worked paper equations fit the mobile reading column', async ({ page }) => {
@@ -562,7 +559,7 @@ test('publication previews share a size and shift from two columns to a single r
   expect(tide.x).toBeCloseTo(portrait.x, 0);
   expect(tide.width).toBeCloseTo(sasbo.width, 0);
   expect(tide.height).toBeCloseTo(sasbo.height, 0);
-  expect(tide.height).toBeCloseTo(tide.width * 220 / 416, 0);
+  expect(tide.height).toBeCloseTo((tide.width - 2) / 3, 0);
   if (width > 624) {
    expect(tide.y).toBeCloseTo(sasbo.y, 0);
    expect(sasbo.x - tide.x - tide.width).toBeGreaterThan(20);
@@ -578,7 +575,7 @@ test('the reader switches papers from a deep section and returns to its entry li
  await page.goto('/');
  await page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study' }).click();
  await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
- await jumpToSection(page, 'Discussion');
+ await jumpToSection(page, 'Empirical Verification & Scope');
  const picker = page.getByRole('button', { name: /switch publication/i });
  await expect(picker).toBeInViewport();
  await picker.focus();
@@ -599,7 +596,7 @@ test('the reader switches papers from a deep section and returns to its entry li
 
 test('the mobile paper chooser opens from the bottom and keeps the entry route', async ({ page }) => {
  await page.setViewportSize({ width: 390, height: 844 });
- await page.goto('/research/tide/?from=home#discussion');
+ await page.goto('/research/tide/?from=home#verification');
  const picker = page.getByRole('button', { name: /switch publication/i });
  await picker.click();
  const sheet = page.getByRole('dialog', { name: 'Papers' });
@@ -688,33 +685,20 @@ test('continuous viewport resize preserves the selected frame and stage bounds',
 });
 
 
-test('SASBO compares the pixel map with pointer and keyboard in a stable frame', async ({ page }) => {
+test('SASBO opens from its three-panel preview', async ({ page }) => {
  await page.goto('/');
- const sasbo = page.getByTestId('research-card-sasbo');
- const slider = sasbo.getByRole('slider', { name: 'Drag to compare the image and pixel map' });
- const frame = sasbo.locator('.ph-preview');
- await page.evaluate(() => document.fonts.ready);
- await slider.scrollIntoViewIfNeeded();
- const before = await frame.boundingBox();
- await slider.focus();
- await page.keyboard.press('ArrowLeft');
- await expect(slider).toHaveAttribute('aria-valuenow', '58');
- const handle = (await sasbo.locator('.ph-compare-handle').boundingBox())!;
- expect((handle.x + handle.width / 2 - before!.x) / before!.width).toBeCloseTo(.58, 2);
- await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
- await page.mouse.down();
- await page.mouse.move(handle.x - 54, handle.y + handle.height / 2, { steps: 8 });
- await page.mouse.up();
- expect(Number(await slider.getAttribute('aria-valuenow'))).toBeLessThan(50);
- expect(await frame.boundingBox()).toEqual(before);
+ const preview = page.getByTestId('research-card-sasbo').locator('.ph-preview');
+ expect(await preview.locator('img').evaluateAll(images => images.map(img => img.getAttribute('src')))).toEqual(
+   ['clean', 'attack', 'map'].map(panel => '/images/research-motion/sasbo-' + panel + '.webp'));
+ await preview.focus();
+ await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(/sasbo\/\?from=home$/);
 });
 
 test('comparison pills switch real scenes without styling the document', async ({ page }) => {
  await page.emulateMedia({ contrast: 'more' });
  await page.goto('/research/tide/#image-comparison');
- const methods = page.getByRole('group', { name: 'Watermark method' });
- await expect(methods.getByRole('button', { name: 'Tree-Ring' })).toHaveAttribute('aria-pressed', 'true');
- await methods.getByRole('button', { name: 'ROBIN' }).click();
+ await expect(page.locator('#image-comparison img')).toHaveCount(4);
  await page.getByRole('group', { name: 'Image prompt' }).getByRole('button', { name: 'Robot' }).click();
  await expect(page.getByRole('img', { name: 'ROBIN · Robot' })).toHaveAttribute('src', /robin-robot\.webp$/);
  await expect(page.locator('#method h2')).toHaveCSS('filter', 'none');

@@ -102,18 +102,9 @@ export function ResearchIndex() {
     }
   }, []);
 
-  const topics = topicDefs.map(item => {
-    const count = item.value === 'All' ? papers.length : papers.filter(p => p.topic === item.value).length;
-    return {
-      value: item.value,
-      label: (
-        <>
-          <Localized en={item.en} zh={item.zh} />
-          <span className="filter-count" aria-hidden="true">{count}</span>
-        </>
-      ),
-    };
-  });
+  const topics = topicDefs.map(({value, en, zh}) => ({
+    value, label: <Localized en={en} zh={zh} />,
+  }));
 
   const found = papers.filter(
     p =>
@@ -121,23 +112,9 @@ export function ResearchIndex() {
       matchesSearch(p.title, paperSearchKeywords(p), query),
   );
   const searchLabel = language === 'en' ? 'Search research' : '搜索论文';
-  const firstAuthorCount = papers.filter(p => p.authors[0] === site.name).length;
 
   return (
     <>
-      <div className="research-summary-strip" aria-label={language === 'zh' ? '研究概览' : 'Publication summary'}>
-        <span>
-          <strong>{papers.length}</strong>{' '}
-          <Localized en="Publications" zh="篇论文" />
-        </span>
-        <span className="research-summary-dot" aria-hidden="true">·</span>
-        <span>
-          <strong>{firstAuthorCount}</strong>{' '}
-          <Localized en="First-Author" zh="篇第一作者" />
-        </span>
-        <span className="research-summary-dot" aria-hidden="true">·</span>
-        <span>NeurIPS · PAKDD Oral · IJCNN</span>
-      </div>
       <div className="filter-toolbar">
         <FilterTabs
           value={topic}
@@ -163,12 +140,6 @@ export function ResearchIndex() {
           />
         </div>
       </div>
-      <p className="result-count" role="status">
-        <Localized
-          en={found.length + (found.length === 1 ? ' publication' : ' publications')}
-          zh={found.length + ' 篇论文'}
-        />
-      </p>
       <LayoutGroup>
         <motion.div layout={!reduced} className={view === 'grid' ? 'research-grid index-grid' : 'publication-list'}>
           <AnimatePresence initial={false} mode="popLayout">
@@ -182,7 +153,7 @@ export function ResearchIndex() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.2, ease: motionTokens.ease }}
+                  transition={{ duration: reduced ? 0 : 0.12, ease: motionTokens.ease }}
                 >
                   {view === 'grid' ? (
                     <ResearchCard paper={p} sharedLayout />

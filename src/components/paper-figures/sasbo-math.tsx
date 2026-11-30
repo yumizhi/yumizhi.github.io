@@ -5,32 +5,10 @@ import './worked-figures.css';
 
 const tex = String.raw;
 
-const maskStrip = [
-  { label: { en: 'Gate M', zh: '开关 M' }, cells: ['1', '0', '0', '1'] },
-  { label: { en: 'Amplitude E', zh: '候选幅度 E' }, cells: ['+a', '−b', '+c', '−d'] },
-  { label: { en: 'Applied δ', zh: '实际扰动 δ' }, cells: ['+a', '0', '0', '−d'] },
-];
 
 export function SasboMaskMath() {
   return <>
     <PaperEquation number="2" math={tex`\delta=M\odot E,\qquad M_j\in\{0,1\}`} />
-    <figure className="paper-evidence-figure worked-figure">
-      <div className="worked-panel sasbo-product">
-        <table>
-          <thead><tr>
-            <th scope="col"><Localized en="Coordinate" zh="坐标" /></th>
-            {['A', 'B', 'C', 'D'].map(label => <th scope="col" key={label}>{label}</th>)}
-          </tr></thead>
-          <tbody>{maskStrip.map(({ label, cells }, row) => (
-            <tr key={label.en} data-result={row === 2}>
-              <th scope="row"><Localized {...label} /></th>
-              {cells.map((cell, i) => <td key={i} data-active={i === 0 || i === 3}>{cell}</td>)}
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <figcaption><Localized en="The mask leaves the signs and amplitudes at A and D intact. B and C have candidate amplitudes, but contribute zero to the image." zh="掩码留下 A 和 D 的符号与幅度。B 和 C 虽然也有候选幅度，实际加到图像上的改动却为零。" /></figcaption>
-    </figure>
     <p className="tide-prose"><Localized
       en="SASBO counts entries in the flattened image tensor. Changing only the red channel of one pixel adds one to ℓ₀. Changing red and green at that same pixel adds two. This is why the perturbation map in the dog example distinguishes individual channels."
       zh="论文按图像张量的元素计算 ℓ₀。某个像素只有红色通道被改动，计作一项；同一像素的红、绿两个通道都变了，就计作两项。狗图的扰动位置用不同颜色标记，正是为了区分这些情况。"
@@ -106,8 +84,8 @@ export function SasboAmplitudeMath() {
       &\text{subject to } -\epsilon\le E_j\le\epsilon
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="When Mⱼ is zero, changing Eⱼ leaves both the norm and the classification loss unchanged. In the four-entry example the amplitude update acts only on A and D. Their values can be optimized jointly until the next mask update changes the support."
-      zh="当 Mⱼ 为零时，调整 Eⱼ 不会改变扰动范数，也不会影响分类损失。前面四个坐标的例子里，幅度优化只作用于 A 和 D；两项可以一起调整，直到下一轮掩码更新改变入选位置。"
+      en="When Mⱼ is zero, changing Eⱼ leaves both the norm and the classification loss unchanged. The selected values can be optimized jointly until the next mask update changes the support."
+      zh="当 Mⱼ 为零时，调整 Eⱼ 不会改变扰动范数，也不会影响分类损失。选中位置的数值可以一起调整，直到下一轮掩码更新改变入选位置。"
     /></p>
     <p className="tide-prose"><Localized
       en="Once an attack succeeds, SASBO sorts the selected coordinates by probability. A binary search tests progressively shorter prefixes against the classifier. The final ℓ₀ counts the surviving entries under this ordering. Other combinations with a different ordering could also change the prediction."

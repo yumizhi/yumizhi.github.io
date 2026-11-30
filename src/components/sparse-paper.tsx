@@ -1,13 +1,12 @@
-import { PaperFeature } from './paper-feature';
 import type { Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { Localized } from './language';
 import { PaperArticle } from './paper-article';
-import { SasboFramework } from './paper-figures/study-frameworks';
+import { SasboDiagram } from './paper-figures/sasbo-diagram';
 import { SamTransfer } from './paper-figures/sam-transfer';
-import { SasboArm } from './paper-figures/sasbo-arm';
+import { SamDiagram } from './paper-figures/sam-diagram';
 import { SparseAmplitudeTable, SparseResults } from './sparse-results';
-import { SamMethod, SamProjectionMath, SamTaskMath } from './paper-figures/sam-method';
+import { SamProjectionMath, SamTaskMath } from './paper-figures/sam-method';
 import { SasboEvidence } from './paper-figures/sasbo-evidence';
 import { SasboAmplitudeMath, SasboArmMath, SasboMaskMath } from './paper-figures/sasbo-math';
 import { EssayProse } from './paper-figures/essay-prose';
@@ -53,31 +52,30 @@ export function SparsePaper({paper}:{paper:Paper}){
   const id=paper.slug==='sasbo'?'sasbo':'sam';
   const study=studies[id];
   const evidence = id === 'sasbo' ? sasboEvidence : samEvidence;
-  return <PaperArticle paper={paper} authorNotes={study.notes} affiliations={study.affiliations}
-    hero={paper.image && <PaperFeature primary image={paper.image} width={paper.imageWidth!} height={paper.imageHeight!}
-      alt={paper.imageAlt ?? (id === 'sam' ? 'Support and query steps in one meta-learning episode' : 'SASBO and GreedyFool comparison')}
-      title={id === 'sasbo' ? { en: 'SASBO vs. GreedyFool', zh: 'SASBO 与 GreedyFool 对比' } : { en: 'A meta-learning episode', zh: '一轮元学习任务' }}
-      caption={<Localized {...paper.imageCaption} />} />}
-    overviewFigure={id==='sasbo' && paper.image && <SasboEvidence original={paper.image}/>}>
+  return <PaperArticle paper={paper} authorNotes={study.notes} affiliations={study.affiliations}>
     <section id="method" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head">
-        <h2><Localized {...study.method}/></h2></header>
-      {id==='sasbo' ? <>
-        <p className="tide-prose"><Localized {...studies.sasbo.problem}/></p>
-        <p className="tide-prose"><Localized en="Coordinates selected early in the search can become redundant after other amplitudes change. Once the alternating updates have produced a successful mask, SASBO tests smaller subsets of its support. The reported count refers to the final subset."
-          zh="其他位置的幅度调整后，先前选入的坐标可能变得多余。交替更新得到有效掩码后，SASBO 继续检验较小的坐标子集。实验报告的计数取自最终保留的子集。" /></p>
-        <SasboFramework/>
-          <EssayProse chapters={sasboChapters.slice(0, 1)}/>
+        <h2><Localized en="Method & Formulation" zh="方法与公式" /></h2></header>
+      {id === 'sasbo' ? <>
+        <p className="tide-prose"><Localized {...studies.sasbo.problem} /></p>
+        <SasboDiagram />
+        <SasboMaskMath />
+        <EssayProse chapters={sasboChapters.slice(0, 1)} />
+        <SasboArmMath />
+        <SasboAmplitudeMath />
+        <EssayProse chapters={sasboChapters.slice(1)} />
       </> : <>
-        <p className="tide-prose"><Localized en="Each SAM task uses a support group and one query model drawn from the accessible classifiers. The support group determines a temporary proposal. The query model supplies the feedback used for the update that is retained between tasks."
-          zh="SAM 每轮从可访问的分类器中抽取支持组和一个查询模型。支持组决定本轮的临时候选图，查询模型提供用于跨轮更新的反馈。" /></p>
-        <SamMethod/>
-          <EssayProse chapters={samChapters.slice(0, 1)}/>
+        <SamDiagram />
+        <EssayProse chapters={samChapters.slice(0, 1)} />
+        <SamTaskMath />
+        <EssayProse chapters={samChapters.slice(1)} />
+        <SamProjectionMath />
       </>}
     </div></section>
-    <section id="examples" className="tide-results tide-bound">
+    <section id="verification" className="tide-results tide-bound">
       <header className="tide-chapter-head">
-        <h2><Localized {...study.result}/></h2></header>
+        <h2><Localized en="Empirical Verification & Scope" zh="实验验证与适用范围" /></h2></header>
+      {id === "sasbo" && paper.image && <SasboEvidence original={paper.image} />}
       <p className="tide-prose"><Localized {...study.interpretation}/></p>
       {id === 'sasbo' ? <p className="tide-prose"><Localized en="The paper evaluates a Network in Network classifier on 5,000 CIFAR-10 test images and VGG19 on 2,000 ImageNet validation images. Targeted comparisons use the same randomly chosen destination label for all methods on each image." zh="实验在 5,000 张 CIFAR-10 测试图上评估 Network in Network 分类器，在 2,000 张 ImageNet 验证图上评估 VGG19。定向实验对每张图随机指定一个目标类别，所有比较方法沿用同一目标。" /></p> : <><p className="tide-prose"><Localized en="The study samples 5,000 test images from CIFAR-10, balanced across its ten classes, and 1,000 images from ILSVRC2012. The accessible pool contains VGG19, VGG16, ResNet101, ResNet152, DenseNet201 and DenseNet169. A second group of six architectures supplies the transfer scores. SA uses VGG19 alone and retains the same sparsification procedure, making it the closest control for the cross-model feedback." zh="论文从 CIFAR-10 测试集十个类别中均衡抽取 5,000 张图，从 ILSVRC2012 抽取 1,000 张。替代模型池包括 VGG19、VGG16、ResNet101、ResNet152、DenseNet201 和 DenseNet169，迁移成绩由另一组独立的六种架构给出。消融基线 SA 只用 VGG19，保留同样的稀疏化过程，因此可以直接比较引入多模型反馈前后的变化。"/></p><SamTransfer/></>}
       {id==='sasbo' ? <SparseResults/> : <p className="tide-prose">
@@ -86,17 +84,11 @@ export function SparsePaper({paper}:{paper:Paper}){
       </p>}
       <p className="tide-prose tide-demo-intro"><Localized {...study.resultContext}/></p>
       <EssayProse chapters={evidence}/>
-    </section>
-    <section id="discussion" className="tide-results tide-bound">
-      <header className="tide-chapter-head">
-        <h2><Localized {...study.discussion}/></h2></header>
+
+      <h3 className="paper-subsection"><Localized {...study.discussion}/></h3>
       <p className="tide-prose"><Localized {...study.discussionText}/></p>
       {id === 'sasbo' && <SparseAmplitudeTable/>}
       <p className="tide-prose"><Localized {...study.scope}/></p>
     </section>
-    <section id="technical-notes" className="tide-method-band"><div className="tide-bound">
-      <header className="tide-chapter-head"><h2>{id==='sasbo' ? <Localized en="The mask and its estimator" zh="掩码与估计器"/> : <Localized en="Task update and sparse projection" zh="任务更新与稀疏投影"/>}</h2></header>
-      {id==='sasbo' ? <><SasboMaskMath/><SasboArmMath/><SasboArm/><EssayProse chapters={sasboChapters.slice(1)}/><SasboAmplitudeMath/></> : <><SamTaskMath/><SamProjectionMath/><EssayProse chapters={samChapters.slice(1)}/></>}
-    </div></section>
   </PaperArticle>;
 }

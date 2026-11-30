@@ -6,8 +6,8 @@ import './sasbo-evidence.css';
 const path = '/images/research-motion/sasbo-';
 const examples = [
   { image: 'clean', en: 'Original', zh: '原图', alt: 'Unperturbed dog image from the paper' },
-  { image: 'attack', en: 'With SASBO', zh: '施加 SASBO 扰动', alt: 'SASBO example of the same dog image' },
-  { image: 'map', en: 'Perturbation map', zh: '扰动位置', alt: 'Colored points on black show changed channels in the paper figure' },
+  { image: 'attack', en: 'SASBO', zh: 'SASBO', alt: 'SASBO example of the same dog image' },
+  { image: 'map', en: 'Changed RGB channels', zh: '改动的 RGB 通道', alt: 'Colored points on black show changed channels in the paper figure' },
 ];
 
 export function SasboEvidence({ original }: { original: string }) {

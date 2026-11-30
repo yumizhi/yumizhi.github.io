@@ -1,8 +1,0 @@
-.ph-preview--sasbo { background:#211c27; }
-.sasbo-single-field { height:100%; display:grid; place-items:center; padding:2.3rem .55rem .45rem; background:#201d23; }
-.sasbo-registered-frame { height:100%; max-width:100%; aspect-ratio:1; position:relative; }
-.sasbo-registered-frame img { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.sasbo-single-field--marks img:first-child { opacity:.22; }
-.sasbo-overlay { mix-blend-mode:screen; image-rendering:pixelated; filter:brightness(2.8); }
-.sasbo-pin { position:absolute; transform:translate(-50%,-50%); width:.75rem; height:.75rem; border-radius:50%; border:1px solid #fff; }
-.sasbo-scale-labels { display:flex; justify-content:space-between; position:absolute; inset:.8rem 5% auto; color:#eeeaf0; z-index:2; font-size:.68rem; font-weight:580; line-height:1.2; pointer-events:none; }

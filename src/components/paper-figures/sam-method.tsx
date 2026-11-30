@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 import { Localized } from '../language';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
@@ -29,63 +28,6 @@ export function SamTaskMath() {
   </>;
 }
 
-export function SamMethod() {
-  return (
-    <figure id="handoff-figure" className="paper-evidence-figure worked-figure sam-handoff">
-      <div className="sam-role-path">
-        <div><strong><Localized en="Accessible pool" zh="可访问的模型池"/></strong><span><Localized en="Roles in two example tasks" zh="两轮任务中的示意分工"/></span>
-          <table><thead><tr><th><Localized en="Task" zh="任务"/></th><th><Localized en="Support" zh="支持模型"/></th><th><Localized en="Query" zh="查询模型"/></th></tr></thead><tbody>
-            <tr><th scope="row">i</th><td>A, B</td><td>C</td></tr><tr><th scope="row">i + 1</th><td>B, C</td><td>A</td></tr>
-          </tbody></table></div>
-        <ArrowRight className="role-transfer-arrow" aria-hidden="true"/>
-        <div><strong><Localized en="Independent targets" zh="独立目标模型"/></strong><span><Localized en="Evaluate the final images" zh="只评估最终图像"/></span>
-          <p><Localized en="Six classifiers outside the pool measure transfer after the last task." zh="最后一次任务结束后，由池外的六个分类器衡量迁移表现。"/></p></div>
-      </div>
-      <div className="worked-panel sam-board">
-        <div className="sam-evaluate">
-          <div>
-            <span className="sam-math">x<sub>i</sub></span>
-            <strong><Localized en="Start of task" zh="本轮起点" /></strong>
-          </div>
-          <ArrowRight aria-hidden="true" size={16} />
-          <div>
-            <span className="sam-math">x<sub>i,K</sub></span>
-            <strong><Localized en="Support proposal" zh="支持组提案" /></strong>
-          </div>
-          <ArrowRight aria-hidden="true" size={16} />
-          <div data-query>
-            <span className="sam-math">q<sub>i</sub></span>
-            <strong><Localized en="Query gradient" zh="查询梯度" /></strong>
-          </div>
-        </div>
-        <div className="sam-query-signal" aria-hidden="true"><ArrowDown size={16} /></div>
-        <div className="sam-commit">
-          <div>
-            <span className="sam-math">x<sub>i</sub> + β sign(q<sub>i</sub>)</span>
-            <strong><Localized en="Update the saved image" zh="更新保留的起点图像" /></strong>
-          </div>
-          <ArrowRight aria-hidden="true" size={16} />
-          <div>
-            <span className="sam-math">x<sub>i+1</sub></span>
-            <strong><Localized en="Project to budget" zh="投影回预算内" /></strong>
-          </div>
-          <ArrowRight aria-hidden="true" size={16} />
-          <div className="sam-next-task">
-            <ArrowUp aria-hidden="true" size={14} />
-            <strong><Localized en="Resample roles" zh="下一轮重新分组" /></strong>
-          </div>
-        </div>
-      </div>
-      <figcaption><Localized en="A, B and C denote accessible classifiers with different roles across two tasks. Inside one task, the query model evaluates the support proposal. Its gradient updates the image retained between tasks." zh="A、B、C 表示两轮任务中交换角色的可访问模型。单轮任务中，查询模型在支持组的候选图上计算梯度，再以该梯度更新轮次间保留的图像。" /></figcaption>
-    </figure>
-  );
-}
-
-const projection = [
-  { id: 'A', proposed: ['a', '0', '0'], clipped: ['ε', '0', '0'], saved: <>2aε − ε<sup>2</sup></> },
-  { id: 'B', proposed: ['ε', 'ε', 'ε'], clipped: ['ε', 'ε', 'ε'], saved: <>3ε<sup>2</sup></> },
-];
-
 export function SamProjectionMath() {
   return <>
     <h3 className="paper-subsection"><Localized en="Projection onto the pixel budget" zh="按像素预算投影" /></h3>
@@ -112,44 +54,9 @@ export function SamProjectionMath() {
       en="Dropping a position incurs the squared magnitude of its proposed RGB change. Keeping the clipped position incurs only the squared excess above the permitted amplitudes. Their difference Sᵢ is the reduction in projection error obtained by retaining that pixel. The objective adds over positions, so the k largest savings minimize the total error at that budget."
           zh="舍弃一个位置时，其误差为三个通道候选改动量的平方和。保留并裁剪该位置时，误差仅来自各通道超出允许幅度的部分。两种误差之差 Sᵢ 是保留该位置带来的误差减少量。目标函数可按空间位置求和，故在给定预算下，选取 Sᵢ 最大的 k 个位置使投影误差最小。"
     /></p>
-    <figure id="projection-example" className="paper-evidence-figure worked-figure">
-      <div className="worked-panel sam-projection">
-        <div className="projection-heading">
-          <strong><Localized en="Projection error at two pixels" zh="两个像素的投影误差" /></strong>
-          <span className="sam-math">ε &lt; a &lt; 2ε</span>
-        </div>
-        <table>
-          <thead><tr>
-            <th scope="col"><Localized en="Pixel" zh="像素" /></th>
-            <th scope="col"><Localized en="Proposed RGB" zh="RGB 提案" /></th>
-            <th scope="col"><Localized en="Clipped RGB" zh="裁剪后 RGB" /></th>
-            <th scope="col"><Localized en="Error saved" zh="减少的误差" /></th>
-          </tr></thead>
-          <tbody>{projection.map(({ id, proposed, clipped, saved }) => (
-            <tr key={id} data-retained={id === 'B'}>
-              <th scope="row">{id}</th>
-              <td><ChannelGroup values={proposed} /></td>
-              <td><ChannelGroup values={clipped} /></td>
-              <td><span className="sam-math">{saved}</span></td>
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <figcaption><Localized en="The largest individual channel change occurs at A. Retaining B produces the greater reduction in squared error summed over channels." zh="最大的单通道改动位于 A。按三个通道合计，保留 B 能减少更多平方误差。" /></figcaption>
-    </figure>
     <p className="tide-prose"><Localized
       en="In the example, A saves 2aε − ε² and B saves 3ε². For the displayed interval, the latter is larger. This criterion ranks positions by distance to the candidate. Transfer performance is evaluated separately on independent classifiers."
           zh="示例中，保留 A 可减少 2aε − ε² 的误差，保留 B 可减少 3ε²。在图示区间内，后者较大。这一排序由到候选图的距离决定；图像的迁移性能另由独立分类器评估。"
     /></p>
   </>;
-}
-
-function ChannelGroup({ values }: { values: string[] }) {
-  return (
-    <span className="channel-group">
-      {values.map((value, channel) => (
-        <span key={channel} data-channel={channel} data-zero={value === '0'}>{value}</span>
-      ))}
-    </span>
-  );
 }

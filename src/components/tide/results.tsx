@@ -52,9 +52,8 @@ function EditingPlate() {
 }
 
 export function TideResults() {
-  return <section id="examples" className="tide-results tide-bound tide-evidence-results">
-    <header id="timing" className="tide-chapter-head"><h2 id="verification"><Localized en="Reading the watermark after an edit" zh="图片经过编辑以后" /></h2></header>
+  return <div id="timing">
     <p className="tide-prose"><Localized en="The verifier inverts the file it receives back to the write step, then compares the recovered spectrum with the stored pattern. These published examples show how the input changes under five edits." zh="验证器把收到的图像反演至写入步，再将恢复的频谱与保存的水印图样比对。下方论文原例展示了五种编辑如何改变验证的输入。" /></p>
     <EditingPlate />
-  </section>;
+  </div>;
 }

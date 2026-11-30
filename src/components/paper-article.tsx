@@ -19,13 +19,11 @@ type PaperArticleProps = {
   title?: ReactNode;
   authorNotes: string[];
   affiliations: string[];
-  hero?: ReactNode;
-  overviewFigure?: ReactNode;
   poster?: { preview: string; pdf: string };
   children: ReactNode;
 };
 
-export function PaperArticle({ paper, title, authorNotes, affiliations, hero, overviewFigure, poster, children }: PaperArticleProps) {
+export function PaperArticle({ paper, title, authorNotes, affiliations, poster, children }: PaperArticleProps) {
   const opening = studyOpenings[paper.slug as keyof typeof studyOpenings];
   const nextIndex = (papers.findIndex(item => item.slug === paper.slug) + 1) % papers.length;
   const current = { slug: paper.slug, shortTitle: paper.shortTitle, venue: paper.venue, year: paper.year };
@@ -43,7 +41,7 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, hero, ov
       <ArticleProgress />
       <div className="paper-reader-sticky">
         <PaperReaderToolbar current={current} choices={paperLinks}>
-          <PaperNav expanded={paper.slug === 'tide'} />
+          <PaperNav />
         </PaperReaderToolbar>
       </div>
       <header className="paper-masthead-band">
@@ -67,9 +65,8 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, hero, ov
           </Collapsible>
           <div className="tide-paper-actions">
             <span className="tide-venue">{paper.venue} {paper.year}{paper.slug === 'sasbo' && <> · <Localized en="Oral" zh="口头报告" /></>}</span>
-            <a target="_blank" rel="noreferrer" href={asset(paper.paper)}><Localized en="Paper" zh="论文" /></a>
-            <a download href={asset(paper.paper)}><Localized en="Download PDF" zh="下载 PDF" /></a>
-            {poster && <a target="_blank" rel="noreferrer" href={asset(poster.pdf)}><Localized en="Poster PDF" zh="海报 PDF" /></a>}
+            <a target="_blank" rel="noreferrer" href={asset(paper.paper)}>PDF<ArrowUpRight size={13} aria-hidden="true" /></a>
+            {poster && <a target="_blank" rel="noreferrer" href={asset(poster.pdf)}><Localized en="Poster PDF" zh="海报 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
             <a href="#citation"><Localized en="Cite" zh="引用" /></a>
             {paper.publisher && <a href={paper.publisher} target="_blank" rel="noreferrer"><Localized en="Publisher" zh="出版页面" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
           </div>
@@ -77,18 +74,16 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, hero, ov
       </header>
       <div className="paper-body-grid">
         <div className="tide-document">
-          {poster ? <PaperFeature primary image={poster.preview} width={2600} height={1672} pdf={poster.pdf}
+          {poster && <PaperFeature primary image={poster.preview} width={2600} height={1672} pdf={poster.pdf}
             alt="TIDE conference poster showing the method, benchmark results, and qualitative comparisons"
-            title={{ en: 'Conference Poster · NeurIPS 2026', zh: '会议海报 · NeurIPS 2026' }} /> : hero}
+            title={{ en: 'Conference Poster · NeurIPS 2026', zh: '会议海报 · NeurIPS 2026' }} />}
           {abstract}
-          <PaperMetrics slug={paper.slug} />
           <section id="overview" className="tide-abstract tide-bound" aria-labelledby="paper-overview-heading">
             <h2 id="paper-overview-heading"><Localized {...opening.title} /></h2>
             {opening.paragraphs.map(paragraph => (
               <p key={paragraph.en}><Localized {...paragraph} /></p>
             ))}
           </section>
-          {overviewFigure}
           {children}
           <section className="tide-citation" id="citation">
             <div className="tide-reading">
@@ -103,32 +98,4 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, hero, ov
       </div>
     </article>
   );
-}
-
-const metrics: Record<string, [string, string, string][]> = {
-  tide: [
-    ['98.6%', 'Mean TPR at 1% FPR · 7 attacks', '7 类攻击平均检出率 · 1% 误报率'],
-    ['+16.1 pp', 'Over ROBIN (82.5%)', '较 ROBIN（82.5%）提升 16.1 个百分点'],
-    ['0.403', 'CLIP score · matches clean', 'CLIP 分数 · 与无水印图相当'],
-    ['0.147', 'LPIPS vs. ROBIN’s 0.157', 'LPIPS · ROBIN 为 0.157'],
-  ],
-  sasbo: [
-    ['3.95', 'CIFAR-10 untargeted ℓ₀', 'CIFAR-10 非定向 ℓ₀'],
-    ['14.88', 'Targeted ℓ₀ · 69.6% below GreedyFool', '定向 ℓ₀ · 较 GreedyFool 降低 69.6%'],
-    ['100%', 'CIFAR-10 attack success rate', 'CIFAR-10 攻击成功率'],
-  ],
-  'sparse-meta-learning': [
-    ['85.5%', 'Black-box transfer · 6 classifiers', '6 个模型的黑盒迁移成功率'],
-    ['+17.1 pp', 'Over single-model SA', '较单模型 SA 提升 17.1 个百分点'],
-    ['50 px', 'Strict spatial pixel budget', '空间像素预算上限'],
-  ],
-};
-
-function PaperMetrics({ slug }: { slug: string }) {
-  return <section className="paper-metrics" id="key-results" aria-labelledby="paper-metrics-heading">
-    <h2 id="paper-metrics-heading"><Localized en="Key results" zh="主要结果" /></h2>
-    <dl>{metrics[slug].map(([value, en, zh]) => <div key={value}>
-      <dt><Localized en={en} zh={zh} /></dt><dd>{value}</dd>
-    </div>)}</dl>
-  </section>;
 }

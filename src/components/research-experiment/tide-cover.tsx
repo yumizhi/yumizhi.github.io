@@ -2,24 +2,23 @@ import { Localized } from '@/components/language';
 import { asset } from '@/lib/paths';
 import './tide-cover.css';
 
-const views = [
-  { key: 'tree', label: 'Tree-Ring', en: 'Rear of the car', zh: '车尾' },
-  { key: 'tide', label: 'TIDE', en: 'Front of the car', zh: '车头' },
+type Panel = { image: string; en: string; zh: string; alt: string };
+
+export function ComparisonCover({ panels, priority }: { panels: Panel[]; priority?: boolean }) {
+  return <figure className="comparison-cover">
+    {panels.map(panel => <div key={panel.image}>
+      <img src={asset(panel.image)} alt={panel.alt} loading={priority ? 'eager' : 'lazy'} />
+      <span><Localized en={panel.en} zh={panel.zh} /></span>
+    </div>)}
+  </figure>;
+}
+
+const panels = [
+  { image: '/images/tide-paper/clean-car.webp', en: 'Reference', zh: '无水印', alt: 'Front view of the reference car' },
+  { image: '/images/tide-paper/tree-car.webp', en: 'Tree-Ring', zh: 'Tree-Ring', alt: 'Rear view of the car' },
+  { image: '/images/tide-paper/tide-car.webp', en: 'TIDE', zh: 'TIDE', alt: 'Front view with TIDE' },
 ];
 
 export function TideCover({ priority = false }: { priority?: boolean }) {
-  return <figure className="tide-cover-pair">
-    <div className="tide-cover-views">
-      {views.map(view => (
-        <div className="tide-cover-view" key={view.key}>
-          <img src={asset('/images/tide-paper/' + view.key + '-car.webp')}
-            alt="" width={226} height={226} loading={priority ? 'eager' : 'lazy'} />
-          <span className="tide-cover-label">
-            {view.label}<span className="sr-only"> · <Localized en={view.en} zh={view.zh} /></span>
-          </span>
-        </div>
-      ))}
-    </div>
-    <figcaption><Localized en="Same prompt, same seed" zh="同一提示词、同一随机种子" /></figcaption>
-  </figure>;
+  return <ComparisonCover panels={panels} priority={priority} />;
 }
