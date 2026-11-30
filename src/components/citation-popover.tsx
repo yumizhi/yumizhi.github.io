@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Popover } from '@base-ui/react/popover';
+import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import type { Paper } from '@/lib/content';
 import { downloadPaperBibtex, formatPaperCitation, type CitationFormat } from '@/lib/citations';
@@ -18,13 +19,61 @@ const formats: { id: CitationFormat; label: string }[] = [
   { id: 'gbt', label: 'GB/T 7714' },
 ];
 
-function CitationFormats({ zh }: { zh: boolean }) {
+function CitationFormats({ zh, format }: { zh: boolean; format: CitationFormat }) {
+  const pillId = useId();
+  const reducedMotion = useReducedMotion();
+
   return (
     <Tabs.List className="citation-format-tabs" aria-label={zh ? '引用格式' : 'Citation format'}>
       {formats.map(item => (
-        <Tabs.Trigger key={item.id} value={item.id} className="citation-format-tab">{item.label}</Tabs.Trigger>
+        <Tabs.Trigger key={item.id} value={item.id} className="citation-format-tab">
+          {item.id === format && (
+            <motion.span
+              aria-hidden="true"
+              className="citation-format-pill"
+              layoutId={reducedMotion ? undefined : pillId}
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+            />
+          )}
+          <span className="citation-format-label">{item.label}</span>
+        </Tabs.Trigger>
       ))}
     </Tabs.List>
+  );
+}
+
+function CitationText({ paper, format, className }: { paper: Paper; format: CitationFormat; className: string }) {
+  const stack = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+
+  useLayoutEffect(() => {
+    const content = stack.current;
+    if (!content) return;
+
+    const measure = () => setHeight(content.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="citation-code-frame" style={{ height }}>
+      <div className="citation-code-stack" ref={stack}>
+        {formats.map(({ id }) => (
+          <Tabs.Content
+            key={id}
+            value={id}
+            forceMount
+            className="citation-tab-panel"
+            inert={id !== format}
+            aria-hidden={id !== format}
+          >
+            <pre className={className}><code>{formatPaperCitation(paper, id)}</code></pre>
+          </Tabs.Content>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -86,7 +135,7 @@ export function CitationPopover({
             </Popover.Title>
             <Tabs.Root value={format} onValueChange={selectFormat}>
             <div className="citation-popup-bar">
-              <CitationFormats zh={zh} />
+              <CitationFormats zh={zh} format={format} />
               <div className="citation-popup-actions">
                 <button
                   type="button"
@@ -104,11 +153,11 @@ export function CitationPopover({
                   onClick={handleCopy}
                 >
                   <CopyCheckIcon copied={copied} size={13} />
-                  <span>{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
+                  <span>{copied ? (zh ? '已复制' : 'Copied') : (zh ? `复制 ${activeLabel}` : `Copy ${activeLabel}`)}</span>
                 </button>
               </div>
             </div>
-            {formats.map(({ id }) => <Tabs.Content key={id} value={id}><pre className="citation-code"><code>{text}</code></pre></Tabs.Content>)}
+            <CitationText paper={paper} format={format} className="citation-code" />
             </Tabs.Root>
           </Popover.Popup>
         </Popover.Positioner>
@@ -154,7 +203,7 @@ export function CitationBlock({ paper }: { paper: Paper }) {
       <div className="tide-bib-heading">
         <div className="citation-block-title">
           <h2><Localized en="Citation" zh="引用" /></h2>
-          <CitationFormats zh={zh} />
+          <CitationFormats zh={zh} format={format} />
         </div>
         <div className="citation-block-actions">
           <Button variant="ghost" size="sm" className="citation-download-btn anim-icon-host" onClick={handleDownload}>
@@ -167,7 +216,7 @@ export function CitationBlock({ paper }: { paper: Paper }) {
           </Button>
         </div>
       </div>
-      {formats.map(({ id }) => <Tabs.Content key={id} value={id}><pre className="bibtex"><code>{text}</code></pre></Tabs.Content>)}
+      <CitationText paper={paper} format={format} className="bibtex" />
       <span className="sr-only" role="status">{copied ? 'Copied to clipboard' : ''}</span>
     </Tabs.Root>
   );

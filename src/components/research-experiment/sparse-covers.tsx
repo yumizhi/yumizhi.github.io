@@ -40,7 +40,7 @@ export function SparseStudyCover({ study }: { study: 'sasbo' | 'sam' }) {
         ['sasbo-flower-map', 'SASBO mask', 'SASBO 改动位置'],
         ['sasbo-greedy-butterfly-map', 'GreedyFool mask', 'GreedyFool 改动位置'],
       ].map(([file,en,zh]) => <div key={file}>
-        <img src={asset('/images/research-motion/'+file+'.webp')} alt={language === 'zh' ? zh : en} width="139" height="139" loading="lazy" />
+        <img src={asset('/images/research-motion/'+file+'.webp')} alt={language === 'zh' ? zh : en} width="133" height="133" loading="lazy" />
         <span><Localized en={en} zh={zh} /></span>
       </div>)}
     </div>

@@ -24,7 +24,7 @@ export function CVWorkspace({ children }: { children: ReactNode }) {
         <div className="cv-toolbar-left">
           <div className="cv-toolbar-meta">
             <span className="cv-toolbar-title">
-              <Localized en="Curriculum Vitae" zh="个人简历" />
+              <Localized en="CV" zh="简历" />
             </span>
             <span className="cv-updated-pill">
               <Localized en="Updated Nov 2026" zh="更新于 2026.11" />

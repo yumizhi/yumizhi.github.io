@@ -247,7 +247,7 @@ test('citations switch formats with the keyboard and download BibTeX', async ({ 
  await expect(popover.getByRole('tab', { name: 'APA' })).toHaveAttribute('aria-selected', 'true');
  await expect(popover.getByRole('tabpanel')).toContainText('Meng, Y.');
  await popover.getByRole('tab', { name: 'GB/T 7714' }).click();
- await popover.getByRole('button', { name: 'Copy', exact: true }).click();
+ await popover.getByRole('button', { name: 'Copy GB/T 7714', exact: true }).click();
  await expect(popover.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('[C]');
  const download = page.waitForEvent('download');
@@ -293,16 +293,29 @@ test('resources use first-page previews and switch with arrow keys', async ({ pa
 
 test('writing and CV retain their editorial reading controls', async ({ page }) => {
  await page.goto('/writing/');
- await expect(page.locator('.writing-featured svg').first()).toBeVisible();
+ const featured = page.locator('.writing-featured');
+ await expect(featured.getByRole('heading', { level: 2 })).toBeVisible();
+ await expect(featured.getByRole('link', { name: 'Read on Notion' })).toBeVisible();
+ await expect(featured.locator('svg.writing-cover-svg')).toHaveCount(0);
  await expect(page.locator('.writing-shelf-item')).toHaveCount(3);
  await page.goto('/cv/');
+ await expect(page.locator('.cv-toolbar-title').getByText('CV', { exact: true })).toBeVisible();
  await expect(page.getByText('Updated Nov 2026')).toBeVisible();
  const sheet = page.getByRole('button', { name: 'Print Sheet' });
  const web = page.getByRole('button', { name: 'Interactive Web' });
  await expect(web).toHaveAttribute('aria-pressed', 'true');
  await expect(page.locator('.resume-study-pill').first()).toHaveAttribute('href', '/research/tide/');
+ const projects = page.locator('#cv-engineering');
+ const projectStudies = projects.getByRole('link', { name: 'Project case study' });
+ await expect(projectStudies).toHaveCount(3);
+ for (const [index, slug] of ['personal-agent', 'originmark', 'epub-toolkit'].entries()) {
+   await expect(projectStudies.nth(index)).toHaveAttribute('href', `/projects/${slug}/`);
+ }
+ await expect(projects.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', /github\.com\/yumizhi\/lightweight_epub_merge_tool$/);
+ await expect(projects.getByRole('link', { name: 'Live demo' })).toHaveAttribute('href', /yumizhi\.github\.io\/lightweight_epub_merge_tool\/$/);
  await sheet.click();
  await expect(page.locator('.resume-study-pill').first()).toBeHidden();
+ await expect(projectStudies).toHaveCount(0);
  await expect(page.locator('.resume-sheet')).toHaveCount(2);
  await web.click();
  await page.getByRole('navigation', { name: 'CV sections' }).getByRole('link', { name: 'Research' }).click();
@@ -745,15 +758,18 @@ test('mobile project navigation keeps its glass within the control and remembers
  expect((await contents.boundingBox())!.width).toBeCloseTo(width, 0);
  await page.getByRole('button', { name: 'Open navigation' }).click();
  const sheet = page.getByRole('dialog');
- await sheet.getByRole('combobox', { name: 'Language' }).selectOption('zh');
- await sheet.getByRole('combobox', { name: '外观' }).selectOption('light');
+ await sheet.getByRole('group', { name: 'Language' }).getByRole('button', { name: '中文' }).click();
+ await sheet.getByRole('group', { name: '外观' }).getByRole('button', { name: '浅色' }).click();
  await expect(page.locator('html')).toHaveClass(/light/);
- await sheet.getByRole('combobox', { name: '外观' }).selectOption('system');
- await expect(page.locator('html')).toHaveClass(/dark/);
  await page.reload();
  await page.getByRole('button', { name: '打开导航' }).click();
- await expect(sheet.getByRole('combobox', { name: '语言' })).toHaveValue('zh');
- await expect(sheet.getByRole('combobox', { name: '外观' })).toHaveValue('system');
+ await expect(sheet.getByRole('group', { name: '语言' }).getByRole('button', { name: '中文' })).toHaveAttribute('aria-pressed', 'true');
+ const appearance = sheet.getByRole('group', { name: '外观' });
+ await expect(appearance.getByRole('button', { name: '浅色' })).toHaveAttribute('aria-pressed', 'true');
+ await expect(page.locator('html')).toHaveClass(/light/);
+ await appearance.getByRole('button', { name: '跟随系统' }).click();
+ await expect(appearance.getByRole('button', { name: '跟随系统' })).toHaveAttribute('aria-pressed', 'true');
+ await expect(page.locator('html')).toHaveClass(/dark/);
  await sheet.getByRole('link', { name: '写作' }).click();
  await expect(page).toHaveURL(/\/writing\//);
  await expect(sheet).toHaveCount(0);

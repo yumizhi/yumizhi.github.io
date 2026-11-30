@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { ChevronDown, Languages, Menu, Monitor, X } from 'lucide-react';
+import { Languages, Menu, Monitor, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from './ui/coss/button';
 import { Kbd } from './ui/coss/kbd';
@@ -27,6 +27,12 @@ import { Localized, useLanguage } from './language';
 import type { SearchItem } from '@/lib/search';
 
 const SiteSearch = dynamic(() => import('./site-search'));
+const drawerLanguages = [{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }] as const;
+const drawerThemes = [
+  { value: 'system', en: 'System', zh: '跟随系统' },
+  { value: 'light', en: 'Light', zh: '浅色' },
+  { value: 'dark', en: 'Dark', zh: '深色' },
+] as const;
 const destinations = [
   { href: '/', en: 'Home', zh: '首页', icon: NavHomeIcon },
   { href: '/research/', en: 'Research', zh: '研究', icon: NavResearchIcon },
@@ -171,22 +177,26 @@ export function Header({ index }: { index: SearchItem[] }) {
                 ))}
               </nav>
               <div className="drawer-preferences">
-                <label className="drawer-setting">
+                <div className="drawer-setting">
                   <Languages size={18} aria-hidden="true" /><span><Localized en="Language" zh="语言" /></span>
-                  <select aria-label={language === 'zh' ? '语言' : 'Language'} value={language} onChange={event => setLanguage(event.target.value === 'zh' ? 'zh' : 'en')}>
-                    <option value="en">English</option><option value="zh">中文</option>
-                  </select>
-                  <ChevronDown size={14} aria-hidden="true" />
-                </label>
-                <label className="drawer-setting">
+                  <div className="drawer-segments" role="group" aria-label={language === 'zh' ? '语言' : 'Language'}>
+                    {drawerLanguages.map(({ value, label }) => (
+                      <button key={value} type="button" lang={value} aria-pressed={language === value} onClick={() => setLanguage(value)}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="drawer-setting">
                   <Monitor size={18} aria-hidden="true" /><span><Localized en="Appearance" zh="外观" /></span>
-                  <select aria-label={language === 'zh' ? '外观' : 'Appearance'} value={mounted ? theme ?? 'system' : 'system'} onChange={event => setTheme(event.target.value)}>
-                    <option value="system">{language === 'zh' ? '跟随系统' : 'System'}</option>
-                    <option value="light">{language === 'zh' ? '浅色' : 'Light'}</option>
-                    <option value="dark">{language === 'zh' ? '深色' : 'Dark'}</option>
-                  </select>
-                  <ChevronDown size={14} aria-hidden="true" />
-                </label>
+                  <div className="drawer-segments" role="group" aria-label={language === 'zh' ? '外观' : 'Appearance'}>
+                    {drawerThemes.map(({ value, ...label }) => (
+                      <button key={value} type="button" aria-pressed={(mounted ? theme ?? 'system' : 'system') === value} onClick={() => setTheme(value)}>
+                        {label[language]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </SheetContent>
           </Sheet>

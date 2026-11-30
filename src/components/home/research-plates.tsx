@@ -24,12 +24,12 @@ export function SasboPlate() {
             return <Item key={item} item={item}>
               <div className={'sasbo-single-field'+(mask ? ' sasbo-single-field--marks' : '')}>
                 <div className="sasbo-registered-frame">
-                  <img src={flower} alt={mask ? '' : (language === 'zh' ? '论文原例中停在花上的蝴蝶' : 'A butterfly resting on purple flowers, from the SASBO paper')} width="139" height="139" />
+                  <img src={flower} alt={mask ? '' : (language === 'zh' ? '论文原例中停在花上的蝴蝶' : 'A butterfly resting on purple flowers, from the SASBO paper')} width="133" height="133" />
                   {mask && <>
-                    <img className="sasbo-overlay" src={map} width="139" height="139"
+                    <img className="sasbo-overlay" src={map} width="133" height="133"
                       alt={language === 'zh' ? '扰动图与原图对齐，圆圈标出其中三个通道改动' : 'Published change map registered to the image, with three altered channels circled'} />
-                    {[[29,39],[90,63],[98,124]].map(([x,y]) => <i key={x} className="sasbo-pin"
-                      style={{left: (x+.5)/139*100+'%',top:(y+.5)/139*100+'%'}} aria-hidden="true" />)}
+                    {[[26,36],[87,60],[95,121]].map(([x,y]) => <i key={x} className="sasbo-pin"
+                      style={{left: (x+.5)/133*100+'%',top:(y+.5)/133*100+'%'}} aria-hidden="true" />)}
                   </>}
                 </div>
               </div>

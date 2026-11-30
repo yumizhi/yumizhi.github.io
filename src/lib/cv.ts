@@ -54,13 +54,30 @@ export const cvIndustry = {
  ],
 };
 
-export const cvProject = {
- project:projects[0],
- topic:{zh:'跨运行时 EPUB 内容重组与处理引擎',en:'A cross-runtime EPUB restructuring and processing engine'},
- intro:{zh:'面向多卷电子书重组与跨平台交付，设计兼容 EPUB 2/3 的文档处理引擎，支持目录重建、资源去重、结构可逆拆分及浏览器本地执行。',en:'Designed an EPUB 2/3 document processing engine for multi-volume restructuring and cross-platform delivery, supporting navigation reconstruction, resource deduplication, reversible structural splitting, and local browser execution.'},
- bullets:[
-  {label:{zh:'内容重组与可逆恢复',en:'Content restructuring & reversible recovery'},text:{zh:'基于 OPF Manifest、Spine 和 NCX/Nav 建立统一内容模型，设计资源重映射与来源元数据记录机制，解决多卷合并中的章节顺序、目录层级及资源路径冲突，实现合并后按原卷结构恢复。',en:'Built a unified content model from OPF Manifest, Spine, and NCX/Nav. Designed resource remapping and provenance metadata to resolve chapter ordering, navigation hierarchy, and path conflicts across volumes, enabling restoration of their original structure.'}},
-  {label:{zh:'资源处理与内存优化',en:'Resource processing & memory optimization'},text:{zh:'设计两阶段资源处理流程，基于媒体类型与 SHA-256 对图片、字体进行内容去重，对 XHTML/CSS/SVG 中的相对引用进行解析与重写；采用逐资源解压、按需写入与分阶段处理，减少中间解码对象的内存占用。',en:'Designed two-stage resource processing: deduplicated images and fonts by media type and SHA-256, then parsed and rewrote relative references in XHTML/CSS/SVG. Decompressed resources individually and used incremental writing and staged processing to reduce memory held by intermediate decoded objects.'}},
-  {label:{zh:'跨端执行与一致性验证',en:'Cross-runtime execution & consistency verification'},text:{zh:'基于共享 TypeScript Core 支持浏览器和 Node.js，通过 Web Worker、任务代际标记和取消机制管理异步处理；提供无第三方运行时依赖的 Python CLI，结合 EPUBCheck、Vitest 和 Playwright 建立格式合规、跨语言互操作与端到端回归验证。',en:'Shared a TypeScript core across browser and Node.js, managing asynchronous processing with a Web Worker, generation markers, and cancellation. Delivered a standard-library-only Python CLI and combined EPUBCheck, Vitest, and Playwright for format compliance, cross-language interoperability, and end-to-end regression verification.'}},
- ],
+type CVProjectEntry = {project:typeof projects[number]; summary:CVText};
+
+export const cvProject:CVProjectEntry = {
+ project:projects.find(project=>project.slug==="epub-toolkit")!,
+ summary:{
+  en:"Open-source EPUB 2/3 engine for reversible multi-volume merging and splitting with SHA-256 deduplication. Runs in a TypeScript Web Worker and as a Python CLI.",
+  zh:"开源 EPUB 2/3 处理引擎，支持多卷可逆合并与拆分及 SHA-256 资源去重。提供 TypeScript Web Worker 与 Python CLI 两种运行方式。",
+ },
 };
+
+export const cvProjects:CVProjectEntry[] = [
+ {
+  project:projects.find(project=>project.slug==="personal-agent")!,
+  summary:{
+   en:"Self-hosted workspace and Studio for multi-channel tasks, scheduled source watches, and workflow authoring. SQLite checkpoints make runs resumable, with verified report delivery.",
+   zh:"自托管智能体工作台与 Studio，支持多渠道任务、定时追踪信息源和工作流编排。通过 SQLite 检查点恢复运行，并验证报告送达。",
+  },
+ },
+ {
+  project:projects.find(project=>project.slug==="originmark")!,
+  summary:{
+   en:"Image provenance workspace for TIDE generation and protection, independent watermark readback, and C2PA verification. PostgreSQL and RabbitMQ coordinate leased job execution.",
+   zh:"图像溯源工作台，支持 TIDE 生成与保护、独立水印回读和 C2PA 验证。以 PostgreSQL 和 RabbitMQ 协调基于租约的任务执行。",
+  },
+ },
+ cvProject,
+];

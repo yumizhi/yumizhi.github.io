@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {ArrowUpRight, Mail, Globe, CodeXml} from 'lucide-react';
 import {absoluteURL, asset} from '@/lib/paths';
 import {education, experience, awards, site} from '@/lib/content';
-import {cvResearch, cvCollaboration, cvIndustry, cvProject, type CVBullet, type CVResearchEntry} from '@/lib/cv';
+import {cvResearch, cvCollaboration, cvIndustry, cvProjects, type CVBullet, type CVResearchEntry} from '@/lib/cv';
 import {CVWorkspace} from '@/components/cv-view';
 import Link from 'next/link';
 import {Localized} from '@/components/language';
@@ -78,13 +78,21 @@ export default function CV(){
      <Bullets items={cvIndustry.bullets}/>
     </section>
     <section id="cv-engineering" className="resume-section resume-engineering">
-     <h2><Localized en="Open-source engineering" zh="独立开源项目"/></h2>
-     <header className="resume-entry-heading"><h3>EPUB Toolkit</h3><div className="resume-entry-meta"><strong><Localized en="Independent project" zh="独立开源项目"/></strong><span>2026</span></div></header>
-     
-     <p className="resume-stack"><Localized en="Structured document processing engine · TypeScript / Python / Web Worker" zh="结构化文档处理引擎 · TypeScript / Python / Web Worker"/></p>
-     <p className="resume-intro"><Localized {...cvProject.intro}/></p>
-     <Bullets items={cvProject.bullets}/>
-     <div className="resume-project-links"><a href={cvProject.project.repo}>github.com/yumizhi/lightweight_epub_merge_tool <ArrowUpRight size={11}/></a><a href={cvProject.project.demo}><Localized en="Live application" zh="在线演示"/><ArrowUpRight size={11}/></a></div>
+     <h2><Localized en="Software projects" zh="软件项目"/></h2>
+     {cvProjects.map(({project, summary})=>(
+      <article key={project.slug} className="resume-entry resume-project">
+       <header className="resume-entry-heading">
+        <h3>{project.title}</h3>
+        <time className="resume-project-date" dateTime={String(project.year)}>{project.year}</time>
+       </header>
+       <p className="resume-intro"><Localized {...summary}/></p>
+       <div className="resume-project-links">
+        <Link className="resume-study-pill" href={`/projects/${project.slug}/`}><Localized en="Project case study" zh="项目详解"/></Link>
+        {project.repo&&<a href={project.repo}>GitHub <ArrowUpRight size={11} aria-hidden="true"/></a>}
+        {project.demo&&<a href={project.demo}><Localized en="Live demo" zh="在线演示"/><ArrowUpRight size={11} aria-hidden="true"/></a>}
+       </div>
+      </article>
+     ))}
     </section>
 
     <section className="resume-section resume-collaboration"><h2><Localized en="Collaborative research" zh="合作研究"/></h2>
