@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { GalleryHorizontalEnd, Maximize2, Monitor, Smartphone, X } from 'lucide-react';
+import { Maximize2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { GlassChoice } from './ui/cupertino/choice';
+import { PillSwitch } from './pill-switch';
 import { Localized, useLanguage } from './language';
 import { asset } from '@/lib/paths';
 import type { Project } from '@/lib/content';
@@ -31,7 +31,7 @@ export function ProjectStage({ project }: { project: Project }) {
   const [view, setView] = useState(views[0].id);
   const selected = views.find(item => item.id === view)!;
   const hasMobile = Boolean(selected.mobile);
-  const effectiveDevice: 'desktop' | 'mobile' = hasMobile ? preferredDevice ?? device : 'desktop';
+  const effectiveDevice = hasMobile ? preferredDevice ?? device : 'desktop';
   const timing = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 360, damping: 34 };
   const items = views.map(item => ({ value: item.id, label: language === 'zh' ? item.labelZh ?? item.label : item.label }));
   const expand = language === 'zh' ? `放大${selected.labelZh ?? selected.label}截图` : `Expand ${project.title} ${selected.label.toLowerCase()} screenshot`;
@@ -44,6 +44,15 @@ export function ProjectStage({ project }: { project: Project }) {
     <LayoutGroup id={group}>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <div className="project-demo" data-stage-project={project.slug} data-device={effectiveDevice} data-light-capture={project.slug === 'epub-toolkit' || undefined}>
+          <div className="preview-dock">
+            {views.length > 1 && <PillSwitch items={items} value={view} onChange={setView} label={language === 'zh' ? '切换预览' : 'Choose preview'} />}
+            {hasMobile && <PillSwitch<'desktop' | 'mobile'> label={language === 'zh' ? '预览设备' : 'Preview device frame'}
+              items={[{ value: 'desktop', label: language === 'zh' ? '桌面' : 'Desktop' }, { value: 'mobile', label: language === 'zh' ? '移动' : 'Mobile' }]}
+              value={effectiveDevice} onChange={setPreferredDevice} />}
+            <Dialog.Trigger asChild>
+              <button type="button" className="preview-expand" aria-label={expand}><Maximize2 size={16} aria-hidden="true" /></button>
+            </Dialog.Trigger>
+          </div>
           <div className="project-stage">
             <motion.div
               layout
@@ -80,48 +89,6 @@ export function ProjectStage({ project }: { project: Project }) {
                 );
               })}
             </motion.div>
-            <div className="preview-dock">
-              {views.length > 1 && (
-                <GlassChoice
-                  items={items}
-                  value={view}
-                  onChange={setView}
-                  icon={GalleryHorizontalEnd}
-                  label={language === 'zh' ? '切换预览' : 'Choose preview'}
-                />
-              )}
-              {hasMobile && (
-                <div
-                  className="device-toggle reader-glass"
-                  role="group"
-                  aria-label={language === 'zh' ? '预览设备形态' : 'Preview device frame'}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={effectiveDevice === 'desktop'}
-                    aria-label={language === 'zh' ? '桌面端视图' : 'Desktop frame'}
-                    onClick={() => setPreferredDevice('desktop')}
-                  >
-                    <Monitor size={14} aria-hidden="true" />
-                    <span className="device-toggle-label"><Localized en="Desktop" zh="桌面" /></span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={effectiveDevice === 'mobile'}
-                    aria-label={language === 'zh' ? '移动端视图' : 'Mobile frame'}
-                    onClick={() => setPreferredDevice('mobile')}
-                  >
-                    <Smartphone size={14} aria-hidden="true" />
-                    <span className="device-toggle-label"><Localized en="Mobile" zh="移动" /></span>
-                  </button>
-                </div>
-              )}
-              <Dialog.Trigger asChild>
-                <button type="button" className="reader-glass preview-expand" aria-label={expand}>
-                  <Maximize2 size={16} />
-                </button>
-              </Dialog.Trigger>
-            </div>
           </div>
           {selected.caption && (
             <p className="preview-caption">

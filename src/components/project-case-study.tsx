@@ -2,15 +2,14 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Localized as Text } from './language';
-import { ProjectCaseEvidence } from './project-case-evidence';
 import { EpubEngineStory } from './epub-engine-story';
 import { ProjectCaseFlow } from './project-case-flow';
 import { ProjectArchitecture, Diagram } from './project-architecture';
 import { ProjectStage } from './project-stage';
-import { ProjectGallery } from './project-gallery';
+import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
 import { projects, type Project } from '@/lib/content';
-import { projectArticles, type CaseBlock } from '@/lib/project-chapters';
+import { decisionTags, projectArticles, projectHeaders, type CaseBlock } from '@/lib/project-chapters';
 import './project-case-study.css';
 
 function OriginCalibration() {
@@ -33,9 +32,6 @@ function OriginCalibration() {
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
-    case 'gallery': return <figure className="project-workflow detail-figure" aria-label="Application preview">
-      {project.previews?.length ? <div className="workflow-preview"><ProjectStage project={project}/></div> : <ProjectGallery title={project.title} images={project.gallery}/>}
-    </figure>;
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
     case 'calibration': return <OriginCalibration />;
     case 'merge-record': return <EpubEngineStory />;
@@ -47,23 +43,34 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
 
 export function ProjectCaseStudy({ project }: { project: Project }) {
   return <>
-    {projectArticles[project.slug].map(section => <section className="case-section" key={section.id} id={section.id} tabIndex={-1} aria-labelledby={'case-'+section.id}>
+    {projectArticles[project.slug].map((section, index) => <Fragment key={section.id}>
+      {index === 1 && <ProjectCaseContents slug={project.slug} />}
+      <section className="case-section" id={section.id} tabIndex={-1} aria-labelledby={'case-'+section.id}>
+      {index === 0 && <div className="workflow-preview"><ProjectStage project={project} /></div>}
       <header className="project-story-heading"><h2 id={'case-'+section.id}><Text {...section.title} /></h2></header>
-      <div className="case-chapters">{section.blocks.map((block,index) => <Fragment key={block.id ?? index}>
-        {block.paragraphs && <div className="case-prose case-chapter" id={block.id}>
+      <div className="case-chapters">{section.blocks.map((block,index) => <Fragment key={index}>
+        {block.paragraphs && <div className="case-prose case-chapter">
           {block.title && <h3><Text {...block.title} /></h3>}
           {block.paragraphs.map(p=><p key={p.en}><Text {...p} /></p>)}
         </div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
         {block.steps && block.title && <ProjectCaseFlow slug={project.slug} title={block.title} steps={block.steps} />}
-        {block.checks && <ProjectCaseEvidence checks={block.checks} />}
+        {block.decisions && <ul className="case-decision-grid" role="list">
+          {block.decisions.map(item => <li className="case-decision" key={item.title.en} data-decision={item.tag}>
+            <span className="case-decision-tag"><Text {...decisionTags[item.tag]} /></span>
+            <h3><Text {...item.title} /></h3><p><Text {...item.body} /></p>
+          </li>)}
+        </ul>}
       </Fragment>)}</div>
-    </section>)}
+    </section></Fragment>)}
     <nav className="case-other-projects" aria-label="Other projects">
-      <Link href="/projects/"><Text en="All projects" zh="全部项目" /></Link>
       {projects.filter(other => other.slug !== project.slug).map(other =>
-        <Link key={other.slug} href={`/projects/${other.slug}/`} lang="en">{other.title}</Link>
+        <Link key={other.slug} href={`/projects/${other.slug}/`} aria-label={other.title}>
+          <small><Text {...projectHeaders[other.slug].specs[0]} /></small>
+          <strong lang="en">{other.title}</strong>
+        </Link>
       )}
+      <Link href="/projects/"><Text en="All projects" zh="全部项目" /></Link>
     </nav>
   </>;
 }

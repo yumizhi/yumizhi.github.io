@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowLeftRight, ArrowRight, Check, Clock3, Cpu, FileCode2, FileText, Monitor, RotateCcw, ShieldX } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Clock3, Cpu, FileCode2, Monitor, RotateCcw, ShieldX } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { asset } from '@/lib/paths';
 import type { ArticleFigure } from '@/lib/project-chapters';
@@ -128,9 +128,9 @@ function DeliveredReadingNote() {
     <img src={asset('/images/projects/agent-delivered-excerpt.webp')} width={366} height={345}
       loading="lazy" alt="The delivered SQLite reading note with its source link and link back to the run" />
     <figcaption><strong><Text en="A reading note in the inbox" zh="收件箱里的一份阅读笔记" /></strong>
-      <p><Text en="For this watch, the chosen source was SQLite’s transaction documentation. The report describes which changes from other connections are visible within a read transaction. Its citation opens the manual, while the run link leads back to the task that produced the note."
-        zh="这次关注任务选用的是 SQLite 官方事务文档。报告摘出读事务的快照与连接之间的数据可见性。来源链接通向手册，另一条链接则回到产出这份笔记的运行记录。" /></p>
-      <a href="https://www.sqlite.org/lang_transaction.html" target="_blank" rel="noreferrer"><Text en="SQLite · Transactions" zh="SQLite · 事务文档" /></a>
+      <p><Text en="A delivered watch report on SQLite read transactions. Its citation opens the manual, and its run link returns to the originating task."
+        zh="这份已投递的关注报告摘录了 SQLite 的读事务规则。引文指向手册，运行链接回到原任务。" /></p>
+      <a href="https://www.sqlite.org/lang_transaction.html" target="_blank" rel="noreferrer"><Text en="SQLite · Transactions" zh="SQLite · 事务文档" /> <ArrowUpRight size={13} className="inline" aria-hidden="true" /></a>
     </figcaption>
   </figure>;
 }

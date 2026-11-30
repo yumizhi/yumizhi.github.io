@@ -3,11 +3,9 @@ import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 async function choosePreview(page: Page, name: string) {
- const control = page.getByRole('combobox', { name: /^Choose preview,/ });
- await control.click();
- await page.getByRole('option', { name, exact: true }).click();
- await expect(control).toHaveAccessibleName(`Choose preview, ${name}`);
- await expect(page.getByRole('listbox')).toHaveCount(0);
+ const button = page.getByRole('group', { name: 'Choose preview' }).getByRole('button', { name, exact: true });
+ await button.click();
+ await expect(button).toHaveAttribute('aria-pressed', 'true');
 }
 
 async function jumpToSection(page: Page, name: string) {
@@ -16,15 +14,19 @@ async function jumpToSection(page: Page, name: string) {
  await expect(page.getByRole('menu')).toHaveCount(0);
 }
 
+const details = [
+ '/research/tide/', '/research/sasbo/', '/research/sparse-meta-learning/',
+ '/projects/personal-agent/', '/projects/originmark/', '/projects/epub-toolkit/',
+];
 const sizes=[{width:1440,height:900},{width:1280,height:800},{width:768,height:1024},{width:390,height:844},{width:375,height:812}];
 for(const viewport of sizes){test(`responsive pages ${viewport.width}x${viewport.height}`,async({page})=>{
  await page.setViewportSize(viewport);
- for(const route of ['/','/research/','/research/tide/','/projects/','/projects/epub-toolkit/','/writing/','/resources/','/cv/']){
+ for(const route of ['/','/research/','/projects/','/writing/','/resources/','/cv/',...details]){
   await page.goto(route);await page.locator('h1').waitFor();await page.waitForTimeout(150);await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode().catch(()=>{});}));});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   const broken=await page.locator('img').evaluateAll(images=>images.filter(i=>i instanceof HTMLImageElement&&i.complete&&i.naturalWidth===0).map(i=>i.getAttribute('src')));expect(broken).toEqual([]);
   const slug=route==='/'?'home':route.split('/').filter(Boolean).join('-');
-  await fs.mkdir('docs/qa/screenshots',{recursive:true});await page.screenshot({path:`docs/qa/screenshots/${slug}-${viewport.width}x${viewport.height}.png`,fullPage:true});
+  await fs.mkdir('docs/qa/screenshots',{recursive:true});await page.screenshot({path:`docs/qa/screenshots/${slug}-${viewport.width}x${viewport.height}.png`,fullPage:!details.includes(route)});
  }
 });}
 test('home conveys identity and research in the first desktop viewport',async({page})=>{
@@ -91,21 +93,23 @@ test('touch research links and mobile navigation work directly',async({page})=>{
  await page.setViewportSize(sizes[3]);await page.goto('/');const card=page.getByTestId('research-card-tide');await expect(card.getByRole('heading')).toBeVisible();await card.getByRole('link',{name:'Read the study',exact:true}).click();await expect(page).toHaveURL(/\/research\/tide\//);
  await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Research',exact:true}).click();await expect(page).toHaveURL(/\/research\//);await expect(page.getByRole('dialog')).toHaveCount(0);
 });
-test('the paper opens with a paired example and keeps the original abstract and citation accessible',async({page,context})=>{
+test('the paper opens with the poster and keeps its abstract and citation accessible',async({page,context})=>{
+ await page.setViewportSize(sizes[0]);
  await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/research/tide/');
- const sections=page.getByRole('navigation',{name:'Paper sections'});
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Introduction$/);
- const comparison=page.locator('#overview + .tide-comparison');
- const method = comparison.getByRole('combobox', { name: 'Watermark method, Tree-Ring' });
- await method.click();
- await page.getByRole('option', { name: 'TIDE', exact: true }).click();
- const selected = comparison.getByRole('combobox', { name: 'Watermark method, TIDE' });
- await expect(page.getByRole('listbox')).toHaveCount(0);
- await expect(selected).toHaveCSS('outline-style', 'none');
- await selected.focus(); await page.keyboard.press('ArrowDown');
- await expect(page.getByRole('listbox')).toBeVisible();
- await page.keyboard.press('Escape'); await expect(selected).toBeFocused();
- await expect(comparison.getByRole('img',{name:'TIDE · Sports car',exact:true})).toBeVisible();
+ const poster = page.locator('#paper-feature');
+ const inspect = poster.getByRole('button', { name: 'Inspect full size', exact: true });
+ await inspect.click();
+ const dialog = page.getByRole('dialog', { name: 'Conference Poster · NeurIPS 2026' });
+ await expect(dialog.getByRole('img')).toBeVisible();
+ await page.screenshot({ path: 'docs/qa/screenshots/research-tide-poster-lightbox-1440x900.png' });
+ await dialog.getByRole('button', { name: 'Actual size' }).click();
+ await expect(dialog.getByRole('region')).toHaveAttribute('data-zoomed', 'true');
+ await page.keyboard.press('Escape');
+ await expect(inspect).toBeFocused();
+ const choice = page.getByRole('group', { name: 'Watermark method' });
+ await choice.getByRole('button', { name: 'TIDE', exact: true }).click();
+ await expect(choice.getByRole('button', { name: 'TIDE', exact: true })).toHaveAttribute('aria-pressed', 'true');
+ await expect(page.locator('#image-comparison').getByRole('img', { name: 'TIDE · Sports car' })).toBeVisible();
  await jumpToSection(page, 'Abstract');
  await expect(page).toHaveURL(/#abstract$/);
  await expect(page.locator('#abstract')).toContainText('Watermarking text-to-image diffusion models');
@@ -117,14 +121,19 @@ test('paper figures show the TIDE edits, paired masks, and the SAM query update 
  await page.goto('/research/tide/#examples');
  const edits = page.locator('#examples');
  await edits.scrollIntoViewIfNeeded();
- for (const value of ['rotate', 'crop', 'blur', 'noise', 'jpeg']) {
-  await edits.getByRole('combobox').selectOption(value);
+ for (const [value, name, rate] of [['rotate', 'Rotation', '96.4%'], ['crop', 'Crop', '99.9%'], ['blur', 'Blur', '98.3%'], ['noise', 'Noise', '98.4%'], ['jpeg', 'JPEG', '98.3%']]) {
+  const pill = edits.getByRole('button', { name, exact: true });
+  await pill.click();
+  await expect(pill).toHaveAttribute('aria-pressed', 'true');
+  await expect(edits.locator('.tide-edit-notes')).toContainText(rate);
   await expect(edits.locator('.tide-edit-row img:nth-child(2)')).toHaveCount(2);
   for (const image of await edits.locator('.tide-edit-row img:nth-child(2)').all()) {
    await expect(image).toHaveAttribute('src', new RegExp('-' + value + '\\.webp$'));
   }
  }
 
+ await edits.locator('.tide-edit-figure').scrollIntoViewIfNeeded();
+ await page.screenshot({ path: 'docs/qa/screenshots/research-tide-attack-jpeg.png' });
  await page.goto('/research/sasbo/#mask-figure');
  const masks = page.locator('#mask-figure');
  for (const tail of ['lower', 'upper']) {
@@ -146,11 +155,12 @@ test('worked paper equations fit the mobile reading column', async ({ page }) =>
    await page.goto(`/research/${slug}/`);
    const prose = page.locator('#method .tide-prose').first();
    await expect(prose).toHaveCSS('text-align', 'start');
+   await page.evaluate(() => document.fonts.ready);
    const equations = page.locator('.paper-equation-math');
    expect(await equations.count()).toBeGreaterThan(2);
    for (const equation of await equations.all()) {
      await expect(equation.locator('math')).toHaveCount(1);
-     expect(await equation.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+     expect(await equation.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
    }
  }
 });
@@ -191,17 +201,23 @@ test('writing links to the published diffusion article', async ({ page }) => {
 test('project detail changes the actual screenshot',async({page})=>{
  await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Inspect');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-inspect/);
 });
-for(const route of ['/','/research/','/research/tide/','/projects/epub-toolkit/','/writing/','/resources/','/cv/'])test(`accessibility ${route}`,async({page})=>{
+for(const route of ['/','/research/','/writing/','/resources/','/cv/',...details])test(`accessibility ${route}`,async({page})=>{
  await page.goto(route);const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations).toEqual([]);
 });
 
 test('dark editorial routes maintain accessible contrast', async ({ page }) => {
  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
- for (const route of ['/research/', '/research/tide/', '/projects/epub-toolkit/', '/writing/', '/resources/', '/cv/']) {
+ await page.setViewportSize(sizes[0]);
+ for (const route of ['/research/', '/writing/', '/resources/', '/cv/', ...details]) {
    await page.goto(route);
    await expect(page.locator('html')).toHaveClass(/dark/);
    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
    expect(result.violations, route).toEqual([]);
+   if (['/research/tide/', '/projects/personal-agent/'].includes(route)) {
+     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(14, 14, 17)');
+     await page.evaluate(() => document.fonts.ready);
+     await page.screenshot({ path: `docs/qa/screenshots/${route.split('/').filter(Boolean).join('-')}-dark-1440x900.png` });
+   }
  }
 });
 
@@ -222,9 +238,12 @@ test('paper and project details keep the white editorial frame', async ({ page }
  await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
  await expect(page.locator('.reader-dock a')).toHaveCount(0);
  await expect(page.locator('.reader-progress-ring')).toHaveAttribute('width', '16');
- await page.goto('/projects/epub-toolkit/');
- const project = (await page.locator('.project-detail').boundingBox())!;
- expect([project.x, project.width]).toEqual([home.x, home.width]);
+ for (const path of details) {
+   await page.goto(path);
+   const detail = page.locator(path.startsWith('/research') ? '.paper-body-grid' : '.project-detail');
+   const box = (await detail.boundingBox())!;
+   expect([box.x, box.width], path).toEqual([home.x, home.width]);
+ }
 });
 
 test('contact buttons copy the email and offer to open mail', async ({ page, context }) => {
@@ -325,12 +344,32 @@ test('writing and CV retain their editorial reading controls', async ({ page }) 
 test('device controls switch to the captured mobile screenshot', async ({ page }) => {
  for (const [slug, pattern] of [['personal-agent', /workspace-mobile/], ['epub-toolkit', /merge-mobile/]] as const) {
    await page.goto('/projects/' + slug + '/');
-   await page.getByRole('button', { name: 'Mobile frame' }).click();
+   await page.getByRole('button', { name: 'Mobile', exact: true }).click();
    await expect(page.locator('.stage-window')).toHaveAttribute('data-device', 'mobile');
    await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src', pattern);
-   await page.getByRole('button', { name: 'Desktop frame' }).click();
+   await expect.poll(async () => {
+    const [frame, stage] = await Promise.all(['.stage-window', '.project-stage'].map(selector => page.locator(selector).boundingBox()));
+    return frame!.y - stage!.y;
+   }).toBeGreaterThanOrEqual(0);
+   await page.getByRole('button', { name: 'Desktop', exact: true }).click();
    await expect(page.locator('.stage-window')).toHaveAttribute('data-device', 'desktop');
  }
+});
+
+test('TIDE playback pauses off-screen and resumes when the diagram is visible', async ({ page }) => {
+ await page.goto('/research/tide/#trajectory-figure');
+ const figure = page.locator('#trajectory-figure');
+ await figure.getByRole('button', { name: 'Generate', exact: true }).click();
+ const path = figure.locator('.process-ink');
+ await expect(figure.getByRole('button', { name: 'Pause' })).toBeVisible();
+ await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+ await expect(figure).not.toBeInViewport();
+ await page.waitForTimeout(200);
+ const paused = await path.getAttribute('stroke-dasharray');
+ await page.waitForTimeout(350);
+ await expect(path).toHaveAttribute('stroke-dasharray', paused!);
+ await figure.scrollIntoViewIfNeeded();
+ await expect(figure.getByRole('button', { name: /Orthogonal guidance/ })).toHaveAttribute('aria-pressed', 'true');
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -345,6 +384,41 @@ test('lab layout shift and largest contentful paint are recorded',async({page})=
  await page.addInitScript(()=>{const metrics={cls:0,lcp:0};(window as unknown as {labMetrics:typeof metrics}).labMetrics=metrics;new PerformanceObserver(list=>{for(const e of list.getEntries())if(!(e as PerformanceEntry&{hadRecentInput?:boolean}).hadRecentInput)metrics.cls+=(e as PerformanceEntry&{value:number}).value;}).observe({type:'layout-shift',buffered:true});new PerformanceObserver(list=>{metrics.lcp=list.getEntries().at(-1)?.startTime??0;}).observe({type:'largest-contentful-paint',buffered:true});});
  await page.setViewportSize(sizes[0]);await page.goto('/');await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(800);const metrics=await page.evaluate(()=>(window as unknown as {labMetrics:{cls:number;lcp:number}}).labMetrics);
  await fs.writeFile('docs/qa/lab-performance.json',JSON.stringify({environment:process.env.USE_STATIC_FIXTURE?'Local static export fixture, desktop, unthrottled. Not a field Core Web Vitals score.':'Local static export served over HTTP, desktop, unthrottled. Not a field Core Web Vitals score.',viewport:sizes[0],...metrics},null,2));expect(metrics.cls).toBeLessThan(.1);
+});
+
+test('each detail page keeps lab layout shift below 0.1 on desktop and mobile', async ({ page }) => {
+ await page.addInitScript(() => {
+  const shifts: { time: number; value: number }[] = [];
+  Object.assign(window, { detailShifts: shifts });
+  new PerformanceObserver(list => {
+   for (const item of list.getEntries()) {
+    const entry = item as PerformanceEntry & { hadRecentInput: boolean; value: number };
+    if (!entry.hadRecentInput) shifts.push({ time: entry.startTime, value: entry.value });
+   }
+  }).observe({ type: 'layout-shift', buffered: true });
+ });
+ for (const size of [sizes[0], sizes[4]]) {
+  await page.setViewportSize(size);
+  for (const route of details) {
+   await page.goto(route, { waitUntil: 'networkidle' });
+   await page.evaluate(() => document.fonts.ready);
+   const score = await page.evaluate(() => {
+    const entries = (window as Window & { detailShifts?: { time: number; value: number }[] }).detailShifts ?? [];
+    let best = 0, sum = 0, first = 0, last = 0;
+    for (const entry of entries) {
+     if (entry.time - last >= 1000 || entry.time - first >= 5000) {
+      first = entry.time;
+      sum = 0;
+     }
+     sum += entry.value;
+     last = entry.time;
+     best = Math.max(best, sum);
+    }
+    return best;
+   });
+   expect(score, route + ' at ' + size.width + 'px').toBeLessThan(0.1);
+  }
+ }
 });
 
 test('homepage presents research, the featured project, background and writing', async ({ page }) => {
@@ -380,7 +454,7 @@ test('mobile project showcases keep private repository links out of the page', a
   if (project.slug === 'originmark') await expect(detail).toContainText('Source code is private.');
   await expect(detail.locator('a[href*="github.com"]:not([href^="https://github.com/earendil-works/pi/"])')).toHaveCount(0);
   if (project.slug === 'personal-agent') {
-   await expect(detail.getByRole('combobox', { name: 'Choose preview, Member workspace' })).toBeVisible();
+   await expect(detail.getByRole('group', { name: 'Choose preview' }).getByRole('button', { name: 'Member workspace' })).toBeVisible();
    await choosePreview(page, 'Agent editor');
    await expect(detail.locator('.stage-capture[aria-hidden="false"] img')).toHaveAttribute('src', /agent-platform-definition/);
   }
@@ -396,38 +470,42 @@ test('case studies expose anchored design and all four runtime stages', async ({
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/projects/personal-agent/');
  const sections = page.getByRole('navigation', { name: 'Project sections' });
- await jumpToSection(page, 'Workspace');
- await expect(page).toHaveURL(/#design$/);
- await expect(page.locator('#design').getByRole('heading', { level: 2 })).toBeInViewport();
- await jumpToSection(page, 'Model & tools');
+ await jumpToSection(page, 'Architecture');
+ await expect(page).toHaveURL(/#architecture$/);
+ await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
+ await jumpToSection(page, 'Runtime');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Model & tools$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Runtime$/);
  const sequence = page.locator('#agent-runtime-trace .runtime-sequence li');
  await expect(sequence).toHaveCount(4);
  await expect(sequence.nth(1)).toContainText('validates the call');
- await jumpToSection(page, 'Report review');
- await expect(page.locator('#workflow-review')).toContainText('fresh approval');
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Report review$/);
+ await jumpToSection(page, 'Trade-offs');
+ await expect(page.locator('#decisions')).toContainText('fresh approval');
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Trade-offs$/);
  await page.getByRole('navigation', { name: 'Other projects' }).getByRole('link', { name: 'OriginMark' }).click();
- await expect(page.locator('#architecture').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
+ await expect(page.locator('#decisions').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
  await page.goto('/projects/epub-toolkit/#implementation');
  await expect(page.locator('.epub-merge-record')).toBeVisible();
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('project architecture figures preserve their evidence on desktop and mobile', async ({ page }) => {
- for (const { slug, evidence, architecture, decisions, details } of [
-  { slug: 'epub-toolkit', architecture: 'Local processing', decisions: 'Format limits', evidence: 'Merge record', details: ['epub-worker-handoff', 'epub-path-roundtrip'] },
-  { slug: 'originmark', architecture: 'Model execution', decisions: 'Evidence channels', evidence: 'Commit output under the current lease', details: ['originmark-teapot-report', 'originmark-lease-recovery'] },
-  { slug: 'personal-agent', architecture: 'Execution paths', decisions: 'Source watches', evidence: 'Delivery receipt', details: ['agent-run-link', 'agent-runtime-trace'] },
+ for (const { slug, evidence, details } of [
+  { slug: 'epub-toolkit', evidence: 'Merge record', details: ['epub-worker-handoff', 'epub-path-roundtrip'] },
+  { slug: 'originmark', evidence: 'Commit output under the current lease', details: ['originmark-teapot-report', 'originmark-lease-recovery'] },
+  { slug: 'personal-agent', evidence: 'Delivery receipt', details: ['agent-run-link', 'agent-runtime-trace'] },
  ]) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const nav = page.getByRole('navigation', { name: 'Project sections' });
-  await expect(nav.getByRole('button')).toHaveAccessibleName(new RegExp(', ' + architecture + '$'));
+  await expect(nav.getByRole('button')).toHaveAccessibleName(/, Architecture$/);
   const figure = page.locator(`#${slug}-overview`);
   await expect(figure.getByText(evidence, { exact: true })).toBeVisible();
   await expect(figure.locator('figcaption')).not.toBeEmpty();
+  if (slug === 'originmark') {
+   await figure.getByRole('button', { name: /Commit output under the current lease/ }).hover();
+   await expect(figure.locator('[data-party-active="true"]')).toHaveText(['PostgreSQL', 'Worker'], { useInnerText: true });
+  }
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(figure.getByText(evidence, { exact: true })).toBeVisible();
   for (const id of details) {
@@ -436,7 +514,7 @@ test('project architecture figures preserve their evidence on desktop and mobile
    await expect(detail.locator('figcaption')).not.toBeEmpty();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, decisions);
+  await jumpToSection(page, 'Trade-offs');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -449,8 +527,8 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(flow.locator('[data-case-step="merge"]').getByText('v2/chapters/01.xhtml', { exact: true })).toBeVisible();
  await page.setViewportSize({ width: 320, height: 750 });
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
- await expect(flow.locator('[data-case-step="restore"]')).toContainText('Two independently readable EPUBs');
- await expect(page.locator('.case-checks').getByRole('heading', { name: 'Missing resources and unsupported formats' })).toBeVisible();
+ await expect(flow.locator('[data-case-step="restore"]')).toContainText('Two standalone EPUBs');
+ await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Fail before offering a broken download' })).toBeVisible();
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/projects/originmark/#preview');
  const panel = flow.locator('[data-case-step="verify"]');
@@ -591,22 +669,21 @@ test('navigation responds during loading and remains interruptible',async({page}
 });
 
 
-test('project window resizes continuously as the glass picker changes views',async({page})=>{
+test('project window resizes continuously as the pill control changes views',async({page})=>{
  await page.setViewportSize(sizes[0]);await page.goto('/projects/epub-toolkit/');await page.locator('.project-demo').scrollIntoViewIfNeeded();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
- const preview=page.getByRole('combobox',{name:/^Choose preview,/});
- await preview.click();
+ const preview=page.getByRole('group',{name:'Choose preview'});
  const window=page.locator('.stage-window');const before=await window.boundingBox();
  await page.evaluate(()=>{const samples:number[]=[];(globalThis as unknown as {windowWidths:number[]}).windowWidths=samples;const end=performance.now()+800;function sample(){samples.push(document.querySelector('.stage-window')!.getBoundingClientRect().width);if(performance.now()<end)requestAnimationFrame(sample);}requestAnimationFrame(sample);});
- await page.getByRole('option',{name:'Output',exact:true}).click();await page.waitForTimeout(650);const after=await window.boundingBox();const widths=await page.evaluate(()=>(globalThis as unknown as {windowWidths:number[]}).windowWidths);
+ await preview.getByRole('button',{name:'Output',exact:true}).click();await page.waitForTimeout(650);const after=await window.boundingBox();const widths=await page.evaluate(()=>(globalThis as unknown as {windowWidths:number[]}).windowWidths);
  expect(before!.width-after!.width).toBeGreaterThan(100);expect(widths.some(w=>w<before!.width-5&&w>after!.width+5)).toBeTruthy();await expect(page.getByRole('listbox')).toHaveCount(0);
  for(const name of ['Split','Inspect','Merge']){await choosePreview(page,name);await page.waitForTimeout(60);}
- await expect(preview).toHaveAccessibleName('Choose preview, Merge');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-merge/);await expect(page.locator('.stage-window')).toHaveCount(1);
+ await expect(preview.getByRole('button', { name: 'Merge' })).toHaveAttribute('aria-pressed', 'true');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-merge/);await expect(page.locator('.stage-window')).toHaveCount(1);
 });
-test('continuous viewport resize preserves all preview states and inner margins',async({page})=>{
+test('continuous viewport resize preserves the selected frame and stage bounds',async({page})=>{
  await page.setViewportSize(sizes[0]);await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Output');await page.waitForTimeout(600);
  for(const width of [1100,820,801,800,700,621,620,600,480,390,375,620,800,1280]){
-  await page.setViewportSize({width,height:900});await page.waitForTimeout(45);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await expect(page.getByRole('combobox',{name:'Choose preview, Output'})).toBeVisible();
-  const room=await page.locator('.stage-window').evaluate(frame=>{const box=frame.getBoundingClientRect();const picture=frame.querySelector('[aria-hidden=false]')!.getBoundingClientRect();return{left:picture.left-box.left,right:box.right-picture.right,top:picture.top-box.top,bottom:box.bottom-picture.bottom};});for(const gap of Object.values(room))expect(gap).toBeGreaterThanOrEqual(17);
+  await page.setViewportSize({width,height:900});await page.waitForTimeout(45);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await expect(page.getByRole('group',{name:'Choose preview'}).getByRole('button',{name:'Output'})).toHaveAttribute('aria-pressed','true');
+  const room=await page.locator('.stage-window').evaluate(frame=>{const box=frame.getBoundingClientRect();const picture=frame.querySelector('[aria-hidden=false]')!.getBoundingClientRect();return{left:picture.left-box.left,right:box.right-picture.right,top:picture.top-box.top,bottom:box.bottom-picture.bottom};});for(const gap of Object.values(room))expect(gap).toBeGreaterThanOrEqual(-1);
  }
 });
 
@@ -632,33 +709,15 @@ test('SASBO compares the pixel map with pointer and keyboard in a stable frame',
  expect(await frame.boundingBox()).toEqual(before);
 });
 
-test('the open image picker uses the displayed photograph and document text stays untreated', async ({ page }) => {
- await page.goto('/research/tide/');
- const trigger = page.getByRole('combobox', { name: /Watermark method/ });
- await trigger.scrollIntoViewIfNeeded();
- await trigger.click();
- const menu = page.locator('.glass-menu[data-photo-glass]');
- await expect(menu.locator('image')).toHaveAttribute('href', /tree-car\.webp$/);
- await page.getByRole('option', { name: 'ROBIN', exact: true }).click();
- await expect(trigger).toHaveAttribute('aria-expanded', 'false');
- await expect(page.getByRole('listbox')).toHaveCount(0);
- await expect(trigger.locator('image')).toHaveAttribute('href', /robin-car\.webp$/);
- const title = page.locator('#method h2').first();
- await title.evaluate(el => window.scrollBy({top: el.getBoundingClientRect().top - 12, behavior: 'instant'}));
- await expect(title).toHaveCSS('filter', 'none');
- await page.goto('/research/');
- await expect(page.getByRole('group', { name: 'Filter research' })).toHaveClass(/inline-segments/);
-});
-
-test('increased contrast keeps the photo menu solid and the document unfiltered', async ({ page }) => {
+test('comparison pills switch real scenes without styling the document', async ({ page }) => {
  await page.emulateMedia({ contrast: 'more' });
  await page.goto('/research/tide/#image-comparison');
- await page.getByRole('combobox', { name: /Watermark method/ }).click();
- const menu = page.locator('.glass-menu[data-photo-glass]');
- await expect(menu).toHaveCSS('backdrop-filter', 'none');
- await expect(menu.locator('.lens-scene')).toBeHidden();
- await page.keyboard.press('Escape');
- await page.locator('#method h2').first().evaluate(el => window.scrollBy({top: el.getBoundingClientRect().top-12, behavior: 'instant'}));
+ const methods = page.getByRole('group', { name: 'Watermark method' });
+ await expect(methods.getByRole('button', { name: 'Tree-Ring' })).toHaveAttribute('aria-pressed', 'true');
+ await methods.getByRole('button', { name: 'ROBIN' }).click();
+ await page.getByRole('group', { name: 'Image prompt' }).getByRole('button', { name: 'Robot' }).click();
+ await expect(page.getByRole('img', { name: 'ROBIN · Robot' })).toHaveAttribute('src', /robin-robot\.webp$/);
+ await expect(page.locator('#method h2')).toHaveCSS('filter', 'none');
  await expect(page.locator('[data-optical-target]')).toHaveCount(0);
 });
 
@@ -789,5 +848,5 @@ test('public project gallery offers separate editors in both languages', async (
    expect(await selected.evaluate(el => (el as HTMLImageElement).decode().then(() => true))).toBeTruthy();
  }
  await page.getByRole('button', { name: 'Switch to Chinese' }).click();
- await expect(article.getByRole('combobox', { name: '切换预览, 任务成果' })).toBeVisible();
+ await expect(article.getByRole('group', { name: '切换预览' }).getByRole('button', { name: '任务成果' })).toBeVisible();
 });

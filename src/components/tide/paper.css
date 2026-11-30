@@ -127,6 +127,8 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
 .tide-scene-picker [aria-pressed=true] img { outline: 2px solid var(--nju); outline-offset: 2px; }
 .tide-figure-note, .tide-bib-heading, .tide-paper-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tide-comparison figcaption { margin: 0; }
+.tide-comparison-toolbar { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; }
+.tide-versions .tide-reference { background: #18151bd9; border-radius: 5px; padding: .15rem .35rem; }
 .tide-figure-note { flex-wrap: wrap; }
 .tide-figure-note a, .tide-paper-footer a { display: inline-flex; gap: 4px; align-items: center; color: var(--paper-ink); }
 .tide-variant-list { display: inline-flex; padding: 3px; }

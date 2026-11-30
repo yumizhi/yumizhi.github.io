@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { ArrowRight, CalendarClock, Database, FileCheck2, FileCode2, GitFork, Inbox, Layers3 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Localized as Text } from './language';
@@ -36,7 +39,7 @@ function EpubArchitecture() {
         zh: '合集按 EPUB 3 打包，manifest 列出可用资源，spine 规定章节顺序。拆分时用到的原始路径和各卷阅读顺序另存于合并记录。',
       }}>
       <div className="epub-map">
-        <div className="epub-source">
+        <div className="epub-source architecture-inspect" tabIndex={0}>
           <p className="architecture-overline"><Text en="Source volumes" zh="原始分卷" /></p>
           <div className="epub-sheet" data-tint="purple">
             <FileCode2 size={19} aria-hidden="true" />
@@ -48,7 +51,7 @@ function EpubArchitecture() {
           </div>
         </div>
         <FlowArrow />
-        <div className="epub-engine">
+        <div className="epub-engine architecture-inspect" tabIndex={0}>
           <p className="architecture-overline"><Text en="Browser worker · Node CLI" zh="浏览器 Worker · Node CLI" /></p>
           <strong><Text en="TypeScript archive engine" zh="TypeScript 归档引擎" /></strong>
           <ol className="epub-engine-operations">
@@ -58,7 +61,7 @@ function EpubArchitecture() {
           </ol>
         </div>
         <FlowArrow />
-        <div className="epub-archive">
+        <div className="epub-archive architecture-inspect" tabIndex={0}>
           <div className="epub-archive-head"><Layers3 size={19} aria-hidden="true" /><strong><Text en="Merged EPUB" zh="EPUB 合集" /></strong></div>
           <ul role="list" className="epub-archive-contents">
             <li><code>v1/chapters/01.xhtml</code></li>
@@ -91,6 +94,10 @@ const sequence = [
 ];
 
 function OriginMarkArchitecture() {
+  const [selected, setSelected] = useState(0);
+  const [inspected, setInspected] = useState<number | null>(null);
+  const active = sequence[inspected ?? selected];
+  const lanes = ['Studio', 'FastAPI', 'PostgreSQL', 'Worker', 'Model runtime'];
   return (
     <Diagram id="originmark-overview" project="originmark"
       title={{ en: 'OriginMark job dispatch and publication', zh: 'OriginMark 的任务分发与发布登记' }}
@@ -100,20 +107,25 @@ function OriginMarkArchitecture() {
       }}>
       <div className="origin-sequence">
         <div className="origin-lanes" aria-hidden="true">
-          <span><Text en="Studio" zh="工作台" /></span><span>FastAPI</span><span>PostgreSQL</span><span>Worker</span><span><Text en="Model runtime" zh="模型运行时" /></span>
+          {lanes.map((lane, index) => <span key={lane} data-party-active={[active.from, active.to].includes(index+1)}>
+            <Text en={lane} zh={index === 0 ? '工作台' : index === 4 ? '模型运行时' : lane} />
+          </span>)}
         </div>
         <ol className="origin-events" role="list">
-          {sequence.map(event => (
-            <li key={event.en} className="origin-event">
-              <span className="origin-event-parties"><Text {...event.parties} /></span>
-              <div className="origin-event-track" data-direction={event.from < event.to ? 'right' : 'left'}
+          {sequence.map((event, index) => (
+            <li key={event.en} className="origin-event" data-inspected={index === (inspected ?? selected)}
+              onPointerEnter={() => setInspected(index)} onPointerLeave={() => setInspected(null)}>
+              <button type="button" className="origin-event-track" data-direction={event.from < event.to ? 'right' : 'left'}
+                aria-pressed={index === selected} onClick={() => setSelected(index)}
+                onFocus={() => setInspected(index)} onBlur={() => setInspected(null)}
                 style={{
                   gridColumn: `${Math.min(event.from, event.to)} / ${Math.max(event.from, event.to) + 1}`,
                   '--lane-inset': `${50 / (Math.abs(event.from - event.to) + 1)}%`,
                 } as CSSProperties}>
+                <span className="origin-event-parties"><Text {...event.parties} /></span>
                 <span><Text en={event.en} zh={event.zh} /></span>
                 <i aria-hidden="true" />
-              </div>
+              </button>
             </li>
           ))}
         </ol>
@@ -138,7 +150,7 @@ function AgentArchitecture() {
       title={{ en: 'Personal tasks, project runs and delivery', zh: '个人任务、项目执行与结果投递' }}
       caption={{ en: 'The workspace and Studio use the same identity and model-access system. A scheduled application links the member’s task to a versioned project run. Personal memory stays scoped to the member.', zh: '成员工作台和 Studio 使用同一套账号和模型授权。定时调用应用时，个人任务关联到锁定版本的项目运行。个人记忆始终受成员权限约束。' }}>
       <ol className="agent-map" role="list">
-        <li className="agent-stage">
+        <li className="agent-stage architecture-inspect" tabIndex={0}>
           <div className="agent-stage-head"><CalendarClock size={21} aria-hidden="true" /><strong><Text en="Work & Build" zh="交办与构建" /></strong></div>
           <dl>
             <dt><Text en="Web, QQ & WeChat" zh="网页、QQ 与微信" /></dt>
@@ -147,7 +159,7 @@ function AgentArchitecture() {
             <dd><Text en="Test an agent or workflow and publish its snapshot." zh="调试 Agent 或工作流，发布版本快照。" /></dd>
           </dl>
         </li>
-        <li className="agent-stage">
+        <li className="agent-stage architecture-inspect" tabIndex={0}>
           <FlowArrow />
           <div className="agent-stage-head"><Database size={21} aria-hidden="true" /><strong><Text en="Execution" zh="持久化执行" /></strong></div>
           <dl>
@@ -157,7 +169,7 @@ function AgentArchitecture() {
             <dd><Text en="Resolve the model, retrieve scoped evidence and obtain approval for writes." zh="选择获准的模型，检索范围内的资料，为写入请求审批。" /></dd>
           </dl>
         </li>
-        <li className="agent-stage">
+        <li className="agent-stage architecture-inspect" tabIndex={0}>
           <FlowArrow />
           <div className="agent-stage-head"><Inbox size={21} aria-hidden="true" /><strong><Text en="Results" zh="成果与回查" /></strong></div>
           <dl>

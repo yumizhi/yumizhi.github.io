@@ -6,8 +6,8 @@ export function ProjectCaseFlow({ slug, steps, title }: { slug: string; steps: P
   return <figure className="case-flow detail-figure" data-project-trace={slug}>
     <figcaption><Text {...title} /></figcaption>
     <ol className="case-exhibit">
-      {steps.map(step => <li key={step.id} data-case-step={step.id}>
-        <strong className="case-action"><Text {...step.label} /></strong>
+      {steps.map((step, index) => <li key={step.id} data-case-step={step.id}>
+        <strong className="case-action"><span aria-hidden="true">0{index + 1}</span><Text {...step.label} /></strong>
         {epub && <div className="epub-paths">
           {['A','B'].map((vol,i) => <div key={vol}><small><Text en="Volume" zh="卷" /> {vol}</small>
             <code>{step.id === 'merge' && <>v{i+1}/<wbr /></>}chapters/<wbr />01.xhtml</code></div>)}

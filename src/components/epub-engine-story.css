@@ -1,10 +1,11 @@
-.epub-edition { width:min(100%,var(--detail-copy)); display:grid; grid-template-columns:minmax(8rem,.78fr) minmax(0,1.6fr); align-items:stretch; margin:1rem auto; background:var(--portfolio-surface); }
+.epub-edition { width:min(100%,var(--detail-copy)); display:grid; grid-template-columns:minmax(8rem,.78fr) minmax(0,1.6fr); align-items:stretch; margin:0 auto; background:var(--portfolio-surface); border:1px solid var(--border-subtle); border-radius:12px; overflow:clip; }
 .edition-leaves { position:relative; overflow:hidden; min-height:13rem; background:#dbd4df; display:grid; align-content:center; }
 .edition-leaves > div { width:57%; aspect-ratio:3/4; padding:.9rem .6rem; display:flex; flex-direction:column; justify-content:space-between; font-family:Georgia,serif; box-shadow:0 .4rem 1rem #36294229; }
 .edition-leaves span { font:600 .58rem/1 system-ui; letter-spacing:.14em; }
 .edition-leaves i { font-style:normal; font-size:clamp(1.75rem,4vw,3rem); }
 .edition-light { position:relative; top:-9%; left:9%; background:#f8f5f9; color:#584864; }
 .edition-shade { position:absolute; right:9%; top:34%; background:#4e3c59; color:#fff; }
+.edition-leaves[data-volume="light"] .edition-light, .edition-leaves[data-volume="shade"] .edition-shade { outline: 2px solid #584864; outline-offset: 3px; z-index: 1; }
 .epub-edition figcaption { display:grid; align-content:center; gap:.65rem; margin:0; padding:clamp(1rem,2.5vw,1.6rem); }
 .epub-edition strong { font-size:1.05rem; color:var(--portfolio-ink); }
 .epub-edition figcaption p { margin:0; font-size:.87rem; line-height:1.6; color:var(--portfolio-secondary); }

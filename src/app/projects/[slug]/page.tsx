@@ -7,8 +7,7 @@ import { TransitionLink } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Localized } from '@/components/language';
 import { ProjectCaseStudy } from '@/components/project-case-study';
-import { ProjectCaseContents } from '@/components/project-case-contents';
-import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator } from '@/components/ui/coss/breadcrumb';
+import { projectHeaders } from '@/lib/project-chapters';
 import '../../portfolio-editorial.css';
 export function generateStaticParams(){return projects.map(p=>({slug:p.slug}));}
 export const dynamicParams=false;
@@ -31,18 +30,19 @@ export default async function Project({params}:{params:Promise<{slug:string}>}) 
  const {slug}=await params;
  const p=projects.find(p=>p.slug===slug);
  if(!p)notFound();
+ const header = projectHeaders[p.slug];
+ const specs = [
+  { en: 'Year', zh: '年份' }, { en: 'Focus / Role', zh: '方向 / 角色' },
+  { en: 'Core Stack', zh: '核心技术' }, { en: 'Delivery / Access', zh: '交付 / 访问' },
+ ];
  return <article className="editorial-shell portfolio-editorial project-detail" data-case={p.slug}>
-  <Breadcrumb className="breadcrumb" aria-label="Project breadcrumb">
-   <BreadcrumbList>
-    <BreadcrumbItem><BreadcrumbLink render={<TransitionLink href="/projects/" />}><Localized en="Projects" zh="项目" /></BreadcrumbLink></BreadcrumbItem>
-    <BreadcrumbSeparator />
-    <BreadcrumbItem><BreadcrumbLink href="#main-content" aria-current="page">{p.title}</BreadcrumbLink></BreadcrumbItem>
-   </BreadcrumbList>
-  </Breadcrumb>
+  <nav className="breadcrumb" aria-label="Project breadcrumb">
+   <TransitionLink href="/projects/"><Localized en="Projects" zh="项目" /></TransitionLink>
+   <span aria-hidden="true">/</span><span aria-current="page" lang="en">{p.title}</span>
+  </nav>
   <header className="detail-heading portfolio-heading">
-   <p className="eyebrow"><Localized en={p.category} zh={p.categoryZh??p.category}/> · {p.year}</p>
    <h1 lang="en">{p.title}</h1>
-   <p className="hero-description"><Localized en={p.summary} zh={p.summaryZh??p.summary}/></p>
+   <p className="hero-description"><Localized {...header.overview} /></p>
    {(p.demo || p.repo || p.release) && <div className="detail-actions">
     {p.demo&&<Button asChild><a href={p.demo} target="_blank" rel="noreferrer"><Localized en="Open app" zh="打开应用"/> <ArrowUpRight size={16}/></a></Button>}
     {p.repo&&<Button asChild variant="outline"><a href={p.repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16}/></a></Button>}
@@ -50,7 +50,11 @@ export default async function Project({params}:{params:Promise<{slug:string}>}) 
    </div>}
    {!p.repo && p.technology && <p className="project-source-note"><Localized en={p.technology} zh={p.technologyZh??p.technology} /></p>}
   </header>
-  <ProjectCaseContents slug={p.slug} />
+  <dl className="project-spec-strip" aria-label="Project specifications">
+   {specs.map((label, index) => <div key={label.en}>
+    <dt><Localized {...label} /></dt><dd>{index === 0 ? p.year : <Localized {...header.specs[index-1]} />}</dd>
+   </div>)}
+  </dl>
   <ProjectCaseStudy project={p} />
   {p.repo && <p className="project-availability"><Localized en={p.technology} zh={p.technologyZh??p.technology}/> <a href={p.repo} target="_blank" rel="noreferrer"><Localized en="Documentation" zh="使用文档"/> <ArrowUpRight size={13}/></a></p>}
  </article>;

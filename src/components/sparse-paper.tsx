@@ -1,3 +1,4 @@
+import { PaperFeature } from './paper-feature';
 import type { Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { Localized } from './language';
@@ -53,6 +54,10 @@ export function SparsePaper({paper}:{paper:Paper}){
   const study=studies[id];
   const evidence = id === 'sasbo' ? sasboEvidence : samEvidence;
   return <PaperArticle paper={paper} authorNotes={study.notes} affiliations={study.affiliations}
+    hero={paper.image && <PaperFeature primary image={paper.image} width={paper.imageWidth!} height={paper.imageHeight!}
+      alt={paper.imageAlt ?? (id === 'sam' ? 'Support and query steps in one meta-learning episode' : 'SASBO and GreedyFool comparison')}
+      title={id === 'sasbo' ? { en: 'SASBO vs. GreedyFool', zh: 'SASBO 与 GreedyFool 对比' } : { en: 'A meta-learning episode', zh: '一轮元学习任务' }}
+      caption={<Localized {...paper.imageCaption} />} />}
     overviewFigure={id==='sasbo' && paper.image && <SasboEvidence original={paper.image}/>}>
     <section id="method" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head">

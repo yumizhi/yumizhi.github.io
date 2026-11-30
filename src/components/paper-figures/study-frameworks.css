@@ -4,7 +4,11 @@
 .coordinate-term b { font: italic 1.45rem Georgia,serif; }
 .coordinate-operator { position: absolute; left: 0; top: 32%; transform: translateX(-50%); font: 1.4rem Georgia,serif; color: var(--paper-caption); }
 .coordinate-swatch { width: min(69%,7.2rem); aspect-ratio: 1; display: grid; grid-template-columns: repeat(4,1fr); grid-template-rows: repeat(4,1fr); gap: 2px; margin-bottom: .4rem; }
-.coordinate-swatch i { background: color-mix(in srgb,var(--foreground) 9%,var(--background)); }
+.coordinate-swatch button { background: color-mix(in srgb,var(--foreground) 9%,var(--background)); border-radius: 2px; }
+.coordinate-swatch button[data-coordinate-active="true"] { outline: 2px solid var(--paper-link); outline-offset: 1px; z-index: 1; }
+.coordinate-swatch button:focus-visible { box-shadow: inset 0 0 0 2px var(--bg-elevated); }
+.coordinate-equation { border: 1px solid var(--border-subtle); border-radius: 12px 12px 0 0; }
+.coordinate-readout { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; padding: .7rem 1rem; border: 1px solid var(--border-subtle); border-top: 0; border-radius: 0 0 12px 12px; font: .8rem/1.5 var(--font-mono); color: var(--paper-link); }
 .coordinate-swatch [data-tone="on"] { background: var(--foreground); }
 .coordinate-swatch [data-tone="1"] { background: #81b9ce; }
 .coordinate-swatch [data-tone="2"] { background: #28748e; }

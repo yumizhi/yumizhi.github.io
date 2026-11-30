@@ -1,106 +1,144 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
-import { StaticMeshGradient } from '@paper-design/shaders-react';
-import { useTheme } from 'next-themes';
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { Localized, useLanguage } from '../language';
-import { Button } from '../ui/coss/button';
 import { asset } from '@/lib/paths';
-import { paintField, fieldWidth, fieldHeight } from './sampling-field';
 import './process.css';
 
-const car = asset('/images/tide-paper/tide-car.webp');
-const coolPaper = ['#f9fafb', '#e1dde5', '#f5f4f7', '#e9e7ec'];
-const darkPaper = ['#191820', '#302736', '#24222e', '#1e1f26'];
-const states = [
-  { en: 'From noise', zh: '从噪声开始' },
-  { en: 'Watermark written', zh: '写入水印' },
-  { en: 'Denoising with the mark', zh: '带着水印继续去噪' },
-  { en: 'Read back to the write', zh: '倒推回写入处' },
+const phases = [
+  { symbol: 'z', en: 'Noise', zh: '初始噪声', note: { en: 'The marked and unmarked runs start from the same noise.', zh: '有水印和无水印两路采样从同一份噪声出发。' } },
+  { symbol: 'τ', en: 'Mid-step Fourier write', zh: '中途频域写入', note: { en: 'At step τ, selected Fourier coefficients are replaced with the learned pattern.', zh: '在 τ 步，用学到的图样替换选定的傅里叶系数。' } },
+  { symbol: 'Δ⊥', en: 'Orthogonal guidance', zh: '正交引导', note: { en: 'Later updates retain the watermark component orthogonal to recent text directions, with a budget that adapts to the trajectory.', zh: '后续更新只保留与近期文本引导正交的水印分量，再按轨迹变化分配权重。' } },
+  { symbol: '∅', en: 'Null-prompt inversion', zh: '空提示词反演', note: { en: 'Starting from the finished image, partial inversion returns to τ to read the marked frequency band.', zh: '从成图出发，用空提示词部分反演至 τ 步，读取写有水印的频带。' } },
 ];
+const generation = 'M 32 148 C 82 150 110 129 157 116 L 157 80 C 225 76 262 132 337 106 S 418 76 468 61';
+const inversion = 'M 468 61 C 413 79 390 117 337 122 S 223 87 157 80';
+const positions = [0, .34, 1, 1];
 
 export function TideProcess() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const animation = useRef<ReturnType<typeof animate> | null>(null);
-  const progress = useMotionValue(1);
-  const reading = useRef(false);
-  const [readback, setReadback] = useState(false);
-  const [stage, setStage] = useState(2);
-  const [hasShader, setHasShader] = useState(false);
+  const figure = useRef<HTMLElement>(null);
+  const playback = useRef<ReturnType<typeof animate> | null>(null);
+  const mode = useRef<'generate' | 'read' | null>(null);
+  const pausedByReader = useRef(false);
+  const onScreen = useRef(true);
+  const generateProgress = useMotionValue(0);
+  const readProgress = useMotionValue(0);
+  const [stage, setStage] = useState(0);
+  const [run, setRun] = useState<'generate' | 'read' | null>(null);
+  const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
-  const dark = useTheme().resolvedTheme === 'dark';
-  const zh = useLanguage().language === 'zh';
+  const { language } = useLanguage();
+  const active = phases[stage];
+  const reading = stage === 3;
 
-  function paint(value: number) {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) paintField(ctx, { value, dark, reading: reading.current });
-  }
-
-  useMotionValueEvent(progress, 'change', value => {
-    paint(value);
-    setStage(reading.current ? 3 : value < .27 ? 0 : value < .49 ? 1 : 2);
+  useMotionValueEvent(generateProgress, 'change', value => {
+    if (mode.current === 'generate') setStage(value < .29 ? 0 : value < .42 ? 1 : 2);
   });
-  useEffect(() => {
-    const probe = document.createElement('canvas').getContext('webgl2');
-    setHasShader(Boolean(probe));
-    probe?.getExtension('WEBGL_lose_context')?.loseContext();
-  }, []);
-  useEffect(() => {
-    const node = canvas.current;
-    if (!node) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    node.width = fieldWidth * ratio;
-    node.height = fieldHeight * ratio;
-    node.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    paint(progress.get());
-  // The field retains its playback position when the palette changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dark, progress]);
-  useEffect(() => () => animation.current?.stop(), []);
-  useEffect(() => {
-    if (!reduced) return;
-    animation.current?.stop();
-    progress.jump(1);
-  }, [reduced, progress]);
 
-  function play(reverse: boolean) {
-    animation.current?.stop();
-    reading.current = reverse;
-    setReadback(reverse);
-    const initial = reduced ? 1 : 0;
-    progress.jump(initial);
-    paint(initial);
-    setStage(reverse ? 3 : reduced ? 2 : 0);
-    if (!reduced) animation.current = animate(progress, 1, {
-      duration: reverse ? 2.3 : 4.6,
-      ease: 'linear',
+  useEffect(() => {
+    const node = figure.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen.current = entry.isIntersecting;
+      if (entry.isIntersecting && !pausedByReader.current) playback.current?.play();
+      else playback.current?.pause();
     });
+    observer.observe(node);
+    return () => { observer.disconnect(); playback.current?.stop(); };
+  }, []);
+
+  useEffect(() => {
+    if (!reduced || !mode.current) return;
+    const end = mode.current === 'read' ? 3 : 2;
+    mode.current = null;
+    playback.current?.stop();
+    playback.current = null;
+    generateProgress.jump(1);
+    readProgress.jump(end === 3 ? 1 : 0);
+    setStage(end);
+    setRun(null);
+  }, [reduced, generateProgress, readProgress]);
+
+  function selectStage(index: number) {
+    playback.current?.stop();
+    playback.current = null;
+    mode.current = null;
+    pausedByReader.current = false;
+    setPaused(false);
+    setRun(null);
+    setStage(index);
+    generateProgress.jump(positions[index]);
+    readProgress.jump(index === 3 ? 1 : 0);
   }
 
-  return (
-    <figure id="trajectory-figure" className="tide-process">
-      <div id="timing-study" className="tide-field" data-direction={readback ? 'read' : 'generate'}>
-        {hasShader && <StaticMeshGradient className="tide-field-grain" colors={dark ? darkPaper : coolPaper}
-          positions={16} mixing={.78} waveX={.26} grainOverlay={.09} maxPixelCount={450000} aria-hidden="true" />}
-        <div className="tide-field-heading">
-          <span><Localized en="TIDE · Sampling" zh="TIDE · 采样过程" /></span>
-          <strong><Localized {...states[stage]} /></strong>
-        </div>
-        <canvas className="tide-field-canvas" ref={canvas} width={fieldWidth} height={fieldHeight} aria-hidden="true" />
+  function play(direction: 'generate' | 'read') {
+    selectStage(direction === 'read' ? 3 : reduced ? 2 : 0);
+    if (reduced) return;
+    mode.current = direction;
+    setRun(direction);
+    const progress = direction === 'read' ? readProgress : generateProgress;
+    progress.jump(0);
+    playback.current = animate(progress, 1, {
+      duration: direction === 'read' ? 1.6 : 3.2, ease: 'linear',
+      onComplete: () => { mode.current = null; playback.current = null; setRun(null); },
+    });
+    if (!onScreen.current) playback.current.pause();
+  }
+
+  function togglePause() {
+    const next = !pausedByReader.current;
+    pausedByReader.current = next;
+    setPaused(next);
+    if (next) playback.current?.pause();
+    else if (onScreen.current) playback.current?.play();
+  }
+
+  return <figure id="trajectory-figure" ref={figure} className="tide-process">
+    <div className="tide-process-card">
+      <div className="tide-process-stages" role="group" aria-label={language === 'zh' ? '采样与反演阶段' : 'Sampling and inversion stages'}>
+        {phases.map((phase, index) => <button type="button" key={phase.en} aria-pressed={index === stage}
+          onClick={() => selectStage(index)}>
+          <span className="process-index">0{index + 1}</span>
+          <strong>{phase[language]}</strong>
+          <span className="process-symbol" aria-hidden="true">{index === 0 ? <>z<sub>T</sub></> : phase.symbol}</span>
+        </button>)}
+      </div>
+      <div id="timing-study" className="tide-process-body">
+        <svg className="tide-process-diagram" viewBox="0 0 500 185" aria-hidden="true">
+          <path className="process-grid" d="M 32 33 H 468 M 32 72 H 468 M 32 111 H 468 M 32 150 H 468 M 32 22 V 165 M 157 22 V 165 M 313 22 V 165 M 468 22 V 165"/>
+          <path className="process-reference" d="M 32 148 C 82 150 110 129 157 116 C 217 92 260 141 337 116 S 418 77 468 61"/>
+          <path className="process-track" d={generation} />
+          <motion.path className="process-ink" d={generation} style={{ pathLength: generateProgress }} />
+          <circle className="process-node" cx="32" cy="148" r="5" />
+          <circle className="process-node" cx="468" cy="61" r="5" />
+          <circle className="process-ring" cx="157" cy="80" r="17" data-active={stage === 1 || reading} />
+          <circle className="process-ring" cx="157" cy="80" r="10" data-active={stage === 1 || reading} />
+          <circle className="process-node" cx="157" cy="80" r="4" />
+          {stage === 2 && <path className="process-guidance" d="M337 106 l30 -15 m-30 15 l-11 -23 m11 23 l-4 -7 l7 -4" />}
+          {reading && <motion.path className="process-invert" d={inversion} style={{ pathLength: readProgress }} />}
+          <text x="27" y="175">z<tspan baselineShift="sub" fontSize="8">T</tspan></text>
+          <text x="153" y="175">τ</text>
+          <text x="462" y="175">x<tspan baselineShift="sub" fontSize="8">0</tspan></text>
+        </svg>
+        <a className="tide-process-output" href={asset('/images/tide-results-original.webp')} target="_blank" rel="noreferrer">
+          <img src={asset('/images/tide-paper/tide-car.webp')} width={226} height={226} alt={language === 'zh' ? '论文原例中的红色跑车' : 'Red sports car from the published comparison'} loading="lazy" />
+          <span><Localized en="Paper output" zh="论文成图" /><ArrowUpRight size={12} aria-hidden="true" /></span>
+        </a>
       </div>
       <div className="tide-process-footer">
-        <a className="tide-process-sample" href={asset('/images/tide-results-original.webp')} target="_blank" rel="noreferrer">
-          <img src={car} width={226} height={226} alt="" loading="lazy" />
-          <span><Localized en="Paper figure" zh="论文成图" /><ArrowUpRight aria-hidden="true" /></span>
-        </a>
-        <div className="tide-process-actions" role="group" aria-label={zh ? '演示过程' : 'Play the illustration'}>
-          <Button variant="ghost" size="sm" onClick={() => play(true)}><RotateCcw aria-hidden="true" /><Localized en="Read back" zh="看读回" /></Button>
-          <Button variant="outline" size="sm" onClick={() => play(false)}><Play aria-hidden="true" /><Localized en="Generate" zh="看生成" /></Button>
+        <p><Localized {...active.note} /></p>
+        <div className="tide-process-actions" role="group" aria-label={language === 'zh' ? '播放示意过程' : 'Play the illustration'}>
+          {run && <button type="button" onClick={togglePause}>
+            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+            {paused ? <Localized en="Resume" zh="继续" /> : <Localized en="Pause" zh="暂停" />}
+          </button>}
+          <button type="button" onClick={() => play('generate')}><Play size={14} aria-hidden="true" /><Localized en="Generate" zh="播放生成" /></button>
+          <button type="button" onClick={() => play('read')}><RotateCcw size={14} aria-hidden="true" /><Localized en="Read back" zh="播放读回" /></button>
         </div>
       </div>
-      <figcaption><Localized en="Schematic scene. The jump is the write. The purple path carries the mark through the remaining updates." zh="过程示意。跳变处是写入水印的时刻，紫色轨迹带着水印继续去噪。" /></figcaption>
-    </figure>
-  );
+    </div>
+    <figcaption><Localized en="Sampling schematic. The dashed path is the unmarked reference; the vertical jump is the Fourier write." zh="采样示意图。虚线为无水印参照，轨迹的纵向跳变对应频域写入。" /></figcaption>
+  </figure>;
 }

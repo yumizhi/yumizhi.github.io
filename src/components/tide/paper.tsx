@@ -1,3 +1,4 @@
+import { PaperFeature } from '../paper-feature';
 import type { Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { Localized } from '../language';
@@ -24,11 +25,11 @@ export function TidePaper({paper}:{paper:Paper}) {
 
     <section id="method" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head"><h2><Localized en="A watermark written while the image takes shape" zh="在画面成形时写下水印"/></h2></header>
-      <p className="tide-prose"><Localized en="The car’s shape is already emerging when TIDE writes the watermark. The write replaces a small set of frequency coefficients in the model’s working image. It changes what the model sees on its next pass, while the prompt is still describing the same car." zh="TIDE 等跑车有了轮廓，再把水印写进模型正在处理的图像表示里。它只替换一小块频域系数。下一次去噪时，模型读到的是写入后的状态，文字里描述的还是那辆车。"/></p>
+      <p className="tide-prose"><Localized en="Once the scene has a shape, TIDE replaces a small set of Fourier coefficients in the latent. The next denoising step sees that modified latent with the original prompt." zh="等画面有了轮廓，TIDE 替换潜变量中的一小组傅里叶系数。下一步去噪用写入后的潜变量，提示词则保持不变。"/></p>
       <TideProcess/>
       <div id="guidance-comparison">
-        <p className="tide-prose" id="guidance"><Localized en="Once the mark is in, the model still has details to draw. At each update, TIDE sets aside the part of the watermark update that overlaps with recent text directions. A sharp turn in those directions also reduces the weight of the part that remains. The prompt can keep shaping the scene while the watermark has some room to persist." zh="水印写进去以后，模型还要接着画。TIDE 每次都会参考前几次文本引导的方向，把水印更新里与它们重合的部分去掉。文本引导突然转向时，剩下那部分的力度也会再收一点。这样，车灯和车身这些细节仍主要由提示词引导，水印也能随去噪保留下来。"/></p>
-        <p className="tide-prose"><Localized en="The pattern and its guidance are learned together. TIDE compares the marked run with its unmarked counterpart as the picture is forming and again at the end. A detection loss encourages the pattern to leave a recoverable signal in the finished file." zh="水印图样和负责维持它的引导是一起学出来的。训练时有两次对照：刚写入之后，画面是否已经走样；完成去噪后，构图是否还接近无水印的成图。与此同时，检测损失让学到的图样在成图里留下足够的信号。"/></p>
+        <h3 className="paper-subsection" id="guidance"><Localized en="Keep the mark without steering the scene" zh="保留水印，少干扰构图" /></h3>
+        <p className="tide-prose"><Localized en="Each update removes the watermark component that overlaps recent text guidance. Sharp turns cut its remaining weight. The training objective compares the marked and clean runs just after the write and at the end, while a detection loss rewards a recoverable signal." zh="每一步先去掉水印更新中与近期文本引导重合的分量；文本方向急转时，再降低剩余分量的权重。训练对照写入后的即时预测与最终成图，并用检测损失鼓励成图保留可读回的信号。"/></p>
       </div>
     </div></section>
     <TideResults/>
@@ -40,9 +41,10 @@ export function TidePaper({paper}:{paper:Paper}) {
 
     <section id="technical-notes" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head"><h2><Localized en="Architecture and equations" zh="方法原图与公式"/></h2></header>
-      <figure className="tide-overview paper-plate"><img loading="lazy" width="1800" height="1383" src={asset('/images/tide-paper/overview.webp')} alt="TIDE generation, adaptive guidance and partial inversion"/>
-        <figcaption><span><Localized en="The top branch learns the intermediate write. The central branch adjusts each remaining update. The bottom branch starts with the received file and inverts back to the write." zh="图 1。上方为中途写入与联合训练，中部为写入之后每一步的自适应引导。下方的验证分支从收到的文件出发，反演至写入步骤。"/></span><span className="paper-figure-actions"><a href={asset('/images/tide-paper/overview.webp')} target="_blank" rel="noreferrer"><Localized en="Full figure" zh="完整原图"/></a></span></figcaption>
-      </figure>
+      <PaperFeature image="/images/tide-paper/overview.webp" width={1800} height={1383}
+        alt="TIDE generation, adaptive guidance and partial inversion"
+        title={{ en: 'Figure 1 · TIDE architecture', zh: '图 1 · TIDE 方法框架' }}
+        caption={<Localized en="Learn the intermediate write, guide the remaining updates, then invert the received image back to the write." zh="训练中途写入的水印，引导后续去噪，再从收到的图像反演至写入步骤。" />} />
       <h3 className="paper-subsection" id="learning"><Localized en="Learning the write and its condition" zh="水印与辅助条件的联合学习"/></h3>
       <TideInjectionMath/><TideTrainingMath/>
       <h3 className="paper-subsection"><Localized en="Allocating the guidance budget" zh="引导预算的分配"/></h3><TideGuidanceMath/>
