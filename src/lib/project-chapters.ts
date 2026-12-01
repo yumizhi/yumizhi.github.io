@@ -239,6 +239,18 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Open the two-volume collection below and read past the end of Light. The next page belongs to Shade. Inside the archive, both chapters originally had the name 01.xhtml. Keeping both pages reachable requires two things: a separate path for each chapter and a reading order that passes from one volume to the next.", "打开下面的两卷合订本，翻过《光》的最后一页，下一页就属于《影》。在原来的两本书里，这两章恰好都叫 01.xhtml。要让两页都能读到，每份正文都需要独立的路径，还需要一份从上一卷延伸到下一卷的阅读顺序。"),
       ] },
       { figure: 'merge-record' },
+      { anchor: 'book-structure',
+        paragraphs: [
+          copy("The spine is the ordered list of content documents a reader follows when turning pages. The table of contents is a separate navigation tree: two entries can lead to different positions in one chapter, and a grouping heading may have no destination. Preserving only filenames would lose both the intended order and these distinctions.", "书脊是阅读器连续翻页时依次打开的正文文档列表。目录是另一棵导航树：两项目录可以指向同一章里的不同位置，一个分组标题也可以没有链接。只保存文件名，会同时丢掉连续阅读的顺序和目录项之间的关系。"),
+          copy("The engine resolves EPUB 2 NCX and EPUB 3 navigation links relative to their own documents. Volume mode wraps each tree in a book heading. Flat mode promotes linked entries and omits group-only labels. In either mode the package writer can preserve the spine’s order and attributes independently of how the TOC is presented.", "引擎分别相对 EPUB 2 的 NCX 文件和 EPUB 3 的导航文档解析链接。分卷目录模式在每棵树外增加书名；扁平模式展开有链接的条目，略过纯分组标签。无论目录怎样呈现，包文档都可独立保存书脊顺序及条目属性。"),
+        ],
+        figure: 'book-structure',
+      },
+      {
+        paragraphs: [
+          copy("The merged publication uses EPUB 3, the first volume’s language and reading direction, and the first declared cover. Contributors and reading-order entries are assembled across volumes. To split later, the record also keeps per-volume information such as title, identifier, original package location and spine properties. This preserves the book’s reading structure even when a reconstructed ZIP has a different binary layout.", "合集使用 EPUB 3，沿用首卷的语言与翻页方向，选择第一份声明的封面，并汇集各卷的作者与书脊条目。为支持日后拆分，记录还分别保存各卷的书名、标识、原包文档位置和书脊属性。拆出的 ZIP 二进制布局可以改变，读者看到的书籍结构仍有据可循。"),
+        ],
+      },
       {
         title: copy('Merging and restoring a collection', '从来源分卷到合订本，再拆回原卷'),
         steps: [
@@ -246,13 +258,13 @@ export const projectArticles: Record<string, CaseSection[]> = {
             'collect',
             copy('Index each volume', '读取分卷索引'),
             copy('Parse only ZIP central directories, container.xml, OPF manifests, and navigation trees inside a Worker—leaving heavy media compressed.', '入队仅在 Worker 中读取中央目录、OPF 清单与导航树，不提前解压大体积插图与字体。'),
-            copy('Kilobyte package ASTs', '数 KB 级各卷包结构摘要'),
+            copy('Package index and contents', '分卷索引与目录'),
           ),
           step(
             'merge',
             copy('Write the collection', '写出合订本'),
             copy('Isolate XHTML/CSS paths per volume, deduplicate identical fonts/images, rewrite relative links, and emit META-INF/epub-merge-tool.json.', '按卷隔离章节样式路径、按哈希池化共享资源、单遍重写相对 URI 并写入内嵌合并清单。'),
-            copy('EPUB 3 + merge-record.json', 'EPUB 3 合订本与合并记录'),
+            copy('EPUB 3 with an embedded merge record', 'EPUB 3 合订本与合并记录'),
           ),
           step(
             'restore',
@@ -267,14 +279,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'book-workspace',
       copy("Selecting, ordering and inspecting books", "选书、排序与检查"),
       {
-        title: copy("One queue for preview and output", "预览和合并沿用同一卷序"),
         paragraphs: [
           copy("Readers can drag books into order or use the ordering controls. Automatic sorting first examines the filename, with title and the first table-of-contents label as fallbacks. An ambiguous order key is reported to the user. The chosen list is shared by the preview and the merge writer, so moving a volume changes both.", "读者可以拖动分卷，也可以使用排序控件。自动排序先看文件名，再尝试书名和目录首项标题。若两卷得到相同排序键，工具会报告歧义。预览和合并写出使用同一份列表，因此调整卷序会同时改变两处的结果。"),
         ],
       },
       { figure: 'workspace-preview' },
       {
-        title: copy("Three workspaces and one worker", "三个工作区如何共享一个后台线程"),
         paragraphs: [
           copy("Merge, Split and Inspect keep separate selections and results. A reader can inspect a finished collection while keeping the original merge queue. Passing the result to another tool creates a file backed by the existing Blob, the browser’s immutable byte container. That avoids a second ZIP write just to inspect the output.", "合并、拆分和检查各自保存选书状态与输出。读者可以保留合并队列，同时打开成品检查。切换工具时，新文件直接引用已有的 Blob，也就是浏览器保存不可修改字节的一种容器，因此检查成品不必再写一次 ZIP。"),
           copy("There is one active processing task. Its messages carry the request identity and the workspace it belongs to. Switching views can leave a task running; cancellation terminates its worker. A fresh page opens with an empty book session, while the application can remember the reader’s language and theme preferences.", "同一时间只有一项后台处理任务，消息携带请求标识，界面据此把结果交回发起任务的工作区。切换视图时处理可继续；取消则终止对应线程。重新载入页面会清空书籍会话，语言与外观偏好可以保留。"),
@@ -290,7 +300,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("The boundary between engines is an EPUB file. Its merge record associates each source resource with a path inside the combined book. A later split reads those associations to reconstruct volume ownership, even when the two operations run in different processes or languages.", "两个引擎在 EPUB 文件这一层互通。书内合并记录保存每项来源资源与合订包路径的对应关系。后续拆分读取这份映射来恢复资源归属，因此合并与拆分可以在不同进程、不同语言中完成。"),
       ] },
       {
-        title: copy("A common engine with different I/O adapters", "同一套引擎的两种输入输出边界"),
         paragraphs: [
           copy("In a browser the worker receives a File, opens the ZIP index and can read the byte range for a member as needed. Its messages report progress to the interface, and completion hands back a Blob. On Node the caller opens the input as a Blob and supplies a sink for output. The engine can produce the same book while the adapter decides whether the resulting bytes become a browser download or a file on disk.", "浏览器里的 Worker 接收 File，读取 ZIP 索引，需要某个成员时再取相应的字节区间。界面通过消息接收进度，完成时拿到 Blob。Node 入口则把输入文件以 Blob 打开，并为输出提供写入端。引擎处理相同的书籍结构，适配器负责决定这些字节最终成为浏览器下载，还是直接写入磁盘。"),
           copy("Inspection, merge and split consume different parts of the archive. Reading package metadata and navigation can establish volume order before the user commits to a merge. Merging also needs the resource payloads and their references. A split starts at the embedded record because it must recover the source books that owned those payloads. Treating each operation as a separate reader avoids paying the cost of building an entire collection just to inspect it.", "检查、合并和拆分对归档的读取范围不同。只读包文档与导航，就能在正式合并前整理卷序；合并还需访问资源字节及其引用；拆分则从书内记录出发，因为必须找回每项资源的来源卷。三种操作拥有各自的读取路径，检查一本书无需先做一遍完整合并。"),
@@ -305,7 +314,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'ownership',
       },
       {
-        title: copy("Reversing an edit at a specific occurrence", "按引用出现的位置逆向还原"),
         paragraphs: [
           copy("Suppose two different references in a stylesheet now point at one pooled font. A global search for the merged URL cannot tell which original spelling belongs at which occurrence. The merge record can retain a position and its original reference. During split the reference parser visits the document again in order, restoring only the recorded positions.", "假设同一样式表里原本不同的两条引用，合并后都指向共享字体。全局搜索这个新 URL，已经分不出每一处原来用了哪种写法。因此合并记录可以按出现位置保存原引用。拆分时，引用解析器按顺序再走一次文档，只在记录指明的位置还原。"),
           copy("The reader checks that the recorded edits were consumed. If a merged resource is missing or a recorded position cannot be reached, restoration fails instead of silently yielding a book with missing links. The reader also understands earlier records that stored rewrite maps. Format compatibility lives here, at the point where persistent data becomes a standalone volume again.", "读取器会核对整组编辑是否被完整消费。若合订包中缺失资源，或遍历结束仍未遇到应恢复的位置，拆分会报错，避免悄悄输出一本引用残缺的书。较早版本按改写映射保存记录，读取器也保留了对应分支。兼容性正落在这个边界上：磁盘中旧格式的数据仍需还原成可以独立阅读的分卷。"),
@@ -347,7 +355,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'epub-calculator',
       },
       {
-        title: copy("Restoring stylesheet references", "还原样式表引用"),
         paragraphs: [
           copy(
             "Resource pooling changes physical storage without changing which volumes refer to a resource. During a split, the engine uses the record of original paths to restore each volume’s local reference graph, including assets reached indirectly through a stylesheet.",
@@ -361,69 +368,18 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'epub-path-roundtrip',
       },
       {
-        title: copy("Resource identity and volume ownership", "资源身份与分卷归属"),
         paragraphs: [
           copy("Two byte-identical resources can share storage in the collection while belonging to different volumes. The merge record preserves both source paths. A chapter title cannot reconstruct that relationship, or indicate which volume owned a font never listed in the table of contents.", "两个字节完全相同的资源可以在合订本内共用一份存储，却分别属于不同分卷。合并记录保存两个来源路径。只看章节标题，无法还原这种归属，也无法判断一款从未列入可视目录的字体属于哪卷。"),
         ],
       },
     ),
     section(
-      'book-structure',
-      copy("Reading order, navigation and metadata", "阅读顺序、目录与书籍元数据"),
-      {
-        title: copy("Two structures a reader experiences differently", "翻页顺序与目录树"),
-        paragraphs: [
-          copy("The spine is the ordered list of content documents a reader follows when turning pages. The table of contents is a separate navigation tree: two entries can lead to different positions in one chapter, and a grouping heading may have no destination. Preserving only filenames would lose both the intended order and these distinctions.", "书脊是阅读器连续翻页时依次打开的正文文档列表。目录是另一棵导航树：两项目录可以指向同一章里的不同位置，一个分组标题也可以没有链接。只保存文件名，会同时丢掉连续阅读的顺序和目录项之间的关系。"),
-          copy("The engine resolves EPUB 2 NCX and EPUB 3 navigation links relative to their own documents. Volume mode wraps each tree in a book heading. Flat mode promotes linked entries and omits group-only labels. In either mode the package writer can preserve the spine’s order and attributes independently of how the TOC is presented.", "引擎分别相对 EPUB 2 的 NCX 文件和 EPUB 3 的导航文档解析链接。分卷目录模式在每棵树外增加书名；扁平模式展开有链接的条目，略过纯分组标签。无论目录怎样呈现，包文档都可独立保存书脊顺序及条目属性。"),
-        ],
-        figure: 'book-structure',
-      },
-      {
-        title: copy("What belongs to the collection and what belongs to a volume", "合集信息与分卷信息"),
-        paragraphs: [
-          copy("The merged publication uses EPUB 3, the first volume’s language and reading direction, and the first declared cover. Contributors and reading-order entries are assembled across volumes. To split later, the record also keeps per-volume information such as title, identifier, original package location and spine properties. This preserves the book’s reading structure even when a reconstructed ZIP has a different binary layout.", "合集使用 EPUB 3，沿用首卷的语言与翻页方向，选择第一份声明的封面，并汇集各卷的作者与书脊条目。为支持日后拆分，记录还分别保存各卷的书名、标识、原包文档位置和书脊属性。拆出的 ZIP 二进制布局可以改变，读者看到的书籍结构仍有据可循。"),
-        ],
-      },
-    ),
-    section(
-      'decisions',
-      copy('Format Invariants and Engineering Trade-offs', '格式支持边界与工程取舍'),
-      {
-        decisions: [
-          decision(
-            'tradeoff',
-            copy('One deterministic ZIP path over raw deflate passthrough', '坚持单一确定性归档路径而非压缩流直通'),
-            copy(
-              'Sources load sequentially and inflate members on demand. A prototype reusing raw compressed deflate chunks was slower on image-heavy books and required maintaining a second synchronous codepath.',
-              '源分卷逐册加载并按需解压；实测表明直接拷贝原始压缩块的原型在多插图电子书上反而更慢，且迫使引擎维护两套不一致的写出逻辑。',
-            ),
-          ),
-          decision(
-            'boundary',
-            copy('Inspect any EPUB, split only recorded omnibuses', '检查书籍结构与按记录拆分'),
-            copy(
-              'Inspect parses any valid EPUB 2/3, whereas Split requires an embedded merge record rather than guessing volume cuts heuristics from chapter titles.',
-              '结构检查器兼容任意标准 EPUB 2/3；而拆分功能拒绝靠章节标题启发式猜测卷界，严格依据内嵌合并记录以保证 100% 结构准确。',
-            ),
-          ),
-          decision(
-            'verification',
-            copy('Fail fast before streaming broken downloads', '导出前检查结构与引用'),
-            copy(
-              'Missing local targets, malformed package XML, or unsupported fixed-layout / media-overlay features stop export immediately with clear diagnostics.',
-              '局部引用目标缺失、OPF/XML 语法损坏或遇到不支持的固定版式与同步音轨时，引擎在生成下载前立即中止并给出定位诊断。',
-            ),
-          ),
-          decision(
-            'verification',
-            copy('Cross-engine EPUBCheck round-trip verification', '跨 TypeScript 与 Python 双向 EPUBCheck 校验'),
-            copy(
-              'Automated suites merge multi-volume fixtures in TypeScript, split in Python (and vice versa), and verify every output archive against EPUBCheck.',
-              '自动化往返测试覆盖 TypeScript 合并后由 Python 拆分（及反向交叉），所有合订本与拆回原卷均独立通过 EPUBCheck 严格校验。',
-            ),
-          ),
-        ],
-      },
+      'decisions', copy('Reading and validating a collection', '合订本的读取与校验'),
+      { paragraphs: [
+        copy("Inspect can read the package and contents of an ordinary EPUB. Split also needs the volume record in META-INF/epub-merge-tool.json. Each entry supplies the original filename, its resource paths, the table of contents and the spine, which specifies the order of chapter documents.", "普通 EPUB 可以直接打开检查包文档与目录。按卷拆分还需要 META-INF/epub-merge-tool.json 里的记录。每项记录保存原卷文件名、资源路径、目录和书脊；书脊列出连续翻页时各份正文的顺序。"),
+        copy("The reader checks those fields against the ZIP index before rebuilding a volume. A manifest entry must identify a resource in the merged archive, and each spine entry must identify a file in the volume. The error for a missing resource includes the volume name and the missing path.", "恢复分卷之前，引擎先把记录与 ZIP 索引核对。清单中的资源必须在合订包里存在，书脊中的标识也必须属于本卷的文件。缺失资源的错误会带上卷名和路径，便于定位损坏的条目。"),
+        copy("The two implementations can exchange a book at this boundary. A round-trip check merges in one engine, splits in the other, then opens the restored packages and checks them with EPUBCheck. Chapter order, restored references and format validity cover different parts of that check.", "两种语言实现可以在合订文件处交接。往返校验用一端合并、用另一端拆分，再打开恢复的分卷并运行 EPUBCheck。翻页顺序、引用还原和格式有效性分别检验这一过程的不同部分。"),
+      ] },
       { figure: 'epub-docs' },
     ),
   ],

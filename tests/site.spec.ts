@@ -526,7 +526,7 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:320, height:740 });
   await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).currentSrc)).toContain(slug + '-en-narrow.svg');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : 'Verification & Trade-offs');
+  await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : slug === 'epub-toolkit' ? 'Reading and validating a collection' : 'Verification & Trade-offs');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -575,7 +575,7 @@ test('project figures show paths, verdicts and run stages without a control', as
  await page.setViewportSize({ width: 320, height: 750 });
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
  await expect(flow.locator('[data-case-step="restore"]')).toContainText('EPUBCheck-clean volumes');
- await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Cross-engine EPUBCheck round-trip verification' })).toBeVisible();
+ await expect(page.locator('#decisions')).toContainText('EPUBCheck');
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/projects/originmark/#preview');
  const report = page.locator('#originmark-teapot-report');
@@ -888,7 +888,7 @@ test('print keeps each project architecture, walkthrough and decision visible', 
   for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.remotion-timeline-bar', '.apple-visual-controls', '.struct-inspector-tabs']) {
    await expect(page.locator(selector).first()).toBeHidden();
   }
-  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], [slug === 'originmark' ? '#originmark-teapot-report' : '.case-decision', slug === 'originmark' ? 1 : 4]] as const) {
+  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], [slug === 'originmark' ? '#originmark-teapot-report' : slug === 'epub-toolkit' ? '#decisions .case-prose' : '.case-decision', slug === 'personal-agent' ? 4 : 1]] as const) {
    const elements = page.locator(selector);
    await expect(elements).toHaveCount(count);
    for (const element of await elements.all()) await expect(element).toBeVisible();
