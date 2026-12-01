@@ -54,3 +54,9 @@
 .book-structure-figure dd { font: 540 1rem/1.8 var(--font-sans); }
 .book-structure-figure .tree-leaf { display: block; padding-left: .85rem; margin-left: .2rem; border-inline-start: 2px solid var(--border-subtle); font-weight: 400; }
 .book-structure-figure dd ol { list-style: decimal; padding-left: 1.3rem; }
+
+@media print {
+  .system-plate img { color-scheme: light; }
+    .article-section-nav, [data-slot="dialog-content"].diagram-reader,
+  body:has(.diagram-reader) [data-slot="dialog-overlay"] { display: none; }
+}

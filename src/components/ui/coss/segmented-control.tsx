@@ -164,7 +164,7 @@ function measureItem(item: HTMLElement, root: HTMLElement): ActiveItemRect {
   };
 }
 
-const travel = { stiffness: 540, damping: 40, mass: .8, restDelta: .03, restSpeed: .3 };
+const travel = { stiffness: 380, damping: 32, mass: .65, restDelta: .03, restSpeed: .3 };
 const itemSelector = ':scope > a, :scope > button';
 
 function SegmentedControlIndicator(): React.ReactElement {

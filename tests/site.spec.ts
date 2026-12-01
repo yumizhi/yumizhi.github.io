@@ -503,6 +503,24 @@ test('project architecture figures preserve their evidence on desktop and mobile
  }
 });
 
+test('standalone architecture diagrams preserve routing and lane ownership on a phone', async ({ page }) => {
+ for (const language of ['en', 'zh'] as const) {
+  const zh = language === 'zh';
+  await page.goto('/images/architecture/originmark-' + language + '-narrow.svg');
+  for (const term of ['PostgreSQL', 'RabbitMQ', zh ? '对象存储' : 'Object store']) {
+   await expect(page.getByText(term, {exact:true})).toBeVisible();
+  }
+  const native = (await page.getByText(zh ? '原生计算' : 'Native compute', {exact:true}).boundingBox())!;
+  const model = (await page.getByText(zh ? '模型推理' : 'Model inference', {exact:true}).boundingBox())!;
+  expect(Math.abs(native.y - model.y)).toBeLessThan(2);
+  expect(native.x + native.width).toBeLessThan(model.x);
+  await page.goto('/images/architecture/personal-agent-' + language + '-narrow.svg');
+  const application = (await page.getByText(zh ? '应用' : 'Application', {exact:true}).boundingBox())!;
+  const action = (await page.getByText(zh ? '模型或工具调用' : 'Model / tool call', {exact:true}).boundingBox())!;
+  expect(action.x).toBeGreaterThan(application.x + application.width / 2);
+ }
+});
+
 test('diagram reader navigates between related figures and restores reading focus', async ({ page }) => {
  await page.setViewportSize({ width:390, height:844 });
  await page.goto('/projects/originmark/#originmark-architecture');

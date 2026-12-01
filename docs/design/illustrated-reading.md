@@ -20,3 +20,11 @@ The C4 model distinguishes system boundaries from the component view. Separating
 Apple’s material guidance places controls in a visual layer over content. The figure reader uses a glass close control and a restrained surface behind its view selector. [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)
 
 The reader uses the existing shadcn/ui dialog and the project's coss UI segmented control. Focus handling belongs to the dialog primitive. Motion moves the selection indicator between the related figures. [shadcn/ui dialog source](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/dialog.tsx) · [Motion transitions](https://motion.dev/docs/react-transitions)
+
+## Diagram layout
+
+The architecture assets have 620- and 360-unit layouts in each language. Run `node scripts/render-architecture.mjs` to regenerate them. OriginMark uses two aligned engine columns in both layouts. The queue edge carries a job ID. Separate arrows show an object key going out and image bytes returning. A single result path rejoins at the ledger. The node fills and labels carry the same roles in dark mode and the SVG includes its own print palette.
+
+Use 1.5-unit strokes for message paths and 1.8-unit curves for the EPUB resource paths. The worker activation in the Personal Agent sequence is ten units wide. Its checkpoint is a four-unit dot. These marks encode different relationships and remain legible as a static figure.
+
+The figure reader uses the site's shadcn-style Radix dialog and coss segmented control. The selection spring uses stiffness 380, damping 32 and mass 0.65. The selection snaps to its target when the reader requests reduced motion.

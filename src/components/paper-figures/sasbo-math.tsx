@@ -14,6 +14,17 @@ export function SasboMaskMath() {
       en="The mask chooses individual channel coordinates. Changing red and green at the same pixel uses two coordinates. Once a gate is open, its amplitude sets both the sign and size of the change."
       zh="掩码选择的是颜色通道坐标。同一个像素若同时改动红、绿通道，就占用两个坐标。开关打开后，幅度变量决定改动的正负和大小。"
     /></p>
+    <figure className="mask-product" id="sasbo-coordinate-product">
+      <table aria-label="M ⊙ E">
+        <thead><tr><th scope="col"><Localized en="Coordinate" zh="通道坐标" /></th>{['R₁','G₁','B₁','R₂'].map(name=><th key={name} scope="col">{name}</th>)}</tr></thead>
+        <tbody>
+          <tr><th scope="row"><Localized en="Amplitude" zh="幅度" /> E</th>{[3,-2,1,2].map((n,i)=><td key={i}>{n>0?'+'+n:'−'+(-n)}</td>)}</tr>
+          <tr><th scope="row"><Localized en="Gate" zh="开关" /> M</th>{[1,0,1,0].map((n,i)=><td key={i}><span className="gate-symbol" data-open={n===1} aria-hidden="true" />{n}</td>)}</tr>
+          <tr><th scope="row"><Localized en="Change" zh="改动" /> δ</th>{['+3','0','+1','0'].map((n,i)=><td key={i} data-changed={n!=='0'}>{n}</td>)}</tr>
+        </tbody>
+      </table>
+      <figcaption><Localized en="One sampled mask on four channel coordinates. Red and blue in the first pixel keep their amplitudes. Closing the other gates sets their changes to zero." zh="以两个像素中的四个通道坐标为例。第一像素的红、蓝通道保留各自的幅度，另外两个开关关闭，对应改动归零。" /></figcaption>
+    </figure>
     <p className="tide-prose"><Localized
       en="An ordinary gradient can refine the amplitude on an open gate. A hard on/off decision has no useful derivative with respect to its threshold. SASBO instead learns the probability that each gate is open. Each sampled mask is still binary, and the average loss over such masks varies smoothly with their probabilities."
       zh="已打开的坐标可以按梯度微调幅度。开关若直接按阈值取零或一，对阈值求导无法描述换一个位置带来的收益。SASBO 转而学习每个开关打开的概率。每次采样得到的仍是二值掩码，但对这些掩码求期望后的损失，可以随概率连续变化。"

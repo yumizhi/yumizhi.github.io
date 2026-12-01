@@ -51,14 +51,14 @@ export function ScrollStudy({ kind }: { kind: Study }) {
         </marker></defs>
         <g stroke="var(--paper-caption)" strokeWidth="1.3" markerEnd="url(#sam-tip)">
           <path d="M66 67 H147"/><path d="M188 67 H267"/>
-          <path d="M295 76 V122 H226"/><path d="M48 77 V122 H172"/>
+          <path d="M295 76 V122 H226"/><path d="M48 77 V122 H172"/><path d="M198 130 V141"/>
         </g>
         <g textAnchor="middle">
           <text x="48" y="50">{zh ? '保存输入' : 'Save input'}</text><text x="48" y="72">xᵢ</text>
           <text x="169" y="50">{zh ? '支持组提案' : 'Support proposal'}</text><text x="169" y="72">xᵢ,ₖ</text>
           <text x="295" y="50">{zh ? '查询模型' : 'Query model'}</text><text x="295" y="72">∇Lq</text>
           <text x="198" y="127">{zh ? '更新' : 'Update'}</text>
-          <text x="198" y="151">{zh ? '投影到像素预算' : 'Project to the pixel budget'}</text>
+          <text x="198" y="158">{zh ? '投影到像素预算' : 'Project to the pixel budget'}</text>
         </g>
       </>}
     </svg>

@@ -6,17 +6,17 @@ const runs = [
   { en: 'Generation', zh: '生成路径', stops: [
     {en:'Starting noise',zh:'起始噪声',symbol:'zₜ', checkpoint:false},
     {en:'Write the spectrum',zh:'写入频谱',symbol:'τ', checkpoint:true},
-    {en:'Complete denoising',zh:'完成后续去噪',symbol:'x', checkpoint:false},
+    {en:'Guide later steps',zh:'引导后续去噪',symbol:'x', checkpoint:false},
   ]},
   { en: 'Verification', zh: '验证路径', stops: [
     {en:'Encode the received image',zh:'编码收到的图像',symbol:'x′', checkpoint:false},
-    {en:'Invert to the write step',zh:'反演至写入步',symbol:'τ', checkpoint:true},
+    {en:'Invert with an empty prompt',zh:'用空提示反演至写入步',symbol:'τ', checkpoint:true},
     {en:'Compare the template',zh:'匹配水印模板',symbol:'d', checkpoint:false},
   ]},
 ];
 
 export function TideVerificationPath() {
-  return <figure className="tide-readback detail-text">
+  return <figure id="tide-readback-path" className="tide-readback detail-text">
     {runs.map(run=><div className="readback-row" key={run.en}><strong><Localized en={run.en} zh={run.zh}/></strong>
       <ol>{run.stops.map((s,i)=><li key={s.en} data-checkpoint={s.checkpoint || undefined}>
         <i aria-hidden="true">{s.symbol}</i><span><Localized en={s.en} zh={s.zh}/></span>
