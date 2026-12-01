@@ -28,7 +28,10 @@ jobs:
         with:
           path: out
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/illustrated-portfolio'))
     needs: build
     runs-on: ubuntu-latest
     permissions:
