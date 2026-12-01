@@ -516,26 +516,17 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  if (slug === 'originmark') {
-    const image = figure.locator('picture img');
-    await expect(image).toHaveAttribute('src', /01-architecture-en.svg$/);
-    await page.setViewportSize({ width:320, height:740 });
-    await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).currentSrc)).toMatch(/en-narrow.svg$/);
-  } else {
-    const grid = figure.locator('.atlas-grid');
-    await expect(grid.locator('.atlas-band')).toHaveCount(5);
-    await expect(grid.locator('.atlas-group').first()).toBeVisible();
-    const pillar = grid.locator('.atlas-pillar');
-    const adjacent = grid.locator('.atlas-band').nth(1);
-    const desktop = (await pillar.boundingBox())!;
-    const band = (await adjacent.boundingBox())!;
-    expect(desktop.x).toBeGreaterThanOrEqual(band.x + band.width);
-    expect(desktop.height).toBeGreaterThan(band.height);
-    await page.setViewportSize({ width:320, height:740 });
-    const mobile = (await pillar.boundingBox())!;
-    const lastBand = (await grid.locator('.atlas-band').last().boundingBox())!;
-    expect(mobile.y).toBeGreaterThanOrEqual(lastBand.y + lastBand.height);
-  }
+  const image = figure.locator('img');
+  await expect(image).toHaveAttribute('src', /-landscape\.en\.svg$/);
+  const desktopSrc = await image.getAttribute('src');
+  await page.setViewportSize({ width:320, height:740 });
+  await expect(image).toHaveAttribute('src', desktopSrc!);
+  await figure.getByRole('button').click();
+  const viewer = page.getByRole('dialog').locator('.paper-lightbox-viewport');
+  await expect(viewer).toHaveAttribute('data-zoomed', 'true');
+  await expect.poll(() => viewer.evaluate(el => el.scrollWidth)).toBeGreaterThanOrEqual(1080);
+  await page.keyboard.press('Escape');
+  await expect(figure.getByRole('button')).toBeFocused();
   const detail = page.locator('.subsystem-figure');
   await expect(detail).toHaveCount(slug === 'originmark' ? 2 : 1);
   for (const caption of await detail.locator('figcaption').all()) await expect(caption).not.toBeEmpty();
@@ -570,7 +561,8 @@ test('standalone architecture diagrams preserve routing and lane ownership on a 
 test('system and mechanism figures can be read inline without a separate diagram viewer', async ({page}) => {
  for (const [slug, selector] of [['originmark','#originmark-lease-recovery'],['epub-toolkit','#epub-compiler-pipeline'],['personal-agent','#agent-checkpoint-pipeline']]) {
   await page.goto('/projects/' + slug + '/');
-  await expect(page.locator('#' + slug + '-architecture button')).toHaveCount(0);
+  await expect(page.locator('#' + slug + '-architecture img')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   const mechanism = page.locator(selector);
   await expect(mechanism.locator('figcaption')).toBeVisible();
   for (const width of [320,1280]) {

@@ -46,7 +46,7 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('#'+previewSection+' .project-demo')).toBeVisible();
         if (entry.slug === 'originmark') {
           for (const id of ['originmark-architecture', 'originmark-artifact-lineage', 'originmark-signed-release', 'originmark-lease-recovery']) {
-            await expect(article.locator('#' + id + ' picture img')).toBeVisible();
+            await expect(article.locator('#' + id + ' img')).toBeVisible();
           }
           await expect(article.locator('#preview')).toContainText(language === 'zh' ? '变换实验' : 'Experiment');
           await expect(article.locator('#decisions #originmark-teapot-report')).toBeVisible();
@@ -106,7 +106,7 @@ test('desktop figures and prose share both column edges', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const [route, shell, targets] of [
     ['/research/tide/', '.paper-body-grid', '.tide-prose, #trajectory-figure'],
-    ['/projects/originmark/', '.project-detail', '.case-prose, #originmark-architecture, #originmark-media-pipeline'],
+    ['/projects/originmark/', '.project-detail', '.case-prose, #originmark-media-pipeline'],
   ]) {
     await page.goto(route);
     const column = (await page.locator(shell).boundingBox())!;
@@ -117,6 +117,27 @@ test('desktop figures and prose share both column edges', async ({ page }) => {
         const box = (await block.boundingBox())!;
         expect(Math.abs(box.x - column.x), selector).toBeLessThanOrEqual(1.5);
         expect(Math.abs(box.width - column.width), selector).toBeLessThanOrEqual(1.5);
+      }
+    }
+  }
+});
+
+test('supplied artboards follow the article language and use the wider desktop figure measure', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [slug, count] of [['originmark', 4], ['personal-agent', 3], ['epub-toolkit', 2]] as const) {
+    await page.goto('/projects/' + slug + '/');
+    const figures = page.locator('figure.technical-figure');
+    await expect(figures).toHaveCount(count);
+    for (const lang of ['en', 'zh']) {
+      await page.evaluate(value => localStorage.setItem('homepage-language', value), lang);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      for (const figure of await figures.all()) {
+        const img = figure.locator('img');
+        await expect(img).toHaveAttribute('src', new RegExp('\\.' + lang + '\\.svg$'));
+        const bounds = (await img.boundingBox())!;
+        expect(bounds.width).toBeCloseTo(1040, 0);
+        expect(Math.abs(bounds.x * 2 + bounds.width - 1440)).toBeLessThanOrEqual(2);
       }
     }
   }

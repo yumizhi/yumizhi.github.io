@@ -1,3 +1,5 @@
+import type { TechnicalFigureName } from '@/components/technical-figure';
+
 export type Bilingual = { en: string; zh: string };
 
 export type ArticleFigure =
@@ -9,7 +11,7 @@ export type ArticleFigure =
   | 'agent-reading-note';
 
 export type CaseCheck = { title: Bilingual; body: Bilingual };
-export type CaseFigure =
+export type CaseFigure = TechnicalFigureName
   | 'compute-engines' | 'payload-frame' | 'agent-read-call' | 'tide-method'
   | ArticleFigure
   | 'agent-context-boundary' | 'epub-restore-map'
@@ -93,7 +95,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("The logical architecture consists of application capabilities, domain records, a control plane, computational execution, and shared infrastructure. The application layer exposes generation, protection, verification, and experimentation. The control plane coordinates tasks, and specialized execution environments perform the underlying image operations. Media objects, executions, and verification evidence are associated through persistent records.",
           "OriginMark 的逻辑架构由应用能力、业务记录、控制平面、计算执行和共享基础设施构成。应用层提供图像生成、保护、核验与实验功能。控制平面负责登记和协调任务，具体的图像算法则通过工作进程和各自的运行环境执行。文件、任务和验证证据均具有可追溯的关联，使界面可以围绕同一份图像组织不同的操作。"),
       ] },
-      { figure: "om-architecture" },
+      { figure: "01-originmark-landscape" },
       { paragraphs: [
         copy("The domain model includes assets, artifacts, runs, jobs, releases, and verification cases. These represent input media, operation outputs, requested operations, execution units, and publication or verification outcomes. The associations allow a generated image to become the input of a protection operation, and its protected output to become the subject of another verification, while retaining the origin of each file.",
           "平台的核心业务对象包括 Asset、Artifact、Run、Job、Release 和验证 Case。它们分别描述输入媒体、运行产物、用户发起的操作、实际执行单元以及发布或验证的业务结果。通过这些对象，生成图像可以成为保护操作的输入，保护后的文件可以继续用于验证，独立操作之间仍然能够沿记录追溯来源。"),
@@ -132,6 +134,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
           "经典引擎携带 96 位发布标识，再附上 32 位校验和，组成 128 位帧。每个图像块取一个亮度变换系数，对应帧中的一个比特。写入时，算子根据目标比特选择偶数或奇数量化级，把系数推到最近的合适位置。像素沿哪个方向调整，由配置选择的基函数决定。组合配置在 Haar 低频子带上计算 DCT 系数。"),
         copy("A larger image can contribute several blocks to the same bit. The decoder combines their votes, with smaller contributions near a decision boundary, then checks the reconstructed frame. The checksum detects inconsistent reads. The recovered token links to a release record, while the separate credential check supplies evidence about the signer.",
           "图像足够大时，多个块可为同一比特提供观测。解码器汇总这些投票，越接近判决边界的观测贡献越小，再对拼回的帧检查校验和。校验和能发现读数不一致。读出的标识用于关联发布记录，签名身份则由后续的凭据核验提供证据。"),
+      ], figure: "09-originmark-classical-watermark" },
+      { paragraphs: [
+        copy("The implementation computes the change in one coefficient and distributes that change over the pixels using its basis. All other coefficients are held fixed in this update. For the example below, a single coefficient is enough to trace the choice of a quantization level.",
+          "实现中只需求出目标系数与原系数的差，再沿该系数对应的基函数将差值分配到像素上，其余系数保持不变。下面的数值例子单独取一个系数，展示量化级的选择。"),
       ], figure: "coefficient" },
       { title: copy("Neural payload encoding",
           "神经网络水印的消息编码"), paragraphs: [
@@ -178,6 +184,8 @@ export const projectArticles: Record<string, CaseSection[]> = {
       { paragraphs: [
         copy("The computational engines have different operational characteristics. TrustMark's resident CPU subprocess can be terminated after a timed-out call while the worker continues to operate. PixelSeal's Ray Serve deployment batches compatible GPU requests and associates outputs with their request identifiers. TIDE uses a versioned file interface to run the research package independently and select the generator and detector associated with each profile. The adapters provide a common invocation interface. The worker manages execution claims, cancellation and publication.",
           "各计算引擎具有不同的执行特征。TrustMark 的常驻 CPU 子进程可以在调用超时时单独结束，避免影响 Worker 的生命周期。PixelSeal 的 Ray Serve 部署将兼容请求组织为 GPU 计算批次，并按请求标识对应输出。TIDE 通过版本化的文件接口使用独立研究环境，为每个配置调用配套的生成器和检测器。模型适配器提供统一的调用边界，任务领取、取消和正式发布条件仍由 Worker 管理。"),
+      ], figure: "02-originmark-engine-runtimes" },
+      { paragraphs: [
         copy("Inside the resident runtime, the worker spawns a child and waits for its startup manifest before sending image work. A request ID includes the job ID, the current attempt fence and a fresh identifier. This last field distinguishes two calls even when they belong to the same attempt. While waiting on the pipe the worker can send heartbeats, so model latency and job ownership are tracked independently.",
           "在常驻推理实现中，工作进程启动子进程，先等它返回启动清单，再发送图像计算请求。请求标识包含任务编号、当次认领版本和一个新生成的标识。即使同一次尝试调用两次模型，两份回执仍可区分。等待管道返回时，工作进程可以继续发送心跳，因此模型耗时和任务认领权可以独立跟踪。"),
       ] },
@@ -211,7 +219,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Protect records a release against a specific file. With C2PA signing enabled, it handles two PNGs in succession. The first holds the embedded payload. The second carries the credential and is the file the recipient downloads.",
           "Protect 将发布记录关联到一份确定的文件。启用 C2PA 签名时，工作进程先后处理两份 PNG。第一份带有嵌入的载荷，第二份附带内容凭证，供收件人下载。"),
       ] },
-      { figure: "om-issuance" },
+      { figure: "03-originmark-signed-release" },
       { paragraphs: [
         copy("The worker normalizes the input, embeds the expected payload, and encodes a candidate PNG. It decodes the serialized candidate to read the watermark and evaluates image quality against the configured threshold. The checks therefore apply to a concrete file rather than only to an intermediate representation held in memory by the embedding operation.",
           "工作进程首先规范化输入，嵌入预期载荷并编码候选 PNG。候选文件随后被重新解码，以确认水印能否从已序列化的图像中读回，并根据配置检查图像质量。这一阶段的输入与输出是明确的文件对象，而非仅限于算法执行期间的内存表示。"),
@@ -284,7 +292,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("The three ways into the toolkit differ in how they receive and return files. A browser worker accepts File objects and returns a downloadable Blob. The Node CLI reads local inputs and supplies an output stream. Both call the TypeScript archive engine. The Python CLI implements the same operations independently. The point at which the two engines can exchange work is a saved collection.",
           "三个入口的差别首先在于如何读写文件。浏览器工作线程接收 File 对象，返回可供下载的 Blob。Node 命令行读取本地文件，并为输出提供写入流。这两个入口调用同一个 TypeScript 归档引擎。Python 命令行则独立实现同样的操作。两套引擎可以在保存后的合订本上交接工作。"),
       ] },
-      { figure: "architecture" },
+      { figure: "07-epub-landscape" },
       { paragraphs: [
         copy("An ordinary reading app needs only the publication files. For a round trip between engines, the splitter also needs the embedded record. It associates the original volume and filename with the resource’s destination in the collection. This is how one implementation can reverse work performed by the other without access to the process that created the book.",
           "普通阅读器只需使用标准出版物文件。若要在两套引擎之间完成合订与拆分，还需要内嵌记录，将原卷和原文件名对应到合订本中的资源位置。创建合订本的进程退出之后，另一套实现仍然能够从文件本身取得拆分依据。"),
@@ -329,6 +337,11 @@ export const projectArticles: Record<string, CaseSection[]> = {
           "样式表有另一层约束：相对链接的含义依赖样式表所在的位置。引擎先相对来源样式表解析 URL，再查目标成员的新路径，最后相对迁移后的样式表写出新 URL。若引用指向文档中的片段，还要保留片段部分。先为资源确定目标位置，尚未写出的正文也就可以被其他文件正确引用。"),
         copy("The stylesheet example below is a separate two-volume case. The second stylesheet moves into the v2 directory, while its copy of pixel.png is pooled with the identical image stored under v1. Computing the relative URL from the new stylesheet location keeps the image reachable at render time.",
           "下面是另一个带样式表的双卷示例。第二卷的样式表移入 v2，使用的 pixel.png 则与第一卷的同内容图像共用 v1 下的一份数据。引擎从样式表的新位置计算相对 URL，阅读器加载样式时便能找到那张图。"),
+      ] },
+      { figure: "08-epub-resource-roundtrip" },
+      { paragraphs: [
+        copy("At publication scale the two stylesheets keep their own destinations. At the level of a single CSS declaration, the rewriter works from the directory containing that particular stylesheet. The following example includes the package directory omitted from the overview and traces one URL through both operations.",
+          "两份样式表在合集中保留各自的目标路径。具体到一条 CSS 声明，改写器要从这份样式表所在的目录计算相对地址。下面补全总图中略去的包目录，以一个 URL 为例追踪合订和拆分时的两次改写。"),
       ] },
       { figure: "epub-path-roundtrip" },
       { paragraphs: [
@@ -406,7 +419,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Alongside project applications, the personal workspace supports chat, subscriptions and recurring tasks. A scheduled task can invoke an application through a linked project run or perform a personal task, such as collecting a digest, within the workspace. The architecture below separates these entry points from the runtime and storage they depend on.",
           "项目应用之外，成员还可以直接聊天、订阅来源或安排例行任务。日程可以调用应用，也可以在个人工作区内直接完成摘要采集。下图从这些入口向下展开，依次标出编排、模型执行、资源访问和持久化之间的关系。"),
       ] },
-      { figure: "architecture" },
+      { figure: "04-agent-landscape" },
       { paragraphs: [
         copy("The personal scheduler records who requested a task, when it is due and where the result may go. A project deployment selects the workflow version, model and resource permissions available at an application entry point. The two parts share member identities and SQLite storage. Their execution records stay separate so a recurring schedule can outlive any one invocation.",
           "个人调度器保存任务所有者、到期时间和获准的投递目的地。项目部署则确定应用入口使用的工作流版本、可调用模型和资源权限。两部分共用成员身份以及 SQLite 存储，分别记录自己的执行过程。因此，一项长期日程可以关联多次独立的应用运行。"),
@@ -461,6 +474,11 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Personal chat assembles context separately. It admits history and documents within the conversation’s access scope and reserves part of the model window for instructions, tools and the reply. Account memory and conversation history have different scopes. An authorized private chat can use the member’s confirmed memories. QQ group chat omits those memory tools, and conversation history is selected for the current session. In a document answer, matching a proposed quote to a stored excerpt yields a page or section reference that a member can open later.",
           "个人聊天有自己的上下文组装过程。系统按会话的访问范围选取历史和文档，并为指令、工具和答复预留模型窗口。账号记忆与会话历史分别管理。私聊可以在授权范围内读取该成员已确认的记忆。QQ群聊不装载这些记忆工具。聊天历史则按当前会话选取。回答文档问题时，系统将候选引文与保存的摘录匹配，匹配成功才记录页码或章节，供成员日后查阅。"),
       ] },
+      { figure: "05-agent-context-assembly" },
+      { paragraphs: [
+        copy("The personal context builder budgets both estimated tokens and serialized bytes. Active tasks are selected for the session, confirmed memories by their relevance to the request. Among candidate conversation turns, the most recent two have priority. The builder orders the turns that fit by their original IDs before passing them to Pi. Retrieved notes travel with the current prompt, separately from those message pairs.",
+          "个人工作台组装上下文时，同时限制估算的词元数和序列化后的字节数。任务取自本会话仍在进行的事项，已确认的记忆则按与当前请求的相关程度筛选。会话历史优先考虑最近两个轮次，其余轮次按相关程度补入。选中的对话按原始编号排序后交给 Pi。检索笔记另随本次请求传入。"),
+      ] },
       { figure: "document-evidence" },
     ),
     section(
@@ -498,7 +516,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("When an approved schedule invokes an application, the personal runner starts a project run, stores the pair of identifiers in scheduled_app_runs and marks the parent awaiting_app. The invocation, link and parent update are enclosed in the same database transaction. The scheduler releases its lease while the project worker executes the child.",
           "已批准的日程调用应用时，个人任务执行器启动项目运行，在 scheduled_app_runs 中保存父、子标识，将父任务置为 awaiting_app。这三项写入在同一个数据库事务内完成。父任务随后释放租约，项目工作进程可以独立执行子运行。"),
       ] },
-      { figure: "agent-run-link" },
+      { figure: "06-agent-durable-execution" },
       { paragraphs: [
         copy("After a restart the scheduler resumes unfinished occurrences by looking up their linked project runs. An active child remains attached to the same occurrence. A completed child can supply its answer or artifact after access is checked again. Failure, rejection or cancellation closes the parent with the corresponding reason. The stored link also gives the member a route from a calendar occurrence to the project’s step history.",
           "重启后，调度器通过已保存的关联找到项目运行，恢复尚未完成的日程实例。子运行尚在执行时，父任务继续等待同一个实例。成功完成后，调度器重新核验访问权，再取得答复或产物。失败、拒绝和取消分别对应不同的结束原因。成员也可以沿这条关联，从一次日程触发找到项目侧的步骤记录。"),

@@ -5,6 +5,7 @@ import { Localized as Text } from './language';
 import { EpubEngineStory } from './epub-engine-story';
 import { SystemFigure } from './project-system-map';
 import { ProjectArchitecture } from './project-architecture';
+import { TechnicalFigure } from './technical-figure';
 import { PaperFeature } from './paper-feature';
 import { ArticlePlate } from './article-plate';
 import { InlineSubject } from './architecture/inline-subject';
@@ -21,6 +22,10 @@ import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
+    case '01-originmark-landscape': case '02-originmark-engine-runtimes': case '03-originmark-signed-release':
+    case '04-agent-landscape': case '05-agent-context-assembly': case '06-agent-durable-execution':
+    case '07-epub-landscape': case '08-epub-resource-roundtrip': case '09-originmark-classical-watermark':
+      return <TechnicalFigure name={kind} />;
     case 'compute-engines': case 'payload-frame': case 'agent-read-call':
       return <ArticlePlate kind={kind} id={kind} />;
     case 'tide-method': return <PaperFeature image="/images/tide-paper/overview.webp" width={1800} height={1383}

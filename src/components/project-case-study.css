@@ -215,3 +215,32 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 .restore-columns h3 { margin-bottom: .7rem; }
 @media (max-width: 33rem) { .restore-columns { grid-template-columns: 1fr; } }
 .om-plate > a { display: block; cursor: zoom-in; }
+
+/* The supplied artboards have their own margins. Keep the surrounding article bare. */
+.project-detail .technical-figure { width: 100%; max-width: none; margin: 0; }
+.project-detail .technical-figure .paper-feature-image {
+  overflow: visible; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.project-detail .technical-figure .paper-feature-caption {
+  padding: .6rem 0 0; color: var(--portfolio-secondary);
+}
+.project-detail .technical-figure .paper-feature-caption strong { display: block; padding-inline-end: 5.5rem; color: var(--portfolio-ink); }
+.project-detail .technical-figure .paper-zoom {
+  position: absolute; inset: calc(100% + .4rem) 0 auto auto; width: fit-content; margin: 0;
+  background: transparent; color: var(--portfolio-secondary); box-shadow: none;
+  padding: .2rem 0; opacity: 1; transform: none;
+}
+@media screen and (min-width: 75rem) and (min-height: 32rem) {
+  :root:has(.project-detail .technical-figure) {
+    --technical-art-width: min(65rem, calc(100vw - 2 * (var(--margin-rail-width) + var(--margin-gap) + 1.25rem)));
+    --editorial-shell-width: var(--technical-art-width);
+  }
+  .project-detail .case-chapters > .technical-figure {
+    width: var(--technical-art-width);
+    margin-inline-start: calc((100% - var(--technical-art-width)) / 2);
+  }
+  .project-detail:has(.technical-figure) .case-contents .article-section-nav {
+    left: calc(50% + var(--technical-art-width) / 2 + var(--margin-gap));
+  }
+}
+@media print { .technical-figure .paper-zoom { display: none; } }

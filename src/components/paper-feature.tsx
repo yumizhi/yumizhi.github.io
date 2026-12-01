@@ -5,12 +5,13 @@ import { ArrowUpRight, Maximize2, Minus, Plus, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Localized, useLanguage } from './language';
 import { asset } from '@/lib/paths';
+import './paper-feature.css';
 
 type Copy = { en: string; zh: string };
 
-export function PaperFeature({ image, width, height, alt, title, caption, pdf, primary }: {
+export function PaperFeature({ image, width, height, alt, title, caption, pdf, primary, id, illustration }: {
   image: string; width: number; height: number; alt: string | Copy; title: Copy;
-  caption?: ReactNode; pdf?: string; primary?: boolean;
+  id?: string; illustration?: 'overview' | 'detail'; caption?: ReactNode; pdf?: string; primary?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -20,9 +21,9 @@ export function PaperFeature({ image, width, height, alt, title, caption, pdf, p
   const inspect = { en: 'Zoom', zh: '放大查看' };
 
   return <Dialog.Root open={open} onOpenChange={setOpen}>
-    <figure className="paper-feature" id={primary ? 'paper-feature' : undefined}>
+    <figure className={['paper-feature', illustration && 'technical-figure', illustration === 'overview' && 'struct-arch-figure'].filter(Boolean).join(' ')} id={id ?? (primary ? 'paper-feature' : undefined)}>
       <button type="button" className="paper-feature-image" aria-label={inspect[language] + ' · ' + title[language]}
-        aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; setZoomed(false); setOpen(true); }}>
+        aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; setZoomed(Boolean(illustration && window.matchMedia('(max-width: 46rem)').matches)); setOpen(true); }}>
         <img src={asset(image)} width={width} height={height} alt={imageDescription} loading={primary ? 'eager' : 'lazy'} fetchPriority={primary ? 'high' : undefined} />
         <span className="paper-zoom"><Maximize2 size={14} aria-hidden="true" /><Localized {...inspect} /></span>
       </button>
