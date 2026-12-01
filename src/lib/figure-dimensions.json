@@ -1,0 +1,152 @@
+{
+  "lease": {
+    "wide": {
+      "width": 720,
+      "height": 245
+    },
+    "narrow": {
+      "width": 320,
+      "height": 293
+    }
+  },
+  "book": {
+    "wide": {
+      "width": 720,
+      "height": 427
+    },
+    "narrow": {
+      "width": 320,
+      "height": 555
+    }
+  },
+  "readback": {
+    "wide": {
+      "width": 720,
+      "height": 317
+    },
+    "narrow": {
+      "width": 320,
+      "height": 400
+    }
+  },
+  "projection": {
+    "wide": {
+      "width": 720,
+      "height": 205
+    },
+    "narrow": {
+      "width": 320,
+      "height": 205
+    }
+  },
+  "coefficient": {
+    "wide": {
+      "width": 720,
+      "height": 205
+    },
+    "narrow": {
+      "width": 320,
+      "height": 205
+    }
+  },
+  "roles": {
+    "wide": {
+      "width": 720,
+      "height": 232
+    },
+    "narrow": {
+      "width": 320,
+      "height": 232
+    }
+  },
+  "gates": {
+    "wide": {
+      "width": 720,
+      "height": 200
+    },
+    "narrow": {
+      "width": 320,
+      "height": 200
+    }
+  },
+  "watch": {
+    "wide": {
+      "width": 720,
+      "height": 268
+    },
+    "narrow": {
+      "width": 320,
+      "height": 268
+    }
+  },
+  "invocation": {
+    "wide": {
+      "width": 720,
+      "height": 218
+    },
+    "narrow": {
+      "width": 320,
+      "height": 350
+    }
+  },
+  "ownership": {
+    "wide": {
+      "width": 720,
+      "height": 310
+    },
+    "narrow": {
+      "width": 320,
+      "height": 310
+    }
+  },
+  "recovery": {
+    "wide": {
+      "width": 720,
+      "height": 273
+    },
+    "narrow": {
+      "width": 320,
+      "height": 336
+    }
+  },
+  "personal-agent": {
+    "wide": {
+      "width": 720,
+      "height": 311
+    },
+    "narrow": {
+      "width": 320,
+      "height": 311
+    }
+  },
+  "originmark": {
+    "wide": {
+      "width": 720,
+      "height": 290
+    },
+    "narrow": {
+      "width": 320,
+      "height": 290
+    }
+  },
+  "epub-toolkit": {
+    "wide": {
+      "width": 720,
+      "height": 290
+    },
+    "narrow": {
+      "width": 320,
+      "height": 290
+    }
+  },
+  "native": {
+    "wide": {
+      "width": 720,
+      "height": 290
+    },
+    "narrow": {
+      "width": 320,
+      "height": 290
+    }
+  }
+}

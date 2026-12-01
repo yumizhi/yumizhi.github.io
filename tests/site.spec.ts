@@ -517,10 +517,10 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
   const grid = figure.locator('.atlas-grid');
-  await expect(grid.locator('.atlas-band')).toHaveCount(slug === 'epub-toolkit' ? 4 : 5);
+  await expect(grid.locator('.atlas-band')).toHaveCount(slug === 'epub-toolkit' ? 4 : slug === 'originmark' ? 6 : 5);
   await expect(grid.locator('.atlas-group').first()).toBeVisible();
   const pillar = grid.locator('.atlas-pillar');
-  const adjacent = grid.locator('.atlas-band').nth(1);
+  const adjacent = grid.locator('.atlas-band').nth(slug === 'originmark' ? 2 : 1);
   const desktop = (await pillar.boundingBox())!;
   const band = (await adjacent.boundingBox())!;
   expect(desktop.x).toBeGreaterThanOrEqual(band.x + band.width);
@@ -550,9 +550,13 @@ test('standalone architecture diagrams preserve routing and lane ownership on a 
   expect(Math.abs(native.y - model.y)).toBeLessThan(2);
   expect(native.x + native.width).toBeLessThan(model.x);
   await page.goto('/images/architecture/personal-agent-' + language + '-narrow.svg');
-  const application = (await page.getByText(zh ? '应用' : 'Application', {exact:true}).boundingBox())!;
-  const action = (await page.getByText(zh ? '模型或工具调用' : 'Model / tool call', {exact:true}).boundingBox())!;
-  expect(action.x).toBeGreaterThan(application.x + application.width / 2);
+  for (const term of [zh ? '成员' : 'Member', zh ? '应用' : 'Application', zh ? '工作进程' : 'Worker', 'SQLite']) {
+   await expect(page.getByText(term, {exact:true})).toBeVisible();
+  }
+  const run = (await page.getByText(zh ? '运行记录' : 'Run', {exact:true}).boundingBox())!;
+  const checkpoint = (await page.getByText(zh ? '检查点' : 'Checkpoint', {exact:true}).boundingBox())!;
+  expect(checkpoint.x).toBeGreaterThan(run.x + run.width);
+  expect(Math.abs(checkpoint.y - run.y)).toBeLessThan(2);
  }
 });
 
@@ -907,8 +911,8 @@ test('printed research figures keep their composition and omit playback controls
  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
  for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
   await page.goto('/research/' + slug + '/');
-  const figure = page.locator(slug === 'tide' ? '.token-projection' : '.scroll-study');
-  await expect(figure.locator(slug === 'tide' ? 'table' : 'svg')).toBeVisible();
+  const figure = page.locator(slug === 'tide' ? '#tide-readback-path' : slug === 'sasbo' ? '#mask-figure' : '#handoff-figure');
+  await expect(figure.locator('picture img')).toBeVisible();
   await expect(figure.getByRole('button')).toHaveCount(0);
   await expect(figure.locator('figcaption')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));

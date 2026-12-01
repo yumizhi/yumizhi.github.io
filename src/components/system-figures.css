@@ -40,14 +40,8 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) { .diagram-reader-tools .detail-pills { backdrop-filter: none; background: var(--background); } }
 @media print { .plate-expand,.diagram-reader { display: none; } }
 
-.coefficient-study { width: 100%; margin: .35rem auto; }
-.coefficient-study h4,.book-structure-figure h4 { font: 570 1.12rem/1.4 var(--font-sans); }
-.coefficient-study svg { width: min(100%,32rem); margin: 1rem auto .4rem; display: block; }
-.coefficient-study svg text { font: 12px var(--font-sans); fill: var(--foreground); }
-.coefficient-study .axis,.coefficient-study .origin { stroke: var(--muted-foreground); stroke-width: 1.2; }
-.coefficient-study .origin { fill: var(--background); }
-.coefficient-study .encoded { fill: var(--portfolio-link); }
-.coefficient-study figcaption,.book-structure-figure figcaption { font-size: .85rem; line-height: 1.65; color: var(--muted-foreground); }
+.book-structure-figure h4 { font: 570 1.12rem/1.4 var(--font-sans); }
+.book-structure-figure figcaption { font-size: .85rem; line-height: 1.65; color: var(--muted-foreground); }
 .book-structure-figure { margin: .6rem 0; }
 .book-structure-figure dl { display: flex; gap: 1.4rem 3.4rem; flex-wrap: wrap; margin: 1.2rem 0; }
 .book-structure-figure dt { margin-bottom: .6rem; color: var(--portfolio-secondary); font-size: .86rem; }

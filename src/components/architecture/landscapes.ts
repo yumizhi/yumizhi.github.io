@@ -12,7 +12,8 @@ export const landscapes: Record<Project, Landscape> = {
     title: t('OriginMark’s control and compute planes', 'OriginMark 的控制平面与计算平面'),
     description: t('Studio submits a job to the control plane. The chosen engine determines which worker can execute it. Both compute paths leave the execution record and its artifacts in shared storage.', '工作台将任务提交给控制平面，所选引擎决定哪些工作进程可以接单。两条计算路径都将执行记录和产物写入共用的存储设施。'),
     rows: [
-      { name: t('Workspace', '工作台'), tone: 'neutral', section: 'studio', cells: [t('Generate', '生成'), t('Protect', '保护'), t('Verify', '验证'), t('Experiment', '实验')] },
+      { name: t('Access', '接入层'), tone: 'neutral', section: 'studio', cells: [t('Web Studio', '网页工作台'), t('Python client', 'Python 客户端'), t('CLI', '命令行')] },
+      { name: t('Applications', '应用层'), tone: 'control', section: 'studio', cells: [t('Generate', '生成'), t('Protect', '保护'), t('Verify', '验证'), t('Experiment', '实验')] },
       { name: t('Control plane', '控制平面'), tone: 'control', section: 'control', cells: [t('Job admission', '任务登记'), t('Engine selection', '引擎选择'), t('Dispatch', '派发')] },
       { name: t('Compute plane', '计算平面'), tone: 'neutral', groups: [
         { name: t('Native compute', '原生计算'), section: 'native', tone: 'native', cells: [t('Pillow · RGB8'), t('PyO3 · Rust'), t('Haar / DCT')] },
@@ -21,7 +22,7 @@ export const landscapes: Record<Project, Landscape> = {
       { name: t('Publication', '发布'), tone: 'control', section: 'publication', cells: [t('Encode artifact', '编码产物'), t('Sign credential', '签署凭据'), t('Read back', '回读核验')] },
       { name: t('Infrastructure', '基础设施'), tone: 'store', section: 'storage', cells: [t('PostgreSQL'), t('RabbitMQ'), t('Object storage', '对象存储')] },
     ],
-    pillar: { name: t('Execution identity', '执行身份'), scope: t('Control through publication', '贯穿登记、计算与发布'), cells: [t('Engine profile', '引擎配置'), t('Build identity', '构建标识'), t('Attempt fence', '尝试版本')], start: 2, end: 4, section: 'control' },
+    pillar: { name: t('Execution identity', '执行身份'), scope: t('Control through publication', '贯穿登记、计算与发布'), cells: [t('Engine profile', '引擎配置'), t('Build identity', '构建标识'), t('Attempt fence', '尝试版本')], start: 3, end: 5, section: 'control' },
   },
   'epub-toolkit': {
     title: t('The engines behind an EPUB collection', '合订本的处理引擎与文件结构'),

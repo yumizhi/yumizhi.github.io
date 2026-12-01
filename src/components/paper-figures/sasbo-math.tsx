@@ -1,5 +1,5 @@
 import { Localized } from '../language';
-import { ScrollStudy } from './scroll-study';
+import { ArticlePlate } from '../article-plate';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -45,7 +45,8 @@ export function SasboArmMath() {
       zh="两张掩码共用一次均匀抽样。对坐标 j，一张取区间的低端，另一张取高端，各自选中它的概率都是 pⱼ。若其余坐标固定，两张掩码都选中 j 或都不选时，分类损失相同。只有一张选中 j 时，损失差才反映这个位置的影响。"
     /></p>
 
-    <ScrollStudy kind="masks" />
+      <p className="tide-prose"><Localized en="The table isolates one coordinate and keeps its selection probability fixed. Each row represents a different draw. Read across a row to see the two observations produced together. Reading down a single column instead shows the values one gate can take across repeated draws. Three illustrative rows are enough to identify the cases, but their frequencies are not a probability estimate." zh="表中只取一个坐标，固定它的选择概率。每一行是一次不同的抽样，横向读可以看到同一次抽样产生的两个观测；沿一列向下读，则是同一开关在不同抽样下可能取到的值。这三行列出不同情形，行数并不用于估计开门概率。" /></p>
+    <ArticlePlate kind="gates" id="mask-figure" />
     <PaperEquation number="5, 8" math={tex`\begin{aligned}
       R(\phi)&=\mathbb E_M[F(M)] + \sum_j e_j p_j
     \end{aligned}`} />

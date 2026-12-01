@@ -17,7 +17,7 @@ export type CaseFigure =
   | 'originmark-pipeline'
   | 'epub-pipeline'
   | 'agent-pipeline'
-  | 'document-evidence'
+  | 'document-evidence' | 'watch-ledger'
   | 'merge-record'
   | 'archive-record' | 'worker-deployment'
   | 'workspace-preview'
@@ -154,6 +154,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
         figure: 'native',
       },
+      { paragraphs: [
+        copy("Consider a two-by-two image after orientation and conversion. Its first row occupies six bytes: red, green and blue for the first pixel, followed by the same three channels for the second. The next row begins at byte six. The Python binding passes this byte slice and two dimensions to Rust. The JPEG header, EXIF tags and filename have no place in this representation. They were useful to the decoder, but none identifies a channel in the numerical buffer.", "以一张完成方向校正的 2 × 2 小图为例。第一行占六个字节，先存左上像素的红、绿、蓝，再存右上像素的三个通道。下一行从偏移量 6 开始。Python 绑定把这段字节、宽和高传给 Rust。JPEG 文件头、EXIF 标签和文件名已经完成了解码阶段的职责，进入数值层后，一个通道由它在缓冲区里的位置确定。"),
+        copy("The first Rust operation is to construct a borrowed RgbView. Its constructor rejects zero dimensions, checks the pixel product for overflow, enforces the pixel limit and requires exactly three bytes per pixel. A four-channel buffer with the same width and height fails that last check. The contract lets each kernel address a sample by row, column and channel without guessing a stride or dropping an alpha channel on its own.", "Rust 首先在收到的切片上建立借用视图 RgbView。构造函数检查宽高非零、乘积没有溢出、像素数在上限以内，最后要求缓冲区长度恰好等于像素数的三倍。相同尺寸的四通道缓冲区会在长度检查处被拒绝。通过检查后，每个算子都能按行、列和通道定位样本，无需各自猜测步幅，也无需自行决定怎样处理透明通道。"),
+      ] },
       {
         paragraphs: [
           copy(
@@ -187,6 +191,11 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
       },
       { figure: 'invocation' },
+      { paragraphs: [
+        copy("Inside the resident runtime, the worker spawns a child and waits for its startup manifest before sending image work. A request ID includes the job ID, the current attempt fence and a fresh identifier. This last field distinguishes two calls even when they belong to the same attempt. While waiting on the pipe the worker can send heartbeats, so model latency and job ownership are tracked independently.", "在常驻推理实现中，工作进程启动子进程，先等它返回启动清单，再发送图像计算请求。请求标识包含任务编号、当次认领版本和一个新生成的标识。即使同一次尝试调用两次模型，两份回执仍可区分。等待管道返回时，工作进程可以继续发送心跳，因此模型耗时和任务认领权可以独立跟踪。"),
+        copy("When a response comes back with another request ID, the worker closes the pipe and terminates that child. After an interrupted call, an unread response can still belong to the old request. Reusing the pipe would allow that response to be mistaken for the next one. The next call can start a fresh resident process. This check protects the process boundary; the lease check later protects the job record.", "若回执携带了别的请求标识，工作进程会关闭管道并结束这个子进程。一次调用被打断后，管道中尚未读取的回复可能仍属于旧请求；继续复用管道，就可能在下一次调用中读走它。下一次计算可以重新启动常驻进程。此处核对的是进程间的回复归属，稍后提交产物时核对的则是任务账本上的写入权。"),
+      ] },
+
       {
         paragraphs: [
           copy(
@@ -285,6 +294,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
         figure: "epub-pipeline",
       },
+      { paragraphs: [
+        copy("The first lookup starts at the archive root. In Light and Shade, META-INF/container.xml gives OEBPS/content.opf as the rootfile. The base for the next lookup changes to the package document’s directory. Inside that OPF the href v1/chapters/01.xhtml therefore identifies the ZIP member OEBPS/v1/chapters/01.xhtml. Carrying the base directory through the lookup matters as soon as two books use the same relative filename.", "第一步从归档根目录定位包文档。《光与影》的 META-INF/container.xml 将 rootfile 指向 OEBPS/content.opf。之后解析相对路径的基准变成包文档所在目录。OPF 中的 v1/chapters/01.xhtml 因此对应 ZIP 中的 OEBPS/v1/chapters/01.xhtml。两卷书出现相同的相对文件名时，解析过程中保留基目录，才能找到正确的字节。"),
+        copy("The parser builds the manifest index before resolving the spine. The string s0_text in an itemref names a manifest item. The item supplies a path and a media type; only then can the reader open the first chapter as XHTML. Duplicate manifest IDs make the lookup ambiguous, and a spine entry with a missing ID has no target. The TypeScript reader reports both as invalid package structures, while the original archive still contains the chapter bytes.", "解析器先为清单建立索引，再解释书脊。itemref 中的 s0_text 是清单标识，查到对应条目才能得到路径和媒体类型，阅读器据此按 XHTML 打开第一章。若两个条目共用同一标识，查找就有歧义；若书脊引用的标识不存在，这一页就没有目标。即使章节文件的字节还在包里，TypeScript 读取器也会将这两种情况报告为包结构错误。"),
+      ] },
       {
         paragraphs: [
           copy(
@@ -345,6 +358,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
         figure: "epub-path-roundtrip",
       },
+      { paragraphs: [
+        copy("A mapping from a merged URL back to one source spelling would lose information when two spellings resolve to the same target. The merge engine visits the references in document order. For each changed occurrence it stores its ordinal position and the original string under that source file’s href. The position counts references encountered by the rewriter. It stays meaningful when the new URL has a different number of characters.", "同一资源有时有两种写法。如果只做一张“合并后网址到原始网址”的反查表，两处写法指向同一目标时，就只能还原其中一种。合订引擎按文档顺序访问引用，对每一处改写保存它是第几个引用以及原字符串，再把这些记录归到来源文件的 href 下面。位置按引用出现次数计数，因此新旧网址的字符长度不同也能对应。"),
+        copy("During splitting the same reference traversal advances a counter. At an edited position it writes back the stored string. If the document ends before all edits have been consumed, the splitter reports an inconsistent record. File ownership answers which bytes belong in the restored volume. Occurrence-level edits answer how that volume originally addressed them.", "拆分时，引擎用同样的遍历顺序重新计数，遇到记录中的位置便写回原来的字符串。若文档已经读完，仍有改写记录没能应用，拆分器会报告记录不一致。文件归属解决的是该把哪一份数据放回原卷，逐处保存的改写记录则解决该卷原来怎样引用它。"),
+      ] },
       {
         paragraphs: [
           copy("Suppose two different references in a stylesheet now point at one pooled font. A global search for the merged URL cannot tell which original spelling belongs at which occurrence. The merge record can retain a position and its original reference. During split the reference parser visits the document again in order, restoring only the recorded positions.", "假设同一样式表里原本不同的两条引用，合并后都指向共享字体。全局搜索这个新 URL，已经分不出每一处原来用了哪种写法。因此合并记录可以按出现位置保存原引用。拆分时，引用解析器按顺序再走一次文档，只在记录指明的位置还原。"),
@@ -467,7 +484,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'agent-run-link',
       },
       {
-        title: copy("Collecting updates for a reading watch", "定时关注任务如何识别更新"),
+        title: copy("Collecting updates for a reading watch", "关注条目的修订与投递"),
         paragraphs: [
           copy(
             "A scheduled watch may see the same URL across many polls. Its stored item is keyed by task and URL. The collector fingerprints the title and summary. An unchanged fingerprint preserves the existing pending state. A changed fingerprint makes the item pending again, so an update to a familiar page can enter a later note.",
@@ -478,7 +495,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
             "条目是否入选，在轮询之后另行决定。免打扰时段读到的内容可以留到下一次运行。筛选时还要核对当前来源范围和成员已经隐藏的条目。网页是否更新、成员何时收到它，由此成为两个独立条件。指纹只覆盖轮询取得的标题和摘要，如果变化仅出现在链接页面的正文中，这次比对就可能察觉不到。",
           ),
         ],
+        figure: 'watch-ledger',
       },
+      { paragraphs: [
+        copy("Suppose an item first appears at night. Its row remains pending through a second poll with the same title and summary. The morning run can therefore deliver what the night run already found. If the title changes again while the item is waiting, the row keeps its original first-seen time. If the previous revision has already been delivered, a new fingerprint starts a fresh pending period. This distinction preserves waiting order while allowing revisions to reappear.", "假设夜间首次发现一条消息。第二次轮询得到相同的标题与摘要，原记录仍是待投递，早间任务便能读到夜间发现的内容。若等待期间标题又有修改，记录保留最早的发现时间。若上一版已经投递，新指纹则开始新一轮等待。这两种情况的区别，使排队中的更新可以保留先后次序，也让已投递条目在修订后再次入选。"),
+        copy("The source list can also change between collection and delivery. Selection checks the stored source ID and endpoint against the current list, along with any hidden URLs. Items removed from scope are cleared from the pending set. Items that are still in scope during quiet hours stay pending. The two cases can both leave the inbox empty today, but only the second should produce a later delivery.", "从采集到投递，用户也可能调整来源。筛选时，系统把记录里的来源标识与端点一起和当前清单比对，再检查已隐藏的网址。离开范围的条目会清除待投递标记；仍在范围内、仅因免打扰而延后的条目会继续等待。两种情况下今天的收件箱都可能为空，只有后者应当在稍后送达。"),
+      ] },
       {
         paragraphs: [
           copy("For a self-hosted instance, SQLite can keep the step checkpoint and its lease in one transaction. Channel privacy needs a separate decision earlier in the request: the context builder determines which stores it may read before it assembles the model input. A group conversation therefore need not receive material retrieved from private memory.", "在自托管实例中，SQLite 可以在一个事务里核对租约并更新步骤检查点。渠道隐私则要更早处理：上下文构建器先按渠道决定可以读取哪些存储，再组装模型输入。这样，群聊回合无需取出成员的私有记忆。"),

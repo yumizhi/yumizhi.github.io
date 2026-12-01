@@ -2,7 +2,6 @@ import { TransitionLink } from './providers';
 import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Localized as Text } from './language';
-import { CoefficientStudy } from './coefficient-study';
 import { EpubEngineStory } from './epub-engine-story';
 import { SystemFigure } from './project-system-map';
 import { ProjectArchitecture } from './project-architecture';
@@ -19,7 +18,7 @@ import './project-case-study.css';
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
     case 'workspace-preview': return <div className="workflow-preview"><ProjectStage project={project} /></div>;
-    case 'coefficient': return <CoefficientStudy />;
+    case 'coefficient': return <ArticlePlate kind="coefficient" id="coefficient-study" />;
     case 'native': case 'invocation': case 'ownership': case 'recovery': return <SystemFigure kind={kind} />;
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
     case 'originmark-pipeline': return <ArticlePlate kind="lease" id="originmark-lease-recovery" />;
@@ -27,6 +26,7 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'agent-pipeline': return <InlineSubject project="personal-agent" subjectId="request" id="agent-checkpoint-pipeline" />;
     case 'archive-record': return <InlineSubject project="epub-toolkit" subjectId="record" id="epub-record-fields" />;
     case 'worker-deployment': return <InlineSubject project="personal-agent" subjectId="deployment" id="agent-host-deployment" />;
+    case 'watch-ledger': return <ArticlePlate kind="watch" id="watch-item-history" />;
     case 'document-evidence': return <DocumentEvidence />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference">

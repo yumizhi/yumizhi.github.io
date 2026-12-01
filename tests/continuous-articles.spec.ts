@@ -78,10 +78,10 @@ for (const language of ['en', 'zh'] as const) {
 test('paper mechanisms remain readable without motion or playback controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [slug, id] of [['tide','trajectory-figure'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
+  for (const [slug, id] of [['tide','tide-readback-path'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
     await page.goto('/research/' + slug + '/#' + id);
     const figure = page.locator('#' + id);
-    await expect(figure.locator(slug === 'tide' ? 'table' : 'svg')).toBeVisible();
+    await expect(figure.locator('picture img')).toBeVisible();
     await expect(figure.locator('figcaption')).toBeVisible();
     await expect(figure.getByRole('button')).toHaveCount(0);
     await expect(page.locator('#method .paper-equation').first()).toBeVisible();

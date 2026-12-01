@@ -26,6 +26,7 @@ export function ArchitectureDocument({ project, name }: { project: Project; name
       </nav>
       <div>{sections.map(s => <section key={s.id} id={s.id}><h2>{s.title[language]}</h2>
         <p>{s.body[language]}</p><SubjectView subject={s} language={language} />
+        {s.detail && <p>{s.detail[language]}</p>}
       </section>)}</div>
     </div>
   </article>;

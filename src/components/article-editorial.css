@@ -394,19 +394,11 @@
 }
 .editorial-paper #overview p { margin-block: .9rem; }
 
-.editorial-paper .scroll-study {
+.editorial-paper .article-plate {
   width: 100%;
   margin: clamp(1.6rem, 5vw, 3rem) auto;
 }
-.study-drawing { display: block; width: min(100%, 36rem); margin: 0 auto 1rem; }
-.study-drawing text { fill: var(--paper-caption); font: 12px var(--editorial-font), sans-serif; }
-.study-drawing .ink { stroke: var(--nju); stroke-width: 2.4; stroke-linecap: round; }
-.study-drawing .guide { stroke: var(--paper-caption); stroke-opacity: .36; }
-.study-drawing .ghost { stroke: var(--paper-caption); stroke-dasharray: 4 4; }
-.study-drawing .point, .study-drawing .interval { fill: var(--nju); }
-.study-drawing .origin { fill: var(--paper-ink); }
-.study-drawing .track { fill: var(--border-subtle); }
-.editorial-paper :is(.scroll-study,.edit-contact-sheet) figcaption {
+.editorial-paper :is(.article-plate,.edit-contact-sheet) figcaption {
   max-width: var(--paper-column); margin: .8rem auto 0; color: var(--paper-caption); font-size: .88rem; line-height: 1.6;
 }
 .edit-contact-sheet { margin: 2rem auto; width: 100%; }
@@ -423,7 +415,7 @@
 @media screen and (max-width: 50.99rem) {
   .editorial-paper .paper-reader-sticky { background: var(--background); }
 }
-@media print { .scroll-study, .edit-contact-sheet { break-inside: avoid; } }
+@media print { .article-plate, .edit-contact-sheet { break-inside: avoid; } }
 
 .token-projection { margin-block: 1.7rem 2.3rem; }
 .token-projection h4 { font: 570 clamp(1.12rem,2.2vw,1.4rem)/1.35 var(--font-display); }
@@ -437,5 +429,3 @@
 .token-projection figcaption { color: var(--paper-caption); line-height: 1.6; font-size: .92rem; }
 .token-projection a { color: var(--paper-link); }
 @media print { .token-projection { break-inside: avoid; } }
-
-.study-drawing .gate-outline { fill: none; stroke: var(--paper-caption); }

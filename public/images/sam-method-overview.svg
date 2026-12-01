@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+<title id="title">Sparse Attack with Meta-Learning</title>
+<desc id="desc">During training, surrogate classifiers take support and query roles. Transfer is measured on a separate model pool. The spatial budget counts changed pixel locations.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#202e3f}.small{font-size:25px;fill:#4b5c70}.name{font-size:34px;font-weight:600}.role{font-size:27px;font-weight:550}.big{font-size:66px;font-weight:560;letter-spacing:-2px}</style>
+<rect width="1280" height="720" fill="#f6f7fa"/>
+<text x="58" y="65" class="small">IJCNN 2024   /   Research overview</text>
+<text x="55" y="158" class="big">Sparse Attack with Meta-Learning</text>
+<rect x="56" y="215" width="706" height="267" rx="14" fill="#e1e9f7"/>
+<text x="81" y="264" class="name">Training classifiers</text>
+<rect x="79" y="294" width="348" height="156" rx="9" fill="#f3f6fc"/>
+<text x="101" y="337" class="role">Support group</text>
+<text x="101" y="390" class="small">Proposes a candidate</text>
+<rect x="439" y="294" width="300" height="156" rx="9" fill="#f3f6fc"/>
+<text x="461" y="337" class="role">Query model</text>
+<text x="461" y="390" class="small">Assesses the proposal</text>
+<rect x="778" y="215" width="445" height="267" rx="14" fill="#deede6"/>
+<text x="802" y="264" class="name">Transfer evaluation</text>
+<text x="802" y="339" class="role">Unseen classifiers</text>
+<text x="802" y="391" class="small">Reserved for evaluation</text>
+<rect x="56" y="503" width="1167" height="125" rx="11" fill="#e9e6f0"/>
+<text x="80" y="552" class="role">Spatial budget</text>
+<text x="80" y="595" class="small">All changed channels at one pixel occupy a single spatial location.</text>
+<text x="58" y="685" class="small">Model roles and evaluation scope</text>
+</svg>

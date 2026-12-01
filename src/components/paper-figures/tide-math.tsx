@@ -77,8 +77,8 @@ export function TideGuidanceMath() {
     /></p>
     <ArticlePlate kind="projection" id="tide-guidance-projection" />
     <p className="tide-prose"><Localized
-      en="In the plane shown here, two watermark predictions can have the same length and leave different amounts of usable signal. One lying entirely along the horizontal line leaves no perpendicular component. With no overlap, the full residual survives this step. In the sampler the text history can span several dimensions. The projection applies the same construction to their joint span."
-      zh="在图示平面内，两个等长的水印残差也可能留下不同大小的可用信号。一个完全沿横线的残差，在减去投影后余量为零。若两者正交，则整个残差都能保留。实际采样中，文本历史可以张成多个维度，投影针对的是这些方向共同张成的空间。" /></p>
+      en="In the plane shown here, two watermark predictions can have the same length and leave different amounts of usable signal. One lying entirely in the text span leaves no perpendicular component. With no overlap, the full residual survives this step. In the sampler the text history can span several dimensions. The projection applies the same construction to their joint span."
+      zh="在图示平面内，两个等长的水印残差也可能留下不同大小的可用信号。一个完全落在文本子空间里的残差，在减去投影后余量为零。若两者正交，则整个残差都能保留。实际采样中，文本历史可以张成多个维度，投影针对的是这些方向共同张成的空间。" /></p>
     <PaperEquation number="16–18" math={tex`\begin{aligned}
       c_t &= \frac{\operatorname{RMS}(\Pi_{B_t}\Delta_t^{\mathrm{wm}})}
         {\operatorname{RMS}(\Delta_t^{\mathrm{wm}})+\varepsilon} \\

@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import sizes from '@/lib/figure-dimensions.json';
+import { ArticlePlate } from '../article-plate';
 import { asset } from '@/lib/paths';
 import { landscapes, type Language, type Project } from './landscapes';
 import type { Subject } from './subjects';
@@ -30,11 +32,11 @@ export function ArchitectureLandscape({ project, language, linked = false }: { p
   </div></div>;
 }
 
-export function VectorView({ file, language, title }: { file: string; language: Language; title: string }) {
+export function VectorView({ file, language, title }: { file: keyof typeof sizes; language: Language; title: string }) {
   const path = asset('/images/architecture/' + file + '-' + language);
   return <picture className="atlas-vector">
-    <source media="(max-width: 36rem)" srcSet={path + '-narrow.svg'} />
-    <img src={path + '.svg'} alt={title} loading="lazy" />
+    <source {...sizes[file].narrow} media="(max-width: 36rem)" srcSet={path + '-narrow.svg'} />
+    <img {...sizes[file].wide} src={path + '.svg'} alt={title} loading="lazy" />
   </picture>;
 }
 
@@ -51,7 +53,15 @@ export function SubjectView({ subject, language }: { subject: Subject; language:
     return <div className="atlas-interface">
       <div className="atlas-adapter"><strong>{zh ? 'Python 媒体适配器' : 'Python media adapter'}</strong>
         <span>{zh ? 'Pillow 解码与方向校正 · RGB8 · 文件编码' : 'Pillow decode and orientation · RGB8 · file encoding'}</span></div>
-      <div className="atlas-abi"><span>PyO3</span><span>{zh ? '像素缓冲区、宽与高' : 'Pixel buffers, width and height'}</span></div>
+      <div className="atlas-pixel-layout">
+        <div><strong>{zh ? '跨接口的数据布局' : 'Buffer at the interface'}</strong>
+          <small>{zh ? '示例尺寸 2 × 2，步幅 6 字节' : 'Example: 2 × 2 pixels, 6 bytes per row'}</small></div>
+        <div className="atlas-pixel-grid">{[0, 1].map(row => <div key={row}>
+          <code>+{row * 6}</code>{[0, 1].map(column => <span key={column}>{['R','G','B'].map(channel =>
+            <b data-channel={channel} key={channel}>{channel}</b>)}</span>)}
+        </div>)}</div>
+      </div>
+      <div className="atlas-abi"><span>PyO3 · RgbView</span><span>{zh ? '字节数 = 宽 × 高 × 3' : 'Length = width × height × 3'}</span></div>
       <div className="atlas-kernels"><strong>{zh ? 'Rust 数值算子' : 'Rust numerical kernels'}</strong>
         <dl>{operators.map(([name, shape]) => <div key={name}><dt><code>{name}</code></dt><dd>{shape}</dd></div>)}</dl>
       </div>
@@ -93,6 +103,5 @@ export function SubjectView({ subject, language }: { subject: Subject; language:
     <thead><tr>{diagram.columns.map(label => <th key={label.en} scope="col">{label[language]}</th>)}</tr></thead>
     <tbody>{diagram.entries.map(([field, meaning]) => <tr key={field.en}><th scope="row">{field[language]}</th><td>{meaning[language]}</td></tr>)}</tbody>
   </table>;
-  return <ol className="atlas-pipeline">{diagram.stages.map(([label, text]) =>
-    <li key={label.en}><strong>{label[language]}</strong><span>{text[language]}</span></li>)}</ol>;
+  return <ArticlePlate kind={diagram.asset} />;
 }
