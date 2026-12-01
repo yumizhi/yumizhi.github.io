@@ -6,6 +6,18 @@ import { useLanguage } from './language';
 import './article-plate.css';
 
 const descriptions = {
+  'compute-engines': {
+    en: ['Three compute paths behind the engine descriptor, from transform coefficients to neural payloads and diffusion trajectories.', 'The descriptor lists the operations each engine supports. The worker routes by profile and resource class, then records the runtime that produced the evidence.'],
+    zh: ['引擎描述下的三条计算路径分别处理变换系数、图像载荷和扩散轨迹。', '引擎声明支持哪些操作，以及需要哪类计算资源。工作进程选择匹配的配置，随结果保存实际执行环境的信息。'],
+  },
+  'payload-frame': {
+    en: ['A 32-byte PixelSeal frame with a three-byte header, twelve-byte token, four-byte CRC and thirteen parity bytes.', 'Byte offsets refer to the message supplied to the embedder. Reed–Solomon decoding can correct symbol errors. The header and checksum are checked before the twelve token bytes are accepted.'],
+    zh: ['PixelSeal 的 32 字节消息由帧头、发布标识、CRC 和纠错符号构成。','上方数字为字节偏移。解码端先用 Reed–Solomon 纠正符号错误，核对帧头和 CRC 后，才取出中间 12 字节的发布标识。'],
+  },
+  'agent-read-call': {
+    en: ['Sequence of one read inside a Pi step, including the worker’s ownership check and a validated response.', 'A tool handle calls back into the worker for authorization. The returned data can inform the next model turn. The workflow receives the final step output after the adapter returns.'],
+    zh: ['Pi 步骤中的一次工具读取，经过执行权和访问权检查，再把校验后的结果交回模型。','读取工具由工作进程实现，调用时复核权限。模型可根据读到的数据继续推理；本步结束后，适配器才将输出交回工作流。'],
+  },
   lease: {
     en: ['Two workers can compute the same job during takeover. The ledger switches from claim 4 to claim 5 before A returns.', 'In this example A finishes after B acquires the job. The ledger accepts a commit only from the current claim. Bar lengths indicate ordering and overlap.'],
     zh: ['接管期间两名进程可能同时计算。A 返回结果前，账本中的认领版本已由 4 换为 5。','示例中，B 认领后 A 才完成计算。提交时账本只承认当前认领版本。条带表示先后与重叠关系。'],

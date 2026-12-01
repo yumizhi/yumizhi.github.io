@@ -5,6 +5,7 @@ import { Localized as Text } from './language';
 import { EpubEngineStory } from './epub-engine-story';
 import { SystemFigure } from './project-system-map';
 import { ProjectArchitecture } from './project-architecture';
+import { PaperFeature } from './paper-feature';
 import { ArticlePlate } from './article-plate';
 import { InlineSubject } from './architecture/inline-subject';
 import { DocumentEvidence } from './architecture/document-evidence';
@@ -20,6 +21,12 @@ import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
+    case 'compute-engines': case 'payload-frame': case 'agent-read-call':
+      return <ArticlePlate kind={kind} id={kind} />;
+    case 'tide-method': return <PaperFeature image="/images/tide-paper/overview.webp" width={1800} height={1383}
+      title={{en:'TIDE generation and verification',zh:'TIDE 的生成与检测机制'}}
+      alt={{en:'TIDE inserts a frequency template during sampling. The detector partially inverts the image to measure the recovered template.',zh:'TIDE 在扩散采样的中间步写入频域模板。检测器将图像反演到该步，比较恢复出的系数与模板。'}}
+      caption={<Text en="Figure 1 from the TIDE paper. Generation and verification meet at the same intermediate step. The detector compares the recovered frequency coefficients with the registered template." zh="TIDE 论文图 1。生成端在中间步写入模板，检测端反演到同一步，取出对应频率位置的系数与模板比较。" />} />;
     case 'agent-context-boundary': return <AgentContextBoundary />;
     case 'epub-restore-map': return <RestoredVolumes />;
     case 'om-architecture': case 'om-lineage': case 'om-issuance': case 'om-recovery':

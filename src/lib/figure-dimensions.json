@@ -79,6 +79,36 @@
       "height": 268
     }
   },
+  "compute-engines": {
+    "wide": {
+      "width": 720,
+      "height": 326
+    },
+    "narrow": {
+      "width": 320,
+      "height": 519
+    }
+  },
+  "payload-frame": {
+    "wide": {
+      "width": 720,
+      "height": 182
+    },
+    "narrow": {
+      "width": 320,
+      "height": 262
+    }
+  },
+  "agent-read-call": {
+    "wide": {
+      "width": 720,
+      "height": 313
+    },
+    "narrow": {
+      "width": 320,
+      "height": 313
+    }
+  },
   "invocation": {
     "wide": {
       "width": 720,
@@ -92,11 +122,11 @@
   "ownership": {
     "wide": {
       "width": 720,
-      "height": 310
+      "height": 305
     },
     "narrow": {
       "width": 320,
-      "height": 310
+      "height": 374
     }
   },
   "recovery": {

@@ -25,35 +25,39 @@ export const landscapes: Record<Project, Landscape> = {
     pillar: { name: t('Execution identity', '执行身份'), scope: t('Control through publication', '贯穿登记、计算与发布'), cells: [t('Engine profile', '引擎配置'), t('Build identity', '构建标识'), t('Attempt fence', '尝试版本')], start: 3, end: 5, section: 'control' },
   },
   'epub-toolkit': {
-    title: t('The engines behind an EPUB collection', '合订本的处理引擎与文件结构'),
-    description: t('The browser worker and Node CLI call the same TypeScript engine. The Python CLI has its own implementation. They exchange books through the EPUB package and the ownership record stored inside it.', '浏览器工作线程和 Node 命令行共用 TypeScript 引擎，Python 命令行有独立实现。两端通过 EPUB 文件包及内嵌的来源记录交换合订本。'),
+    title: t('EPUB processing architecture', 'EPUB 处理架构'),
+    description: t('Browser and Node share one implementation. The Python engine reads and writes the same archive format. Readers use the OPF and navigation, while splitters also consume the source records.', '浏览器和 Node 共用一套实现，Python 引擎可以读写相同的归档格式。阅读器通过包文档和目录打开合集，拆分器还要读取各卷的来源记录。'),
     rows: [
-      { name: t('Entry points', '入口'), tone: 'neutral', groups: [
-        { name: t('TypeScript', 'TypeScript'), tone: 'control', section: 'runtimes', cells: [t('Browser worker', '浏览器工作线程'), t('Node CLI')] },
-        { name: t('Python', 'Python'), tone: 'model', section: 'runtimes', cells: [t('Python CLI')] },
+      { name: t('Entry points', '使用入口'), tone: 'neutral', section: 'runtimes', cells: [t('Browser workspace', '浏览器工作台'), t('Node CLI'), t('Python CLI')] },
+      { name: t('Engines', '处理引擎'), tone: 'control', groups: [
+        { name: t('TypeScript'), tone: 'control', section: 'runtimes', cells: [t('Worker · File / Blob', '工作线程 · File / Blob'), t('CLI · file streams', '命令行 · 文件流')] },
+        { name: t('Python'), tone: 'model', section: 'runtimes', cells: [t('ZIP members', 'ZIP 成员'), t('File I/O', '文件读写')] },
       ] },
-      { name: t('Book structure', '书籍结构'), tone: 'control', section: 'inventory', cells: [t('Package manifest', '资源清单'), t('Spine order', '阅读顺序'), t('Navigation', '目录导航')] },
-      { name: t('Operations', '归档操作'), tone: 'neutral', groups: [
-        { name: t('Merge', '合订'), tone: 'native', section: 'merge', cells: [t('Volume paths', '分卷路径'), t('Resource pool', '资源池')] },
-        { name: t('Split', '拆分'), tone: 'model', section: 'split', cells: [t('File ownership', '文件归属'), t('Link restoration', '引用还原')] },
+      { name: t('Publication', '出版物模型'), tone: 'neutral', section: 'inventory', cells: [t('Manifest IDs', '清单标识'), t('Ordered spine', '书脊顺序'), t('Contents tree', '目录层次')] },
+      { name: t('Archive operations', '归档操作'), tone: 'native', groups: [
+        { name: t('Merge', '合订'), tone: 'native', section: 'merge', cells: [t('Assign paths', '分配路径'), t('Pool binaries', '共享二进制资源'), t('Rewrite URLs', '改写引用')] },
+        { name: t('Split', '拆分'), tone: 'model', section: 'split', cells: [t('Validate source', '校验来源记录'), t('Restore members', '恢复卷内文件'), t('Restore links', '还原引用')] },
       ] },
-      { name: t('On disk', '文件产物'), tone: 'store', section: 'record', cells: [t('EPUB package', 'EPUB 文件包'), t('Embedded merge record', '内嵌合订记录')] },
+      { name: t('Archive', '归档文件'), tone: 'store', section: 'record', cells: [t('EPUB package and resources', '包文档与资源'), t('META-INF/epub-merge-tool.json')] },
     ],
-    pillar: { name: t('Volume identity', '来源卷身份'), scope: t('Across book structure and operations', '贯穿书籍结构与归档操作'), cells: [t('Source path', '来源路径'), t('Reading order', '卷内顺序')], start: 2, end: 3, section: 'record' },
+    pillar: { name: t('Source identity', '来源卷身份'), scope: t('Preserved across engines', '跨引擎保存'), cells: [t('Original href', '原路径'), t('Merged href', '合订路径'), t('Edit position', '引用序号')], start: 2, end: 4, section: 'record' },
   },
   'personal-agent': {
-    title: t('Personal tasks and project applications', '个人任务与项目应用'),
-    description: t('A watch can deliver a digest directly. A scheduled application links its personal occurrence to a project run. Both retain the member and destination that authorized the work.', '订阅任务可以直接投递摘要。定时应用则将个人日程实例关联到项目运行，两条路径都保留执行所依据的成员身份与目的地。'),
+    title: t('Agent applications and execution', '智能体系统总体架构'),
+    description: t('Personal tasks can invoke a published application. Inside a project run, the worker advances the graph, the model runtime owns individual calls and the engine checkpoints completed steps in SQLite.', '个人日程可以调用已发布的应用。进入项目运行后，工作进程推进工作流，模型运行时承担具体调用，引擎把已完成的步骤写入 SQLite。'),
     rows: [
-      { name: t('Access', '使用入口'), tone: 'neutral', cells: [t('Member workspace', '成员工作台'), t('Bound chat', '已绑定渠道'), t('Project Studio', '项目 Studio')], section: 'release' },
-      { name: t('Work domains', '业务域'), tone: 'control', groups: [
-        { name: t('Personal tasks', '个人任务'), tone: 'model', section: 'delivery', cells: [t('Sources and watches', '来源与订阅'), t('Schedules and approvals', '日程与审批')] },
-        { name: t('Project applications', '项目应用'), tone: 'control', section: 'release', cells: [t('Published workflow', '已发布工作流'), t('Deployment policy', '部署策略')] },
+      { name: t('Access', '访问入口'), tone: 'neutral', cells: [t('Member workspace', '成员工作台'), t('Project Studio', '项目 Studio'), t('QQ / WeChat', 'QQ / 微信')], section: 'release' },
+      { name: t('Domains', '业务域'), tone: 'control', groups: [
+        { name: t('Personal workspace', '个人空间'), tone: 'model', section: 'delivery', cells: [t('Chat and sources', '对话与来源'), t('Schedules and watches', '日程与订阅')] },
+        { name: t('Project applications', '项目应用'), tone: 'control', section: 'release', cells: [t('Agents and workflows', '智能体与工作流'), t('Versions and deployments', '版本与部署')] },
       ] },
-      { name: t('Execution', '执行层'), tone: 'native', section: 'request', cells: [t('Run admission', '运行登记'), t('Worker lease', '执行租约'), t('Step checkpoint', '步骤检查点')] },
-      { name: t('Workspace', '成员工作区'), tone: 'model', section: 'delivery', cells: [t('Source references', '来源引用'), t('Notes', '笔记'), t('Inbox delivery', '收件箱投递')] },
-      { name: t('Persistence', '持久化'), tone: 'store', section: 'records', cells: [t('SQLite'), t('Run history', '运行历史'), t('Delivery records', '投递记录')] },
+      { name: t('Orchestration', '执行编排'), tone: 'control', section: 'request', cells: [t('Scheduler', '个人调度器'), t('Run coordination', '运行协调'), t('Workflow worker', '工作流执行器')] },
+      { name: t('Execution', '运行环境'), tone: 'neutral', groups: [
+        { name: t('Pi runtime', 'Pi 运行时'), tone: 'model', section: 'request', cells: [t('Model alias', '模型别名'), t('Step context', '步骤上下文'), t('Read tools', '读取工具')] },
+        { name: t('Resources', '资源与连接器'), tone: 'native', section: 'records', cells: [t('Documents', '项目文档'), t('Connectors', '外部连接器'), t('Artifacts', '运行产物')] },
+      ] },
+      { name: t('Persistence', '持久化'), tone: 'store', section: 'records', cells: [t('SQLite'), t('Run history', '运行历史'), t('Checkpoints', '检查点'), t('Delivery receipts', '投递回执')] },
     ],
-    pillar: { name: t('Access scope', '访问范围'), scope: t('Deployment through delivery', '贯穿部署、执行与投递'), cells: [t('Owner', '所有者'), t('Member', '成员'), t('Resource', '资源'), t('Channel', '渠道')], start: 2, end: 4, section: 'delivery' },
+    pillar: { name: t('Access control', '权限与控制'), scope: t('Deployment to execution', '从部署到执行'), cells: [t('Resource grants', '资源授权'), t('Approvals', '操作审批'), t('Usage quotas', '调用配额')], start: 2, end: 4, section: 'delivery' },
   },
 };

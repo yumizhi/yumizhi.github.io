@@ -2,6 +2,7 @@
 import './render-architecture.mjs';
 import './render-publication-model.mjs';
 import './render-research-figures.mjs';
+import './render-project-mechanisms.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import {drawEditions,rect,word} from './figure-surface.mjs';
@@ -32,7 +33,7 @@ await sharp(new URL('../public/images/sam-method-overview.svg',import.meta.url).
 // Intrinsic sizes reserve space before a lazy figure loads in either layout.
 const dimensions = {};
 for (const [folder, names] of Object.entries({
-  'article-plates':['lease','book','readback','projection','coefficient','roles','gates','watch'],
+  'article-plates':['lease','book','readback','projection','coefficient','roles','gates','watch','compute-engines','payload-frame','agent-read-call'],
   architecture:['invocation','ownership','recovery','personal-agent','originmark','epub-toolkit','native'],
 })) {
   for (const name of names) {

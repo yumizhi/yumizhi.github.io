@@ -142,3 +142,8 @@
 .atlas-host-services > div::after { content: ''; position: absolute; width: 1px; height: 1rem; top: 100%; left: 50%; background: var(--muted-foreground); }
 .atlas-mount { background: var(--background); text-align: center; }
 @media(max-width:36rem) { .atlas-schema-volume dl > div { grid-template-columns: 1fr; gap: 0; } .atlas-host-services { font-size: .81rem; } }
+
+.atlas-record-example { margin-block: .7rem; padding: .65rem .8rem; border-inline-start: 3px solid var(--atlas-ink, #718b80); background: var(--background); }
+.atlas-record-example > code { font-weight: 650; }
+.atlas-record-example dl { margin-top: .4rem; }
+.atlas-record-example dd, .atlas-record-example code { overflow-wrap: anywhere; }

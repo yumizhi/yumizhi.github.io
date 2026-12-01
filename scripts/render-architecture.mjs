@@ -19,22 +19,42 @@ function invocation({w,narrow,t}) {
   return [b+83,art];
 }
 function ownership({w,narrow,t}) {
-  const half=(w-10)/2;
-  let art='';
-  for(const [i,font] of ['font.woff','type.woff'].entries()){
-    const x=i*(half+10);
-    art+=rect(x,0,half,92,i?'violet':'blue',7)+word(x+12,24,t('Volume ','来源卷 ')+(i?'B':'A'),16,'text',620)
-      +word(x+12,51,font,16,'text',480,'start',true)+word(x+12,75,t('Original href','原卷资源路径'),13,'muted');
+  const edge=(d,color)=>'<path d="'+d+'" fill="none" stroke="var(--'+color+')" stroke-width="1.6"/>';
+  const file=(x,y,name,color)=>rect(x,y-12,4,15,color,1)+word(x+10,y,name,14,'text',520,'start',true);
+  const chapters=['v1/01.xhtml','v2/01.xhtml'];
+  const fonts=['font.woff','type.woff'];
+  if(narrow){
+    let art=word(8,22,t('Two source archives','两份来源归档'),18,'text',630);
+    for(let i=0;i<2;i++) {
+      const x=i*160;
+      art+=rect(x,32,155,92,i?'violet':'blue')+word(x+10,53,i?'B.epub':'A.epub',15,'text',610)
+        +file(x+10,81,'01.xhtml',i?'plum':'indigo')+file(x+10,108,fonts[i],'teal');
+    }
+    art+=rect(0,139,w,143,'paper')+word(10,162,t('Collection · resource paths','合集中的资源路径'),16,'text',630)
+      +file(12,190,chapters[0],'indigo')+file(12,216,chapters[1],'plum')+file(12,242,'v1/font.woff','teal')
+      +word(12,268,t('A and B both reference this font.','两卷的字体记录指向同一份数据。'),14,'muted');
+    art+=word(8,307,t('Restore by source record','按来源记录恢复'),16,'text',630);
+    for(let i=0;i<2;i++)art+=word(10,334+i*28,i?'B':'A',15,i?'plum':'indigo',650)
+      +word(42,334+i*28,'01.xhtml   +   '+fonts[i],15,'text',500,'start',true);
+    return [374,art];
   }
-  art+=rect(0,102,w,118,'green',8)+word(13,129,t('One binary in the collection','合订包中的一份字体'),19,'text',630)
-    +word(13,152,t('Same media type and SHA-256 digest','媒体类型一致，SHA-256 摘要相同'),14,'muted');
-  // Repeated typographic specimen represents one stored font, not a second copy.
-  art+=word(14,202,'Aa',42,'teal',560)+word(84,185,t('Shared font bytes','共享字体字节'),16,'text',580)+word(84,206,t('Two ownership records','两份来源卷归属记录'),14,'muted');
-  art+=word(12,252,t('Restored paths','按卷恢复原路径'),16,'text',630);
-  for(const [i,font] of ['font.woff','type.woff'].entries()){
-    const x=i*(half+10);art+=rect(x,265,half,43,'paper',5)+word(x+12,292,(i?'B / ':'A / ')+font,narrow?13:16,'text',540,'start',true);
+  const column=(x,title)=>word(x+10,22,title,17,'text',650);
+  let art=column(0,t('Source volumes','来源分卷'))+column(252,t('Merged EPUB','合订文件'))+column(548,t('Restored volumes','恢复出的分卷'));
+  for(let i=0;i<2;i++)for(const x of [0,548]){
+    const y=40+i*112;
+    art+=rect(x,y,172,97,i?'violet':'blue')+word(x+12,y+23,i?'B.epub':'A.epub',16,'text',640)
+      +file(x+12,y+53,'01.xhtml',i?'plum':'indigo')+file(x+12,y+80,fonts[i],'teal');
   }
-  return [310,art];
+  art+=rect(252,40,216,209,'paper')+file(265,93,chapters[0],'indigo')+file(265,146,'v1/font.woff','teal')
+    +word(275,167,t('One stored payload','一份字体字节'),13,'muted')+file(265,205,chapters[1],'plum');
+  for(const [x,side] of [[172,1],[548,-1]]){
+    const end=x+side*80, bend=x+side*39;
+    art+=edge('M'+x+' 89 H'+end,'indigo')+edge('M'+x+' 201 H'+end,'plum')
+      +edge('M'+x+' 116 H'+bend+' V142 H'+end+' M'+x+' 228 H'+bend+' V142','teal');
+  }
+  art+=rect(0,263,w,40,'neutral')+word(12,288,'MergeRecord',16,'text',650)
+    +word(145,288,t('Source archive  ·  original href  ·  merged href  ·  reference edits','来源卷　·　原文件路径　·　合订路径　·　逐处引用改写'),15);
+  return [305,art];
 }
 function recovery({w,narrow,t}) {
   const rows=[

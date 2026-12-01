@@ -496,9 +496,9 @@ test('case studies expose anchored architecture, pipelines, and design decisions
  await jumpToSection(page, 'Personal workspace and project runtime');
  await expect(page).toHaveURL(/#architecture$/);
  await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
- await jumpToSection(page, 'Scheduled occurrences and step recovery');
+ await jumpToSection(page, 'Durable workflow execution');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Scheduled occurrences and step recovery$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Durable workflow execution$/);
  await expect(page.locator('#implementation #agent-checkpoint-pipeline')).toBeVisible();
  await expect(page.locator('.code-design')).toHaveCount(0);
  await jumpToSection(page, 'Delivery and permissions');
@@ -523,7 +523,7 @@ test('project architecture figures preserve their evidence on desktop and mobile
     await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).currentSrc)).toMatch(/en-narrow.svg$/);
   } else {
     const grid = figure.locator('.atlas-grid');
-    await expect(grid.locator('.atlas-band')).toHaveCount(slug === 'epub-toolkit' ? 4 : 5);
+    await expect(grid.locator('.atlas-band')).toHaveCount(5);
     await expect(grid.locator('.atlas-group').first()).toBeVisible();
     const pillar = grid.locator('.atlas-pillar');
     const adjacent = grid.locator('.atlas-band').nth(1);

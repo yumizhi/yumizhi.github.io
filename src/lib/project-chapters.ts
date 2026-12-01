@@ -10,6 +10,7 @@ export type ArticleFigure =
 
 export type CaseCheck = { title: Bilingual; body: Bilingual };
 export type CaseFigure =
+  | 'compute-engines' | 'payload-frame' | 'agent-read-call' | 'tide-method'
   | ArticleFigure
   | 'agent-context-boundary' | 'epub-restore-map'
   | 'om-architecture' | 'om-lineage' | 'om-issuance' | 'om-recovery' | 'om-evidence' | 'om-batch'
@@ -48,8 +49,8 @@ function section(id: string, title: Bilingual, ...blocks: CaseBlock[]): CaseSect
 export const projectHeaders: Record<string, { overview: Bilingual; specs: Bilingual[] }> = {
   originmark: {
     overview: copy(
-      'OriginMark is a workspace for making, protecting and verifying images. A project keeps the source files, processing history, published copies and evidence a recipient can check.',
-      'OriginMark 提供制作、保护和核验图像的工作台。每个项目保存来源文件、操作记录、发布版本，以及收件人可以复核的证据。',
+      'OriginMark brings classical, neural and generation-time watermarking into an image provenance platform. A project links the signal recovered from an image to the algorithm that produced it, the file that was delivered and any signed content credentials.',
+      'OriginMark 将经典水印、神经网络水印与生成式水印接入同一套图像溯源平台。从一份交付件出发，可以核对图中读出的水印、产生文件的算法配置，以及签名凭证中的来源声明。',
     ),
     specs: [
       copy('Image Provenance Platform', '图像溯源平台'),
@@ -70,8 +71,8 @@ export const projectHeaders: Record<string, { overview: Bilingual; specs: Biling
   },
   'personal-agent': {
     overview: copy(
-      'Personal Agent is a self-hosted workspace for building assistants and using them from the web or chat. It brings together project documents, published applications, background tasks and a personal inbox.',
-      'Personal Agent 是一套自托管工作台，用来编排助手，并从网页或聊天应用调用。项目资料、已发布的应用、后台任务和个人收件箱在这里各有归属。',
+      'Personal Agent is a self-hosted system for running model-backed workflows and personal automations. Studio defines what an application can do, the workflow engine records its progress, and a model runtime handles individual reasoning and tool-use steps.',
+      'Personal Agent 是一套自托管智能体系统。作者在 Studio 编排和发布工作流，成员通过网页、聊天渠道或个人日程调用应用。运行过程中，工作流引擎保存进度，模型运行时负责具体的推理和工具调用。',
     ),
     specs: [
       copy('Durable Agent Workspace', '持久化智能体工作台'),
@@ -84,8 +85,8 @@ export const projectHeaders: Record<string, { overview: Bilingual; specs: Biling
 export const projectArticles: Record<string, CaseSection[]> = {
   "originmark": [
     section(
-      "architecture", copy("Platform architecture and records",
-          "平台架构与业务记录"),
+      "architecture", copy("Platform architecture",
+          "系统总体架构"),
       { paragraphs: [
         copy("A project in OriginMark can begin with a prompt or an existing image. Generation produces a file that can be protected, signed and delivered. Verification starts from the copy a recipient actually has. Those two files can have identical pixels and different bytes after signing. OriginMark therefore records which file each operation consumed, which bytes it produced and which checks were performed on the delivered copy.",
           "OriginMark 的一个项目可以从提示词开始，也可以从一张已有图像开始。生成得到的文件可以继续加上水印、签署凭证并交付。核验则从收件人手中的副本开始。签名前后两份文件可能具有完全相同的像素，文件字节却已经改变。因此系统要记录每次操作读入了什么、产生了哪份文件，以及最终交付件通过了哪些检查。"),
@@ -116,11 +117,81 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Experiment retains the transformation recipe as well as the images. A comparison can therefore link a resized or re-encoded copy back to a specific marked output and detector configuration.",
           "变换实验将处理参数和图像一起保存。查看缩放或重新编码后的检测结果时，可以找到对应的带水印原图和检测器配置。"),
       ] },
+    ),
+    section(
+      "algorithms", copy("Watermark families and the evidence they produce",
+          "三类水印的写入与检测"),
+      { paragraphs: [
+        copy("Protect and Generate start with different material. Protect takes an existing image and a release token. A payload detector later attempts to recover that token from the pixels. Generate takes a prompt and a seed. TIDE introduces a known signal while sampling the image, and its detector tests for that signal. A presence score can accompany the file history. A decoded token also lets the verifier look up a release within the issuing project and watermark profile.",
+          "保护已有图像时，输入是一张图和一个发布标识。接收方可以从像素中尝试解出这个标识，再查找对应的发布记录。生成式水印从提示词和随机种子开始，在采样途中写入约定的信号。检测器判断图中是否留有这个信号。存在性分数可以随文件保存。对于载荷水印，核验方还能用解出的标识，按项目和水印引擎查到相应的发布记录。"),
+      ] },
+      { figure: "compute-engines" },
+      { title: copy("Transform-domain embedding",
+          "变换域中的比特写入"), paragraphs: [
+        copy("The classical engine carries a 96-bit release token. A 32-bit checksum forms the rest of its 128-bit frame. Each block contributes a luminance coefficient to one bit position. Embedding shifts that coefficient to the nearest allowed even or odd quantization level for the desired bit. The direction of the pixel change depends on the basis for the selected profile. For the combined profile, the DCT operates on the low-frequency Haar subband.",
+          "经典引擎携带 96 位发布标识，再附上 32 位校验和，组成 128 位帧。每个图像块取一个亮度变换系数，对应帧中的一个比特。写入时，算子根据目标比特选择偶数或奇数量化级，把系数推到最近的合适位置。像素沿哪个方向调整，由配置选择的基函数决定。组合配置在 Haar 低频子带上计算 DCT 系数。"),
+        copy("A larger image can contribute several blocks to the same bit. The decoder combines their votes, with smaller contributions near a decision boundary, then checks the reconstructed frame. The checksum detects inconsistent reads. The recovered token links to a release record, while the separate credential check supplies evidence about the signer.",
+          "图像足够大时，多个块可为同一比特提供观测。解码器汇总这些投票，越接近判决边界的观测贡献越小，再对拼回的帧检查校验和。校验和能发现读数不一致。读出的标识用于关联发布记录，签名身份则由后续的凭据核验提供证据。"),
+      ], figure: "coefficient" },
+      { title: copy("Neural payload encoding",
+          "神经网络水印的消息编码"), paragraphs: [
+        copy("A neural payload engine learns how to distribute message bits across an image. Its embedding network receives pixels and a bit sequence and produces marked pixels. Its detector estimates the message from a received image. The platform supplies the framing and acceptance rules around the network. For TrustMark Q and P, the adapter checks that the model accepts 61 message bits, uses binary mode with BCH error correction, and accepts a read only when the detector reports success with the expected mode and length.",
+          "神经网络水印把图像和比特序列一起送入嵌入网络，由网络生成带水印的像素。检测网络只看到收到的图像，需要从中估计各个比特。OriginMark 的适配器负责把发布标识转换成模型接受的消息。以 TrustMark 的 Q、P 配置为例，加载时会核对 61 位消息容量，写入时使用带 BCH 纠错的二进制模式。读回时，检测标志、模式和位数都要符合要求。"),
+        copy("PixelSeal accepts a 256-bit message. OriginMark packs a three-byte header and a twelve-byte token, appends a four-byte CRC over both, then adds thirteen Reed–Solomon parity bytes. The distinction between the token and its on-image representation also matters on readback. The adapter expects 257 detector values and uses the signs of the last 256 to reconstruct the frame. If error correction, the header or the checksum fails, it can retain the raw bits without associating the image with a release.",
+          "PixelSeal 接受的是 256 位消息。适配器在 12 字节发布标识前加上 3 字节帧头，计算两者的 CRC，附上 4 字节校验值，再加入 13 字节 Reed–Solomon 校验符号。检测端预期得到 257 个数值，取后 256 项的正负号拼回消息帧。即使读出了完整的比特串，也要通过纠错、帧头和校验和检查，才能用其中的标识关联发布记录。"),
+      ], figure: "payload-frame" },
+      { title: copy("Generation-time marking in TIDE",
+          "扩散采样中的水印"), paragraphs: [
+        copy("In the TIDE paper, the carrier is an intermediate latent in diffusion sampling. At a selected step the method writes a template into masked Fourier coefficients. The remaining denoising steps carry the modified latent into the image under adaptive guidance. At verification time the detector encodes the received pixels, partially inverts the trajectory and compares the recovered signal at the selected frequencies with the template. The comparison requires the registered configuration. It does not require the original prompt or seed.",
+          "TIDE 论文把水印写入扩散采样的中间状态。采样到指定步时，算法在潜变量的频谱中选定一组系数并写入模板，再通过后续的引导与去噪生成图像。核验时，检测器将收到的像素编码为潜变量，沿轨迹反演至写入步，在相同频率位置与模板比较。这个过程需要登记的水印配置，无需知道生成时使用的提示词和随机种子。"),
+      ], figure: "tide-method" },
+      { paragraphs: [
+        copy("Bringing the research code into Studio also requires a reproducible interpretation of its output. The historical full profile pins its sampler, intermediate write and inversion settings. The centered deployment uses a different readout. A frozen classifier evaluates the 5–30 frequency band of a submitted 512 × 512 RGB image. A higher logit indicates stronger evidence. The cutoff belongs to that detector and checkpoint. Its integration check used a fixed prompt and seed to compare the clean and marked outputs with independent calls to the research package. Both pairs matched after decoding to RGB. That check establishes agreement on the generated pixels for the fixture. A decision on a newly received file uses the detector and cutoff registered for its profile.",
+          "研究代码接入工作台时，生成结果和检测判据需要分别核对。早期的完整配置固定了采样器、写入步和反演设置。工作台的 centered 配置采用另一种检测方法。它在提交的 512 × 512 RGB 图像上运行冻结的分类器，分析 5–30 频带。分类器输出的分数越高，表明水印信号越强。判定阈值与检测器版本及模型权重配套使用。该配置的接入验收使用固定提示词和种子，分别调用研究包和平台接口，比较无水印图与带水印图。两组对应图像解码为 RGB 后，像素摘要各自一致。这项检查核对的是样例生成结果；判断一张新图是否带水印，仍要使用该配置登记的检测器和阈值。"),
+      ] },
       { figure: "tide-link" },
     ),
     section(
+      "implementation", copy("Heterogeneous compute and runtime management",
+          "异构计算与运行时管理"),
+      { paragraphs: [
+        copy("Each adapter receives work under the profile selected for the run. A classical watermark spends most of its computation on RGB samples. Neural engines also need model weights, a particular preprocessing configuration and, for some profiles, a GPU. The inputs to these two interfaces account for much of the structure of the compute plane.",
+          "工作进程按本次运行选定的配置调用相应的适配器。传统水印的大部分计算直接作用于 RGB 像素。神经引擎还需要模型权重、匹配的预处理配置，部分配置还要使用 GPU。这两类输入决定了计算平面内两种不同的接口。"),
+      ] },
+      { paragraphs: [
+        copy("An engine descriptor is the interface between an application operation and a numerical implementation. It declares a resource class, device, supported operations and an evidence type. Protect requires an embed call followed by decode. Verify maps to decode for a payload engine and to detect for a presence engine. A generation-only watermark cannot service a request to insert a token into an uploaded image. The operation check makes that distinction before a worker loads image data.",
+          "应用操作通过引擎描述映射到具体计算。描述中列有设备、资源队列、支持的操作以及输出的证据类型。保护图片需要先嵌入再解码，核验载荷水印调用 decode，核验存在性水印则调用 detect。生成式引擎无法向一张上传的成品图补写发布标识，平台可以根据引擎声明在受理任务时识别这种不匹配。"),
+      ] },
+      { title: copy("Pixels and the Rust adapter",
+          "像素与 Rust 适配器"), paragraphs: [
+        copy("The compressed file size does not bound the memory needed to decode it. The Pillow decoder checks the format and pixel count before loading the image. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
+          "压缩文件的大小不能限定解码所需内存。Pillow 解码层先检查格式与像素总数，再载入图像。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。"),
+        copy("After applying EXIF orientation, the codec returns RGB pixels. Transparent regions are composited onto white. Classical embedding, decoding and image comparison can then work against a common pixel representation.",
+          "校正 EXIF 方向后，解码层输出 RGB 像素，透明区域合成到白色背景。经典水印的嵌入、解码和图像比较由此获得一致的像素表示。"),
+      ], figure: "native" },
+      { paragraphs: [
+        copy("Consider a two-by-two image after orientation and conversion. Its first row occupies six bytes: red, green and blue for the first pixel, followed by the same three channels for the second. The next row begins at byte six. The Python binding passes this byte slice and two dimensions to Rust. The JPEG header, EXIF tags and filename have no place in this representation. They were useful to the decoder, but none identifies a channel in the numerical buffer.",
+          "以一张完成方向校正的 2 × 2 小图为例。第一行占六个字节，先存左上像素的红、绿、蓝，再存右上像素的三个通道。下一行从偏移量 6 开始。Python 绑定把这段字节、宽和高传给 Rust。JPEG 文件头、EXIF 标签和文件名已经完成了解码阶段的职责，进入数值层后，一个通道由它在缓冲区里的位置确定。"),
+        copy("The PyO3 binding releases the Python interpreter lock during these calculations. File decoding, metadata handling and final encoding remain in the Python media layer. That interface lets the classical profiles share a numerical core while retaining the NumPy implementation as a reference.",
+          "PyO3 在执行这些数值计算时释放 Python 解释器锁。文件解码、元数据处理和最终编码仍归 Python 媒体层管理。经典水印的不同配置由此可以共用数值核心，同时保留 NumPy 版本作为对照。"),
+      ] },
+      { paragraphs: [
+        copy("The computational engines have different operational characteristics. TrustMark's resident CPU subprocess can be terminated after a timed-out call while the worker continues to operate. PixelSeal's Ray Serve deployment batches compatible GPU requests and associates outputs with their request identifiers. TIDE uses a versioned file interface to run the research package independently and select the generator and detector associated with each profile. The adapters provide a common invocation interface. The worker manages execution claims, cancellation and publication.",
+          "各计算引擎具有不同的执行特征。TrustMark 的常驻 CPU 子进程可以在调用超时时单独结束，避免影响 Worker 的生命周期。PixelSeal 的 Ray Serve 部署将兼容请求组织为 GPU 计算批次，并按请求标识对应输出。TIDE 通过版本化的文件接口使用独立研究环境，为每个配置调用配套的生成器和检测器。模型适配器提供统一的调用边界，任务领取、取消和正式发布条件仍由 Worker 管理。"),
+        copy("Inside the resident runtime, the worker spawns a child and waits for its startup manifest before sending image work. A request ID includes the job ID, the current attempt fence and a fresh identifier. This last field distinguishes two calls even when they belong to the same attempt. While waiting on the pipe the worker can send heartbeats, so model latency and job ownership are tracked independently.",
+          "在常驻推理实现中，工作进程启动子进程，先等它返回启动清单，再发送图像计算请求。请求标识包含任务编号、当次认领版本和一个新生成的标识。即使同一次尝试调用两次模型，两份回执仍可区分。等待管道返回时，工作进程可以继续发送心跳，因此模型耗时和任务认领权可以独立跟踪。"),
+      ] },
+      { figure: "invocation" },
+      { paragraphs: [
+        copy("When a response comes back with another request ID, the worker closes the pipe and terminates that child. After an interrupted call, an unread response can still belong to the old request. Reusing the pipe would allow that response to be mistaken for the next one. The next call can start a fresh resident process. This check protects the process boundary. The lease check later protects the job record.",
+          "若回执携带了别的请求标识，工作进程会关闭管道并结束这个子进程。一次调用被打断后，管道中尚未读取的回复可能仍属于旧请求。继续复用管道，就可能在下一次调用中读走它。下一次计算可以重新启动常驻进程。此处核对的是进程间的回复归属，稍后提交产物时核对的则是任务账本上的写入权。"),
+        copy("A model response contains evidence for the requested operation. The worker validates its shape and records the identity of the implementation that actually served it. This distinction matters if a serving replica restarts between admission and execution. The later audit can compare what the job requested with what ran. A late response must pass the same lease check as a result from the native path before it can become a published artifact.",
+          "工作进程先按请求的操作检查模型响应，再登记实际执行这次推理的实现身份。如果某个推理副本在任务受理后重启，事后仍可比对任务要求的环境和实际服务环境。迟到的响应与原生计算结果一样，必须通过租约检查才有资格成为已发布产物。"),
+      ] },
+    ),
+    section(
       "lineage", copy("Media objects and artifact lineage",
-          "媒体对象与产物谱系"),
+          "媒体资产与文件溯源"),
       { paragraphs: [
         copy("An image can have several representations within the platform. The original generated output, a thumbnail used in the interface, a protected output, and a signed download may depict similar visual content while differing in their byte identity and purpose. OriginMark distinguishes input assets from execution artifacts so that the use of a file and the operation that produced it can be represented separately.",
           "图像在系统中存在多种表示形式。生成得到的原始文件、用于界面展示的缩略图、保护后的输出以及签名下载件，都可能指向视觉相似的内容，但它们在用途和字节身份上并不等价。OriginMark 通过输入 Asset 与运行 Artifact 的区分，将媒体的使用关系和产生关系分别记录。"),
@@ -168,48 +239,8 @@ export const projectArticles: Record<string, CaseSection[]> = {
       { paragraphs: [
         copy("The TrustMark example in Studio has a valid signature from an issuer outside the verifier’s trust configuration. Keeping those findings separate lets a recipient check the file’s integrity and apply their own policy to its issuer.",
           "工作台里的 TrustMark 发布样例有一份有效签名，签发者却不在核验方的信任配置中。分开保存两项结果，收件人就可以先判断文件完整性，再按自己的策略判断是否信任签发者。"),
-        copy("For a presence detector such as TIDE, the raw distance is interpreted against a calibration profile. Payload engines can also report the token they decoded. Changes in model versions, preprocessing, or codecs may affect the distribution of scores for unmarked samples and hence the false-positive behavior of a threshold. Retaining the score and its calibration context allows subsequent inspection of the decision. If a suitable calibration is unavailable or a check is incomplete, that check remains unresolved while available findings can still be reported.",
-          "TIDE 这类存在性检测器需要结合校准配置解释原始距离。载荷检测器还可以直接报告解出的标识。模型版本、预处理方式及编码格式都可能影响未标记样本的分数分布，进而影响给定阈值下的误报行为。保留原始检测结果及其校准配置，有利于后续回查当时判定的依据。缺少匹配校准或检测尚未完成时，该项结果需要作为未解决的检查保留。"),
-      ] },
-    ),
-    section(
-      "implementation", copy("Native media operations and model runtimes",
-          "原生媒体处理与模型运行环境"),
-      { paragraphs: [
-        copy("Each adapter receives work under the profile selected for the run. A classical watermark spends most of its computation on RGB samples. Neural engines also need model weights, a particular preprocessing configuration and, for some profiles, a GPU. The inputs to these two interfaces account for much of the structure of the compute plane.",
-          "每个适配器按本次运行选定的配置接单。传统水印的大部分计算直接作用于 RGB 像素。神经引擎还需要模型权重、匹配的预处理配置，部分配置还要使用 GPU。这两类输入决定了计算平面内两种不同的接口。"),
-      ] },
-      { title: copy("Pixels and the Rust adapter",
-          "像素与 Rust 适配器"), paragraphs: [
-        copy("The compressed file size does not bound the memory needed to decode it. The Pillow decoder checks the format and pixel count before loading the image. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
-          "压缩文件的大小不能限定解码所需内存。Pillow 解码层先检查格式与像素总数，再载入图像。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。"),
-        copy("After applying EXIF orientation, the codec returns RGB pixels. Transparent regions are composited onto white. Classical embedding, decoding and image comparison can then work against a common pixel representation.",
-          "校正 EXIF 方向后，解码层输出 RGB 像素，透明区域合成到白色背景。经典水印的嵌入、解码和图像比较由此获得一致的像素表示。"),
-      ], figure: "native" },
-      { paragraphs: [
-        copy("Consider a two-by-two image after orientation and conversion. Its first row occupies six bytes: red, green and blue for the first pixel, followed by the same three channels for the second. The next row begins at byte six. The Python binding passes this byte slice and two dimensions to Rust. The JPEG header, EXIF tags and filename have no place in this representation. They were useful to the decoder, but none identifies a channel in the numerical buffer.",
-          "以一张完成方向校正的 2 × 2 小图为例。第一行占六个字节，先存左上像素的红、绿、蓝，再存右上像素的三个通道。下一行从偏移量 6 开始。Python 绑定把这段字节、宽和高传给 Rust。JPEG 文件头、EXIF 标签和文件名已经完成了解码阶段的职责，进入数值层后，一个通道由它在缓冲区里的位置确定。"),
-        copy("The PyO3 binding releases the Python interpreter lock during these calculations. File decoding, metadata handling and final encoding remain in the Python media layer. That interface lets the classical profiles share a numerical core while retaining the NumPy implementation as a reference.",
-          "PyO3 在执行这些数值计算时释放 Python 解释器锁。文件解码、元数据处理和最终编码仍归 Python 媒体层管理。经典水印的不同配置由此可以共用数值核心，同时保留 NumPy 版本作为对照。"),
-      ] },
-      { paragraphs: [
-        copy("The classical engine carries a 96-bit release token. A 32-bit checksum forms the rest of its 128-bit frame. Each block contributes a luminance coefficient to one bit position. Embedding shifts that coefficient to the nearest allowed even or odd quantization level for the desired bit. The direction of the pixel change depends on the basis for the selected profile. For the combined profile, the DCT operates on the low-frequency Haar subband.",
-          "经典引擎携带 96 位发布标识，再附上 32 位校验和，组成 128 位帧。每个图像块取一个亮度变换系数，对应帧中的一个比特。写入时，算子根据目标比特选择偶数或奇数量化级，把系数推到最近的合适位置。像素沿哪个方向调整，由配置选择的基函数决定。组合配置在 Haar 低频子带上计算 DCT 系数。"),
-        copy("A larger image can contribute several blocks to the same bit. The decoder combines their votes, with smaller contributions near a decision boundary, then checks the reconstructed frame. The checksum detects inconsistent reads. The recovered token links to a release record, while the separate credential check supplies evidence about the signer.",
-          "图像足够大时，多个块可为同一比特提供观测。解码器汇总这些投票，越接近判决边界的观测贡献越小，再对拼回的帧检查校验和。校验和能发现读数不一致。读出的标识用于关联发布记录，签名身份则由后续的凭据核验提供证据。"),
-      ], figure: "coefficient" },
-      { paragraphs: [
-        copy("The computational engines have different operational characteristics. TrustMark's resident CPU subprocess can be terminated after a timed-out call while the worker continues to operate. PixelSeal's Ray Serve deployment batches compatible GPU requests and associates outputs with their request identifiers. TIDE uses a versioned file interface to preserve its separate research environment and generation and inversion profiles. The adapters provide a common invocation interface. The worker manages execution claims, cancellation and publication.",
-          "各计算引擎具有不同的执行特征。TrustMark 的常驻 CPU 子进程可以在调用超时时单独结束，避免影响 Worker 的生命周期。PixelSeal 的 Ray Serve 部署将兼容请求组织为 GPU 计算批次，并按请求标识对应输出。TIDE 通过版本化的文件接口使用独立研究环境，保留原有的生成与反演配置。模型适配器提供统一的调用边界，任务领取、取消和正式发布条件仍由 Worker 管理。"),
-        copy("Inside the resident runtime, the worker spawns a child and waits for its startup manifest before sending image work. A request ID includes the job ID, the current attempt fence and a fresh identifier. This last field distinguishes two calls even when they belong to the same attempt. While waiting on the pipe the worker can send heartbeats, so model latency and job ownership are tracked independently.",
-          "在常驻推理实现中，工作进程启动子进程，先等它返回启动清单，再发送图像计算请求。请求标识包含任务编号、当次认领版本和一个新生成的标识。即使同一次尝试调用两次模型，两份回执仍可区分。等待管道返回时，工作进程可以继续发送心跳，因此模型耗时和任务认领权可以独立跟踪。"),
-      ] },
-      { figure: "invocation" },
-      { paragraphs: [
-        copy("When a response comes back with another request ID, the worker closes the pipe and terminates that child. After an interrupted call, an unread response can still belong to the old request. Reusing the pipe would allow that response to be mistaken for the next one. The next call can start a fresh resident process. This check protects the process boundary. The lease check later protects the job record.",
-          "若回执携带了别的请求标识，工作进程会关闭管道并结束这个子进程。一次调用被打断后，管道中尚未读取的回复可能仍属于旧请求。继续复用管道，就可能在下一次调用中读走它。下一次计算可以重新启动常驻进程。此处核对的是进程间的回复归属，稍后提交产物时核对的则是任务账本上的写入权。"),
-        copy("A model response contains evidence for the requested operation. The worker validates its shape and records the identity of the implementation that actually served it. This distinction matters if a serving replica restarts between admission and execution. The later audit can compare what the job requested with what ran. A late response must pass the same lease check as a result from the native path before it can become a published artifact.",
-          "工作进程先按请求的操作检查模型响应，再登记实际执行这次推理的实现身份。如果某个推理副本在任务受理后重启，事后仍可比对任务要求的环境和实际服务环境。迟到的响应与原生计算结果一样，必须通过租约检查才有资格成为已发布产物。"),
+        copy("A presence score has meaning within the calibration of its detector. A smaller template distance supports detection in the reference TIDE method, while a larger classifier score supports detection in the centered deployment. Payload engines can also report the token they decoded. Changes in model versions, preprocessing, or codecs may affect the distribution of scores for unmarked samples and hence the false-positive behavior of a threshold. Retaining the score and its calibration context allows subsequent inspection of the decision. If a suitable calibration is unavailable or a check is incomplete, that check remains unresolved while available findings can still be reported.",
+          "存在性检测的判据取决于检测器。TIDE 论文方法中，模板距离越小，水印证据越强。centered 配置使用分类器，分数越大，证据越强。载荷检测器还可以直接报告解出的标识。模型版本、预处理方式及编码格式都可能影响未标记样本的分数分布，进而影响给定阈值下的误报行为。保留原始检测结果及其校准配置，有利于后续回查当时判定的依据。缺少匹配校准或检测尚未完成时，该项结果需要作为未解决的检查保留。"),
       ] },
     ),
     section(
@@ -283,10 +314,14 @@ export const projectArticles: Record<string, CaseSection[]> = {
       "implementation", copy("Planning destinations and rewriting references",
           "规划合订路径与改写引用"),
       { paragraphs: [
-        copy("The merger first builds a resource plan for each source. A chapter, stylesheet or navigation document receives a destination in the collection before any links are rewritten. An internal manifest ID can repeat across two volumes, so the plan scopes it to its source. When the combined spine is written, each entry uses the corresponding collection ID. In the sample these become s0_text and s1_text.",
-          "合订器先为每卷建立资源计划，在改写链接前为章节、样式表和导航文档确定目标位置。不同卷可以使用同一个清单标识，计划因此按来源卷区分它们。写出合集书脊时，再使用各自对应的合集标识。样书中的两个 text 最终分别成为 s0_text 和 s1_text。"),
+        copy("The merger first builds a resource plan for each source. Chapters, stylesheets and retained XHTML navigation resources receive destinations before any links are rewritten. EPUB 2 NCX navigation is handled separately. Its table of contents is recorded as structured entries so the writer can rebuild the navigation. An internal manifest ID can repeat across two volumes, so the plan scopes it to its source. When the combined spine is written, each entry uses the corresponding collection ID. In the sample these become s0_text and s1_text.",
+          "合订器先为每卷建立资源计划，在改写链接前为章节、样式表及保留的 XHTML 导航资源确定目标路径。EPUB 2 的 NCX 目录另行处理。解析器提取其中的目录层级，写出时再据此重建导航。不同卷可以使用同一个清单标识，计划因此按来源卷区分它们。写出合集书脊时，再使用各自对应的合集标识。样书中的两个 text 最终分别成为 s0_text 和 s1_text。"),
         copy("Consider two volumes that use byte-identical fonts under different names. A key combining the media type and content digest lets the merger assign a single destination to the payload. The per-volume map still contains two source entries. Pooling changes the number of stored payloads, while the map preserves the two ownership relationships that splitting will need later.",
           "设两卷书分别用不同文件名保存相同字体。合并器将媒体类型与内容摘要作为键，为这份字节数据分配唯一的目标位置。逐卷映射中仍有两条来源记录。合并资源减少了实际存储份数，映射则保留下次拆分时需要的两份归属关系。"),
+      ] },
+      { paragraphs: [
+        copy("The same plan resolves two different kinds of collision. Two chapter files with the same name need distinct destinations. Two fonts with different names may share a destination if their media types and bytes match. The diagram combines those cases in a small example with the OPF at the root of each source. Paths in the middle column are relative to the merged OPF. The downloadable Light and Shade example above uses the chapter case only.",
+          "规划路径时要同时处理两件事：同名的两份章节必须分开存放，名称不同的两份字体却可能共用一份数据。下图把它们放在同一个示例中，两本来源书的 OPF 均位于根目录，中间一栏的路径相对于合集的 OPF。《光与影》样书实际包含的是其中的同名章节情形。"),
       ] },
       { figure: "ownership" },
       { paragraphs: [
@@ -318,6 +353,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
           "恢复分卷之前，引擎先把记录与 ZIP 索引核对。清单中的资源必须在合订包里存在，书脊中的标识也必须属于本卷的文件。缺失资源的错误会带上卷名和路径，便于定位损坏的条目。"),
         copy("During splitting the same reference traversal advances a counter. At an edited position it writes back the stored string. If the document ends before all edits have been consumed, the splitter reports an inconsistent record. File ownership answers which bytes belong in the restored volume. Occurrence-level edits answer how that volume originally addressed them.",
           "拆分时，引擎用同样的遍历顺序重新计数，遇到记录中的位置便写回原来的字符串。若文档已经读完，仍有改写记录没能应用，拆分器会报告记录不一致。文件归属解决的是该把哪一份数据放回原卷，逐处保存的改写记录则解决该卷原来怎样引用它。"),
+      ] },
+      { paragraphs: [
+        copy("In the record, files, spine and toc use different keys. Files links a local href to its merged href. The spine refers to that file by its local manifest ID, and a contents entry uses a target href and depth. On split, restoring the bytes at the old path satisfies the link from navigation. Restoring the manifest ID satisfies the spine lookup. Both are needed to recover the original reading structure.",
+          "合订记录里有三种对应关系。files 保存原路径与合订路径；spine 按顺序保存本卷清单标识；toc 保存目录目标和深度。拆分时，把正文写回原路径，目录链接才有落点；恢复清单标识，书脊才指向正确的章节。两者一起决定读者打开目录和连续翻页时看到的内容。"),
       ] },
       { figure: "archive-record" },
       { paragraphs: [
@@ -362,8 +401,10 @@ export const projectArticles: Record<string, CaseSection[]> = {
       "architecture", copy("Personal workspace and project runtime",
           "个人工作台与项目运行时"),
       { paragraphs: [
-        copy("Personal Agent runs two kinds of work on a self-hosted instance. A member can subscribe to sources, schedule a digest and receive it in a personal inbox. In Studio, a project author can also assemble a workflow, publish a version and make the resulting application available to other members. A personal schedule can invoke one of these applications. A subscription can collect and filter its own sources directly.",
-          "Personal Agent 在同一个自托管实例中承载两类工作。成员可以订阅来源、安排定时摘要，并在自己的收件箱接收结果。项目作者则可以在 Studio 中编排工作流、发布一个版本，供其他成员调用。个人日程既可以安排已发布的应用，也可以直接轮询订阅源、筛选条目并投递摘要。"),
+        copy("A project application runs a published workflow under the identity of the member who invoked it. A workflow defines the order of operations, including model calls, connector actions and artifact writes. The coordinator chooses the next eligible node from the saved run state. A project worker executes that node and records its outcome. For a model node configured to use Pi, the Pi runtime handles the conversation with the model and the read tools available to that step. A single model turn, a workflow run and a member conversation therefore have different lifetimes.",
+          "一次应用调用会以当前成员的身份执行已发布的工作流。工作流定义模型推理、连接器操作和产物写入之间的依赖。协调器根据已保存的进度选出可执行节点，工作进程完成这一步并登记结果。如果模型节点配置了 Pi 运行时，Pi 会在这一步与模型交互，并向模型提供获准的读取工具。因此，一次模型回合、一次应用运行和一段成员会话各有自己的起止时刻。"),
+        copy("Alongside project applications, the personal workspace supports chat, subscriptions and recurring tasks. A scheduled task can invoke an application through a linked project run or perform a personal task, such as collecting a digest, within the workspace. The architecture below separates these entry points from the runtime and storage they depend on.",
+          "项目应用之外，成员还可以直接聊天、订阅来源或安排例行任务。日程可以调用应用，也可以在个人工作区内直接完成摘要采集。下图从这些入口向下展开，依次标出编排、模型执行、资源访问和持久化之间的关系。"),
       ] },
       { figure: "architecture" },
       { paragraphs: [
@@ -371,23 +412,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
           "个人调度器保存任务所有者、到期时间和获准的投递目的地。项目部署则确定应用入口使用的工作流版本、可调用模型和资源权限。两部分共用成员身份以及 SQLite 存储，分别记录自己的执行过程。因此，一项长期日程可以关联多次独立的应用运行。"),
         copy("A channel message arrives with a sender, channel and message identity. The application adapter resolves the application and passes a request key with the member and conversation context. The invocation record links the resulting run to its deployment and input. A retry can therefore be recognized independently of whether the user arrived through the web or a chat transport.",
           "一条渠道消息带有发送者、渠道和消息标识。应用适配器解析目标应用，将请求键、成员和会话上下文一起交给调用层。调用记录随后把运行绑定到部署版本与输入。这样，重试识别可以依据持久化身份进行，同时保留这次请求来自网页还是聊天渠道的信息。"),
-      ] },
-    ),
-    section(
-      "preview", copy("Subscriptions and scheduled reading",
-          "订阅来源与定时阅读"),
-      { paragraphs: [
-        copy("A reading watch stores the selected subscription IDs and their endpoints, a time zone, a delivery time and quiet hours. Saving the definition creates a revision. Approval records that revision together with its scope and destination. When a scheduled slot becomes due, the scheduler copies the specification into an occurrence with its own execution and delivery status.",
-          "一项阅读订阅保存来源标识和对应地址，以及时区、投递时间和免打扰时段。保存任务会产生一个修订版本，审批把该版本与执行范围、收件地址一同记录下来。日程到期后，调度器把配置复制到本次任务实例。每次到期都有独立的执行和投递状态。"),
-        copy("For each source the collector reads the snapshot from the last successful poll at that endpoint. Several sources may carry the same link, so a poll visits each URL once. Across polls, the persistent key is the pair of task and URL. The fingerprint covers the title and summary. A change confined to the linked page’s body will therefore escape this comparison.",
-          "采集器按来源地址读取最近一次成功轮询留下的快照。不同来源可能收录同一链接，所以一轮采集中每个 URL 只处理一次。跨轮次保存时，条目以任务和 URL 为联合标识。指纹根据标题和摘要生成。如果只有链接指向的网页正文发生变化，这次比较便无法发现。"),
-      ] },
-      { figure: "watch-ledger" },
-      { paragraphs: [
-        copy("Suppose an item first appears at night. Its row remains pending through a second poll with the same title and summary. The morning run can therefore deliver what the night run already found. If the title changes again while the item is waiting, the row keeps its original first-seen time. If the previous revision has already been delivered, a new fingerprint starts a fresh pending period. This distinction preserves waiting order while allowing revisions to reappear.",
-          "假设夜间首次发现一条消息。第二次轮询得到相同的标题与摘要，原记录仍是待投递，早间任务便能读到夜间发现的内容。若等待期间标题又有修改，记录保留最早的发现时间。若上一版已经投递，新指纹则开始新一轮等待。这两种情况的区别，使排队中的更新可以保留先后次序，也让已投递条目在修订后再次入选。"),
-        copy("The source list can also change between collection and delivery. Selection checks the stored source ID and endpoint against the current list, along with any hidden URLs. Items removed from scope are cleared from the pending set. Items that are still in scope during quiet hours stay pending. The two cases can both leave the inbox empty today, but only the second should produce a later delivery.",
-          "从采集到投递，用户也可能调整来源。筛选时，系统把记录里的来源标识与端点一起和当前清单比对，再检查已隐藏的网址。离开范围的条目会清除待投递标记。仍在范围内、仅因免打扰而延后的条目会继续等待。两种情况下今天的收件箱都可能为空，只有后者应当在稍后送达。"),
       ] },
     ),
     section(
@@ -408,18 +432,45 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Retrieval runs within the collections available to the deployment. The model receives selected passages with source references. The application can save those references with the answer, allowing a member to inspect the text used to produce it. A personal memory and a project document have different owners and access rules.",
           "检索范围由部署可用的资料集合限定。模型收到选出的段落及其来源引用，应用再把引用随答案保存。成员可以由此找到回答所用的原文。个人记忆与项目文档有不同的归属和读取规则。"),
       ] },
+      { paragraphs: [
+        copy("The worker evaluates the graph against the step records for this run. A node becomes eligible after all its incoming steps have finished or been skipped and at least one incoming path is active. A condition records which successor it selected. This lets an unselected branch settle as skipped and a later join proceed. To build the next input, the engine gathers records and citations from completed ancestors. For its analysis field it takes the last of those outputs that contains a summary. Outputs from unrelated branches stay outside that step’s input.",
+          "工作进程把工作流图与本次运行的步骤记录对应起来。一个有前驱的节点，要等所有前驱完成或跳过，且至少有一条有效路径到达，才会执行。条件节点将选中的后继写入结果，未选分支随后标记为跳过，汇合处就能继续。组装下一步输入时，引擎沿图回溯，汇集已完成祖先节点的记录和引用。分析字段取自这些输出中最后一份带有摘要的结果。即使两个分支属于同一次运行，也不会自动共享彼此的输出。"),
+      ] },
     ),
     section(
-      "implementation", copy("Scheduled occurrences and step recovery",
-          "日程实例与步骤恢复"),
+      "context", copy("Model inputs, tools and source evidence",
+          "模型输入、工具与来源证据"),
       { paragraphs: [
-        copy("When an approved schedule invokes an application, the personal runner starts a project run, stores the pair of identifiers in scheduled_app_runs and marks the parent awaiting_app. The invocation, link and parent update are enclosed in the same database transaction. The scheduler releases its lease while the project worker executes the child.",
-          "已批准的日程调用应用时，个人任务执行器启动项目运行，在 scheduled_app_runs 中保存父、子标识，将父任务置为 awaiting_app。这三项写入在同一个数据库事务内完成。父任务随后释放租约，项目工作进程可以独立执行子运行。"),
+        copy("The project worker can hand one model step to the Pi adapter. It first resolves a model alias within the member’s grants and the current deployment policy. For this call it constructs a fresh agent with the step instructions, authorized read tools and an empty message list. It passes the workflow input, selected excerpts with line locators, and records as the prompt. A later step obtains its own input from persisted workflow state.",
+          "项目工作进程可以把一个模型步骤交给 Pi 适配器。适配器先按成员授权和部署策略解析模型别名，再为本次调用创建独立实例，装入步骤指令和获准的读取工具，初始消息列表为空。送入模型的是工作流输入、带行号定位的摘录和相关记录。后续步骤所需的数据仍从已保存的工作流状态中取得。"),
       ] },
-      { figure: "agent-run-link" },
       { paragraphs: [
-        copy("After a restart the scheduler looks up waiting parents and their linked runs. An active child remains attached to the same occurrence. A completed child can supply its answer or artifact after access is checked again. Failure, rejection or cancellation closes the parent with the corresponding reason. The stored link also gives the member a route from a calendar occurrence to the project’s step history.",
-          "重启后，调度器查询等待中的父任务和它关联的运行。子运行尚在执行时，父任务继续等待同一个实例。成功完成后，调度器重新核验访问权，再取得答复或产物。失败、拒绝和取消分别对应不同的结束原因。成员也可以沿这条关联，从一次日程触发找到项目侧的步骤记录。"),
+        copy("The worker resolves the agent version named by the node. For an application invocation it intersects the agent’s collections and tools with the deployment grants, builds a search query from the input and combines retrieved excerpts with upstream evidence. A hash, locator and line identify duplicate passages. At most eight entries reach the adapter. Each carries a citation the model can return with its answer.",
+          "工作进程先找到节点指定的智能体版本。应用调用还需将该版本声明的知识集合和工具与部署授权取交集，然后按输入检索文档。检索到的片段会与上游步骤留下的引用合并，以内容哈希、文档定位符和行号去重，最多送入八条。每条证据都带有可随答复返回的引用。"),
+      ] },
+      { figure: "agent-context-boundary" },
+      { paragraphs: [
+        copy("Each read tool is bound to one configured resource. Before making a model request, the adapter rechecks the alias and reserves usage against the member’s quota. The worker owns the later database commit. This separation keeps the model’s tool results, a proposed answer and a committed artifact distinguishable in the execution history.",
+          "每个读取工具都绑定到指定资源。实际请求模型前，适配器还会复核别名权限，并为成员预留本次调用额度。随后向数据库提交产物的责任仍在工作进程。检查运行记录时，因而可以区分工具读到的数据、模型给出的候选答复，以及最后提交的产物。"),
+      ] },
+      { paragraphs: [
+        copy("The adapter registers each allowed read as a named Pi tool with an empty argument schema. The connector prepares its actual request from the workflow context. At invocation the worker verifies that it still owns the run, rechecks access, validates the connector input and enforces its timeout. A schema-checked response becomes the tool result. The model can use it in a subsequent turn. Model routing and usage are recorded separately from the connector’s start, completion and error events.",
+          "适配器为每个获准的读取操作注册一个 Pi 工具。工具的参数表为空，实际请求由连接器根据工作流上下文构造。调用时，工作进程重新检查租约和访问权限，校验输入并按连接器设置执行超时控制。返回值通过输出校验后才交给模型，供下一回合使用。模型路由和用量单独登记，工具调用另有开始、完成或出错事件。"),
+      ], figure: "agent-read-call" },
+      { paragraphs: [
+        copy("Personal chat assembles context separately. It admits history and documents within the conversation’s access scope and reserves part of the model window for instructions, tools and the reply. Account memory and conversation history have different scopes. An authorized private chat can use the member’s confirmed memories. QQ group chat omits those memory tools, and conversation history is selected for the current session. In a document answer, matching a proposed quote to a stored excerpt yields a page or section reference that a member can open later.",
+          "个人聊天有自己的上下文组装过程。系统按会话的访问范围选取历史和文档，并为指令、工具和答复预留模型窗口。账号记忆与会话历史分别管理。私聊可以在授权范围内读取该成员已确认的记忆。QQ群聊不装载这些记忆工具。聊天历史则按当前会话选取。回答文档问题时，系统将候选引文与保存的摘录匹配，匹配成功才记录页码或章节，供成员日后查阅。"),
+      ] },
+      { figure: "document-evidence" },
+    ),
+    section(
+      "implementation", copy("Durable workflow execution",
+          "工作流的持久化执行"),
+      { paragraphs: [
+        copy("A run advances through committed steps. For an external write the step first saves an approval request containing the prepared payload, the connector contract fingerprint and an idempotency key derived from the run and node. If the contract changes while the request is waiting, the old approval no longer covers the action. After approval, the worker records dispatch authorization before calling the service. This order explains both what is safe to resume and where an operator may have to reconcile an effect.",
+          "工作流按已提交的步骤向前推进。对于会产生外部副作用的操作，节点先登记待审批请求，保存准备发送的参数、连接器契约指纹，以及由运行和节点标识组成的幂等键。等待期间若契约改变，原批准就不再适用。审批通过后，工作进程先登记派发授权，再调用外部服务。恢复执行时，这些记录决定哪些步骤可继续，哪些操作需要人工核对。"),
+      ] },
+      { paragraphs: [
         copy("A checkpoint binds a result to the step and its current attempt. On resume the coordinator can distinguish a pending action from a completed step. It checks the current lease before accepting results from a worker that may have outlived its claim.",
           "检查点把结果绑定到步骤和当前执行尝试。恢复时，编排层能够区分尚待审批的动作与已经完成的步骤。接收工作进程的结果前还需核对租约，因为该进程的认领权可能已经过期。"),
       ] },
@@ -437,20 +488,34 @@ export const projectArticles: Record<string, CaseSection[]> = {
       ] },
     ),
     section(
-      "context", copy("Model inputs, tools and source evidence",
-          "模型输入、工具与来源证据"),
+      "preview", copy("Personal automation and scheduled applications",
+          "个人自动化与应用调度"),
       { paragraphs: [
-        copy("The project worker can hand one model step to the Pi adapter. It first resolves a model alias within the member’s grants and the current deployment policy. For this call it constructs a fresh agent with the step instructions, authorized read tools and an empty message list. It passes the workflow input, selected excerpts with line locators, and records as the prompt. A later step obtains its own input from persisted workflow state.",
-          "项目工作进程可以把一个模型步骤交给 Pi 适配器。适配器先按成员授权和部署策略解析模型别名，再为本次调用创建独立实例，装入步骤指令和获准的读取工具，初始消息列表为空。送入模型的是工作流输入、带行号定位的摘录和相关记录。后续步骤所需的数据仍从已保存的工作流状态中取得。"),
+        copy("A personal schedule can start a project application or execute a built-in task. Both record when work was due and where its result may be delivered. Their execution records differ because only the application path has a workflow graph and a child project run.",
+          "个人日程有两种执行方式：调用项目应用，或者运行内置任务。两者都会记录本次到期时间和投递目的地。只有前者需要执行工作流图，并将日程实例关联到项目子运行。"),
       ] },
-      { figure: "agent-context-boundary" },
       { paragraphs: [
-        copy("Each read tool is bound to one configured resource. Before making a model request, the adapter rechecks the alias and reserves usage against the member’s quota. The worker owns the later database commit. This separation keeps the model’s tool results, a proposed answer and a committed artifact distinguishable in the execution history.",
-          "每个读取工具都绑定到指定资源。实际请求模型前，适配器还会复核别名权限，并为成员预留本次调用额度。随后向数据库提交产物的责任仍在工作进程。检查运行记录时，因而可以区分工具读到的数据、模型给出的候选答复，以及最后提交的产物。"),
-        copy("Personal chat assembles context separately. It admits history and documents within the conversation’s access scope and reserves part of the model window for instructions, tools and the reply. Account memory and conversation history have different scopes. An authorized private chat can use the member’s confirmed memories. QQ group chat omits those memory tools, and conversation history is selected for the current session. In a document answer, matching a proposed quote to a stored excerpt yields a page or section reference that a member can open later.",
-          "个人聊天有自己的上下文组装过程。系统按会话的访问范围选取历史和文档，并为指令、工具和答复预留模型窗口。账号记忆与会话历史分别管理。私聊可以在授权范围内读取该成员已确认的记忆。QQ群聊不装载这些记忆工具。聊天历史则按当前会话选取。回答文档问题时，系统将候选引文与保存的摘录匹配，匹配成功才记录页码或章节，供成员日后查阅。"),
+        copy("When an approved schedule invokes an application, the personal runner starts a project run, stores the pair of identifiers in scheduled_app_runs and marks the parent awaiting_app. The invocation, link and parent update are enclosed in the same database transaction. The scheduler releases its lease while the project worker executes the child.",
+          "已批准的日程调用应用时，个人任务执行器启动项目运行，在 scheduled_app_runs 中保存父、子标识，将父任务置为 awaiting_app。这三项写入在同一个数据库事务内完成。父任务随后释放租约，项目工作进程可以独立执行子运行。"),
       ] },
-      { figure: "document-evidence" },
+      { figure: "agent-run-link" },
+      { paragraphs: [
+        copy("After a restart the scheduler resumes unfinished occurrences by looking up their linked project runs. An active child remains attached to the same occurrence. A completed child can supply its answer or artifact after access is checked again. Failure, rejection or cancellation closes the parent with the corresponding reason. The stored link also gives the member a route from a calendar occurrence to the project’s step history.",
+          "重启后，调度器通过已保存的关联找到项目运行，恢复尚未完成的日程实例。子运行尚在执行时，父任务继续等待同一个实例。成功完成后，调度器重新核验访问权，再取得答复或产物。失败、拒绝和取消分别对应不同的结束原因。成员也可以沿这条关联，从一次日程触发找到项目侧的步骤记录。"),
+      ] },
+      { paragraphs: [
+        copy("A reading watch stores the selected subscription IDs and their endpoints, a time zone, a delivery time and quiet hours. Saving the definition creates a revision. Approval records that revision together with its scope and destination. When a scheduled slot becomes due, the scheduler copies the specification into an occurrence with its own execution and delivery status.",
+          "一项阅读订阅保存来源标识和对应地址，以及时区、投递时间和免打扰时段。保存任务会产生一个修订版本，审批把该版本与执行范围、收件地址一同记录下来。日程到期后，调度器把配置复制到本次任务实例。每次到期都有独立的执行和投递状态。"),
+        copy("For each source the collector reads the snapshot from the last successful poll at that endpoint. Several sources may carry the same link, so a poll visits each URL once. Across polls, the persistent key is the pair of task and URL. The fingerprint covers the title and summary. A change confined to the linked page’s body will therefore escape this comparison.",
+          "采集器按来源地址读取最近一次成功轮询留下的快照。不同来源可能收录同一链接，所以一轮采集中每个 URL 只处理一次。跨轮次保存时，条目以任务和 URL 为联合标识。指纹根据标题和摘要生成。如果只有链接指向的网页正文发生变化，这次比较便无法发现。"),
+      ] },
+      { figure: "watch-ledger" },
+      { paragraphs: [
+        copy("Suppose an item first appears at night. Its row remains pending through a second poll with the same title and summary. The morning run can therefore deliver what the night run already found. If the title changes again while the item is waiting, the row keeps its original first-seen time. If the previous revision has already been delivered, a new fingerprint starts a fresh pending period. This distinction preserves waiting order while allowing revisions to reappear.",
+          "假设夜间首次发现一条消息。第二次轮询得到相同的标题与摘要，原记录仍是待投递，早间任务便能读到夜间发现的内容。若等待期间标题又有修改，记录保留最早的发现时间。若上一版已经投递，新指纹则开始新一轮等待。这两种情况的区别，使排队中的更新可以保留先后次序，也让已投递条目在修订后再次入选。"),
+        copy("The source list can also change between collection and delivery. Selection checks the stored source ID and endpoint against the current list, along with any hidden URLs. Items removed from scope are cleared from the pending set. Items that are still in scope during quiet hours stay pending. The two cases can both leave the inbox empty today, but only the second should produce a later delivery.",
+          "从采集到投递，用户也可能调整来源。筛选时，系统把记录里的来源标识与端点一起和当前清单比对，再检查已隐藏的网址。离开范围的条目会清除待投递标记。仍在范围内、仅因免打扰而延后的条目会继续等待。两种情况下今天的收件箱都可能为空，只有后者应当在稍后送达。"),
+      ] },
     ),
     section(
       "decisions", copy("Delivery and permissions",
@@ -468,7 +533,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Copying a watch preserves its sources and keywords. A change to the schedule, recipient channel or write scope requires fresh owner approval. The stored source list can still be reused when a member chooses a different delivery destination.",
           "复制一项关注任务时可以沿用原来的来源和关键词。排期、接收渠道和写入范围的变更需要本人重新授权。因此成员可以复用一份整理好的信源，同时为新的投递对象单独设置权限。"),
         copy("In a project run, replay lets a reviewer move a cursor through the saved events and examine the state at a particular step. This does not execute the step again. For a project artifact whose latest review requests revision, a reviewer can resubmit an API or recheck run with changed input. The engine uses the original workflow version and records links in both histories. Subsequent approvals and deliveries belong to the new execution.",
-          "审阅项目运行时，可以移动回放游标，查看某个事件发生前已经记录的步骤。移动游标不会重新执行工作流。对于由 API 或复核入口发起的运行，如果产物的最新审阅意见要求修改，审阅者可以用修订后的输入重新提交。引擎沿用原工作流版本，在两次运行的历史中写入相互关联的事件。后续审批与投递取决于新运行的实际执行。"),
+          "审阅项目运行时，可以移动回放游标，查看截至选中事件已记录的步骤，其中包括该事件本身。移动游标不会重新执行工作流。对于由 API 或复核入口发起的运行，如果产物的最新审阅意见要求修改，审阅者可以用修订后的输入重新提交。引擎沿用原工作流版本，在两次运行的历史中写入相互关联的事件。后续审批与投递取决于新运行的实际执行。"),
       ] },
     ),
     section(

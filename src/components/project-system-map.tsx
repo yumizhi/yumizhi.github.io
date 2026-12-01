@@ -14,12 +14,12 @@ const figures = {
     ['从图像文件到原生算子', 'Pillow 检查并解码文件。原生适配器将 RGB 像素、尺寸与配置交给 Rust 扩展，由对应的算子嵌入标识或读取水印帧。文件编码和凭据签名各有独立的处理环节。'],
   ],
   invocation: [
-    ['The identity of one model call', 'The queue narrows the set of eligible workers. The invocation ID pairs a reply with a particular attempt. Lease ownership decides whether that attempt may commit. These checks concern three different boundaries.'],
-    ['一次模型调用的身份', '队列限定哪些工作进程可以接单，调用标识将返回值配对到某次尝试，租约决定这次尝试能否提交。这三次检查分别发生在路由、进程通信和持久化边界。'],
+    ['Matching a model response to its invocation', 'The queue narrows the set of eligible workers. The invocation ID pairs a reply with a particular attempt. Lease ownership decides whether that attempt may commit. These checks concern three different boundaries.'],
+    ['模型调用与响应校验', '队列限定哪些工作进程可以接单，调用标识将返回值配对到某次尝试，租约决定这次尝试能否提交。这三次检查分别发生在路由、进程通信和持久化边界。'],
   ],
   ownership: [
-    ['Two names for the same font', 'The example assumes matching media types and identical bytes. Pooling saves the font once. Splitting follows each volume’s own record, so two different names can be restored from the shared payload.'],
-    ['同一字体的两个文件名', '图中两份字体的媒体类型与内容字节相同，合订时可以共用一份数据。拆分按各自来源卷的记录执行，同一份共享字体便能还原成两个不同名称。'],
+    ['Volume paths and a shared font', 'The example assumes matching media types and identical bytes. Pooling saves the font once. Splitting follows each volume’s own record, so two different names can be restored from the shared payload.'],
+    ['分卷路径与共享字体', '图中两份字体的媒体类型与内容字节相同，合订时可以共用一份数据。拆分按各自来源卷的记录执行，同一份共享字体便能还原成两个不同名称。'],
   ],
   recovery: [
     ['Three outcomes of a running step', 'An approval gate can suspend the run. A committed last step finishes it. A lost response after a dispatched external effect calls for reconciliation. The figure selects these transitions from the larger state machine.'],

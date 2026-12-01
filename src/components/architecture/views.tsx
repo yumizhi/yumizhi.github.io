@@ -73,6 +73,12 @@ export function SubjectView({ subject, language }: { subject: Subject; language:
       <div className="atlas-schema-head"><strong>MergeRecord</strong><code>epub-merge-tool/v1</code></div>
       <div className="atlas-relation"><code>sources[]</code><span>{zh ? '每个来源卷对应一项' : 'One entry per source volume'}</span></div>
       <div className="atlas-schema-volume"><strong>RecordedSource</strong><span>basename · opf_path</span>
+        <div className="atlas-record-example"><code>light.epub</code><dl>
+          <div><dt>files[].id</dt><dd><code>text</code></dd></div>
+          <div><dt>href</dt><dd><code>chapters/01.xhtml</code></dd></div>
+          <div><dt>merged_href</dt><dd><code>v1/chapters/01.xhtml</code></dd></div>
+          <div><dt>spine[0]</dt><dd><code>text</code></dd></div>
+        </dl></div>
         <dl>{[
           ['files[]', zh ? '原文件 href 与合订目标 merged_href' : 'Original href and collection destination merged_href'],
           ['spine[]', zh ? '引用本卷文件标识的有序序列' : 'Ordered references to file IDs in this volume'],
