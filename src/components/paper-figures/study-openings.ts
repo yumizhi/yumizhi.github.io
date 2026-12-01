@@ -13,8 +13,8 @@ export const studyOpenings: Record<'tide' | 'sasbo' | 'sparse-meta-learning', St
   sasbo: {
     title: { en: 'Separating location from amplitude', zh: '把改动位置与改动幅度分开' },
     paragraphs: [
-      {en: 'Two images can have similar total distortion and very different footprints. A small change at every coordinate touches the whole image. A larger change at a handful of coordinates leaves the rest exactly as it was. The ℓ₀ count records which coordinates changed, irrespective of the size of each nonzero change.', zh: '总失真相近的两幅图，改动范围可能完全不同。给每个通道加一点微扰，会碰到整幅图。只改几个通道，其余位置则能逐值保留。ℓ₀ 统计发生变化的坐标个数，每个非零改动都只计一次。'},
-      {en: 'SASBO gives each coordinate two variables. A binary mask decides whether the coordinate can change. A bounded amplitude gives the signed amount when the mask is on. Holding one variable fixed makes the other question easier to ask. The paired masks below show how the method estimates whether opening a gate helps.', zh: 'SASBO 为每个坐标设置两个变量。二值掩码决定能否改动，受限的连续幅度决定打开开关后往哪个方向改、改多少。轮流固定其中一项，就可以分别研究位置和幅度。下文的成对掩码展示如何估计打开某个开关的作用。'}
+      {en: 'SASBO studies sparse changes to an image classifier’s input. Two properties of a change are measured separately. The ℓ₀ count gives the number of coordinates with a nonzero change. The amplitude at each of those coordinates gives its signed change in intensity.', zh: 'SASBO 研究图像分类器在稀疏输入扰动下的表现。这里分别度量改动的范围和幅度。ℓ₀ 计数给出非零改动占用的坐标数；在这些坐标上，幅度描述通道值增加或减少了多少。'},
+      {en: 'Equation 2 represents the perturbation as the product of a binary mask and a continuous amplitude. This separation makes it possible to discuss the choice of coordinates independently of their values. The stochastic formulation in the paper assigns a probability to each binary choice.', zh: '论文式 2 将扰动写成二值掩码与连续幅度的乘积。这样可以先讨论哪些坐标被选中，再讨论选中位置上的数值。在随机二元优化的表述里，每个位置的选择都有相应的概率。'}
     ],
   },
   'sparse-meta-learning': {

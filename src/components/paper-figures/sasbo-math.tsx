@@ -11,7 +11,7 @@ export function SasboMaskMath() {
   return <>
     <PaperEquation number="2" math={tex`\delta=M\odot E,\qquad M_j\in\{0,1\}`} />
     <p className="tide-prose"><Localized
-      en="The mask chooses individual channel coordinates. Changing red and green at the same pixel uses two coordinates. Once a gate is open, its amplitude sets both the sign and size of the change."
+      en="The mask chooses individual channel coordinates. Changing red and green at the same pixel uses two coordinates. The amplitude of a selected channel gives its sign and size."
       zh="掩码选择的是颜色通道坐标。同一个像素若同时改动红、绿通道，就占用两个坐标。开关打开后，幅度变量决定改动的正负和大小。"
     /></p>
     <figure className="mask-product" id="sasbo-coordinate-product">
@@ -101,8 +101,8 @@ export function SasboAmplitudeMath() {
       zh="当 Mⱼ 为零时，调整 Eⱼ 不会改变扰动范数，也不会影响分类损失。选中位置的数值可以一起调整，直到下一轮掩码更新改变入选位置。"
     /></p>
     <p className="tide-prose"><Localized
-      en="Once an attack succeeds, SASBO sorts the selected coordinates by probability. A binary search tests progressively shorter prefixes against the classifier. The final ℓ₀ counts the surviving entries under this ordering. Other combinations with a different ordering could also change the prediction."
-      zh="攻击成功后，SASBO 按概率给入选坐标排序，用二分搜索检验缩短前缀后的分类结果。最后报告的 ℓ₀ 是这次排序下保留的项数；换一组坐标，也可能用更少的改动改变判断。"
+      en="The paper also checks the final support for redundancy. A coordinate selected during optimization may no longer be necessary in the final set. The reported sparsity refers to the resulting nonzero entries."
+      zh="论文还检查最终选定的位置中是否含有冗余项。在优化过程中被选中的坐标，到了最终组合里可能已经可以移除。最终的稀疏度按保留的非零改动计数。"
     /></p>
   </>;
 }
