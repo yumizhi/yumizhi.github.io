@@ -20,8 +20,8 @@ export const studyOpenings: Record<'tide' | 'sasbo' | 'sparse-meta-learning', St
   'sparse-meta-learning': {
     title: { en: 'Sparse perturbations across classifiers', zh: '固定像素预算下的跨模型迁移' },
     paragraphs: [
-      {en: 'Consider a fixed budget of spatial positions. Each position buys all three color channels at that pixel. A choice that strongly changes one classifier’s output may have little effect on another. A single source-model score gives us no way to see that difference.', zh: '假设预算是五十个空间位置，每个位置包含该像素的三个颜色通道。一组像素可能强烈影响一个分类器，却几乎不改变另一个分类器的输出。只看源模型上的得分，看不到这种差异。'},
-      {en: 'SAM rehearses transfer during optimization. In one episode the support models propose an update. A different surrogate, held out of that inner update, evaluates the proposal. The next sparse candidate depends on this second evaluation. Across episodes the roles change, while the spatial budget and per-channel bound stay fixed.', zh: 'SAM 在优化过程中预演迁移。每轮先由支持模型提出更新，再交给未参与这一步的查询模型评估。第二次评估参与决定下一轮稀疏候选。各轮交换模型角色，空间位置预算和每个通道的幅度限制保持一致。'}
+      {en: 'This paper studies transferability under a fixed spatial budget. A change to a small set of pixels can affect two image classifiers differently, even when both assign the same label to the original image. The evaluation therefore distinguishes the models available during development from the models used to measure transfer.', zh: '这篇论文研究固定像素预算下的跨模型迁移。两个分类器可以对原图给出相同的标签，但当同一组像素发生变化时，两者的输出可能不同。因此，论文区分开发时可以使用的模型与评估迁移效果的模型。'},
+      {en: 'Within a meta-learning task, the available models take different roles. The support models and the query model come from the surrogate pool. The target classifier used in the transfer evaluation is outside that task. This distinction matters when interpreting the cross-model feedback in the method figure.', zh: '在一次元学习任务里，可用模型分别承担支持模型和查询模型的角色，两者都来自替代模型池。最终用于迁移评估的目标分类器不参与这次任务。方法图中所说的跨模型反馈发生在池内，后文的迁移评估则涉及池外的目标模型。'}
     ],
   },
 };

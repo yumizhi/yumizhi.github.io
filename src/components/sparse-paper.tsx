@@ -36,12 +36,11 @@ export function SparsePaper({ paper }: { paper: Paper }) {
         <h3 className="paper-subsection"><Localized en="Refining the amplitudes" zh="在选定位置上优化幅度" /></h3>
         <SasboAmplitudeMath />
       </> : <>
-        <h3 className="paper-subsection"><Localized en="A model held out within each task" zh="在每轮任务中留出一个模型" /></h3>
+        <h3 className="paper-subsection"><Localized en="Support and query models" zh="支持模型与查询模型" /></h3>
         <p className="tide-prose"><Localized en="Averaging losses across a fixed ensemble measures agreement at the current image. SAM also evaluates a second point: the candidate reached after the support updates. A query gradient evaluated there gives the outer update information about how the proposal behaves on another model."
           zh="固定集成模型的平均损失衡量各模型在当前图像上的反应。SAM 还考察另一个点：支持组更新到达的候选图像。查询模型在这个点计算的梯度，让外层更新能够利用候选图像在另一种模型上的反馈。" /></p>
         <ScrollStudy kind="handoff" />
         <SamTaskMath />
-      <h3 className="paper-subsection"><Localized en="Where the query gradient is evaluated" zh="查询梯度的求值点与作用点" /></h3>
       <p className="tide-prose"><Localized en="Keep two images in view during one task. The saved image is xᵢ. The support loop constructs a temporary proposal xᵢ,ₖ from it. The query classifier differentiates its loss at that proposal. Its gradient is then used for an update based at xᵢ. Starting the outer update at xᵢ,ₖ would carry all support displacements into the next candidate and describe a different algorithm." zh="读一轮更新时，需要始终区别两张图像。保存的输入是 xᵢ，支持组从它出发得到临时候选 xᵢ,ₖ。查询分类器在候选图像处对损失求导，但外层更新从保存的 xᵢ 出发。若误从 xᵢ,ₖ 起步，就会把内层的所有位移也带入下一候选，得到另一种算法。" /></p>
       <p className="tide-prose"><Localized en="Away from a kink, write the temporary proposal as xᵢ + d. To first order in d, the query gradient there equals its gradient at xᵢ plus the query loss Hessian applied to d. This local expansion explains how a support displacement can change the feedback even while the query model is held fixed. The implementation only needs the gradient at the proposal. No Hessian has to be formed for this interpretation." zh="在损失足够光滑的局部，将临时候选写作 xᵢ + d。对 d 作一阶展开，候选点的查询梯度约等于起点的查询梯度，加上查询损失的 Hessian 作用于 d 的结果。由此可以看出，即使查询模型保持不变，支持组走过的方向也会影响外层读到的反馈。这个展开用于解释；实际计算只需求候选点的梯度，无须显式构造 Hessian。" /></p>
 
