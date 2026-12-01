@@ -356,19 +356,16 @@ test('device controls switch to the captured mobile screenshot', async ({ page }
  }
 });
 
-test('TIDE projection follows reading position and holds when scrolling stops', async ({ page }) => {
- await page.emulateMedia({reducedMotion:'no-preference'});
- await page.goto('/research/tide/');
+test('TIDE guidance compares matched paper samples and aligned error details', async ({ page }) => {
+ await page.goto('/research/tide/#trajectory-figure');
  const figure = page.locator('#trajectory-figure');
- const line = figure.locator('line.ink');
- const position = await figure.evaluate(el => el.getBoundingClientRect().top + scrollY);
- await page.evaluate(top => scrollTo({top,behavior:'instant'}), position - 850);
- await expect.poll(async () => Number(await line.getAttribute('x2'))).toBeGreaterThan(230);
- await page.evaluate(top => scrollTo({top,behavior:'instant'}), position);
- await expect.poll(async () => Number(await line.getAttribute('x2'))).toBeLessThan(125);
- const held = await line.getAttribute('x2');
- await page.waitForTimeout(180);
- expect(await line.getAttribute('x2')).toBe(held);
+ await expect(figure.locator('.guidance-image img')).toHaveCount(4);
+ await expect(figure.locator('img.guidance-difference')).toHaveCount(3);
+ for (const link of ['Fig. 14', 'Fig. 19']) await expect(figure.getByRole('link',{name:link})).toBeVisible();
+ for (const image of await figure.getByRole('img').all()) {
+   await image.scrollIntoViewIfNeeded();
+   await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(200);
+ }
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -492,18 +489,17 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  await expect(figure.locator('.system-tree')).toBeVisible();
-  await expect(figure.locator('figcaption')).not.toBeEmpty();
-  await expect(figure.locator('.layer-note p:visible')).toHaveCount(1);
-  const buttons = figure.locator('.system-tree button');
-  const note = figure.locator('.layer-note p:visible');
-  await expect(buttons).toHaveCount(4);
-  for (const index of [1, 2, 3, 0]) {
-   const previous = await note.innerText();
-   await buttons.nth(index).click();
-   await expect(buttons.nth(index)).toHaveAttribute('aria-pressed', 'true');
-   await expect(note).not.toHaveText(previous, { useInnerText: true });
+  await expect(figure.locator('.arch-layer')).toHaveCount(4);
+  await expect(figure.locator('.arch-wire').first()).toBeVisible();
+  await expect(figure.getByRole('button')).toHaveCount(0);
+  for (const layer of await figure.locator('.arch-layer').all()) {
+   await expect(layer.locator('.arch-role')).toBeVisible();
+   await expect(layer.locator('.arch-node strong').first()).toBeVisible();
   }
+  const parallel = figure.locator(slug === 'epub-toolkit' ? '.arch-engines' : '.arch-pair').last();
+  const nodes = await parallel.locator('.arch-node').evaluateAll(els => els.map(e => e.getBoundingClientRect().top));
+  expect(nodes).toHaveLength(2);
+  expect(nodes[0]).toBe(nodes[1]);
   await page.setViewportSize({ width:320, height:740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await jumpToSection(page, 'Verification & Trade-offs');
@@ -848,11 +844,10 @@ test('printed research figures keep their composition and omit playback controls
  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
  for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
   await page.goto('/research/' + slug + '/');
-  const figure = page.locator('.scroll-study');
-  await expect(figure.locator('svg')).toBeVisible();
+  const figure = page.locator(slug === 'tide' ? '.guidance-comparison' : '.scroll-study');
+  await expect(figure.locator(slug === 'tide' ? '.guidance-plates' : 'svg')).toBeVisible();
   await expect(figure.getByRole('button')).toHaveCount(0);
   await expect(figure.locator('figcaption')).toBeVisible();
-  if (slug === 'tide') await expect(figure.locator('line.ink')).toHaveAttribute('x2', '106');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
  }
 });

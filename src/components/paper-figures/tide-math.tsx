@@ -1,5 +1,5 @@
 import { Localized } from '../language';
-import { ScrollStudy } from './scroll-study';
+import { GuidanceComparison } from '../tide/guidance-comparison';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -75,7 +75,6 @@ export function TideGuidanceMath() {
       en="Subtracting the unconditional prediction gives a text residual and a watermark residual at the same latent. Recent text residuals span a subspace Bₜ. Projecting the watermark residual onto it measures the part that would change an already active text direction. Subtraction leaves the orthogonal component. This is a local statement about the recorded directions, not a guarantee about the finished image."
       zh="在同一潜变量上，两路条件预测分别减去无条件预测，便得到文本残差与水印残差。近期文本残差张成局部子空间 Bₜ。水印残差在其中的投影表示它沿既有文本方向走出的部分。减去这部分后，余量与这段历史正交。这个性质只涉及当前记录的方向，最终画面还受后续采样影响。"
     /></p>
-    <ScrollStudy kind="projection" />
     <PaperEquation number="16–18" math={tex`\begin{aligned}
       c_t &= \frac{\operatorname{RMS}(\Pi_{B_t}\Delta_t^{\mathrm{wm}})}
         {\operatorname{RMS}(\Delta_t^{\mathrm{wm}})+\varepsilon} \\
@@ -96,6 +95,7 @@ export function TideGuidanceMath() {
       en="The two weights sum to s. Giving less weight to the watermark therefore returns weight to the text branch. The minimum text allocation is set by ŝ. These weights govern the mixture at this step rather than the length of the whole sampling trajectory."
       zh="两路权重之和保持为 s。水印少用的份额归回文本分支，ŝ 给文本预留最低份额。这个预算控制的是当前步两路残差的配比。"
     /></p>
+    <GuidanceComparison />
   </>;
 }
 

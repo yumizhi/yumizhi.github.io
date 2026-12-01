@@ -65,8 +65,8 @@ function section(id: keyof typeof sectionLabels, title: Bilingual, ...blocks: Ca
 export const projectHeaders: Record<string, { overview: Bilingual; specs: Bilingual[] }> = {
   originmark: {
     overview: copy(
-      'An end-to-end image provenance platform uniting TIDE diffusion watermarking, classical frequency marks, and C2PA cryptographic credentials across a Python/TypeScript control plane, a bounded-memory Rust media core, and isolated GPU neural runtimes.',
-      '端到端图像溯源与内容凭证平台：融合 TIDE 扩散生成水印、传统频域水印与 C2PA 数字签名，贯通 Python/TypeScript 控制面、有界内存 Rust 媒体核心与异构 GPU 神经计算运行时。',
+      'An end-to-end image provenance platform uniting TIDE diffusion watermarking, classical frequency marks, and C2PA cryptographic credentials across a Python/TypeScript control plane, a Rust classical-watermark backend, and isolated GPU neural runtimes.',
+      '端到端图像溯源与内容凭证平台：融合 TIDE 扩散生成水印、传统频域水印与 C2PA 数字签名，贯通 Python/TypeScript 控制面、Rust 经典水印后端与异构 GPU 神经计算运行时。',
     ),
     specs: [
       copy('Image Provenance Platform', '图像溯源平台'),
@@ -105,7 +105,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
       copy("Image provenance from creation to verification", "从图像生成、保护到来源核验"),
       { paragraphs: [
         copy("OriginMark is a workspace for generating watermarked images, protecting existing media and inspecting a file received from someone else. Generation starts with a prompt. Protection starts with an existing image and a policy for embedding or signing. Verification starts with the file a recipient actually received.", "OriginMark 围绕三种任务组织工作台：根据提示词生成带水印图像，为已有图像嵌入水印或签发凭据，以及核验从外部收到的文件。三条路径的输入不同，共享媒体处理、任务执行与证据记录。"),
-        copy("The control plane records jobs and policies. A Rust media core handles image bytes, while separate model workers handle neural inference. Their outputs meet at the release boundary: the system reads the final file back and records watermark presence, payload recovery, credential integrity and signer trust as distinct observations.", "控制面记录任务与策略，Rust 媒体核心处理图像字节，独立模型进程负责神经网络推理。这些结果在文件交付时汇合：系统回读最终文件，分别记录水印是否存在、载荷能否恢复、凭据是否完整以及签名者是否受信。"),
+        copy("The control plane records jobs and policies. A Rust extension handles classical watermark kernels, while separate model workers handle neural inference. Their outputs meet at the release boundary: the system reads the final file back and records watermark presence, payload recovery, credential integrity and signer trust as distinct observations.", "控制面记录任务与策略，Rust 扩展执行经典水印算子，独立模型进程负责神经网络推理。这些结果在文件交付时汇合：系统回读最终文件，分别记录水印是否存在、载荷能否恢复、凭据是否完整以及签名者是否受信。"),
       ] },
       {
         title: copy('Three operational lifecycles on one canvas', '同一工作台打通的三条核心业务闭环'),
@@ -119,7 +119,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
           step(
             'protect',
             copy('Protect, Sign & Re-verify', '保护、签名与签后字节复核'),
-            copy('Normalize pixels in Rust, embed watermark, inject C2PA manifest, and re-decode the exact downloadable file bytes before release.', '在 Rust 核心内完成归一化与水印嵌入，注入 C2PA 清单后对最终交付字节重新解码验签与回读。'),
+            copy('Normalize pixels with Pillow, embed the watermark, inject C2PA manifest, and re-decode the exact downloadable file bytes before release.', '用 Pillow 规范化像素，按策略嵌入水印，注入 C2PA 清单后对最终交付字节重新解码验签与回读。'),
             copy('Signed artifact + release receipt', '签发文件与闭环复核回执'),
           ),
           step(
@@ -133,15 +133,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture',
-      copy("The control plane and model workers", "控制面与模型执行层"),
-      {
-        paragraphs: [
-          copy("Consider the time between an upload and its verification report. The API can accept a file long before a model is ready to read it. Making both activities one request would tie a client connection to a potentially long calculation. OriginMark records the work first and gives the caller a run identifier. Reconnecting the client resumes the event stream from the saved sequence.", "从文件上传到收到核验报告，中间可能有一段等待。API 能立即接收请求，模型却可能还在处理前一项任务。若两者绑在同一次请求上，客户端就必须保持连接。OriginMark 先登记工作并返回运行编号。客户端重连时，可以从已保存的事件序号继续读取。"),
-          copy("PostgreSQL holds the execution record. The dispatcher carries job identifiers to the queue. Workers retrieve media bytes from object storage and return candidate outputs. This division matters during a retry because a second message can refer to an existing job. The worker checks the job record before spending compute on a new attempt.", "PostgreSQL 保存执行记录，派发进程把任务编号交给队列。工作进程从对象存储取回媒体并写出候选结果。这种分工在重试时尤其重要：第二条消息可能仍指向同一个任务。工作进程先检查任务记录，再决定是否启动下一次计算。"),
-          copy("A model runner can survive an invalid input while keeping its weights loaded. A timeout or lost lease has a different recovery path. The locked TIDE runner closes the child before reusing the worker. A later request can start a fresh child, while the failed attempt remains visible in the run history.", "输入无效时，模型运行器可以保留已加载的权重，只让该任务失败。超时或丢失租约则走另一条路径：TIDE 运行器关闭子进程，再复用工作进程。下一项请求可启动新的子进程，失败的尝试仍留在运行记录里。"),
-        ],
-        figure: 'architecture',
-      },
+      copy("Request handling and compute ownership", "从请求接入到计算执行"),
+      { figure: 'architecture' },
+      { paragraphs: [
+        copy("A verification request crosses three process boundaries. FastAPI accepts the request and records a run. The dispatcher publishes its job ID to a resource queue. The worker claims the job, verifies the input hash against object storage and invokes the engine selected for that job. This is why the queue can carry an identifier while large image files stay in storage.", "一份核验请求经过三个进程边界。FastAPI 接收请求并登记运行，派发器把任务编号送到资源队列，工作进程认领任务后按哈希校验对象存储中的输入，再调用该任务指定的引擎。因此队列只传编号，大图像始终由存储层交付。"),
+        copy("The native path begins with decoded RGB pixels. Pillow handles decoding and orientation. The configured Rust backend receives the RGB buffer through PyO3 for classical watermark embedding or decoding. A TIDE job instead invokes an isolated model process. Both paths report to the same execution ledger, so a result can be traced back to the job and input that produced it.", "原生计算从已经解码的 RGB 像素开始。Pillow 负责解码与方向校正。选择 Rust 后端时，Python 经 PyO3 将 RGB 缓冲区交给经典水印算子嵌入或解码。TIDE 任务则调用独立模型进程。两条路径汇入同一执行账本，可以从结果追溯到产生它的任务与输入。"),
+      ] },
     ),
     section(
       'implementation',
@@ -150,12 +147,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
         title: copy("Reading and normalizing input images", "读取与规范化图像"),
         paragraphs: [
           copy(
-            "The compressed file size does not bound the memory needed to decode it. The media core reads dimensions first and checks the expected frame size against its limits before allocating pixel buffers. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
-            "压缩文件的大小不能限定解码所需内存。媒体核心先读取尺寸，核对预期帧大小与预算，再分配像素缓冲区。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。",
+            "The compressed file size does not bound the memory needed to decode it. The Pillow decoder checks the format and pixel count before loading the image. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
+            "压缩文件的大小不能限定解码所需内存。Pillow 解码层先检查格式与像素总数，再载入图像。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。",
           ),
           copy(
-            "Normalization gives the later stages a common pixel representation. Keeping these operations in the media core lets several stages read the same decoded image and keeps format handling separate from model inference.",
-            "规范化让后续步骤使用一致的像素表示。媒体操作集中在同一层后，多个步骤可以读取同一份解码图像，模型进程也无需分别实现各文件格式的处理。",
+            "After applying EXIF orientation, the codec returns RGB pixels. Transparent regions are composited onto white. Classical embedding, decoding and image comparison can then work against a common pixel representation.",
+            "校正 EXIF 方向后，解码层输出 RGB 像素，透明区域合成到白色背景。经典水印的嵌入、解码和图像比较由此获得一致的像素表示。",
           ),
         ],
         figure: 'originmark-pipeline',
@@ -296,21 +293,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture',
-      copy("The archive engine across runtimes", "不同运行环境中的归档引擎"),
-      {
-        paragraphs: [
-          copy(
-            'A foundational requirement of EPUB Toolkit is decade-scale longevity: an omnibus assembled today inside a tablet browser must remain losslessly splittable ten years from now on a headless Linux server, without depending on browser IndexedDB caches, cloud accounts, or external sidecar files. Achieving that guarantee requires cleanly decoupling interactive workspace orchestration from a pure, specification-driven archive engine.',
-            'EPUB Toolkit 在立项之初就确立了一项核心架构准则——“跨十年尺度的自包含可恢复性”：今天用户在平板浏览器里脱机合成的一册多卷合订本，哪怕十年后拷到一台没有任何图形界面的命令行服务器上，在不依赖任何浏览器本地存储、云端数据库或外部附属说明文件的前提下，依然必须能够一字不差地拆回各册独立原卷。这一目标要求我们将前端交互工作台与底层归档编译内核彻底解耦。',
-          ),
-          copy(
-            'Architecturally, the browser PWA and the Node.js CLI execute the exact same zero-DOM TypeScript compiler core, while the standalone Python CLI implements the identical archive layout and manifest specification from scratch using Python’s standard zipfile and XML libraries. Maintaining two independent implementations against one formal contract immediately surfaces subtle specification ambiguities—such as Unicode NFC/NFD filename normalization on macOS, ZIP mimetype uncompressed first-entry ordering rules, and EPUB 2 NCX versus EPUB 3 XHTML navigation spine fallbacks.',
-            '在系统分层上，离线浏览器工作台与 Node.js CLI 直接共享同一套零 DOM 依赖的纯 TypeScript 编译核心；与此同时，项目还用 Python 标准归档与 XML 解析库完全独立地实现了第二套遵循同一规范的 CLI 引擎。以“双语言独立实现 + 交叉往返测试”共同锚定同一份归档协议，帮助我们在开发早期就揪出了大量极易被单一代码库掩盖的边缘陷阱——包括 macOS 文件系统下的 Unicode NFC/NFD 路径归一化差异、EPUB 规范强制要求的归档首条目未压缩 mimetype 字节序，以及老旧 EPUB 2 NCX 导航表向现代 EPUB 3 XHTML 导航文档升级时的层级回退语义。',
-          ),
-          copy("A table of contents can omit a colophon, a cover wrapper or an unlinked spine entry. It also cannot tell us that two source volumes used different filenames for a pooled font. The record in META-INF/epub-merge-tool.json stores volume ownership, paths and reading order. Split reconstructs a standalone publication from that record. The original ZIP byte sequence, package signatures and unknown metadata extensions are outside the reconstruction contract.", "目录可能漏掉版权页、封面包装或未链接的阅读顺序条目。它也无法告诉我们，两卷原本给同一共享字体起了什么文件名。META-INF/epub-merge-tool.json 记录卷归属、路径与阅读顺序。拆分据此重建可独立阅读的出版物。恢复契约涵盖受支持的书籍结构，原 ZIP 字节序列、包签名和未知元数据扩展都在范围之外。"),
-        ],
-        figure: 'architecture',
-      },
+      copy("Entry points, engines and the archive contract", "操作入口、归档引擎与文件协议"),
+      { figure: 'architecture' },
+      { paragraphs: [
+        copy("The browser sends a File to a Web Worker. Node opens an input file and supplies an output sink. Their adapters handle progress and I/O differently, but import their merge and split operations from the same TypeScript modules. The Python command line calls the Python package’s own implementation.", "浏览器把 File 交给 Web Worker；Node 打开本地输入，并为写出操作提供输出流。两个入口各自处理进度与 I/O，合并和拆分则导入同一组 TypeScript 模块。Python 命令行调用 Python 包自己的实现。"),
+        copy("The boundary between engines is an EPUB file. Its merge record associates each source resource with a path inside the combined book. A later split reads those associations to reconstruct volume ownership, even when the two operations run in different processes or languages.", "两个引擎在 EPUB 文件这一层互通。书内合并记录保存每项来源资源与合订包路径的对应关系。后续拆分读取这份映射来恢复资源归属，因此合并与拆分可以在不同进程、不同语言中完成。"),
+      ] },
     ),
     section(
       'implementation',
@@ -447,21 +435,12 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture',
-      copy("Workflow state and delivery", "工作流状态与投递"),
-      {
-        paragraphs: [
-          copy("The application must remember which release produced a note even if the model session has already ended. SQLite holds the run and step history. A model call consumes the context assembled for one step and returns an output that can be attached to the run.", "模型会话结束后，系统仍需能查到一份笔记由哪个发布版本生成。SQLite 保存运行和步骤历史。模型调用只消费当前步骤组装的上下文，返回的结果再关联到这次运行。"),
-          copy(
-            'Across the top layer, Web Inbox, QQ, WeChat, and the visual Studio all resolve against a unified Member Identity & Channel Binding layer. Publishing an agent or workflow in Studio serializes an immutable version snapshot—freezing system instructions, step graph edges, model parameters, and allowed read/write tool capabilities. Live schedules and manual triggers reference that immutable version ID rather than mutable Studio drafts, guaranteeing that in-flight runs and nightly watches remain completely insulated from concurrent authoring edits.',
-            '在顶层接入与编排面上，网页收件箱、QQ、微信与 Studio 编辑器统一收敛至同一套成员身份与渠道绑定模型。作者在 Studio 中完成智能体或工作流调试并点击发布时，系统会将提示词模板、步骤有向图、模型参数及允许调用的读写工具白名单完整序列化为一份不可变版本快照（Immutable Snapshot）。线上排期与手动运行均严格指针绑定该快照版本号，从而保证夜间自动执行的关注任务绝不会受到白天 Studio 草稿修改的任何干扰。',
-          ),
-          copy(
-            'Below the ingress layer, execution splits cleanly between the Durable Workflow Core (handling idempotent schedule-to-run attachment, monotonic step lease tokens, zero-hold write suspension, and audited sibling re-runs) and the Scoped Agent Runtime (handling deterministic upstream feed diffing, stateless model turns, capability enforcement, and channel-aware context budgeting). Every completed step, citation, and delivery receipt lands in SQLite WAL tables with single-millisecond local transaction latency.',
-            '在接入层之下，系统职责清晰切分为左右两翼：左侧“持久化编排核心”负责排期实例与子运行的幂等绑定、步骤级单调租约锁、零线程占用的外部写入挂起以及保留历史对照的纠错重跑；右侧“受限智能体运行时”则负责上游信源的确定性增量去重、无状态模型回合执行、工具能力边界拦截以及分渠道上下文预算装配。所有中间检查点、原文引证与投递回执均落地于开启 WAL 模式的本地 SQLite 存储中，兼顾单机零外部依赖部署与毫秒级 ACID 事务保障。',
-          ),
-        ],
-        figure: 'architecture',
-      },
+      copy("Application releases and workflow execution", "应用发布与工作流执行"),
+      { figure: 'architecture' },
+      { paragraphs: [
+        copy("Studio publishes a workflow version. A web request or chat message invokes a deployment of that version under a member identity. The application layer records the invocation and its run, giving the caller a stable reference even if a newer draft is published later.", "Studio 发布工作流版本。网页请求或聊天消息以成员身份调用已部署的版本，应用层记录这次调用及其运行。此后即使作者发布新草稿，调用方仍能沿原记录找到当时执行的版本。"),
+        copy("A worker claims the run and reads its workflow graph. The node type determines whether the runtime requests a model response, calls a connector, writes an artifact or delivers to the project inbox. A connector with an external effect can wait for approval. The engine checks its lease before recording the outcome of a step.", "工作进程认领运行并读取流程图。节点类型决定这一步是向模型请求响应、调用连接器、写入产物，还是投递到项目收件箱。会产生外部影响的连接器可以停在等待审批状态。引擎在记录步骤结果前核对当前租约。"),
+      ] },
     ),
     section(
       'implementation',

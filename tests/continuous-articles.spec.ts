@@ -50,7 +50,7 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.code-design, pre')).toHaveCount(0);
         expect(await article.locator('.case-prose p').count()).toBeGreaterThanOrEqual(10);
         if (language === 'zh') {
-          for (const selector of ['.system-tree button', '.layer-note p[data-selected=true]', '.subsystem-path li h4']) {
+          for (const selector of ['.arch-role', '.subsystem-path li h4']) {
             const labels = article.locator(selector);
             expect(await labels.count()).toBeGreaterThan(0);
             for (const label of await labels.all()) {
@@ -73,7 +73,7 @@ test('paper mechanisms remain readable without motion or playback controls', asy
   for (const [slug, id] of [['tide','trajectory-figure'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
     await page.goto('/research/' + slug + '/#' + id);
     const figure = page.locator('#' + id);
-    await expect(figure.locator('svg')).toBeVisible();
+    await expect(figure.locator(slug === 'tide' ? '.guidance-plates' : 'svg')).toBeVisible();
     await expect(figure.locator('figcaption')).toBeVisible();
     await expect(figure.getByRole('button')).toHaveCount(0);
     await expect(page.locator('#method .paper-equation').first()).toBeVisible();
