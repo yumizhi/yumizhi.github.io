@@ -493,12 +493,12 @@ test('case studies expose anchored architecture, pipelines, and design decisions
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/projects/personal-agent/');
  const sections = page.getByRole('navigation', { name: 'Project sections' });
- await jumpToSection(page, 'Application releases and workflow execution');
+ await jumpToSection(page, 'Personal workspace and project runtime');
  await expect(page).toHaveURL(/#architecture$/);
  await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
- await jumpToSection(page, 'Following a run across retries');
+ await jumpToSection(page, 'Scheduled occurrences and step recovery');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Following a run across retries$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Scheduled occurrences and step recovery$/);
  await expect(page.locator('#implementation #agent-checkpoint-pipeline')).toBeVisible();
  await expect(page.locator('.code-design')).toHaveCount(0);
  await jumpToSection(page, 'Delivery and permissions');
@@ -516,24 +516,31 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  const grid = figure.locator('.atlas-grid');
-  await expect(grid.locator('.atlas-band')).toHaveCount(slug === 'epub-toolkit' ? 4 : slug === 'originmark' ? 6 : 5);
-  await expect(grid.locator('.atlas-group').first()).toBeVisible();
-  const pillar = grid.locator('.atlas-pillar');
-  const adjacent = grid.locator('.atlas-band').nth(slug === 'originmark' ? 2 : 1);
-  const desktop = (await pillar.boundingBox())!;
-  const band = (await adjacent.boundingBox())!;
-  expect(desktop.x).toBeGreaterThanOrEqual(band.x + band.width);
-  expect(desktop.height).toBeGreaterThan(band.height);
+  if (slug === 'originmark') {
+    const image = figure.locator('picture img');
+    await expect(image).toHaveAttribute('src', /01-architecture-en.svg$/);
+    await page.setViewportSize({ width:320, height:740 });
+    await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).currentSrc)).toMatch(/en-narrow.svg$/);
+  } else {
+    const grid = figure.locator('.atlas-grid');
+    await expect(grid.locator('.atlas-band')).toHaveCount(slug === 'epub-toolkit' ? 4 : 5);
+    await expect(grid.locator('.atlas-group').first()).toBeVisible();
+    const pillar = grid.locator('.atlas-pillar');
+    const adjacent = grid.locator('.atlas-band').nth(1);
+    const desktop = (await pillar.boundingBox())!;
+    const band = (await adjacent.boundingBox())!;
+    expect(desktop.x).toBeGreaterThanOrEqual(band.x + band.width);
+    expect(desktop.height).toBeGreaterThan(band.height);
+    await page.setViewportSize({ width:320, height:740 });
+    const mobile = (await pillar.boundingBox())!;
+    const lastBand = (await grid.locator('.atlas-band').last().boundingBox())!;
+    expect(mobile.y).toBeGreaterThanOrEqual(lastBand.y + lastBand.height);
+  }
   const detail = page.locator('.subsystem-figure');
   await expect(detail).toHaveCount(slug === 'originmark' ? 2 : 1);
   for (const caption of await detail.locator('figcaption').all()) await expect(caption).not.toBeEmpty();
-  await page.setViewportSize({ width:320, height:740 });
-  const mobile = (await pillar.boundingBox())!;
-  const lastBand = (await grid.locator('.atlas-band').last().boundingBox())!;
-  expect(mobile.y).toBeGreaterThanOrEqual(lastBand.y + lastBand.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : slug === 'epub-toolkit' ? 'Reading and validating a collection' : 'Delivery and permissions');
+  await jumpToSection(page, slug === 'originmark' ? 'Verification evidence and calibration' : slug === 'epub-toolkit' ? 'Cross-language round trips and format validation' : 'Delivery and permissions');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -589,7 +596,7 @@ test('project figures show paths, verdicts and run stages without a control', as
  await page.goto('/projects/originmark/#preview');
  const report = page.locator('#originmark-teapot-report');
  await expect(report.locator('figcaption')).toContainText('no C2PA credential');
- await expect(page.locator('#preview .stage-capture[aria-hidden=false] img')).toHaveAttribute('src', /originmark-studio/);
+ await expect(page.locator('#preview .stage-capture[aria-hidden=false] img')).toHaveAttribute('src', /originmark-generate/);
 
  await page.goto('/projects/personal-agent/#implementation');
  await expect(page.locator('#agent-checkpoint-pipeline img')).toHaveAttribute('src', /personal-agent-en.svg$/);

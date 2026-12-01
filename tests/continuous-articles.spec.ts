@@ -45,7 +45,9 @@ for (const language of ['en', 'zh'] as const) {
         const previewSection = entry.slug === 'originmark' ? 'preview' : entry.slug === 'epub-toolkit' ? 'book-workspace' : 'studio';
         await expect(article.locator('#'+previewSection+' .project-demo')).toBeVisible();
         if (entry.slug === 'originmark') {
-          await expect(sections).toHaveCount(4);
+          for (const id of ['originmark-architecture', 'originmark-artifact-lineage', 'originmark-signed-release', 'originmark-lease-recovery']) {
+            await expect(article.locator('#' + id + ' picture img')).toBeVisible();
+          }
           await expect(article.locator('#preview')).toContainText(language === 'zh' ? '变换实验' : 'Experiment');
           await expect(article.locator('#decisions #originmark-teapot-report')).toBeVisible();
         } else {

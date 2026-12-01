@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="592" viewBox="0 0 1120 592" role="img" aria-label="OriginMark 平台逻辑架构">
+<title>OriginMark 平台逻辑架构</title>
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8292a3"/></marker><style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#202c38"]{fill:#e5ebf2}[stroke="#202c38"]{stroke:#e5ebf2}[fill="#526475"]{fill:#c0cbd7}[stroke="#526475"]{stroke:#c0cbd7}[fill="#8292a3"]{fill:#8da0b1}[stroke="#8292a3"]{stroke:#8da0b1}[fill="#e8effa"]{fill:#202e40}[stroke="#e8effa"]{stroke:#202e40}[fill="#c8d8f0"]{fill:#344f70}[stroke="#c8d8f0"]{stroke:#344f70}[fill="#345f99"]{fill:#b1d0f6}[stroke="#345f99"]{stroke:#b1d0f6}[fill="#f7eee7"]{fill:#332b27}[stroke="#f7eee7"]{stroke:#332b27}[fill="#e4cbb7"]{fill:#614b3b}[stroke="#e4cbb7"]{stroke:#614b3b}[fill="#8c5738"]{fill:#f3c399}[stroke="#8c5738"]{stroke:#f3c399}[fill="#e7f1ea"]{fill:#23332e}[stroke="#e7f1ea"]{stroke:#23332e}[fill="#c8dfd0"]{fill:#365647}[stroke="#c8dfd0"]{stroke:#365647}[fill="#37674c"]{fill:#b2d9bf}[stroke="#37674c"]{stroke:#b2d9bf}[fill="#e9eef2"]{fill:#252c34}[stroke="#e9eef2"]{stroke:#252c34}[fill="#d8e0e7"]{fill:#394552}[stroke="#d8e0e7"]{stroke:#394552}[fill="#516475"]{fill:#c9d4df}[stroke="#516475"]{stroke:#c9d4df}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style></defs>
+<rect x="0" y="0" width="1120" height="592" rx="12" fill="#f8fafc" stroke="none" stroke-width="1"/>
+<rect x="18" y="18" width="1084" height="56" rx="8" fill="#e9eef2" stroke="none" stroke-width="1"/>
+<text x="34" y="52.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#516475" text-anchor="start">接入</text>
+<rect x="18" y="84" width="1084" height="69" rx="8" fill="#e8effa" stroke="none" stroke-width="1"/>
+<text x="34" y="124.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#345f99" text-anchor="start">应用能力</text>
+<rect x="18" y="163" width="1084" height="78" rx="8" fill="#e9eef2" stroke="none" stroke-width="1"/>
+<text x="34" y="208.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#516475" text-anchor="start">业务记录</text>
+<rect x="18" y="251" width="1084" height="94" rx="8" fill="#e8effa" stroke="none" stroke-width="1"/>
+<text x="34" y="304.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#345f99" text-anchor="start">控制平面</text>
+<rect x="18" y="355" width="1084" height="137" rx="8" fill="#e7f1ea" stroke="none" stroke-width="1"/>
+<text x="34" y="429.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#37674c" text-anchor="start">执行</text>
+<rect x="18" y="502" width="1084" height="70" rx="8" fill="#e9eef2" stroke="none" stroke-width="1"/>
+<text x="34" y="543.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#516475" text-anchor="start">基础设施</text>
+<rect x="207" y="27" width="885" height="38" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="649.5" y="52.66666666666667" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="middle">Studio · 网页工作台</text>
+<rect x="207" y="95" width="216" height="47" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="315.0" y="125.16666666666667" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#345f99" text-anchor="middle">生成</text>
+<rect x="430" y="95" width="216" height="47" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="538.0" y="125.16666666666667" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#345f99" text-anchor="middle">保护</text>
+<rect x="653" y="95" width="216" height="47" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="761.0" y="125.16666666666667" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#345f99" text-anchor="middle">核验</text>
+<rect x="876" y="95" width="216" height="47" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="984.0" y="125.16666666666667" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#345f99" text-anchor="middle">变换实验</text>
+<rect x="207" y="174" width="286" height="56" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="350.0" y="199.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="middle">Asset / Artifact</text>
+<text x="350.0" y="221.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">输入文件与运行产物</text>
+<rect x="503" y="174" width="286" height="56" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="646.0" y="199.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="middle">Run / Job</text>
+<text x="646.0" y="221.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">业务操作与执行单元</text>
+<rect x="799" y="174" width="286" height="56" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="942.0" y="199.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="middle">Release / Case</text>
+<text x="942.0" y="221.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">发布结果与核验证据</text>
+<rect x="207" y="269" width="210" height="58" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="312.0" y="295.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#345f99" text-anchor="middle">API 服务</text>
+<text x="312.0" y="317.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">登记请求与记录</text>
+<rect x="426" y="269" width="210" height="58" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="531.0" y="295.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#345f99" text-anchor="middle">任务分发器</text>
+<text x="531.0" y="317.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">投递待发消息</text>
+<rect x="645" y="269" width="210" height="58" rx="6" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
+<text x="750.0" y="295.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#345f99" text-anchor="middle">工作进程</text>
+<text x="750.0" y="317.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">领取与提交</text>
+<rect x="872" y="261" width="220" height="221" rx="7" fill="#ffffff" stroke="#dcd2e9" stroke-width="1"/>
+<text x="982" y="285" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#665287" text-anchor="middle">执行溯源</text>
+<path d="M888 302 H1076" fill="none" stroke="#dcd2e9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="982" y="325" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#202c38" text-anchor="middle">输入快照</text>
+<text x="982" y="345" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#526475" text-anchor="middle">操作上下文</text>
+<path d="M888 359 H1076" fill="none" stroke="#dcd2e9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="982" y="382" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#202c38" text-anchor="middle">引擎配置</text>
+<text x="982" y="402" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#526475" text-anchor="middle">版本与校准</text>
+<path d="M888 416 H1076" fill="none" stroke="#dcd2e9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="982" y="439" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#202c38" text-anchor="middle">证据记录</text>
+<text x="982" y="459" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#526475" text-anchor="middle">检查与输出</text>
+<rect x="207" y="365" width="210" height="65" rx="6" fill="#ffffff" stroke="#c8dfd0" stroke-width="1"/>
+<text x="312.0" y="394.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#37674c" text-anchor="middle">TrustMark</text>
+<text x="312.0" y="416.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">常驻 CPU 子进程</text>
+<rect x="426" y="365" width="210" height="65" rx="6" fill="#ffffff" stroke="#c8dfd0" stroke-width="1"/>
+<text x="531.0" y="394.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#37674c" text-anchor="middle">PixelSeal</text>
+<text x="531.0" y="416.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">本地或 Ray Serve</text>
+<rect x="645" y="365" width="210" height="65" rx="6" fill="#ffffff" stroke="#c8dfd0" stroke-width="1"/>
+<text x="750.0" y="394.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#37674c" text-anchor="middle">TIDE</text>
+<text x="750.0" y="416.5" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">版本化运行接口</text>
+<rect x="207" y="440" width="648" height="41" rx="6" fill="#ffffff" stroke="#e4cbb7" stroke-width="1"/>
+<text x="531.0" y="466.8333333333333" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#8c5738" text-anchor="middle">原生媒体算子 · 工作进程协调检查与签名</text>
+<rect x="207" y="512" width="286" height="50" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="350.0" y="534.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#516475" text-anchor="middle">PostgreSQL</text>
+<text x="350.0" y="556.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">记录与事务提交</text>
+<rect x="503" y="512" width="286" height="50" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="646.0" y="534.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#516475" text-anchor="middle">RabbitMQ</text>
+<text x="646.0" y="556.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">派发消息</text>
+<rect x="799" y="512" width="286" height="50" rx="6" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
+<text x="942.0" y="534.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#516475" text-anchor="middle">对象存储</text>
+<text x="942.0" y="556.0" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="middle">媒体与报告</text>
+</svg>

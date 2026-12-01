@@ -42,13 +42,13 @@ export const landscapes: Record<Project, Landscape> = {
     pillar: { name: t('Volume identity', '来源卷身份'), scope: t('Across book structure and operations', '贯穿书籍结构与归档操作'), cells: [t('Source path', '来源路径'), t('Reading order', '卷内顺序')], start: 2, end: 3, section: 'record' },
   },
   'personal-agent': {
-    title: t('From a published application to a member’s workspace', '从应用发布到成员工作区'),
-    description: t('Authors publish an application in Studio. A deployment binds that version to its resources and channels. Member requests and scheduled watches start runs against the deployment. Notes retain a path back to the run and its sources.', '作者在工作台发布应用，部署将该版本与可用资源及渠道绑定。成员请求和定时订阅都可触发运行。成员收到笔记后，可以追溯到本次执行及其引用来源。'),
+    title: t('Personal tasks and project applications', '个人任务与项目应用'),
+    description: t('A watch can deliver a digest directly. A scheduled application links its personal occurrence to a project run. Both retain the member and destination that authorized the work.', '订阅任务可以直接投递摘要。定时应用则将个人日程实例关联到项目运行，两条路径都保留执行所依据的成员身份与目的地。'),
     rows: [
-      { name: t('Surfaces', '使用入口'), tone: 'neutral', cells: [t('Author Studio', '创作工作台'), t('Member web', '成员网页'), t('QQ / WeChat', 'QQ / 微信')], section: 'release' },
-      { name: t('Application', '应用层'), tone: 'control', groups: [
-        { name: t('Release', '发布'), tone: 'control', section: 'release', cells: [t('Draft', '草稿'), t('Published version', '已发布版本')] },
-        { name: t('Deployment', '部署'), tone: 'model', section: 'release', cells: [t('Bound channels', '绑定渠道'), t('Resource grants', '资源授权')] },
+      { name: t('Access', '使用入口'), tone: 'neutral', cells: [t('Member workspace', '成员工作台'), t('Bound chat', '已绑定渠道'), t('Project Studio', '项目 Studio')], section: 'release' },
+      { name: t('Work domains', '业务域'), tone: 'control', groups: [
+        { name: t('Personal tasks', '个人任务'), tone: 'model', section: 'delivery', cells: [t('Sources and watches', '来源与订阅'), t('Schedules and approvals', '日程与审批')] },
+        { name: t('Project applications', '项目应用'), tone: 'control', section: 'release', cells: [t('Published workflow', '已发布工作流'), t('Deployment policy', '部署策略')] },
       ] },
       { name: t('Execution', '执行层'), tone: 'native', section: 'request', cells: [t('Run admission', '运行登记'), t('Worker lease', '执行租约'), t('Step checkpoint', '步骤检查点')] },
       { name: t('Workspace', '成员工作区'), tone: 'model', section: 'delivery', cells: [t('Source references', '来源引用'), t('Notes', '笔记'), t('Inbox delivery', '收件箱投递')] },

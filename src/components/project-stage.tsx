@@ -28,7 +28,7 @@ export function ProjectStage({ project }: { project: Project }) {
     mobile: undefined, mobileWidth: undefined, mobileHeight: undefined, alt: project.imageAlt,
     caption: undefined, captionZh: undefined,
   }];
-  const [view, setView] = useState(views[0].id);
+  const [view, setView] = useState(project.slug === 'originmark' ? 'generate' : views[0].id);
   const selected = views.find(item => item.id === view)!;
   const hasMobile = Boolean(selected.mobile);
   const effectiveDevice = hasMobile ? preferredDevice ?? device : 'desktop';

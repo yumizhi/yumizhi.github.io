@@ -8,6 +8,9 @@ import { ProjectArchitecture } from './project-architecture';
 import { ArticlePlate } from './article-plate';
 import { InlineSubject } from './architecture/inline-subject';
 import { DocumentEvidence } from './architecture/document-evidence';
+import { AgentContextBoundary, RestoredVolumes } from './project-record-figures';
+import { OriginMarkFigure } from './originmark-figure';
+import { asset } from '@/lib/paths';
 import { ProjectStage } from './project-stage';
 import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
@@ -17,6 +20,19 @@ import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
+    case 'agent-context-boundary': return <AgentContextBoundary />;
+    case 'epub-restore-map': return <RestoredVolumes />;
+    case 'om-architecture': case 'om-lineage': case 'om-issuance': case 'om-recovery':
+      return <OriginMarkFigure name={kind} />;
+    case 'om-evidence': return <table className="deployment-receipts case-evidence-table"><caption><Text en="How to read a verification case" zh="核验报告的三个读数" /></caption>
+      <thead><tr><th><Text en="Evidence" zh="证据" /></th><th><Text en="Question addressed" zh="判定内容" /></th><th><Text en="Reference" zh="判定依据" /></th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><Text en="Watermark" zh="水印" /></th><td><Text en="Presence or decoded payload" zh="存在性或解出的载荷" /></td><td><Text en="Detector, preprocessing and calibration" zh="检测器、预处理与校准配置" /></td></tr>
+        <tr><th scope="row"><Text en="Signature" zh="签名" /></th><td><Text en="Integrity of the signed claims" zh="签名声明的完整性" /></td><td><Text en="Submitted bytes and attached credential" zh="提交的文件字节及所附凭证" /></td></tr>
+        <tr><th scope="row"><Text en="Issuer trust" zh="签发者信任" /></th><td><Text en="Acceptance of the signing identity" zh="是否接受签发者身份" /></td><td><Text en="Verifier’s configured trust anchors" zh="核验方配置的信任锚" /></td></tr>
+      </tbody></table>;
+    case 'om-batch': return <figure className="article-plate"><img loading="lazy" src={asset('/images/projects/originmark-batch.webp')} width={1440} height={1155} alt="Studio · Batch" />
+      <figcaption><Text en="Batch selection in Studio. Each source image keeps its own thumbnail and file identity within the selection." zh="Studio 中的批量选片。每张入选图像都有独立的缩略图和文件身份。" /></figcaption></figure>;
     case 'workspace-preview': return <div className="workflow-preview"><ProjectStage project={project} /></div>;
     case 'coefficient': return <ArticlePlate kind="coefficient" id="coefficient-study" />;
     case 'native': case 'invocation': case 'ownership': case 'recovery': return <SystemFigure kind={kind} />;
