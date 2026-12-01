@@ -1,3 +1,4 @@
+import { studyOpenings } from './paper-figures/study-openings';
 import type { Paper } from '@/lib/content';
 import { Localized } from './language';
 import { PaperArticle } from './paper-article';
@@ -24,14 +25,16 @@ export function SparsePaper({ paper }: { paper: Paper }) {
   const study = sasbo ? studies.sasbo : studies.sam;
   return <PaperArticle paper={paper} methodPoster={study.poster} authorNotes={study.notes} affiliations={study.affiliations}>
     <section id="method" className="tide-method-band"><div className="tide-bound">
-      <header className="tide-chapter-head"><h2><Localized en="Method & Formulation" zh="方法与推导" /></h2></header>
+      <header className="tide-chapter-head"><h2><Localized {...studyOpenings[sasbo ? 'sasbo' : 'sparse-meta-learning'].method} /></h2></header>
       {sasbo ? <>
+        <p className="tide-prose"><Localized en="The two factors in Equation 2 describe one image-sized array of changes. A closed gate gives that channel a zero change regardless of its amplitude. An open gate passes through the signed amplitude. This representation makes the counted support visible even when the numerical changes are very small."
+          zh="式 2 用两个因子描述与图像同尺寸的改变量。一个通道的开关关闭时，无论幅度变量存着多少，该通道的实际改动都是零。开关打开时，带符号的幅度才会进入图像。因此，即使数值变化很小，也能在这一表示中区分哪些坐标实际参与了改动。" /></p>
         <SasboMaskMath />
         <p className="tide-prose"><Localized en="An ℓ₁ penalty makes small amplitudes cheap, even if many entries remain nonzero. Here each sampled gate is exactly on or off. The distinction matters whenever the quantity to minimize is the number of changed entries. ARM (Augment–REINFORCE–Merge) supplies a gradient estimate for the discrete choice."
           zh="ℓ₁ 惩罚鼓励缩小幅度，即使很多坐标仍非零，总代价也可以很小。这里想减少的是改动坐标的个数，因此每次采样都保留真正的二值开关。ARM（Augment–REINFORCE–Merge）为这一离散选择提供梯度估计。" /></p>
         <SasboArmMath />
       <p className="tide-prose"><Localized en="Consider just two candidate channels, holding their perturbation amplitudes fixed. Write L₀₀, L₁₀, L₀₁ and L₁₁ for the losses at the four possible masks. If the second channel opens with probability q, opening the first changes the expected loss by (1−q)(L₁₀−L₀₀) + q(L₁₁−L₀₁). The two terms compare the first channel under different settings of its neighbour." zh="先固定幅度，只考虑两个候选通道。用 L₀₀、L₁₀、L₀₁ 和 L₁₁ 表示四种开关组合的损失。若第二个通道打开的概率是 q，则打开第一个通道带来的期望损失变化为 (1−q)(L₁₀−L₀₀) + q(L₁₁−L₀₁)。前后两项分别考察邻居关闭和打开时，第一个通道多带来了什么。" /></p>
-      <p className="tide-prose"><Localized en="In particular, both channels can be unhelpful alone and useful together. Early in optimization the contribution from their joint activation depends on how often the other gate is sampled. This explains a subtle point about the factorized Bernoulli model: the sampling probabilities factorize, but the classifier loss on the resulting image can couple the channels strongly. A paired ARM evaluation retains that coupling because it scores the complete masked image." zh="两个通道各自改动时可能都没什么作用，合起来才明显改变损失。此时，优化初期能否看到这种收益，取决于另一个开关有多大机会被采到。这个例子区分了两种关系：伯努利采样的概率可以分解，分类器在整幅图像上的损失仍可能强烈耦合不同通道。ARM 用完整掩码生成的图像来评价损失，因此保留了这种相互作用。" /></p>
+      <p className="tide-prose"><Localized en="The effect of changing both channels can differ from the sum of their individual effects. Early in optimization the contribution from their joint activation depends on how often the other gate is sampled. This explains a subtle point about the factorized Bernoulli model: the sampling probabilities factorize, but the classifier loss on the resulting image can couple the channels strongly. A paired ARM evaluation retains that coupling because it scores the complete masked image." zh="两个通道各自改动时可能都没什么作用，合起来才明显改变损失。此时，优化初期能否看到这种收益，取决于另一个开关有多大机会被采到。这个例子区分了两种关系：伯努利采样的概率可以分解，分类器在整幅图像上的损失仍可能强烈耦合不同通道。ARM 用完整掩码生成的图像来评价损失，因此保留了这种相互作用。" /></p>
 
         <h3 className="paper-subsection"><Localized en="Refining the amplitudes" zh="在选定位置上优化幅度" /></h3>
         <SasboAmplitudeMath />
@@ -51,13 +54,19 @@ export function SparsePaper({ paper }: { paper: Paper }) {
       </>}
     </div></section>
     <section id="verification" className="tide-results tide-bound">
-      <header className="tide-chapter-head"><h2><Localized en="Interpretation & scope" zh="解读与适用范围" /></h2></header>
+      <header className="tide-chapter-head"><h2><Localized {...studyOpenings[sasbo ? 'sasbo' : 'sparse-meta-learning'].verification} /></h2></header>
       {sasbo ? <>
+        <p className="tide-prose"><Localized en="The original figure puts the input, the modified image and its support side by side. The first pair lets a reader examine appearance. In the support map, color identifies the affected channels at each position. It does not encode the classifier’s confidence or the perceptual importance of that position."
+          zh="论文将原图、改动后的图像和支撑图并列。前两张用于观察画面上的差别，右侧图中的颜色标识相应位置发生变化的通道。颜色不能用来读取分类置信度，也不能表示该位置在视觉上有多重要。" /></p>
         {paper.image && <SasboEvidence original={paper.image} />}
-        <p className="tide-prose"><Localized en="The support map makes the counting convention visible. A colored dot can mark a change to just one channel of a pixel. Tightening the amplitude bound reduces the change available at each selected coordinate. A solution may then need additional coordinates. The final pruning step tests subsets in a learned order and supplies a feasible support for this image."
-          zh="支撑图把计数规则变得直观：一个彩点可能只改动了该像素的一个通道。收紧幅度上限后，每个已选坐标所能贡献的改动变小，有时需要更多坐标配合。最终剪枝沿学到的顺序逐一检验子集，得到这张图像的一个可行支撑集。" /></p>
-      </> : <p className="tide-prose"><Localized en="The closed-form projection is optimal for distance to a given proposal. Transfer is a different property. The query model makes cross-model feedback available during optimization, but still belongs to the surrogate pool. The final target can have a different decision boundary, and takes no part in the update."
-        zh="闭式投影保证的是在给定候选点与预算下取得最小投影误差。迁移则取决于模型间的关系。查询模型让优化过程获得跨模型反馈，但它仍属于替代模型池。最终目标模型不参与更新，其决策边界也可能与池内模型不同。" /></p>}
+        <p className="tide-prose"><Localized en="For example, red and blue changes at a single location can appear as one magenta dot. A count of visible dots would therefore undercount the channel entries. The map also discards their magnitudes. Images with the same support can differ in appearance and classifier output. Reading it alongside the image pair preserves both distinctions."
+          zh="例如，同一位置的红、蓝通道同时变化，可以在支撑图上叠成一个品红色点。只数看得见的点就可能少算通道。支撑图也省略了各项的幅度，因此支撑集相同的两份扰动，仍可能产生不同的视觉效果和分类结果。将支撑图与左侧两幅图一起读，才能区分这两类信息。" /></p>
+      </> : <>
+        <p className="tide-prose"><Localized en="Projection answers a geometrical question about a single candidate. Among images satisfying the spatial and amplitude limits, it returns one closest to that candidate in squared distance. This can be checked using the two arrays and the stated budget. It says nothing by itself about the label a second classifier assigns to the projected image."
+          zh="投影回答的是单个候选图像的几何问题。在满足空间预算和幅度限制的图像中，它给出与当前候选平方距离最小的一种。根据两个数组及预算就可以核对这一性质。另一分类器给投影后的图像什么标签，则需要单独评价。" /></p>
+        <p className="tide-prose"><Localized en="The distinction is especially important for the word query in the method figure. That classifier supplies feedback during a task and belongs to the available pool. A target held out for evaluation contributes no such feedback. Reporting which models played each role is necessary to interpret a transfer result, even when the images and pixel budget are identical."
+          zh="方法图中“查询模型”的含义尤其需要区分。它在任务内提供反馈，仍属于可用模型池。留作最终评估的目标模型没有参与这个过程。即使比较的是同一批图像、采用相同的像素预算，解读迁移结果时仍须知道各模型在实验中承担的角色。" /></p>
+      </>}
     </section>
   </PaperArticle>;
 }

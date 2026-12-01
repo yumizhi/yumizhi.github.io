@@ -51,14 +51,14 @@ for (const language of ['en', 'zh'] as const) {
         } else {
           if (entry.slug === 'epub-toolkit') await expect(article.locator('#decisions')).toContainText('EPUBCheck');
           else await expect(article.locator('#decisions')).toContainText(language === 'zh' ? '回执' : 'receipt');
-          await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
+          await expect(article.locator(entry.slug === 'epub-toolkit' ? '#epub-record-fields' : '#agent-host-deployment')).toBeVisible();
         }
         await expect(article.locator('.struct-arch-figure')).toHaveCount(1);
         await expect(article.locator('.struct-pipeline-figure')).toHaveCount(1);
         await expect(article.locator('.code-design, pre')).toHaveCount(0);
         expect(await article.locator('.case-prose p').count()).toBeGreaterThanOrEqual(10);
         if (language === 'zh') {
-          for (const selector of ['.struct-arch-figure figcaption', '.subsystem-figure h4', '.subsystem-path li h4']) {
+          for (const selector of ['.struct-arch-figure figcaption', '.subsystem-figure h4', '.struct-pipeline-figure figcaption']) {
             const labels = article.locator(selector);
             expect(await labels.count()).toBeGreaterThan(0);
             for (const label of await labels.all()) {

@@ -9,19 +9,17 @@ export type ArticleFigure =
   | 'agent-reading-note';
 
 export type CaseCheck = { title: Bilingual; body: Bilingual };
-export type ProjectStep = { id: string; label: Bilingual; body: Bilingual; output: Bilingual };
 export type CaseFigure =
   | ArticleFigure
-  | 'coefficient' | 'book-structure'
+  | 'coefficient'
   | 'native' | 'invocation' | 'ownership' | 'recovery'
   | 'architecture'
   | 'originmark-pipeline'
   | 'epub-pipeline'
   | 'agent-pipeline'
-  | 'originmark-matrix'
-  | 'epub-calculator'
-  | 'agent-firewall'
+  | 'document-evidence'
   | 'merge-record'
+  | 'archive-record' | 'worker-deployment'
   | 'workspace-preview'
   | 'epub-docs'
   | 'tide-link';
@@ -32,7 +30,6 @@ export type CaseBlock = {
   title?: Bilingual;
   paragraphs?: Bilingual[];
   figure?: CaseFigure;
-  steps?: ProjectStep[];
 };
 
 export type CaseSection = {
@@ -41,7 +38,6 @@ export type CaseSection = {
   blocks: CaseBlock[];
 };
 
-const step = (id: string, label: Bilingual, body: Bilingual, output: Bilingual): ProjectStep => ({ id, label, body, output });
 
 function section(id: string, title: Bilingual, ...blocks: CaseBlock[]): CaseSection {
   return { id, title, blocks };
@@ -84,7 +80,7 @@ export const projectHeaders: Record<string, { overview: Bilingual; specs: Biling
 };
 
 export const projectArticles: Record<string, CaseSection[]> = {
-  originmark: [
+  "originmark": [
     section(
       'preview', copy('The image workspace', '图像工作台'),
       { paragraphs: [copy(
@@ -99,34 +95,48 @@ export const projectArticles: Record<string, CaseSection[]> = {
     ),
     section(
       'architecture', copy('System architecture', '系统架构'),
-      { paragraphs: [copy(
-        "Studio submits work through FastAPI. The control plane records the input, policy and engine for each job. Workers execute the selected implementation. Native and neural computation share the job and publication records, so the same workspace can display results from either path.",
-        "Studio 通过 FastAPI 提交任务。控制平面记录每项任务的输入、策略和引擎，由工作进程执行对应的实现。原生计算与模型推理共用任务和发布记录，因此两条路径的处理结果都可以回到同一个工作台。",
-      )] },
+      {
+        paragraphs: [
+          copy(
+            "A protection request has two lifetimes. The HTTP request ends when Studio receives the job identifier. The work can continue after the browser closes. FastAPI records what the operator asked for, including the source asset and protection policy. A worker later retrieves that source, runs the selected engine and submits a candidate for publication. Generate, Verify and Experiment share this division of responsibility, although their inputs and outputs differ.",
+            "保护一张图片涉及两个时间尺度。工作台拿到任务编号时，这次 HTTP 请求就已结束。用户随后关闭页面，也不影响后台处理。FastAPI 登记来源素材和保护策略，工作进程稍后取回图片，调用选定的引擎，再提交待发布的文件。生成、核验和变换实验也采用这套分工，各自接收的输入和交付的产物有所不同。",
+          ),
+        ],
+      },
       { figure: 'architecture' },
       {
         paragraphs: [
-          copy("A release policy can name an engine long before a worker is ready to load it. At acceptance, the service freezes an execution specification with the job. It includes the engine and profile IDs, model lock digest, implementation identity, runtime protocol and preprocessing profile. These fields matter together. Two workers advertising the same algorithm can still produce incompatible evidence if they use different model weights or interpret the input pixels differently.", "发布策略选定引擎时，工作进程可能还没有加载模型。服务在受理任务时就把执行规格随任务保存下来，其中包括引擎与配置标识、模型锁文件摘要、实现身份、运行时协议和预处理配置。这些字段要合在一起看。两个进程即使用同名算法，只要权重版本不同，或对输入像素有不同解释，它们生成的核验证据就不能直接互换。"),
-          copy("For jobs with a frozen specification, the queue name combines the resource class with a digest of the numerical identity and any required build. The outbox stores that destination alongside the job ID. Compatibility also checks that the worker implements the required operations. A worker capable of decoding a payload may still be unsuitable for a job that embeds one. Older jobs without a frozen specification use the resource queue directly.", "对已经固定规格的任务，队列名由资源类别、数值执行身份及指定构建的摘要共同决定。待发表同时保存目标队列和任务编号。兼容性检查还要核对进程支持的操作，因此只能解码载荷的进程不能承接嵌入任务。较早的任务可能没有固定规格，仍可直接使用按资源类别划分的队列。"),
+          copy(
+            "A job identifier gives every participant a way to refer to the same request. It also lets the system move three kinds of data independently. PostgreSQL holds the job state and the specification of the engine that should execute it. RabbitMQ carries the job identifier to eligible consumers. Object storage holds the media bytes. Redelivering a message therefore does not require copying an image or deciding which profile to use a second time.",
+            "控制平面给任务分配编号，工作台、队列和工作进程凭这个编号找到同一次请求。三处分别保存不同的数据。PostgreSQL 记录任务状态和执行规格，RabbitMQ 把任务编号投递给能接单的进程，对象存储保存图像字节。消息重新投递时，既无需再复制一遍图片，也无需重新选择处理配置。",
+          ),
+          copy(
+            "The execution specification fixes the engine, its profile and the required implementation or model build at admission. This matters for a verification job. A detector using a different set of weights or preprocessing rule can return a plausible score with a different calibration. The dispatch route narrows the pool by resource and numerical identity. A worker also has to support the requested operation, such as embedding or reading.",
+            "任务受理时，执行规格就固定了引擎、配置以及所需的实现或模型版本。以核验为例，换一组权重或一种预处理方式，检测器仍可能返回一个看似合理的分数，但原先的校准阈值可能已经不适用。派发路由先按资源类型和数值实现筛选进程，进程还须支持本次要求的具体操作，例如嵌入或读取。",
+          ),
         ],
       },
       {
         paragraphs: [
           copy(
-            "A job row and a queue message must describe the same unit of work. If they are written independently, a crash between the writes can leave an accepted job without a message. The control plane writes the job and its outbox entry in one PostgreSQL transaction. A dispatcher publishes the committed entry to RabbitMQ.",
-            "任务记录与队列消息指向同一份工作。若分别写入，两步之间的中断会留下已接收却未派发的任务。控制面在一个 PostgreSQL 事务中写入任务和 Outbox 条目，再由派发进程把已提交的条目送入 RabbitMQ。",
+            "Acceptance and dispatch cross a storage boundary. If the service saved a job and then crashed before posting its message, Studio would show an accepted task that no worker had heard of. The service writes the job and a pending dispatch entry, called an outbox entry, in one database transaction. A dispatcher can later read the committed entry and publish its job ID, including after a broker interruption.",
+            "登记与派发跨越了数据库和消息队列。假如服务刚保存任务，还未来得及发消息就中断，工作台会显示任务已受理，但没有进程知道它需要执行。为此，系统在同一个数据库事务里写入任务和一条待发送记录，也称为 outbox。派发器读取已经提交的记录，将任务编号送到队列。队列短暂不可用时，待发送记录仍可用于继续派发。",
           ),
           copy(
-            "Delivery can repeat when an acknowledgement is lost. The queue message carries the job ID, while the ledger records which worker owns the current attempt. Publication checks that ownership again when committing the result.",
-            "确认消息丢失时可能出现重复投递。队列只携带任务编号，账本记录当前尝试归谁所有。发布结果时再核对一次所有权，重复消息就不会自动获得写入结果的资格。",
+            "A worker that claims the job receives a lease, a time-limited right to act on that attempt. Its heartbeat can renew the lease. After expiry another worker can claim the same job under a newer version. For a short interval both processes may still be computing from the same input.",
+            "进程认领任务时会取得租约，即在一段时间内代表这次尝试执行任务的资格。心跳可以为租约续期。租约到期后，另一个进程可以用新的版本号接手。此时，两个进程可能短暂地对同一输入做计算。",
           ),
         ],
-        figure: 'originmark-pipeline',
+        figure: "originmark-pipeline",
       },
-      { paragraphs: [copy(
-        "A worker reads the file from object storage and checks its digest against the job record. If a worker loses its lease during computation, a replacement can take over. Each claim has a new version. The original worker may still finish, but the database will only accept a result carrying the current claim.",
-        "工作进程根据存储键取回文件，先和任务记录里的摘要核对。执行期间如果租约到期，其他进程可以接手。每次认领都会产生新的版本号，旧进程即使完成计算，也只能持有旧版本；数据库提交时再核对一次，就能把结果归给当前有效的执行。",
-      )] },
+      {
+        paragraphs: [
+          copy(
+            "In the overlap shown above, A still has a perfectly usable image in memory. Its claim carries version 4, while the database already names B as the owner of version 5. Comparing the two at commit time prevents A from replacing B’s result. The system can tolerate repeated computation because publication has a single current owner.",
+            "图中重叠的那段时间里，A 仍可能算出一幅完整图像。但它提交时带的是版本 4，数据库登记的已是 B 持有的版本 5。提交事务核对这两个值，A 就不能覆盖 B 的结果。这里允许重复的是计算，最终产物的发布权始终属于当前认领者。",
+          ),
+        ],
+      },
     ),
     section(
       'implementation', copy('Native computation and model inference', '原生计算与模型推理'),
@@ -144,10 +154,18 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
         figure: 'native',
       },
-      { paragraphs: [copy(
-        "The Rust extension exposes operations for embedding, decoding, comparing RGB images and producing a difference image. The PyO3 wrapper releases the Python interpreter lock while the core performs these calculations. The adapter returns pixels or decoded evidence to Python, which handles file encoding. The NumPy implementation is also available as a reference for the classical profiles.",
-        "Rust 扩展提供嵌入、解码、RGB 图像比较和差异图计算。PyO3 在调用计算核心时释放 Python 解释器锁，完成后将像素或解码结果返回给 Python，由后者负责文件编码。经典水印配置另有一份 NumPy 实现，可供对照。",
-      )] },
+      {
+        paragraphs: [
+          copy(
+            "The four Rust calls return different kinds of data. Embedding returns a new pixel buffer that Python can encode. Reading yields a validity flag and frame bytes. Given a pair of images of equal dimensions, comparison accumulates squared error and maximum channel error, whereas the difference operation returns a buffer that can itself be displayed. Both measurements must see the same orientation and channel order or they will compare different samples.",
+            "四个 Rust 调用返回的对象不同。嵌入算子返回新的像素缓冲区，Python 随后可以将它编码成文件。读取算子返回有效性标志和水印帧字节。对两张同尺寸图像，比较算子累计平方误差和最大通道误差，差异图算子则返回可显示的像素缓冲区。这两种比较都要求对齐方向和通道顺序，否则同一索引取到的是不同位置的采样值。",
+          ),
+          copy(
+            "The PyO3 binding releases the Python interpreter lock during these calculations. File decoding, metadata handling and final encoding remain in the Python media layer. That interface lets the classical profiles share a numerical core while retaining the NumPy implementation as a reference.",
+            "PyO3 在执行这些数值计算时释放 Python 解释器锁。文件解码、元数据处理和最终编码仍归 Python 媒体层管理。经典水印的不同配置由此可以共用数值核心，同时保留 NumPy 版本作为对照。",
+          ),
+        ],
+      },
       {
         paragraphs: [
           copy("The classical engine carries a 96-bit release token. A 32-bit checksum forms the rest of its 128-bit frame. Each block contributes a luminance coefficient to one bit position. Embedding shifts that coefficient to the nearest allowed even or odd quantization level for the desired bit. The direction of the pixel change depends on the basis for the selected profile. For the combined profile, the DCT operates on the low-frequency Haar subband.", "经典引擎携带 96 位发布标识，再附上 32 位校验和，组成 128 位帧。每个图像块取一个亮度变换系数，对应帧中的一个比特。写入时，算子根据目标比特选择偶数或奇数量化级，把系数推到最近的合适位置。像素沿哪个方向调整，由配置选择的基函数决定。组合配置在 Haar 低频子带上计算 DCT 系数。"),
@@ -155,25 +173,41 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
         figure: 'coefficient',
       },
-      { paragraphs: [copy(
-        "The neural path has a different unit of work. A classical kernel can return after processing one pixel buffer. A model worker can retain its loaded model for subsequent calls. The job record fixes the required engine and preprocessing profile; the invocation identifies the particular request sent to that model.",
-        "模型推理的调用单位有所不同。经典算子处理一份像素缓冲区后就可以返回，模型进程则可以保留已加载的权重，继续接收下一次调用。任务记录固定所需的引擎和预处理配置，每次发给模型进程的请求还有独立的调用标识。",
-      )] },
-      { figure: 'invocation' },
-      { figure: 'tide-link' },
       {
+        title: copy("Model inference and response ownership", "模型推理与响应归属"),
         paragraphs: [
-          copy("The invocation wrapper records the manifest before execution, validates the result for the requested engine operation and records the observed identity after execution. Where a serving replica is used, the response supplies the manifest of the replica that actually served the request. A replica can restart between admission and inference. Recording the observed identity preserves that distinction for a later audit.", "调用封装在执行前记录清单，返回后按引擎和操作检验结果结构，再记录实际观测到的执行身份。使用独立推理副本时，响应须带回真正处理请求的副本清单。副本可能在任务受理和推理之间重启，因此保留执行后的观测值，才能在复核时判断究竟由哪个环境产出了结果。"),
-          copy("A well-formed response can still arrive too late. Ownership is checked against the ledger when work is published. This separates two questions that often get conflated during recovery: whether a process finished the computation and whether its claim still authorizes a state change. The lease-recovery example below follows the latter decision.", "格式正确的响应也可能到达得太晚。结果发布时，系统还要回到账本核对认领权。恢复过程中有两件事需要分别处理：一个进程完成了计算，以及它此刻仍有权修改任务状态。下文的租约接管示例追踪的就是后一项判断。"),
+          copy(
+            "The model path accepts a different kind of input. TIDE starts with a prompt and introduces its watermark during diffusion sampling. Its verifier partially inverts a received image and measures how closely the recovered signal matches the template. A payload engine such as TrustMark starts from existing pixels and embeds a message that its reader can attempt to recover. A report can therefore contain a presence decision for one engine and a recovered token for another.",
+            "模型引擎所处理的输入也有区别。TIDE 从提示词生成图像，在扩散采样中加入水印。核验时，它对收到的图像做部分反演，度量恢复信号与模板的接近程度。TrustMark 这类载荷引擎则接收已有像素，嵌入一条可尝试读出的消息。因此，同样是核验任务，前者可报告模板是否存在，后者还可以报告恢复的标识。",
+          ),
+          copy(
+            "Loading a diffusion model for each request would repeat the same initialization. The TIDE worker can keep a research process resident with the selected profile and send it individual invocations. The call identifier pairs a response with the request that produced it.",
+            "若每次请求都重新加载扩散模型，就要重复相同的初始化。TIDE 的工作进程可以让选定配置的模型常驻在独立的研究运行环境中，再逐次发送请求。每次调用的标识用于将响应归回发起它的那次尝试。",
+          ),
         ],
       },
+      { figure: 'invocation' },
+      {
+        paragraphs: [
+          copy(
+            "A model response contains evidence for the requested operation. The worker validates its shape and records the identity of the implementation that actually served it. This distinction matters if a serving replica restarts between admission and execution. The later audit can compare what the job requested with what ran. A late response must pass the same lease check as a result from the native path before it can become a published artifact.",
+            "工作进程先按请求的操作检查模型响应，再登记实际执行这次推理的实现身份。如果某个推理副本在任务受理后重启，事后仍可比对任务要求的环境和实际服务环境。迟到的响应与原生计算结果一样，必须通过租约检查才有资格成为已发布产物。",
+          ),
+        ],
+      },
+      { figure: 'tide-link' },
     ),
     section(
       'decisions', copy('Publication and verification', '文件发布与核验'),
-      { anchor: 'issuance', paragraphs: [copy(
-        "Publication begins with the candidate file produced by the engine. Signing adds a content credential to that file. The service then reopens the signed bytes, checks the credential and reads the watermark again. The digest recorded at publication identifies the delivered file, including its credential.",
-        "发布从引擎输出的候选文件开始。签发过程向文件写入内容凭据。服务随后重新打开签名后的字节，检查凭据并再次读取水印。发布记录里的摘要对应最终交付的文件，其中已经包含这份凭据。",
-      )] },
+      {
+        anchor: "issuance",
+        paragraphs: [
+          copy(
+            "The file to verify is the one a recipient can download. Embedding changes the pixels, encoding changes their byte representation, and adding a signature changes the file again. OriginMark signs the encoded candidate and then reopens the signed file. Its publication digest and verification report consequently refer to the same sequence of bytes.",
+            "核验的对象是收件人实际下载的文件。嵌入改变像素，编码改变像素的字节表示，写入签名还会再改变一次文件。OriginMark 对编码后的候选文件签名，再重新打开成品核验。因此，发布摘要和核验报告对应的是同一份字节。",
+          ),
+        ],
+      },
       {
         paragraphs: [
           copy("After encoding the marked pixels, the signing service builds a C2PA manifest. It includes the creation action and an OriginMark release assertion. When a source is supplied as an ingredient, the manifest also records that parent relationship. The signer writes the credential into the output image.", "水印像素编码成文件后，签发服务构造 C2PA 清单。清单包含创建动作和 OriginMark 的发行声明；若提供了原始素材，还会记录它与当前文件的来源关系。签名器将这份凭据写入输出图像。"),
@@ -205,55 +239,63 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
     ),
   ],
-
-  'epub-toolkit': [
+  "epub-toolkit": [
     section(
-      'preview',
-      copy("A reversible EPUB collection", "可拆回分卷的 EPUB 合订本"),
-      { paragraphs: [
-        copy("EPUB Toolkit combines multiple EPUB volumes into a navigable collection and splits collections produced by the toolkit back into their constituent books. A reader sees one publication with a single reading order. Underneath it, each source volume still owns its metadata, documents and resource references.", "EPUB Toolkit 可以将多卷 EPUB 合并成一本有完整目录和阅读顺序的合订本，也能把由工具生成的合订本拆回分卷。读者面对的是一本书，引擎仍需区分各卷的元数据、正文、字体、图片及其引用关系。"),
-        copy("Open the two-volume collection below and read past the end of Light. The next page belongs to Shade. Inside the archive, both chapters originally had the name 01.xhtml. Keeping both pages reachable requires two things: a separate path for each chapter and a reading order that passes from one volume to the next.", "打开下面的两卷合订本，翻过《光》的最后一页，下一页就属于《影》。在原来的两本书里，这两章恰好都叫 01.xhtml。要让两页都能读到，每份正文都需要独立的路径，还需要一份从上一卷延伸到下一卷的阅读顺序。"),
-      ] },
+      'preview', copy("A reversible EPUB collection", "可拆回分卷的 EPUB 合订本"),
+      {
+        paragraphs: [
+          copy(
+            "An EPUB collection has two readers. A reading app follows its chapters as one publication. A splitter must find the books those chapters came from, including files that never appear in the contents, such as stylesheets and fonts. EPUB Toolkit writes a standard publication for the first reader and a source record inside the same ZIP for the second.",
+            "一本可拆分的 EPUB 合订本要满足两种读取方式。阅读器需要把它当作一本书连续翻页。拆分器则要找回每章所属的原卷，包括目录里看不见的样式表和字体。EPUB Toolkit 将标准的出版物结构和一份分卷来源记录一起写入同一个 ZIP 文件，使两种读取方式可以共存。",
+          ),
+          copy(
+            "In the downloadable sample, Light and Shade each had a chapter called 01.xhtml. The collection gives those documents separate destinations. Their position in the ZIP only locates the bytes. Their position in the spine determines which chapter opens when the reader turns the page.",
+            "可下载的《光与影》样本由两卷组成，两卷原本都含有名为 01.xhtml 的章节。合订本给它们分配了不同的目标路径。ZIP 中的位置用于找到文件字节，书脊中的位置才决定翻页时打开哪一章。",
+          ),
+        ],
+      },
       { figure: 'merge-record' },
-      { anchor: 'book-structure',
+    ),
+    section(
+      'architecture', copy("Entry points, engines and the archive contract", "操作入口、归档引擎与文件协议"),
+      {
         paragraphs: [
-          copy("The spine is the ordered list of content documents a reader follows when turning pages. The table of contents is a separate navigation tree: two entries can lead to different positions in one chapter, and a grouping heading may have no destination. Preserving only filenames would lose both the intended order and these distinctions.", "书脊是阅读器连续翻页时依次打开的正文文档列表。目录是另一棵导航树：两项目录可以指向同一章里的不同位置，一个分组标题也可以没有链接。只保存文件名，会同时丢掉连续阅读的顺序和目录项之间的关系。"),
-          copy("The engine resolves EPUB 2 NCX and EPUB 3 navigation links relative to their own documents. Volume mode wraps each tree in a book heading. Flat mode promotes linked entries and omits group-only labels. In either mode the package writer can preserve the spine’s order and attributes independently of how the TOC is presented.", "引擎分别相对 EPUB 2 的 NCX 文件和 EPUB 3 的导航文档解析链接。分卷目录模式在每棵树外增加书名；扁平模式展开有链接的条目，略过纯分组标签。无论目录怎样呈现，包文档都可独立保存书脊顺序及条目属性。"),
+          copy(
+            "The three ways into the toolkit differ in how they receive and return files. A browser worker accepts File objects and returns a downloadable Blob. The Node CLI reads local inputs and supplies an output stream. Both call the TypeScript archive engine. The Python CLI implements the same operations independently. The point at which the two engines can exchange work is a saved collection.",
+            "三个入口的差别首先在于如何读写文件。浏览器工作线程接收 File 对象，返回可供下载的 Blob。Node 命令行读取本地文件，并为输出提供写入流。这两个入口调用同一个 TypeScript 归档引擎。Python 命令行则独立实现同样的操作。两套引擎可以在保存后的合订本上交接工作。",
+          ),
         ],
-        figure: 'book-structure',
+      },
+      { figure: 'architecture' },
+      {
+        paragraphs: [
+          copy(
+            "An ordinary reading app needs only the publication files. For a round trip between engines, the splitter also needs the embedded record. It associates the original volume and filename with the resource’s destination in the collection. This is how one implementation can reverse work performed by the other without access to the process that created the book.",
+            "普通阅读器只需使用标准出版物文件。若要在两套引擎之间完成合订与拆分，还需要内嵌记录，将原卷和原文件名对应到合订本中的资源位置。创建合订本的进程退出之后，另一套实现仍然能够从文件本身取得拆分依据。",
+          ),
+        ],
+      },
+      {
+        anchor: "book-structure",
+        paragraphs: [
+          copy(
+            "The package document contains a manifest, an inventory in which each resource has an identifier and a path. The spine lists the identifiers of the documents to read in sequence. A separate navigation document supplies the headings shown in the contents pane. In the sample below, the package and the navigation document describe the same two chapters from different perspectives.",
+            "包文档中的清单给每项资源分配标识和路径，书脊依次列出正文的标识。另一份导航文档提供阅读器目录面板里的标题。下图取自样书的包文档和导航文档，两者用各自的方式描述同样的两章。",
+          ),
+        ],
+        figure: "epub-pipeline",
       },
       {
         paragraphs: [
-          copy("The merged publication uses EPUB 3, the first volume’s language and reading direction, and the first declared cover. Contributors and reading-order entries are assembled across volumes. To split later, the record also keeps per-volume information such as title, identifier, original package location and spine properties. This preserves the book’s reading structure even when a reconstructed ZIP has a different binary layout.", "合集使用 EPUB 3，沿用首卷的语言与翻页方向，选择第一份声明的封面，并汇集各卷的作者与书脊条目。为支持日后拆分，记录还分别保存各卷的书名、标识、原包文档位置和书脊属性。拆出的 ZIP 二进制布局可以改变，读者看到的书籍结构仍有据可循。"),
-        ],
-      },
-      {
-        title: copy('Merging and restoring a collection', '从来源分卷到合订本，再拆回原卷'),
-        steps: [
-          step(
-            'collect',
-            copy('Index each volume', '读取分卷索引'),
-            copy('Parse only ZIP central directories, container.xml, OPF manifests, and navigation trees inside a Worker—leaving heavy media compressed.', '入队仅在 Worker 中读取中央目录、OPF 清单与导航树，不提前解压大体积插图与字体。'),
-            copy('Package index and contents', '分卷索引与目录'),
-          ),
-          step(
-            'merge',
-            copy('Write the collection', '写出合订本'),
-            copy('Isolate XHTML/CSS paths per volume, deduplicate identical fonts/images, rewrite relative links, and emit META-INF/epub-merge-tool.json.', '按卷隔离章节样式路径、按哈希池化共享资源、单遍重写相对 URI 并写入内嵌合并清单。'),
-            copy('EPUB 3 with an embedded merge record', 'EPUB 3 合订本与合并记录'),
-          ),
-          step(
-            'restore',
-            copy('Restore each volume', '按记录还原分卷'),
-            copy('Rehydrate pooled assets back to each volume’s literal archive paths and rebuild standalone OPF and TOC documents.', '将共享资源还原回各卷原始字面路径，精确重建各卷独立 OPF 清单与导航目录。'),
-            copy('EPUBCheck-clean volumes', 'EPUBCheck-clean volumes'),
+          copy(
+            "In the manifest, s0_text resolves to the first volume’s chapter and s1_text to the second. Both Light and its child heading At a window lead to the first chapter. Treating those two links as two spine entries would make the reader open the same chapter twice. Keeping contents and spine separate also allows a book to place several navigation targets inside a single document.",
+            "在清单里，s0_text 指向第一卷的正文，s1_text 指向第二卷。《光》和它下面的《窗边》都链接到第一章。若把这两条目录链接当成两项书脊，连续翻页时就会把同一章打开两次。目录与书脊分开，也允许一本书在同一份章节文档内设置多个导航目标。",
           ),
         ],
       },
     ),
     section(
-      'book-workspace',
-      copy("Selecting, ordering and inspecting books", "选书、排序与检查"),
+      'book-workspace', copy("Selecting, ordering and inspecting books", "选书、排序与检查"),
       {
         paragraphs: [
           copy("Readers can drag books into order or use the ordering controls. Automatic sorting first examines the filename, with title and the first table-of-contents label as fallbacks. An ambiguous order key is reported to the user. The chosen list is shared by the preview and the merge writer, so moving a volume changes both.", "读者可以拖动分卷，也可以使用排序控件。自动排序先看文件名，再尝试书名和目录首项标题。若两卷得到相同排序键，工具会报告歧义。预览和合并写出使用同一份列表，因此调整卷序会同时改变两处的结果。"),
@@ -266,21 +308,26 @@ export const projectArticles: Record<string, CaseSection[]> = {
           copy("There is one active processing task. Its messages carry the request identity and the workspace it belongs to. Switching views can leave a task running; cancellation terminates its worker. A fresh page opens with an empty book session, while the application can remember the reader’s language and theme preferences.", "同一时间只有一项后台处理任务，消息携带请求标识，界面据此把结果交回发起任务的工作区。切换视图时处理可继续；取消则终止对应线程。重新载入页面会清空书籍会话，语言与外观偏好可以保留。"),
         ],
       },
-    ),
-    section(
-      'architecture',
-      copy("Entry points, engines and the archive contract", "操作入口、归档引擎与文件协议"),
-      { figure: 'architecture' },
-      { paragraphs: [
-        copy("The browser sends a File to a Web Worker. Node opens an input file and supplies an output sink. Their adapters handle progress and I/O differently, but import their merge and split operations from the same TypeScript modules. The Python command line calls the Python package’s own implementation.", "浏览器把 File 交给 Web Worker；Node 打开本地输入，并为写出操作提供输出流。两个入口各自处理进度与 I/O，合并和拆分则导入同一组 TypeScript 模块。Python 命令行调用 Python 包自己的实现。"),
-        copy("The boundary between engines is an EPUB file. Its merge record associates each source resource with a path inside the combined book. A later split reads those associations to reconstruct volume ownership, even when the two operations run in different processes or languages.", "两个引擎在 EPUB 文件这一层互通。书内合并记录保存每项来源资源与合订包路径的对应关系。后续拆分读取这份映射来恢复资源归属，因此合并与拆分可以在不同进程、不同语言中完成。"),
-      ] },
       {
         paragraphs: [
-          copy("In a browser the worker receives a File, opens the ZIP index and can read the byte range for a member as needed. Its messages report progress to the interface, and completion hands back a Blob. On Node the caller opens the input as a Blob and supplies a sink for output. The engine can produce the same book while the adapter decides whether the resulting bytes become a browser download or a file on disk.", "浏览器里的 Worker 接收 File，读取 ZIP 索引，需要某个成员时再取相应的字节区间。界面通过消息接收进度，完成时拿到 Blob。Node 入口则把输入文件以 Blob 打开，并为输出提供写入端。引擎处理相同的书籍结构，适配器负责决定这些字节最终成为浏览器下载，还是直接写入磁盘。"),
-          copy("Inspection, merge and split consume different parts of the archive. Reading package metadata and navigation can establish volume order before the user commits to a merge. Merging also needs the resource payloads and their references. A split starts at the embedded record because it must recover the source books that owned those payloads. Treating each operation as a separate reader avoids paying the cost of building an entire collection just to inspect it.", "检查、合并和拆分对归档的读取范围不同。只读包文档与导航，就能在正式合并前整理卷序；合并还需访问资源字节及其引用；拆分则从书内记录出发，因为必须找回每项资源的来源卷。三种操作拥有各自的读取路径，检查一本书无需先做一遍完整合并。"),
+          copy(
+            "The ZIP central directory lets the worker find a member’s compressed byte range. An initial inspection can read the package metadata and navigation while leaving large images and fonts compressed. A merge must eventually read the binary resources it compares for sharing. Keeping these two operations distinct lets the user decide on volume order before paying that cost.",
+            "工作线程可以利用 ZIP 中央目录找到各成员占用的压缩字节区间。初步检查只需读取包元数据和导航，大图、字体仍可保留压缩状态。合订时，准备参与去重的二进制资源才需要读出并比较。这使读者能够先决定卷序，再承担资源处理的成本。",
+          ),
+        ],
+        figure: "epub-worker-handoff",
+      },
+      {
+        paragraphs: [
+          copy(
+            "The request ID on the return message identifies the operation that owns a result. An inspection returns a report. A merge returns one named Blob and a split returns several. Switching panes preserves these outputs. Cancelling terminates the active worker, so a later request cannot inherit the cancelled operation’s output.",
+            "回执中的请求编号将结果归给发起操作。检查返回报告，合订返回一个带文件名的 Blob，拆分返回多个。切换面板时，这些输出可以保留。取消会终止当前工作线程，随后启动的请求也就不会把已取消操作的产物当作自己的结果。",
+          ),
         ],
       },
+    ),
+    section(
+      'implementation', copy("Inside the archive engine", "归档引擎内部"),
       {
         title: copy("Planning names before writing references", "先规划资源身份，再改写引用"),
         paragraphs: [
@@ -291,61 +338,22 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
       {
         paragraphs: [
+          copy(
+            "The same distinction applies to URLs. A ZIP member name is a literal path. A URL in a stylesheet is interpreted relative to that stylesheet. If two books both refer to ../Images/pixel.png, the original book and the location of each stylesheet determine which image the reference denotes. The merger resolves the old reference first and writes a relative URL from the stylesheet’s new location.",
+            "ZIP 成员名是一条字面路径，样式表中的 URL 则相对这份样式表解释。即使两卷都写着 ../Images/pixel.png，也要结合原卷和样式表所在的目录，才能确定它指向哪张图。合并器先在原位置解析引用，再从样式表的新位置计算相对 URL。",
+          ),
+        ],
+        figure: "epub-path-roundtrip",
+      },
+      {
+        paragraphs: [
           copy("Suppose two different references in a stylesheet now point at one pooled font. A global search for the merged URL cannot tell which original spelling belongs at which occurrence. The merge record can retain a position and its original reference. During split the reference parser visits the document again in order, restoring only the recorded positions.", "假设同一样式表里原本不同的两条引用，合并后都指向共享字体。全局搜索这个新 URL，已经分不出每一处原来用了哪种写法。因此合并记录可以按出现位置保存原引用。拆分时，引用解析器按顺序再走一次文档，只在记录指明的位置还原。"),
           copy("The reader checks that the recorded edits were consumed. If a merged resource is missing or a recorded position cannot be reached, restoration fails instead of silently yielding a book with missing links. The reader also understands earlier records that stored rewrite maps. Format compatibility lives here, at the point where persistent data becomes a standalone volume again.", "读取器会核对整组编辑是否被完整消费。若合订包中缺失资源，或遍历结束仍未遇到应恢复的位置，拆分会报错，避免悄悄输出一本引用残缺的书。较早版本按改写映射保存记录，读取器也保留了对应分支。兼容性正落在这个边界上：磁盘中旧格式的数据仍需还原成可以独立阅读的分卷。"),
         ],
       },
-    ),
-    section(
-      'implementation',
-      copy("Inside the archive engine", "归档引擎内部"),
-      {
-        title: copy("Archive paths and document references", "归档路径与文档引用"),
-        paragraphs: [
-          copy(
-            "A ZIP member name is a literal archive path. An XHTML or CSS reference is a URI relative to the document that contains it. The engine resolves the reference in the source volume before it looks up the corresponding destination path.",
-            "ZIP 成员名是归档中的字面路径，XHTML 或 CSS 中的引用则是相对当前文档的 URI。引擎先在来源卷中解析引用，再通过路径映射查出它在合订包中的位置。",
-          ),
-          copy(
-            "Moving a stylesheet changes the base for every relative URL inside it. The rewritten URL must be relative to the new stylesheet and preserve the fragment where one exists. Repeated percent decoding can change the identity of a file whose name contains a literal percent sign.",
-            "样式表一旦移动，内部每条相对 URL 的基准也随之改变。改写后的 URL 必须相对新样式表，并保留原有片段标识符。文件名中的百分号可能是字面字符，多解码一次就可能指向另一个成员。",
-          ),
-        ],
-        figure: 'epub-pipeline',
-      },
-      {
-        title: copy("Lazy decompression and worker cancellation", "按需解压与任务取消"),
-        paragraphs: [
-          copy(
-            "Reading the package document and navigation is enough to build an initial inventory. Fonts and illustrations can remain compressed until the merge needs them. This matters when the archive is larger than the set of files required for inspection.",
-            "初步清点一本书，只需读取包文档和导航。字体与插图可以保留压缩状态，等合并真正需要时再展开。面对资源较大的书，这让检查阶段无需承担整本书的解压成本。",
-          ),
-          copy(
-            "The browser runs the archive engine in a worker. Each request has an identity. When a user cancels or starts another operation, a late progress message from the previous worker must not update the new operation’s output.",
-            "浏览器在 Worker 中运行归档引擎，每次请求都带有标识。用户取消任务或重新开始后，旧 Worker 迟到的进度消息不能覆盖新操作的界面或输出。",
-          ),
-        ],
-        figure: 'epub-worker-handoff',
-      },
-      {
-        figure: 'epub-calculator',
-      },
       {
         paragraphs: [
-          copy(
-            "Resource pooling changes physical storage without changing which volumes refer to a resource. During a split, the engine uses the record of original paths to restore each volume’s local reference graph, including assets reached indirectly through a stylesheet.",
-            "资源池改变的是实际存储位置，各卷对资源的引用仍需保存。拆分时，引擎根据原路径记录还原每一卷的局部引用关系，包括通过样式表间接引用的资源。",
-          ),
-          copy(
-            "The downloadable example uses overlapping chapter names. Following a reference from its source document into the collection and back into a restored volume shows exactly which path changes at each boundary.",
-            "可下载样例包含同名章节。沿着一条引用，从来源文档走到合订包，再回到还原卷，就可以逐步核对每个边界上发生的路径变化。",
-          ),
-        ],
-        figure: 'epub-path-roundtrip',
-      },
-      {
-        paragraphs: [
-          copy("Two byte-identical resources can share storage in the collection while belonging to different volumes. The merge record preserves both source paths. A chapter title cannot reconstruct that relationship, or indicate which volume owned a font never listed in the table of contents.", "两个字节完全相同的资源可以在合订本内共用一份存储，却分别属于不同分卷。合并记录保存两个来源路径。只看章节标题，无法还原这种归属，也无法判断一款从未列入可视目录的字体属于哪卷。"),
+          copy("The merged publication uses EPUB 3, the first volume’s language and reading direction, and the first declared cover. Contributors and reading-order entries are assembled across volumes. To split later, the record also keeps per-volume information such as title, identifier, original package location and spine properties. This preserves the book’s reading structure even when a reconstructed ZIP has a different binary layout.", "合集使用 EPUB 3，沿用首卷的语言与翻页方向，选择第一份声明的封面，并汇集各卷的作者与书脊条目。为支持日后拆分，记录还分别保存各卷的书名、标识、原包文档位置和书脊属性。拆出的 ZIP 二进制布局可以改变，读者看到的书籍结构仍有据可循。"),
         ],
       },
     ),
@@ -353,52 +361,54 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'decisions', copy('Reading and validating a collection', '合订本的读取与校验'),
       { paragraphs: [
         copy("Inspect can read the package and contents of an ordinary EPUB. Split also needs the volume record in META-INF/epub-merge-tool.json. Each entry supplies the original filename, its resource paths, the table of contents and the spine, which specifies the order of chapter documents.", "普通 EPUB 可以直接打开检查包文档与目录。按卷拆分还需要 META-INF/epub-merge-tool.json 里的记录。每项记录保存原卷文件名、资源路径、目录和书脊；书脊列出连续翻页时各份正文的顺序。"),
+      ], figure: 'archive-record' },
+      { paragraphs: [
         copy("The reader checks those fields against the ZIP index before rebuilding a volume. A manifest entry must identify a resource in the merged archive, and each spine entry must identify a file in the volume. The error for a missing resource includes the volume name and the missing path.", "恢复分卷之前，引擎先把记录与 ZIP 索引核对。清单中的资源必须在合订包里存在，书脊中的标识也必须属于本卷的文件。缺失资源的错误会带上卷名和路径，便于定位损坏的条目。"),
         copy("The two implementations can exchange a book at this boundary. A round-trip check merges in one engine, splits in the other, then opens the restored packages and checks them with EPUBCheck. Chapter order, restored references and format validity cover different parts of that check.", "两种语言实现可以在合订文件处交接。往返校验用一端合并、用另一端拆分，再打开恢复的分卷并运行 EPUBCheck。翻页顺序、引用还原和格式有效性分别检验这一过程的不同部分。"),
       ] },
       { figure: 'epub-docs' },
     ),
   ],
-
-  'personal-agent': [
+  "personal-agent": [
     section(
-      'preview',
-      copy("A personal workspace for recurring work", "个人工作台中的持续任务"),
-      { paragraphs: [
-        copy("Personal Agent connects a self-hosted inbox, a workflow authoring Studio and chat channels. A member can request a task in a conversation or subscribe to recurring work. The system binds each run to a workflow release, executes its steps and delivers the resulting artifact to the intended member.", "Personal Agent 把自托管收件箱、工作流编排 Studio 和聊天渠道连接起来。成员可以在会话中委托任务，也可以订阅周期性工作。系统把每次运行绑定到一个已发布版本，逐步执行，再把产物投递给对应成员。"),
-        copy("The architecture separates member identity and channel bindings, workflow definitions, execution state and delivery. A reading note illustrates the boundary: the note can be complete even while a chat delivery is retrying. Persisting both states lets an operator recover the failed part without repeating the reading step.", "架构依次处理成员身份与渠道绑定、工作流定义、运行状态和消息投递。以阅读笔记为例，内容可能已经完成，聊天投递却仍在重试。分开保存这两种状态，恢复时便只需重试未完成的部分。"),
-      ] },
+      'preview', copy("A personal workspace for recurring work", "个人工作台中的持续任务"),
+      {
+        paragraphs: [
+          copy(
+            "Personal Agent is a self-hosted workspace where an author publishes a workflow and members use it from the web or a bound chat account. An application version describes the work. A deployment selects where it can be called and which resources it may use. Each request then creates its own execution record. A scheduled reading watch uses the same separation to produce notes over time.",
+            "Personal Agent 是一套自托管工作台。作者在其中发布工作流，成员通过网页或绑定的聊天账号使用它。应用版本定义要做的工作，部署决定从哪些入口可以调用它、允许读取哪些资源。每次请求都有独立的执行记录。周期性阅读任务沿用这套分工，可以持续整理资料并向成员投递笔记。",
+          ),
+        ],
+      },
       { figure: 'agent-reading-note' },
       { paragraphs: [
         copy("The two links in the note lead in different directions. Its citation leads out to the SQLite manual. Its run link leads back into the workspace, to the particular execution that assembled and delivered the note. Following that second link connects a member’s inbox to the author’s published workflow.", "笔记里的两条链接通向不同的地方。引文指向 SQLite 手册，运行链接则回到工作台，找到整理并投递这份笔记的那一次执行。沿着第二条链接往回看，就能从成员的收件箱走到作者发布的工作流。"),
       ] },
+    ),
+    section(
+      'architecture', copy("Application releases and workflow execution", "应用发布与工作流执行"),
       {
-        title: copy('A recurring reading task', '一项定期阅读任务的执行过程'),
-        steps: [
-          step(
-            'bind',
-            copy('Schedule a published version', '为已发布的版本设置排期'),
-            copy('Bind a recurring watch to an immutable published app snapshot, explicit member identity, and quiet-hour delivery policy.', '将周期性关注任务绑定至不可变的已发布应用快照、明确成员身份与免打扰投递策略。'),
-            copy('Pinned watch configuration', '版本锁定的排期配置'),
-          ),
-          step(
-            'checkpoint',
-            copy('Save progress at each step', '保存每一步的执行进度'),
-            copy('Persist each step checkpoint in SQLite with lease fencing; suspend external writes cleanly to disk until approved.', '带租约保护将每步节点产物写入 SQLite 检查点，遇到外部写入立即落盘挂起并释放工作线程。'),
-            copy('Crash-resumable run state', '崩溃可续跑的执行轨迹'),
-          ),
-          step(
-            'deliver',
-            copy('Deliver the note', '把笔记送到成员手中'),
-            copy('Re-verify channel access at delivery time and dispatch reading notes with traceable upstream source links and run receipts.', '投递前二次核验成员与渠道权限，发送附带原文出处链接与运行回溯入口的阅读笔记。'),
-            copy('Source-cited inbox & chat note', '带出处收件箱与聊天回执'),
+        paragraphs: [
+          copy(
+            "A conversation, a run and a delivery have different lifetimes. A member can make several requests in one conversation. Each run belongs to a particular application version and records its own steps. Delivery can still be pending after the run has produced a note. The architecture keeps these records separate so that retrying a delivery does not require collecting the sources again.",
+            "会话、运行和投递分别有自己的生命周期。成员可以在同一会话中提出多次请求，每次运行绑定一个应用版本，保存自己的执行步骤。即使笔记已经生成，投递仍有可能等待重试。分别保存这些记录，才能只补投一份已有笔记，无需重新采集来源。",
           ),
         ],
       },
+      { figure: 'architecture' },
+      {
+        paragraphs: [
+          copy("A channel message arrives with a sender, channel and message identity. The application adapter resolves the application and passes a request key with the member and conversation context. The invocation record links the resulting run to its deployment and input. A retry can therefore be recognized independently of whether the user arrived through the web or a chat transport.", "一条渠道消息带有发送者、渠道和消息标识。应用适配器解析目标应用，将请求键、成员和会话上下文一起交给调用层。调用记录随后把运行绑定到部署版本与输入。这样，重试识别可以依据持久化身份进行，同时保留这次请求来自网页还是聊天渠道的信息。"),
+          copy("The release supplies a workflow definition whose nodes can refer to versioned capabilities. A conversation may span several invocations, while each run has its own steps and state. Keeping conversation history separate from execution state allows a later answer to cite prior context without inheriting a previous step’s permission to write.", "发布版本提供工作流定义，流程节点可以引用有版本的能力。一次会话可以包含多次调用，但每次运行都有自己的步骤和状态。会话历史与执行状态分开后，后续回答能利用此前的上下文，却不会因此继承上一步的写入权限。"),
+        ],
+      },
+      { paragraphs: [
+        copy("Studio publishes a workflow version. A web request or chat message invokes a deployment of that version under a member identity. The application layer records the invocation and its run, giving the caller a stable reference even if a newer draft is published later.", "Studio 发布工作流版本。网页请求或聊天消息以成员身份调用已部署的版本，应用层记录这次调用及其运行。此后即使作者发布新草稿，调用方仍能沿原记录找到当时执行的版本。"),
+        copy("A worker claims the run and reads its workflow graph. The node type determines whether the runtime requests a model response, calls a connector, writes an artifact or delivers to the project inbox. A connector with an external effect can wait for approval. The engine checks its lease before recording the outcome of a step.", "工作进程认领运行并读取流程图。节点类型决定这一步是向模型请求响应、调用连接器、写入产物，还是投递到项目收件箱。会产生外部影响的连接器可以停在等待审批状态。引擎在记录步骤结果前核对当前租约。"),
+      ] },
     ),
     section(
-      'studio',
-      copy("Authoring, knowledge and deployment", "编排应用、整理资料与部署"),
+      'studio', copy("Authoring, knowledge and deployment", "编排应用、整理资料与部署"),
       {
         paragraphs: [
           copy("A project owns the definition that its authors edit in Studio. Publishing creates a version whose instructions, workflow and resource references can be inspected later. A deployment points an application at a version and sets the policy for that entry point. An author may continue editing a draft while members use the deployed application.", "项目保存作者在工作台编辑的定义。发布后产生一个版本，指令、工作流和资源引用都可在以后回看。部署把应用入口指向这个版本，并约定入口可使用哪些资源。作者继续编辑草稿时，成员仍能使用已经部署的应用。"),
@@ -414,37 +424,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
     ),
     section(
-      'architecture',
-      copy("Application releases and workflow execution", "应用发布与工作流执行"),
-      { figure: 'architecture' },
-      { paragraphs: [
-        copy("Studio publishes a workflow version. A web request or chat message invokes a deployment of that version under a member identity. The application layer records the invocation and its run, giving the caller a stable reference even if a newer draft is published later.", "Studio 发布工作流版本。网页请求或聊天消息以成员身份调用已部署的版本，应用层记录这次调用及其运行。此后即使作者发布新草稿，调用方仍能沿原记录找到当时执行的版本。"),
-        copy("A worker claims the run and reads its workflow graph. The node type determines whether the runtime requests a model response, calls a connector, writes an artifact or delivers to the project inbox. A connector with an external effect can wait for approval. The engine checks its lease before recording the outcome of a step.", "工作进程认领运行并读取流程图。节点类型决定这一步是向模型请求响应、调用连接器、写入产物，还是投递到项目收件箱。会产生外部影响的连接器可以停在等待审批状态。引擎在记录步骤结果前核对当前租约。"),
-      ] },
-      {
-        paragraphs: [
-          copy("A channel message arrives with a sender, channel and message identity. The application adapter resolves the application and passes a request key with the member and conversation context. The invocation record links the resulting run to its deployment and input. A retry can therefore be recognized independently of whether the user arrived through the web or a chat transport.", "一条渠道消息带有发送者、渠道和消息标识。应用适配器解析目标应用，将请求键、成员和会话上下文一起交给调用层。调用记录随后把运行绑定到部署版本与输入。这样，重试识别可以依据持久化身份进行，同时保留这次请求来自网页还是聊天渠道的信息。"),
-          copy("The release supplies a workflow definition whose nodes can refer to versioned capabilities. A conversation may span several invocations, while each run has its own steps and state. Keeping conversation history separate from execution state allows a later answer to cite prior context without inheriting a previous step’s permission to write.", "发布版本提供工作流定义，流程节点可以引用有版本的能力。一次会话可以包含多次调用，但每次运行都有自己的步骤和状态。会话历史与执行状态分开后，后续回答能利用此前的上下文，却不会因此继承上一步的写入权限。"),
-        ],
-      },
-      {
-        title: copy("Dispatch, acknowledgement and an uncertain outcome", "派发、确认与结果待核对"),
-        paragraphs: [
-          copy("A workflow worker acquires a lease before handling a node. For an external write, the store can record that dispatch was authorized before the remote service has acknowledged its effect. A restart in that interval leaves two plausible histories: the service may have applied the write, or the request may never have reached it. The local checkpoint alone cannot distinguish them.", "工作进程先取得租约，再处理节点。涉及外部写入时，本地可以先记录已经授权派发，但远端的执行回执还没有到。若此时重启，远端可能已经实施写入，也可能根本没有收到请求。只读本地检查点，无法区分这两段历史。"),
-          copy("Recovery inspects the expired run and its active node. For an already dispatched operation whose effect is unsafe to replay, the engine can move the step and run to uncertain. An operator then has a concrete action and run record to reconcile. A pending approval is a different state: the decision has not yet been granted, so the workflow can wait without retaining an executing worker.", "恢复流程检查租约过期的运行和活动节点。若操作已经派发，且重复执行可能再次产生外部影响，引擎可以把步骤和运行标记为结果待核对。操作者据此找到具体动作和执行记录，与远端结果对照。等待审批则是另一种状态：授权尚未给出，可以保存现场并释放工作进程。"),
-        ],
-        figure: 'recovery',
-      },
-      {
-        paragraphs: [
-          copy("An artifact node can prepare a commit function that writes a record containing the subject, summary, evidence and source records. The engine runs the local write alongside the step checkpoint in one SQLite transaction. The project inbox uses the same principle for its local notification. A reader can follow the artifact back to its run and the step that created it.", "产物节点准备一个提交函数，用于写入主题、摘要、证据与来源记录。引擎在同一笔 SQLite 事务中写入本地产物与步骤检查点。项目收件箱的本地通知也使用这一原则。读者因此能从交付物回查所属运行以及生成它的步骤。"),
-          copy("The local transaction covers records in that database. A chat provider’s acknowledgement crosses a process and network boundary and needs its own delivery state. A note can be ready for inspection in the inbox while a channel delivery is still unresolved. Showing the two states separately gives recovery a smaller unit of work and preserves the note already produced.", "本地事务的范围是这个数据库中的记录。聊天服务的回执跨越进程和网络，需要独立记录投递状态。一份笔记可以已经出现在收件箱中，而渠道投递仍待确认。将两者分别显示后，恢复只需处理尚未完成的投递，已经生成的笔记可以原样保留。"),
-        ],
-      },
-    ),
-    section(
-      'implementation',
-      copy("Following a run across retries", "追踪一次运行如何经历重试"),
+      'implementation', copy("Following a run across retries", "追踪一次运行如何经历重试"),
       {
         title: copy("Checkpoints and human approval", "步骤检查点与人工审批"),
         paragraphs: [
@@ -460,6 +440,20 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'agent-pipeline',
       },
       {
+        title: copy("Dispatch, acknowledgement and an uncertain outcome", "派发、确认与结果待核对"),
+        paragraphs: [
+          copy("A workflow worker acquires a lease before handling a node. For an external write, the store can record that dispatch was authorized before the remote service has acknowledged its effect. A restart in that interval leaves two plausible histories: the service may have applied the write, or the request may never have reached it. The local checkpoint alone cannot distinguish them.", "工作进程先取得租约，再处理节点。涉及外部写入时，本地可以先记录已经授权派发，但远端的执行回执还没有到。若此时重启，远端可能已经实施写入，也可能根本没有收到请求。只读本地检查点，无法区分这两段历史。"),
+          copy("Recovery inspects the expired run and its active node. For an already dispatched operation whose effect is unsafe to replay, the engine can move the step and run to uncertain. An operator then has a concrete action and run record to reconcile. A pending approval is a different state: the decision has not yet been granted, so the workflow can wait without retaining an executing worker.", "恢复流程检查租约过期的运行和活动节点。若操作已经派发，且重复执行可能再次产生外部影响，引擎可以把步骤和运行标记为结果待核对。操作者据此找到具体动作和执行记录，与远端结果对照。等待审批则是另一种状态：授权尚未给出，可以保存现场并释放工作进程。"),
+        ],
+        figure: 'recovery',
+      },
+      {
+        paragraphs: [
+          copy("An artifact node can prepare a commit function that writes a record containing the subject, summary, evidence and source records. The engine runs the local write alongside the step checkpoint in one SQLite transaction. The project inbox uses the same principle for its local notification. A reader can follow the artifact back to its run and the step that created it.", "产物节点准备一个提交函数，用于写入主题、摘要、证据与来源记录。引擎在同一笔 SQLite 事务中写入本地产物与步骤检查点。项目收件箱的本地通知也使用这一原则。读者因此能从交付物回查所属运行以及生成它的步骤。"),
+          copy("The local transaction covers records in that database. A chat provider’s acknowledgement crosses a process and network boundary and needs its own delivery state. A note can be ready for inspection in the inbox while a channel delivery is still unresolved. Showing the two states separately gives recovery a smaller unit of work and preserves the note already produced.", "本地事务的范围是这个数据库中的记录。聊天服务的回执跨越进程和网络，需要独立记录投递状态。一份笔记可以已经出现在收件箱中，而渠道投递仍待确认。将两者分别显示后，恢复只需处理尚未完成的投递，已经生成的笔记可以原样保留。"),
+        ],
+      },
+      {
         paragraphs: [
           copy(
             "A recurring schedule describes when work is due. Each due occurrence has its own identity, distinct from the child run doing the work. This matters if the scheduler restarts after creating a run but before receiving its completion.",
@@ -473,20 +467,17 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'agent-run-link',
       },
       {
-        title: copy("Collecting sources and assembling context", "信源采集与上下文组装"),
+        title: copy("Collecting updates for a reading watch", "定时关注任务如何识别更新"),
         paragraphs: [
           copy(
-            "A recurring watch should carry forward the identity of material it has already read. The collection step identifies new source items before assembling context. Source references travel with each selected item so a reader can trace a sentence in the delivered note back to its input.",
-            "周期性关注任务需要记住已读资料的身份。采集层先识别新增来源，再组装上下文。入选条目携带来源引用，读者可以从笔记中的具体表述回查依据。",
+            "A scheduled watch may see the same URL across many polls. Its stored item is keyed by task and URL. The collector fingerprints the title and summary. An unchanged fingerprint preserves the existing pending state. A changed fingerprint makes the item pending again, so an update to a familiar page can enter a later note.",
+            "同一关注任务可能连续几次读到同一个网址。系统按任务和网址定位已有条目，再用标题与摘要计算内容指纹。指纹相同时沿用原来的待处理状态，文字变化时则重新标记为待处理。因此，已收录网页的一次更新仍有机会进入后续笔记。",
           ),
           copy(
-            "Context size and access are independent constraints. The channel and member determine which stores are eligible. The assembler then selects material from that set within the available token budget. This ordering keeps private material outside a group task even when the prompt has spare space.",
-            "上下文容量与访问权限是两个独立约束。先由渠道和成员身份决定哪些存储可读，再在允许的资料中按词元预算取舍。即使群聊任务还有剩余上下文空间，也不会因此获得私有资料。",
+            "Selection happens after the poll. During quiet hours an eligible item can stay pending across runs. At delivery time the watch checks the current source scope and previously hidden items. This separates a change to the source from a decision about when the member should receive it. The fingerprint covers the polled title and summary, so a change confined to the linked page’s body may go unnoticed.",
+            "条目是否入选，在轮询之后另行决定。免打扰时段读到的内容可以留到下一次运行。筛选时还要核对当前来源范围和成员已经隐藏的条目。网页是否更新、成员何时收到它，由此成为两个独立条件。指纹只覆盖轮询取得的标题和摘要，如果变化仅出现在链接页面的正文中，这次比对就可能察觉不到。",
           ),
         ],
-      },
-      {
-        figure: 'agent-firewall',
       },
       {
         paragraphs: [
@@ -495,8 +486,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
     ),
     section(
-      'decisions',
-      copy("Delivery and permissions", "投递记录与成员权限"),
+      'decisions', copy("Delivery and permissions", "投递记录与成员权限"),
       { anchor: 'delivery',
         paragraphs: [
           copy("A member can invoke an application through the web or a bound private chat. The gateway resolves the member, application and conversation, then returns a run reference. A later status request can use the same reference. Before sending an answer into a channel, the platform checks whether the member and destination still have access.", "成员可以通过网页或已绑定的私聊调用应用。网关识别成员、应用和会话，返回一次运行的编号。稍后查询状态可以沿用这个编号。真正把回答投递到渠道前，平台会再次检查成员和目标会话当时的访问权限。"),
@@ -505,8 +495,27 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
       {
         paragraphs: [
-          copy("The platform can separate its web process from workers on the same host. They share the local state directory and SQLite database. A heartbeat shows which processes are alive. A claimed step also records which worker owns it; a heartbeat alone cannot establish whether an external action completed.", "网页进程与执行进程可以在同一主机分开运行，共用本地数据目录和 SQLite 状态库。心跳用来观察进程是否在线；被领取的步骤另行记录负责的进程。判断某个外部动作是否完成，还需要读取该步骤的回执。"),
-          copy("For a protected production deployment, the owner can require a matching evaluation before promotion. The check ties the evaluated version, benchmark and knowledge revision to the deployment decision. A report on an older revision remains readable as history, while updating the application evaluates the currently required evidence.", "项目所有者可以为受保护的生产部署设置评测门槛。发布检查把评测版本、基准用例和知识修订与这次部署关联起来。旧修订的报告仍可查阅；更新应用时，准入检查读取当前要求的评测证据。"),
+          copy(
+            "Before assembling model context, the runtime determines which material this member and channel may read. It then selects passages within the token budget from that eligible set. Additional space in a prompt does not extend the channel’s access. Saving the selected source references with the note allows a later reader to locate the same revision even if the live document has changed.",
+            "组装模型上下文前，运行时先确定当前成员和渠道可以读取哪些资料，再从获准集合中按词元预算选择段落。提示词仍有空间，不会扩大渠道的访问范围。将入选段落的来源引用与笔记一并存档后，即使文档再次更新，读者仍能找到当时使用的修订版本。",
+          ),
+        ],
+      },
+      {
+        figure: 'document-evidence',
+      },
+      { paragraphs: [
+        copy("For example, a generated note may describe a source in different words. To include a quotation, the verifier looks for the proposed wording inside the source excerpt after normalizing whitespace. It saves a matching passage with its page and section. A reader can then check exactly which words support the note.", "例如，一份笔记可以用自己的话概括文献。要附上一段引文，验证器会先统一空白字符，再回到来源摘录中查找候选文字。匹配成功后，引文连同页码和小节一起保存，读者便能核对支撑这条笔记的具体原句。"),
+      ] },
+      {
+        paragraphs: [
+          copy("The default Compose setup runs the server and its execution loop together. The enterprise overlay starts a separate worker container on the same host. They share the local state directory and SQLite database. A heartbeat shows which processes are alive. A claimed step also records which worker owns it; a heartbeat alone cannot establish whether an external action completed.", "默认 Compose 配置将网页服务和执行循环放在一起。企业版叠加配置在同一主机另起一个工作容器，两者共用本地数据目录和 SQLite 状态库。心跳用来观察进程是否在线；被领取的步骤另行记录负责的进程。判断某个外部动作是否完成，还需要读取该步骤的回执。"),
+        ],
+        figure: 'worker-deployment',
+      },
+      {
+        paragraphs: [
+          copy("Separating processes allows a worker to restart while the web service remains available. Both containers still depend on the same host and data volume. Separately, for a protected production deployment the owner can require a matching evaluation before promotion. The check ties the evaluated version, benchmark and knowledge revision to the deployment decision. A report on an older revision remains readable as history, while updating the application evaluates the currently required evidence.", "拆开进程后，执行端可以单独重启，网页端继续提供服务。两个容器仍依赖同一台主机和同一份数据卷。部署本身还有另一道检查，项目所有者可以为受保护的生产环境设置评测门槛。发布检查把评测版本、基准用例和知识修订与这次部署关联起来。旧修订的报告仍可查阅；更新应用时，准入检查读取当前要求的评测证据。"),
         ],
       },
       { paragraphs: [

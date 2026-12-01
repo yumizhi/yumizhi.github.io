@@ -1,12 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowRight, Expand, ExternalLink, X } from 'lucide-react';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
-import { LensRefraction } from './ui/cupertino/glass-optics';
-import { PillSwitch } from './pill-switch';
-import { asset } from '@/lib/paths';
 import { useLanguage } from './language';
 import { ArchitectureLandscape, SubjectView, VectorView } from './architecture/views';
 import { landscapes, type Language, type Project } from './architecture/landscapes';
@@ -40,17 +33,6 @@ function figureText(kind: FigureKind, language: Language) {
   if (isProject(kind)) return [landscapes[kind].title[language], landscapes[kind].description[language]];
   return figures[kind][language === 'zh' ? 1 : 0];
 }
-const groups: Record<ProjectVisualKind, readonly FigureKind[]> = {
-  originmark: ['originmark', 'native', 'invocation'],
-  'epub-toolkit': ['epub-toolkit', 'ownership'],
-  'personal-agent': ['personal-agent', 'recovery'],
-};
-const shortLabels: Record<FigureKind, [string, string]> = {
-  originmark: ['Platform', '平台总览'], native: ['Pixels', '像素处理'], invocation: ['Model call', '模型调用'],
-  'epub-toolkit': ['Engines', '归档引擎'], ownership: ['File paths', '资源路径'],
-  'personal-agent': ['Platform', '平台总览'], recovery: ['Run states', '运行状态'],
-};
-
 function Graphic({ kind, language, title }: { kind: FigureKind; language: Language; title: string }) {
   if (isProject(kind)) return <ArchitectureLandscape project={kind} language={language} />;
   if (kind === 'native') return <SubjectView subject={subjects.originmark.find(s => s.id === 'native')!} language={language} />;
@@ -62,50 +44,11 @@ export function SystemFigure({ kind }: { kind: ProjectVisualKind | SubsystemKind
   const [title, caption] = figureText(kind, language);
   const overview = isProject(kind);
   const id = kind === 'native' ? 'originmark-media-pipeline' : kind + (overview ? '-architecture' : '-diagram');
-  const [selected, setSelected] = useState<FigureKind>(kind);
-  const local = language === 'zh' ? 1 : 0;
-  const [viewerTitle, viewerCaption] = figureText(selected, language);
-  const group = Object.values(groups).find(items => items.includes(kind))!;
-  const project = group[0] as Project;
-  const documentPath = '/projects/' + project + '/architecture/';
-  const isStructural = isProject(selected) || selected === 'native';
-  const documentHref = documentPath + (selected === 'native' ? '#native' : '');
-  const linkLabel = isStructural ? (local ? '查看架构文档' : 'Read architecture document') : (local ? '打开矢量原图' : 'Open vector original');
-  const openLabel = (local ? '放大查看 · ' : 'Enlarge diagram · ') + title;
-  return (
-    <figure id={id} className={'system-map ' + (overview ? 'struct-arch-figure' : 'subsystem-figure')} aria-labelledby={id + '-title'}>
-      <h4 id={id + '-title'}>{title}</h4>
-      <Dialog onOpenChange={open => { if (open) setSelected(kind); }}>
-        <div className="system-graphic">
-          <Graphic kind={kind} language={language} title={title} />
-          <DialogTrigger asChild>
-            <button type="button" className="system-plate" aria-label={openLabel}>
-              <span className="plate-expand"><Expand size={15} /></span>
-            </button>
-          </DialogTrigger>
-        </div>
-        <DialogContent className="diagram-reader" showCloseButton={false}>
-          <div className="diagram-reader-head">
-            <DialogTitle>{viewerTitle}</DialogTitle>
-            <DialogClose className="reader-glass diagram-dismiss" aria-label={local ? '关闭图解' : 'Close diagram'}>
-              <LensRefraction /><X size={18} />
-            </DialogClose>
-          </div>
-          <div className="diagram-reader-body">
-            <Graphic kind={selected} language={language} title={viewerTitle} />
-            <DialogDescription aria-live="polite">{viewerCaption}</DialogDescription>
-          </div>
-          <div className="diagram-reader-tools">
-            <PillSwitch label={local ? '项目图解' : 'Project diagrams'} value={selected} onChange={setSelected}
-              items={group.map(value => ({value, label: shortLabels[value][local]}))} />
-            {isStructural ? <Link href={documentHref} aria-label={linkLabel} title={linkLabel}><ArrowRight size={16} /></Link>
-              : <a href={asset('/images/architecture/' + selected + '-' + language + '.svg')} target="_blank" rel="noreferrer" aria-label={linkLabel} title={linkLabel}><ExternalLink size={16} /></a>}
-          </div>
-        </DialogContent>
-      </Dialog>
-      <figcaption>{caption}{overview && <Link className="atlas-map-link" href={documentPath}>{local ? '展开子系统架构' : 'Explore subsystem architecture'} <ArrowRight size={14}/></Link>}</figcaption>
-    </figure>
-  );
+  return <figure id={id} className={'system-map ' + (overview ? 'struct-arch-figure' : 'subsystem-figure')} aria-labelledby={id + '-title'}>
+    <h4 id={id + '-title'}>{title}</h4>
+    <Graphic kind={kind} language={language} title={title} />
+    <figcaption>{caption}</figcaption>
+  </figure>;
 }
 
 export const LayeredDiagram = SystemFigure;

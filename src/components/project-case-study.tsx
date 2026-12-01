@@ -3,12 +3,12 @@ import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Localized as Text } from './language';
 import { CoefficientStudy } from './coefficient-study';
-import { EpubBookStructure, EpubEngineStory } from './epub-engine-story';
-import { ProjectCaseFlow } from './project-case-flow';
+import { EpubEngineStory } from './epub-engine-story';
 import { SystemFigure } from './project-system-map';
 import { ProjectArchitecture } from './project-architecture';
-import { SubsystemPipelineDiagram } from './layered-architecture';
-import { AgentContextFirewallSchematic, EpubPoolSavingsSchematic, OriginMarkEvidenceMatrix } from './pedagogical-schematics';
+import { ArticlePlate } from './article-plate';
+import { InlineSubject } from './architecture/inline-subject';
+import { DocumentEvidence } from './architecture/document-evidence';
 import { ProjectStage } from './project-stage';
 import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
@@ -20,16 +20,14 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
   switch (kind) {
     case 'workspace-preview': return <div className="workflow-preview"><ProjectStage project={project} /></div>;
     case 'coefficient': return <CoefficientStudy />;
-    case 'book-structure': return <EpubBookStructure />;
     case 'native': case 'invocation': case 'ownership': case 'recovery': return <SystemFigure kind={kind} />;
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
-    case 'originmark-pipeline':
-    case 'epub-pipeline':
-    case 'agent-pipeline':
-      return <SubsystemPipelineDiagram kind={kind} />;
-    case 'originmark-matrix': return <OriginMarkEvidenceMatrix />;
-    case 'epub-calculator': return <EpubPoolSavingsSchematic />;
-    case 'agent-firewall': return <AgentContextFirewallSchematic />;
+    case 'originmark-pipeline': return <ArticlePlate kind="lease" id="originmark-lease-recovery" />;
+    case 'epub-pipeline': return <ArticlePlate kind="book" id="epub-compiler-pipeline" />;
+    case 'agent-pipeline': return <InlineSubject project="personal-agent" subjectId="request" id="agent-checkpoint-pipeline" />;
+    case 'archive-record': return <InlineSubject project="epub-toolkit" subjectId="record" id="epub-record-fields" />;
+    case 'worker-deployment': return <InlineSubject project="personal-agent" subjectId="deployment" id="agent-host-deployment" />;
+    case 'document-evidence': return <DocumentEvidence />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference">
       <a href={project.repo+'/blob/60707c4737cc39559a13a4b94b30a22ca37b1d4b/ts/src/merge-record.ts'} target="_blank" rel="noreferrer"><Text en="Merge record source" zh="合并记录源码" /><ArrowUpRight size={15} /></a>
@@ -51,7 +49,6 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           {block.paragraphs?.map(p=><p key={p.en}><Text {...p} /></p>)}
         </div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
-        {block.steps && block.title && <ProjectCaseFlow slug={project.slug} title={block.title} steps={block.steps} />}
       </Fragment>)}</div>
     </section></Fragment>)}
     <nav className="case-other-projects" aria-label="Other projects">

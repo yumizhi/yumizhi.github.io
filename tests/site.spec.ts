@@ -360,10 +360,9 @@ test('TIDE explains the learned condition with the original vocabulary projectio
  await page.goto('/research/tide/#trajectory-figure');
  const figure = page.locator('#trajectory-figure');
  await expect(figure.getByRole('row')).toHaveCount(4);
- for (const [model, word, similarity] of [['SD 1.5','niss','0.9545'],['SD 2.0','ukip','0.9135'],['SD 2.1','broom','0.9337']]) {
+ for (const [model, word] of [['SD 1.5','niss'],['SD 2.0','ukip'],['SD 2.1','broom']]) {
    const row = figure.getByRole('row', {name: new RegExp(model)});
    await expect(row).toContainText(word);
-   await expect(row).toContainText(similarity);
  }
  await expect(figure.getByRole('link')).toHaveAttribute('href', /pdf#page=17$/);
  await expect(page.locator('img[src*="desk-guidance"]')).toHaveCount(0);
@@ -557,32 +556,30 @@ test('standalone architecture diagrams preserve routing and lane ownership on a 
  }
 });
 
-test('diagram reader navigates between related figures and restores reading focus', async ({ page }) => {
- await page.setViewportSize({ width:390, height:844 });
- await page.goto('/projects/originmark/#originmark-architecture');
- const trigger = page.locator('#originmark-architecture .system-plate');
- await trigger.click();
- const reader = page.getByRole('dialog');
- await expect(reader).toHaveAccessibleName('OriginMark’s control and compute planes');
- await reader.getByRole('button', { name: 'Pixels', exact: true }).click();
- await expect(reader).toHaveAccessibleName('From encoded image to native kernel');
- await expect(reader.getByRole('link', {name:'Read architecture document'})).toHaveAttribute('href', '/projects/originmark/architecture/#native');
- await page.keyboard.press('Escape');
- await expect(reader).toBeHidden();
- await expect(trigger).toBeFocused();
- await trigger.click();
- await expect(reader).toHaveAccessibleName('OriginMark’s control and compute planes');
+test('system and mechanism figures can be read inline without a separate diagram viewer', async ({page}) => {
+ for (const [slug, selector] of [['originmark','#originmark-lease-recovery'],['epub-toolkit','#epub-compiler-pipeline'],['personal-agent','#agent-checkpoint-pipeline']]) {
+  await page.goto('/projects/' + slug + '/');
+  await expect(page.locator('#' + slug + '-architecture button')).toHaveCount(0);
+  const mechanism = page.locator(selector);
+  await expect(mechanism.locator('figcaption')).toBeVisible();
+  for (const width of [320,1280]) {
+   await page.setViewportSize({width,height:800});
+   const image = mechanism.locator('picture img');
+   await image.scrollIntoViewIfNeeded();
+   await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(200);
+   expect(await image.evaluate(img => img.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+  }
+ }
 });
 
 test('project figures show paths, verdicts and run stages without a control', async ({ page }) => {
  await page.setViewportSize({ width: 1280, height: 900 });
  await page.goto('/projects/epub-toolkit/#implementation');
- const flow = page.locator('.case-flow');
- await expect(flow.locator('[data-case-step]')).toHaveCount(3);
- await expect(flow.locator('[data-case-step="merge"]').getByText('v2/chapters/01.xhtml', { exact: true })).toBeVisible();
+ const mapping = page.locator('#epub-compiler-pipeline');
+ await expect(mapping.locator('img')).toHaveAttribute('src', /book-en.svg$/);
+ await expect(mapping.locator('figcaption')).toContainText('two chapter documents');
  await page.setViewportSize({ width: 320, height: 750 });
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
- await expect(flow.locator('[data-case-step="restore"]')).toContainText('EPUBCheck-clean volumes');
  await expect(page.locator('#decisions')).toContainText('EPUBCheck');
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/projects/originmark/#preview');
@@ -591,7 +588,7 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(page.locator('#preview .stage-capture[aria-hidden=false] img')).toHaveAttribute('src', /originmark-studio/);
 
  await page.goto('/projects/personal-agent/#implementation');
- await expect(page.locator('#agent-checkpoint-pipeline ol > li')).toHaveCount(3);
+ await expect(page.locator('#agent-checkpoint-pipeline img')).toHaveAttribute('src', /personal-agent-en.svg$/);
 });
 
 test('project detail switches real screens and expands the selected view',async({page})=>{
@@ -629,7 +626,7 @@ test('the reader switches papers from a deep section and returns to its entry li
  await page.goto('/');
  await page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study' }).click();
  await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
- await jumpToSection(page, 'Interpretation & scope');
+ await jumpToSection(page, 'Verification by partial inversion');
  const picker = page.getByRole('button', { name: /switch publication/i });
  await expect(picker).toBeInViewport();
  await picker.focus();
@@ -938,9 +935,8 @@ test('capture editorial figures at desktop reading width', async ({ page }) => {
 
 test('architecture documents connect every structural layer to a detailed view in both languages', async ({page}) => {
  for (const slug of ['originmark','epub-toolkit','personal-agent']) {
-  await page.goto('/projects/' + slug + '/');
+  await page.goto('/projects/' + slug + '/architecture/');
   const figure = page.locator('#' + slug + '-architecture');
-  await figure.locator('.atlas-map-link').click();
   const document = page.locator('.atlas-document');
   await expect(document).toBeVisible();
   for (const language of ['en','zh']) {
@@ -969,13 +965,10 @@ test('architecture documents connect every structural layer to a detailed view i
  }
 });
 
-test('the architecture detour keeps the project’s original return destination', async ({page}) => {
+test('the article keeps the original return destination after reading an inline mechanism', async ({page}) => {
  await page.goto('/cv/');
  await page.locator('main a[href="/projects/originmark/"]').first().click();
- await page.locator('#originmark-architecture .atlas-map-link').click();
- await page.locator('.atlas-grid a[href="#native"]').click();
- await page.locator('.atlas-back').click();
- await expect(page.locator('#originmark-architecture')).toBeInViewport();
+ await page.locator('#originmark-lease-recovery').scrollIntoViewIfNeeded();
  await page.locator('.project-return').click();
  await expect(page).toHaveURL(url => url.pathname === '/cv/');
 });

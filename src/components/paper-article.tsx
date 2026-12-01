@@ -24,7 +24,8 @@ type PaperArticleProps = {
 };
 
 export function PaperArticle({ paper, title, authorNotes, affiliations, poster, methodPoster, children }: PaperArticleProps) {
-  const opening = studyOpenings[paper.slug as keyof typeof studyOpenings];
+  const slug = paper.slug as keyof typeof studyOpenings;
+  const opening = studyOpenings[slug];
   const nextIndex = (papers.findIndex(item => item.slug === paper.slug) + 1) % papers.length;
   const current = { slug: paper.slug, shortTitle: paper.shortTitle, venue: paper.venue, year: paper.year };
   const paperLinks = papers.map(({ slug, shortTitle, venue, year }) => ({ slug, shortTitle, venue, year }));
@@ -40,7 +41,7 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
     <article className="tide-paper editorial-paper" data-study={paper.slug}>
       <div className="paper-reader-sticky">
         <PaperReaderToolbar current={current} choices={paperLinks}>
-          <PaperNav />
+          <PaperNav slug={slug} />
         </PaperReaderToolbar>
       </div>
       <header className="paper-masthead-band">

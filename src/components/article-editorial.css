@@ -432,7 +432,7 @@
 .token-projection th { font-weight: 580; }
 .token-projection thead th { color: var(--paper-caption); vertical-align: bottom; line-height: 1.4; }
 .token-projection tbody th { white-space: nowrap; }
-.token-projection td:nth-child(2) { font-variant-numeric: tabular-nums; }
+.token-projection figure { margin: 1rem 0; }
 .token-projection td[lang] { color: var(--foreground); }
 .token-projection figcaption { color: var(--paper-caption); line-height: 1.6; font-size: .92rem; }
 .token-projection a { color: var(--paper-link); }

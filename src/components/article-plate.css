@@ -1,0 +1,5 @@
+.article-plate { min-width: 0; width: 100%; margin: 1.3rem auto; break-inside: avoid; }
+.article-plate picture,.article-plate img { display: block; width: 100%; height: auto; }
+.article-plate figcaption { margin-top: .6rem; color: var(--muted-foreground); font: .86rem/1.65 var(--font-sans); }
+.dark .article-plate img { color-scheme: dark; }
+@media print { .article-plate img { color-scheme: light; } }
