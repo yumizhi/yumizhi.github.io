@@ -27,48 +27,24 @@ export type CaseFigure =
   | 'tide-link';
 
 const copy = (en: string, zh: string): Bilingual => ({ en, zh });
-const tags = {
-  tradeoff: copy('Trade-off', '架构取舍'),
-  boundary: copy('Boundary', '系统边界'),
-  verification: copy('Verification', '一致性与校验'),
-};
-export type Decision = CaseCheck & { tag: keyof typeof tags };
-export const decisionTags = tags;
-
 export type CaseBlock = {
   anchor?: string;
   title?: Bilingual;
   paragraphs?: Bilingual[];
   figure?: CaseFigure;
   steps?: ProjectStep[];
-  decisions?: Decision[];
 };
 
 export type CaseSection = {
   id: string;
-  label: Bilingual;
   title: Bilingual;
   blocks: CaseBlock[];
 };
 
-const decision = (tag: Decision['tag'], title: Bilingual, body: Bilingual): Decision => ({ tag, title, body });
 const step = (id: string, label: Bilingual, body: Bilingual, output: Bilingual): ProjectStep => ({ id, label, body, output });
 
-const sectionLabels = {
-  'workspace': copy("Projects, files and runs", "项目、文件与运行"),
-  'issuance': copy("Signing, publication and batch delivery", "凭据签发、发布与批量交付"),
-  'book-workspace': copy("Selecting, ordering and inspecting books", "选书、排序与检查"),
-  'book-structure': copy("Reading order, navigation and metadata", "阅读顺序、目录与书籍元数据"),
-  'studio': copy("Authoring, knowledge and deployment", "编排应用、整理资料与部署"),
-  'delivery': copy("Channels, operations and release checks", "渠道投递、运行维护与发布检查"),
-  preview: copy('Motivation & Workflow', '背景与业务链路'),
-  architecture: copy('Layered Architecture', '分层系统架构'),
-  implementation: copy('Deep-Dive Engineering', '核心机制与深度剖析'),
-  decisions: copy('Verification & Trade-offs', '校准验证与工程取舍'),
-};
-
-function section(id: keyof typeof sectionLabels, title: Bilingual, ...blocks: CaseBlock[]): CaseSection {
-  return { id, label: sectionLabels[id], title, blocks };
+function section(id: string, title: Bilingual, ...blocks: CaseBlock[]): CaseSection {
+  return { id, title, blocks };
 }
 
 export const projectHeaders: Record<string, { overview: Bilingual; specs: Bilingual[] }> = {
@@ -101,7 +77,7 @@ export const projectHeaders: Record<string, { overview: Bilingual; specs: Biling
     ),
     specs: [
       copy('Durable Agent Workspace', '持久化智能体工作台'),
-      copy('TypeScript · SQLite · Pi Runtime · Web / QQ / WeChat', 'TypeScript · SQLite · Pi 运行时 · 多端投递'),
+      copy('Vue · Node.js · SQLite · Pi Runtime', 'Vue · Node.js · SQLite · Pi 运行时'),
       copy('Self-Hosted', '自托管系统'),
     ],
   },
@@ -424,7 +400,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
       'studio',
       copy("Authoring, knowledge and deployment", "编排应用、整理资料与部署"),
       {
-        title: copy("From a Studio draft to a published application", "从工作台草稿到可调用的应用"),
         paragraphs: [
           copy("A project owns the definition that its authors edit in Studio. Publishing creates a version whose instructions, workflow and resource references can be inspected later. A deployment points an application at a version and sets the policy for that entry point. An author may continue editing a draft while members use the deployed application.", "项目保存作者在工作台编辑的定义。发布后产生一个版本，指令、工作流和资源引用都可在以后回看。部署把应用入口指向这个版本，并约定入口可使用哪些资源。作者继续编辑草稿时，成员仍能使用已经部署的应用。"),
           copy("Deployments can narrow the allowed knowledge collections and tools. Explicit dependencies of a workflow stay visible as required steps. Rolling back appends a deployment that restores an earlier version and policy, retaining the history of what members could call at each point.", "部署可以缩小准许检索的资料集合和可调用工具范围。流程中显式依赖的资源会标为步骤所需。回滚会追加一条部署，恢复较早的版本与策略，因此任一时刻成员用过哪个版本仍可追溯。"),
@@ -432,7 +407,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
       },
       { figure: 'workspace-preview' },
       {
-        title: copy("Giving a citation an address", "给引文留下可以回访的位置"),
         paragraphs: [
           copy("Imported Markdown and text documents receive a stable source identity. A change to a document creates a revision; unchanged content can be imported again without creating another revision. The line index preserves original line numbers. An earlier run can therefore open the passage it cited even after the current document has changed.", "导入的 Markdown 或纯文本文档获得稳定的来源标识。内容发生变化就形成新修订，相同内容再次导入可复用原修订。行索引保存原始行号，所以当前文档更新后，较早运行中的引文仍能定位到当时的段落。"),
           copy("Retrieval runs within the collections available to the deployment. The model receives selected passages with source references. The application can save those references with the answer, allowing a member to inspect the text used to produce it. A personal memory and a project document have different owners and access rules.", "检索范围由部署可用的资料集合限定。模型收到选出的段落及其来源引用，应用再把引用随答案保存。成员可以由此找到回答所用的原文。个人记忆与项目文档有不同的归属和读取规则。"),
@@ -448,7 +422,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("A worker claims the run and reads its workflow graph. The node type determines whether the runtime requests a model response, calls a connector, writes an artifact or delivers to the project inbox. A connector with an external effect can wait for approval. The engine checks its lease before recording the outcome of a step.", "工作进程认领运行并读取流程图。节点类型决定这一步是向模型请求响应、调用连接器、写入产物，还是投递到项目收件箱。会产生外部影响的连接器可以停在等待审批状态。引擎在记录步骤结果前核对当前租约。"),
       ] },
       {
-        title: copy("Binding an invocation to its reader and release", "把一次调用绑定到成员与发布版本"),
         paragraphs: [
           copy("A channel message arrives with a sender, channel and message identity. The application adapter resolves the application and passes a request key with the member and conversation context. The invocation record links the resulting run to its deployment and input. A retry can therefore be recognized independently of whether the user arrived through the web or a chat transport.", "一条渠道消息带有发送者、渠道和消息标识。应用适配器解析目标应用，将请求键、成员和会话上下文一起交给调用层。调用记录随后把运行绑定到部署版本与输入。这样，重试识别可以依据持久化身份进行，同时保留这次请求来自网页还是聊天渠道的信息。"),
           copy("The release supplies a workflow definition whose nodes can refer to versioned capabilities. A conversation may span several invocations, while each run has its own steps and state. Keeping conversation history separate from execution state allows a later answer to cite prior context without inheriting a previous step’s permission to write.", "发布版本提供工作流定义，流程节点可以引用有版本的能力。一次会话可以包含多次调用，但每次运行都有自己的步骤和状态。会话历史与执行状态分开后，后续回答能利用此前的上下文，却不会因此继承上一步的写入权限。"),
@@ -463,7 +436,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'recovery',
       },
       {
-        title: copy("Local effects and their checkpoint", "本地产物如何与检查点一起提交"),
         paragraphs: [
           copy("An artifact node can prepare a commit function that writes a record containing the subject, summary, evidence and source records. The engine runs the local write alongside the step checkpoint in one SQLite transaction. The project inbox uses the same principle for its local notification. A reader can follow the artifact back to its run and the step that created it.", "产物节点准备一个提交函数，用于写入主题、摘要、证据与来源记录。引擎在同一笔 SQLite 事务中写入本地产物与步骤检查点。项目收件箱的本地通知也使用这一原则。读者因此能从交付物回查所属运行以及生成它的步骤。"),
           copy("The local transaction covers records in that database. A chat provider’s acknowledgement crosses a process and network boundary and needs its own delivery state. A note can be ready for inspection in the inbox while a channel delivery is still unresolved. Showing the two states separately gives recovery a smaller unit of work and preserves the note already produced.", "本地事务的范围是这个数据库中的记录。聊天服务的回执跨越进程和网络，需要独立记录投递状态。一份笔记可以已经出现在收件箱中，而渠道投递仍待确认。将两者分别显示后，恢复只需处理尚未完成的投递，已经生成的笔记可以原样保留。"),
@@ -488,7 +460,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'agent-pipeline',
       },
       {
-        title: copy("Attaching a scheduled run after restart", "重启后关联排期与运行"),
         paragraphs: [
           copy(
             "A recurring schedule describes when work is due. Each due occurrence has its own identity, distinct from the child run doing the work. This matters if the scheduler restarts after creating a run but before receiving its completion.",
@@ -518,69 +489,30 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'agent-firewall',
       },
       {
-        title: copy("Local transactions and context boundaries", "本地事务与上下文边界"),
         paragraphs: [
           copy("For a self-hosted instance, SQLite can keep the step checkpoint and its lease in one transaction. Channel privacy needs a separate decision earlier in the request: the context builder determines which stores it may read before it assembles the model input. A group conversation therefore need not receive material retrieved from private memory.", "在自托管实例中，SQLite 可以在一个事务里核对租约并更新步骤检查点。渠道隐私则要更早处理：上下文构建器先按渠道决定可以读取哪些存储，再组装模型输入。这样，群聊回合无需取出成员的私有记忆。"),
         ],
       },
     ),
     section(
-      'delivery',
-      copy("Channels, operations and release checks", "渠道投递、运行维护与发布检查"),
-      {
-        title: copy("The same application through different channels", "同一应用的不同入口"),
+      'decisions',
+      copy("Delivery and permissions", "投递记录与成员权限"),
+      { anchor: 'delivery',
         paragraphs: [
           copy("A member can invoke an application through the web or a bound private chat. The gateway resolves the member, application and conversation, then returns a run reference. A later status request can use the same reference. Before sending an answer into a channel, the platform checks whether the member and destination still have access.", "成员可以通过网页或已绑定的私聊调用应用。网关识别成员、应用和会话，返回一次运行的编号。稍后查询状态可以沿用这个编号。真正把回答投递到渠道前，平台会再次检查成员和目标会话当时的访问权限。"),
           copy("The inbox keeps the delivered note and its link back to the run. The inspector exposes the steps, tool calls and source references behind it. These are different views of the same work: the member needs the answer and its citations, while a maintainer investigating a missing note needs the run state and delivery record.", "收件箱保存已投递的笔记和运行链接，检查器则展示背后的步骤、工具调用与引用。成员阅读答案时主要关心内容和出处；维护者追查未送达的笔记时，则沿运行状态和投递记录逐步定位。"),
         ],
       },
       {
-        title: copy("Running workers and promoting a version", "执行进程与版本准入"),
         paragraphs: [
           copy("The platform can separate its web process from workers on the same host. They share the local state directory and SQLite database. A heartbeat shows which processes are alive. A claimed step also records which worker owns it; a heartbeat alone cannot establish whether an external action completed.", "网页进程与执行进程可以在同一主机分开运行，共用本地数据目录和 SQLite 状态库。心跳用来观察进程是否在线；被领取的步骤另行记录负责的进程。判断某个外部动作是否完成，还需要读取该步骤的回执。"),
           copy("For a protected production deployment, the owner can require a matching evaluation before promotion. The check ties the evaluated version, benchmark and knowledge revision to the deployment decision. A report on an older revision remains readable as history, while updating the application evaluates the currently required evidence.", "项目所有者可以为受保护的生产部署设置评测门槛。发布检查把评测版本、基准用例和知识修订与这次部署关联起来。旧修订的报告仍可查阅；更新应用时，准入检查读取当前要求的评测证据。"),
         ],
       },
-    ),
-    section(
-      'decisions',
-      copy('Safety Boundaries and Engineering Trade-offs', '安全边界与关键工程取舍'),
-      {
-        decisions: [
-          decision(
-            'tradeoff',
-            copy('Deterministic feed diffs survive missing LLM synthesis', '确定性订阅增量独立于模型解读落库'),
-            copy(
-              'arXiv, RSS, and release feeds are deduplicated by normalized link and excerpt fingerprint before any model call—preserving raw items and links even if commentary is skipped.',
-              'arXiv、RSS 与版本动态在调用模型前先按规范化链接与摘录指纹去重落库，即便模型超时或关闭解读，原始条目与链接仍完整交付。',
-            ),
-          ),
-          decision(
-            'boundary',
-            copy('Clone watch templates, never clone authorizations', '复制关注规则后重新确认权限'),
-            copy(
-              'Reusing a successful watch copies its sources and keyword rules, while any change to schedule cadence, recipient channel, or write scope requires fresh owner approval.',
-              '复制成熟关注任务仅沿用来源与关键词过滤规则；任何排期频率、接收渠道或外部写入权限的变更均须成员重新确认。',
-            ),
-          ),
-          decision(
-            'boundary',
-            copy('Revocable personal memory, zero group inheritance', '个人记忆的可见范围与撤回'),
-            copy(
-              'Members can inspect and withdraw confirmed personal memories at any time, and multi-member QQ/WeChat groups are structurally barred from reading personal memory tables.',
-              '成员可以查看并撤回已确认的个人记忆。为多人 QQ 群或微信群组装上下文时，系统会排除个人记忆。',
-            ),
-          ),
-          decision(
-            'verification',
-            copy('Audited sibling runs on correction', '纠错重跑保留完整双份记录与新回执'),
-            copy(
-              'Submitting corrected inputs spawns an audited sibling run pinned to the same workflow snapshot, keeping prior reports intact and requiring fresh approval for revised writes.',
-              '修正输入重跑时沿用同一锁定快照生成关联兄弟运行，完整保留前次报告供对照，任何修改后的外部写入均须重新审批。',
-            ),
-          ),
-        ],
-      },
+      { paragraphs: [
+        copy("Copying a watch preserves its sources and keywords. A change to the schedule, recipient channel or write scope requires fresh owner approval. The stored source list can still be reused when a member chooses a different delivery destination.", "复制一项关注任务时可以沿用原来的来源和关键词。排期、接收渠道和写入范围的变更需要本人重新授权。因此成员可以复用一份整理好的信源，同时为新的投递对象单独设置权限。"),
+        copy("A correction starts a related run. The earlier note retains its original citations and delivery receipt; the new run records the revised input, resulting note and its own receipt. Both records remain available from the history.", "更正已投递的笔记会产生一次关联运行。原笔记保留当时的引用和回执，新运行分别保存修订后的输入、笔记和投递回执。之后仍可以在历史记录里找到两个版本。"),
+      ] },
     ),
   ],
 };

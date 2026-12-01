@@ -50,7 +50,7 @@ for (const language of ['en', 'zh'] as const) {
           await expect(article.locator('#decisions #originmark-teapot-report')).toBeVisible();
         } else {
           if (entry.slug === 'epub-toolkit') await expect(article.locator('#decisions')).toContainText('EPUBCheck');
-          else await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
+          else await expect(article.locator('#decisions')).toContainText(language === 'zh' ? '回执' : 'receipt');
           await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
         }
         await expect(article.locator('.struct-arch-figure')).toHaveCount(1);

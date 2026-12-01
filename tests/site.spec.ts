@@ -494,17 +494,17 @@ test('case studies expose anchored architecture, pipelines, and design decisions
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/projects/personal-agent/');
  const sections = page.getByRole('navigation', { name: 'Project sections' });
- await jumpToSection(page, 'Layered Architecture');
+ await jumpToSection(page, 'Application releases and workflow execution');
  await expect(page).toHaveURL(/#architecture$/);
  await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
- await jumpToSection(page, 'Deep-Dive Engineering');
+ await jumpToSection(page, 'Following a run across retries');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Deep-Dive Engineering$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Following a run across retries$/);
  await expect(page.locator('#implementation #agent-checkpoint-pipeline')).toBeVisible();
  await expect(page.locator('.code-design')).toHaveCount(0);
- await jumpToSection(page, 'Verification & Trade-offs');
+ await jumpToSection(page, 'Delivery and permissions');
  await expect(page.locator('#decisions')).toContainText('requires fresh owner approval');
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Verification & Trade-offs$/);
+ await expect(sections.getByRole('button')).toHaveAccessibleName(/, Delivery and permissions$/);
  await page.getByRole('navigation', { name: 'Other projects' }).getByRole('link', { name: 'OriginMark' }).click();
  await expect(page.locator('.case-project-reference').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
  await page.goto('/projects/epub-toolkit/#implementation');
@@ -526,7 +526,7 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:320, height:740 });
   await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).currentSrc)).toContain(slug + '-en-narrow.svg');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : slug === 'epub-toolkit' ? 'Reading and validating a collection' : 'Verification & Trade-offs');
+  await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : slug === 'epub-toolkit' ? 'Reading and validating a collection' : 'Delivery and permissions');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -888,7 +888,7 @@ test('print keeps each project architecture, walkthrough and decision visible', 
   for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.remotion-timeline-bar', '.apple-visual-controls', '.struct-inspector-tabs']) {
    await expect(page.locator(selector).first()).toBeHidden();
   }
-  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], [slug === 'originmark' ? '#originmark-teapot-report' : slug === 'epub-toolkit' ? '#decisions .case-prose' : '.case-decision', slug === 'personal-agent' ? 4 : 1]] as const) {
+  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], [slug === 'originmark' ? '#originmark-teapot-report' : '#decisions', 1]] as const) {
    const elements = page.locator(selector);
    await expect(elements).toHaveCount(count);
    for (const element of await elements.all()) await expect(element).toBeVisible();

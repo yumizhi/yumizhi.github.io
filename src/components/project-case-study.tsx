@@ -13,7 +13,7 @@ import { ProjectStage } from './project-stage';
 import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
 import { projects, type Project } from '@/lib/content';
-import { decisionTags, projectArticles, projectHeaders, type CaseBlock } from '@/lib/project-chapters';
+import { projectArticles, projectHeaders, type CaseBlock } from '@/lib/project-chapters';
 import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
@@ -52,12 +52,6 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         </div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
         {block.steps && block.title && <ProjectCaseFlow slug={project.slug} title={block.title} steps={block.steps} />}
-        {block.decisions && <ul className="case-decision-grid" role="list">
-          {block.decisions.map(item => <li className="case-decision" key={item.title.en} data-decision={item.tag}>
-            <span className="case-decision-tag"><Text {...decisionTags[item.tag]} /></span>
-            <h3><Text {...item.title} /></h3><p><Text {...item.body} /></p>
-          </li>)}
-        </ul>}
       </Fragment>)}</div>
     </section></Fragment>)}
     <nav className="case-other-projects" aria-label="Other projects">
