@@ -1,18 +1,22 @@
 # Illustrated reading edition
 
-## References and reading sequence
+## Reading sequence
 
-The author's diffusion note moves from a visible phenomenon to intuition, algorithm, implementation and parameter choices. Apply that sequence to individual research questions. Keep equations beside their interpretation and published observations beside their experimental conditions.
+The diffusion note develops one idea through a visible example, an explanation and a derivation. Each research article opens with its poster and abstract. The sections that follow introduce the problem, develop the method and return to the figures to interpret what the reader can observe. The original publication remains available for the experimental evaluation.
 
-Maxime Heckel builds a single shader from a dot to a complete image, isolating one visual variable at each step. Use a single light field in the introduction and a single evolving drawing per method figure. [Shades of Halftone](https://blog.maximeheckel.com/posts/shades-of-halftone/)
-
-Bartosz Ciechanowski pairs each piece of a mechanism with a nearby explanation and lets the reader control motion. Keep stage selection, playback and a static reduced-motion frame. [Mechanical Watch](https://ciechanow.ski/mechanical-watch/)
-
-The C4 model gives system context, containers and components distinct levels of magnification. Separate the system map from the worked path through a subsystem. [C4 diagrams](https://c4model.com/diagrams)
+Project articles cover the system as a whole. Each starts with the work a person can do, then introduces the records, components and operating boundaries that make that work possible. An individual subsection can follow a file or an invocation through a particular mechanism.
 
 ## Implementation stages
 
-1. Give the profile and directories a common paper surface, restrained ink, readable type and a single accent. Keep published figures and product captures in their original colors.
-2. Open each paper with a concrete question. Place original materials within reach, keep the full derivations, and ground the interpretation in a named figure or table. Make the TIDE timing study use measured operating points.
-3. Replace simultaneous project inspectors with a labeled system map and a linear subsystem walkthrough. Tie engineering examples to the project's implementation. Give the CV a continuous screen layout and preserve its paper and download paths.
-4. Exercise English and Chinese routes on desktop and mobile, keyboard controls, reduced motion and print. Check the static export and inspect representative pages visually.
+1. Trace each system from the workspace to its stored outputs. For OriginMark, follow the project, media, job, runtime, signed release and delivery manifest. For EPUB Toolkit, follow selection, reading order, archive planning, references and reconstruction. For Personal Agent, follow authoring, knowledge revisions, deployment, execution, approval and delivery.
+2. Select a diagram for the relationship under discussion. Use a branching system map for compute routing, a sequence diagram for process communication, a split-and-join drawing for asset ownership and a state diagram for recovery. For the watermark coefficient example, motion represents the change applied to the coefficient.
+3. Place large diagrams in the reading column with compact layouts for narrow screens. Use a shared figure reader to enlarge a diagram, move between views of the same project and return to the original paragraph. Keep a direct link to each vector original.
+4. Verify both languages, short and long labels, keyboard focus, reduced motion, light and dark appearance, print and exported links.
+
+## Design references
+
+The C4 model distinguishes system boundaries from the component view. Separating those levels gives the reader a reason to open a more detailed diagram. [C4 diagrams](https://c4model.com/diagrams)
+
+Apple’s material guidance places controls in a visual layer over content. The figure reader uses a glass close control and a restrained surface behind its view selector. [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)
+
+The reader uses the existing shadcn/ui dialog and the project's coss UI segmented control. Focus handling belongs to the dialog primitive. Motion moves the selection indicator between the related figures. [shadcn/ui dialog source](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/dialog.tsx) · [Motion transitions](https://motion.dev/docs/react-transitions)

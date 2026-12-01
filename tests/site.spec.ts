@@ -489,22 +489,35 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  await expect(figure.locator('.arch-layer')).toHaveCount(4);
-  await expect(figure.locator('.arch-wire').first()).toBeVisible();
-  await expect(figure.getByRole('button')).toHaveCount(0);
-  for (const layer of await figure.locator('.arch-layer').all()) {
-   await expect(layer.locator('.arch-role')).toBeVisible();
-   await expect(layer.locator('.arch-node strong').first()).toBeVisible();
-  }
-  const parallel = figure.locator(slug === 'epub-toolkit' ? '.arch-engines' : '.arch-pair').last();
-  const nodes = await parallel.locator('.arch-node').evaluateAll(els => els.map(e => e.getBoundingClientRect().top));
-  expect(nodes).toHaveLength(2);
-  expect(nodes[0]).toBe(nodes[1]);
+  const poster = figure.locator('.system-plate img');
+  await expect(poster).toHaveAttribute('src', '/images/architecture/' + slug + '-en.svg');
+  await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(200);
+  const detail = page.locator('.subsystem-figure');
+  await expect(detail).toHaveCount(slug === 'originmark' ? 2 : 1);
+  for (const caption of await detail.locator('figcaption').all()) await expect(caption).not.toBeEmpty();
   await page.setViewportSize({ width:320, height:740 });
+  await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).currentSrc)).toContain(slug + '-en-narrow.svg');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await jumpToSection(page, 'Verification & Trade-offs');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
+});
+
+test('diagram reader navigates between related figures and restores reading focus', async ({ page }) => {
+ await page.setViewportSize({ width:390, height:844 });
+ await page.goto('/projects/originmark/#originmark-architecture');
+ const trigger = page.locator('#originmark-architecture .system-plate');
+ await trigger.click();
+ const reader = page.getByRole('dialog');
+ await expect(reader).toHaveAccessibleName('OriginMark’s control and compute planes');
+ await reader.getByRole('button', { name: 'Pixels', exact: true }).click();
+ await expect(reader).toHaveAccessibleName('From encoded image to native kernel');
+ await expect(reader.getByRole('link', {name:'Open vector original'})).toHaveAttribute('href', /native-en.svg$/);
+ await page.keyboard.press('Escape');
+ await expect(reader).toBeHidden();
+ await expect(trigger).toBeFocused();
+ await trigger.click();
+ await expect(reader).toHaveAccessibleName('OriginMark’s control and compute planes');
 });
 
 test('project figures show paths, verdicts and run stages without a control', async ({ page }) => {

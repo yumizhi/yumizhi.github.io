@@ -16,7 +16,6 @@
   container: architecture-plate / inline-size;
   padding: 1.25rem 0;
   border: 0;
-  border-block: 1px solid var(--border-subtle);
   border-radius: 0;
   background: transparent;
 }

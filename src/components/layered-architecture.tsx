@@ -9,7 +9,7 @@ const copy = (en: string, zh: string) => ({ en, zh });
 
 const pipelines = {
   'originmark-pipeline': {
-    id: 'originmark-media-pipeline',
+    id: 'originmark-lease-recovery',
     title: copy('Recovering a job after lease expiry', '租约过期后的任务接管'),
     steps: [
       [

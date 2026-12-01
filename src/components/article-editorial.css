@@ -357,7 +357,7 @@
 .paper-lightbox-viewport img { display: block; width: auto; height: auto; }
 .paper-lightbox-viewport[data-zoomed="false"] img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
 .paper-lightbox-viewport[data-zoomed="true"] img { max-width: none; }
-#abstract.paper-abstract { margin: 2rem 0 0; padding-block: 0 2rem; border-bottom: 1px solid var(--border-subtle); }
+#abstract.paper-abstract { margin: 2rem 0 0; padding-block: 0 1.5rem; }
 .paper-abstract h2 { font: 650 1.6rem/1.25 var(--editorial-font); }
 .paper-abstract p { margin-top: .85rem; line-height: 1.65; }
 .paper-feature { margin: 0; }

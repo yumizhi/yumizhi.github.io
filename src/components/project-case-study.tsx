@@ -2,8 +2,10 @@ import { TransitionLink } from './providers';
 import { Fragment } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Localized as Text } from './language';
-import { EpubEngineStory } from './epub-engine-story';
+import { CoefficientStudy } from './coefficient-study';
+import { EpubBookStructure, EpubEngineStory } from './epub-engine-story';
 import { ProjectCaseFlow } from './project-case-flow';
+import { SystemFigure } from './project-system-map';
 import { ProjectArchitecture } from './project-architecture';
 import { SubsystemPipelineDiagram } from './layered-architecture';
 import { AgentContextFirewallSchematic, EpubPoolSavingsSchematic, OriginMarkEvidenceMatrix } from './pedagogical-schematics';
@@ -16,6 +18,9 @@ import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
+    case 'coefficient': return <CoefficientStudy />;
+    case 'book-structure': return <EpubBookStructure />;
+    case 'native': case 'invocation': case 'ownership': case 'recovery': return <SystemFigure kind={kind} />;
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
     case 'originmark-pipeline':
     case 'epub-pipeline':
@@ -25,7 +30,9 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'epub-calculator': return <EpubPoolSavingsSchematic />;
     case 'agent-firewall': return <AgentContextFirewallSchematic />;
     case 'merge-record': return <EpubEngineStory />;
-    case 'epub-docs': return project.repo && <div className="case-project-reference"><a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
+    case 'epub-docs': return project.repo && <div className="case-project-reference">
+      <a href={project.repo+'/blob/60707c4737cc39559a13a4b94b30a22ca37b1d4b/ts/src/merge-record.ts'} target="_blank" rel="noreferrer"><Text en="Merge record source" zh="合并记录源码" /><ArrowUpRight size={15} /></a>
+      <a href={project.repo+'/blob/main/docs/architecture.md'} target="_blank" rel="noreferrer"><Text en="EPUB engine documentation" zh="EPUB 引擎文档" /><ArrowUpRight size={15} /></a></div>;
     case 'tide-link': return <div className="case-project-reference"><TransitionLink href="/research/tide/"><Text en="The research behind Generate · TIDE" zh="生成能力背后的研究 · TIDE" /></TransitionLink></div>;
     default: return <ProjectArticleFigure figure={kind} />;
   }

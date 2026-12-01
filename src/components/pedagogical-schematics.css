@@ -326,7 +326,7 @@
 }
 
 /* Worked examples share the reading surface and use ink for the active choice. */
-.ped-figure .ped-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 1.25rem 0; border-block: 1px solid var(--border-subtle); }
+.ped-figure .ped-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 1.25rem 0; }
 .ped-figure .ped-tab { background: transparent; border: 0; border-bottom: 2px solid var(--border-subtle); border-radius: 0; padding: .55rem .25rem; }
 .ped-figure .ped-tab[data-active] { border-color: var(--nju); color: var(--nju); }
 .ped-figure .ped-tab small { display: none; }
@@ -343,3 +343,8 @@
 .pixel-scores i { background: var(--border-subtle); }
 .pixel-scores b { background: var(--nju); transition: width .12s ease-out; }
 .pixel-scores strong { text-align: end; }
+
+.ped-figure .ped-matrix-grid { display: flex; flex-direction: column; gap: .4rem; }
+.ped-figure .ped-matrix-cell { grid-template-columns: minmax(6rem, .75fr) minmax(0, 2fr); align-items: baseline; padding-block: .22rem; }
+.ped-figure .ped-dual-cards { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+.ped-figure .ped-subcard { padding-block: .25rem; }

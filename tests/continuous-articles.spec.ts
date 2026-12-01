@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 import { papers, projects } from '../src/lib/content';
-import { projectHeaders } from '../src/lib/project-chapters';
+import { projectArticles, projectHeaders } from '../src/lib/project-chapters';
 
 for (const language of ['en', 'zh'] as const) {
   test(`all six articles read continuously in ${language}`, async ({ page }) => {
@@ -39,7 +39,7 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.tide-affiliations')).toBeHidden();
       } else {
         const sections = article.locator('.case-section');
-        expect(await sections.evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['preview', 'architecture', 'implementation', 'decisions']);
+        expect(await sections.evaluateAll(nodes => nodes.map(node => node.id))).toEqual(projectArticles[entry.slug].map(section => section.id));
         await expect(article.locator('.project-spec-strip > div')).toHaveCount(4);
         await expect(article.locator('.project-spec-strip dd')).toHaveText([String(entry.year), ...projectHeaders[entry.slug].specs.map(spec => spec[language])], { useInnerText: true });
         await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
@@ -50,7 +50,7 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.code-design, pre')).toHaveCount(0);
         expect(await article.locator('.case-prose p').count()).toBeGreaterThanOrEqual(10);
         if (language === 'zh') {
-          for (const selector of ['.arch-role', '.subsystem-path li h4']) {
+          for (const selector of ['.struct-arch-figure figcaption', '.subsystem-figure h4', '.subsystem-path li h4']) {
             const labels = article.locator(selector);
             expect(await labels.count()).toBeGreaterThan(0);
             for (const label of await labels.all()) {

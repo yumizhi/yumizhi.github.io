@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Clock3, Cpu, FileCode2, Monitor, RotateCcw, ShieldX } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, ArrowUpRight, Clock3, Cpu, FileCode2, Monitor, RotateCcw } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { asset } from '@/lib/paths';
 import type { ArticleFigure } from '@/lib/project-chapters';
@@ -90,39 +90,6 @@ function TeapotReport() {
   );
 }
 
-function LeaseRecovery() {
-  return (
-    <Diagram id="originmark-lease-recovery"
-      title={{ en: 'Retrying a job after its lease expires', zh: '租约过期后的任务重试' }}
-      caption={{
-        en: 'In this recovery path, attempts remain in the retry budget. Publication checks the current claim version, the lease and the running state together.',
-        zh: '图示假定任务还有剩余重试次数。发布时同时核对当前领取版本、租约和任务运行状态。',
-      }}>
-      <div className="article-job-label"><Text en="Same Job" zh="同一个 Job" /></div>
-      <div className="article-lease-map">
-        <div className="article-lease-step">
-          <Clock3 size={18} aria-hidden="true" />
-          <strong><Text en="Worker A claims the job" zh="Worker A 领取任务" /></strong>
-          <small><Text en="A begins model execution." zh="开始调用模型。" /></small>
-        </div>
-        <FlowArrow />
-        <div className="article-lease-step" data-expiry>
-          <RotateCcw size={18} aria-hidden="true" />
-          <strong><Text en="Lease expires" zh="A 的租约过期" /></strong>
-          <small><Text en="Recovery invalidates A’s claim and requeues the job." zh="恢复逻辑作废 A 的领取并重新排队。" /></small>
-        </div>
-        <FlowArrow />
-        <div className="article-lease-step">
-          <Check size={18} aria-hidden="true" />
-          <strong><Text en="Worker B claims the job" zh="Worker B 重新领取" /></strong>
-          <small><Text en="B can commit under its own valid claim." zh="B 凭自己的有效领取提交结果。" /></small>
-        </div>
-      </div>
-      <div className="article-stale-output"><ShieldX size={17} aria-hidden="true" /><Text en="A returns late → publication rejects the stale claim." zh="A 的计算随后返回 → 旧领取无法登记发布。" /></div>
-    </Diagram>
-  );
-}
-
 function DeliveredReadingNote() {
   return <figure className="agent-note-evidence">
     <img src={asset('/images/projects/agent-delivered-excerpt.webp')} width={366} height={345}
@@ -168,7 +135,6 @@ export function ProjectArticleFigure({ figure }: { figure: ArticleFigure }) {
     case 'epub-worker-handoff': return <EpubWorkerFigure />;
     case 'epub-path-roundtrip': return <EpubRoundTrip />;
     case 'originmark-teapot-report': return <TeapotReport />;
-    case 'originmark-lease-recovery': return <LeaseRecovery />;
     case 'agent-reading-note': return <DeliveredReadingNote />;
     case 'agent-run-link': return <AgentRunLink />;
     case 'agent-runtime-trace': return <AgentRuntimeTrace />;

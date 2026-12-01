@@ -46,15 +46,20 @@ export function ScrollStudy({ kind }: { kind: Study }) {
         <text x="70" y="142">0</text><text x="330" y="142" textAnchor="end">1</text>
       </>}
       {kind === 'handoff' && <>
-        <path className="guide" d="M38 89 C80 89 79 43 127 43 H217 C266 43 267 89 318 89 H364" />
-        <path className="ghost" d="M38 89 Q155 155 318 89" />
-        <path className="ink" d="M38 89 C80 89 79 43 127 43 H217 C266 43 267 89 318 89 H364"/>
-        {[[38,89],[127,43],[217,43],[318,89]].map(([x,y]) => <circle key={x} className="origin" cx={x} cy={y} r="3.5" />)}
-        <text x="36" y="72" textAnchor="middle">{zh ? '输入' : 'Input'}</text>
-        <text x="124" y="25" textAnchor="middle">{zh ? '支持组' : 'Support'}</text>
-        <text x="218" y="25" textAnchor="middle">{zh ? '查询模型' : 'Query'}</text>
-        <text x="324" y="72" textAnchor="middle">{zh ? '稀疏投影' : 'Project'}</text>
-        <text x="174" y="149" textAnchor="middle">{zh ? '更新作用于保存的输入' : 'Apply update to saved input'}</text>
+        <defs><marker id="sam-tip" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5">
+          <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--paper-caption)"/>
+        </marker></defs>
+        <g stroke="var(--paper-caption)" strokeWidth="1.3" markerEnd="url(#sam-tip)">
+          <path d="M66 67 H147"/><path d="M188 67 H267"/>
+          <path d="M295 76 V122 H226"/><path d="M48 77 V122 H172"/>
+        </g>
+        <g textAnchor="middle">
+          <text x="48" y="50">{zh ? '保存输入' : 'Save input'}</text><text x="48" y="72">xᵢ</text>
+          <text x="169" y="50">{zh ? '支持组提案' : 'Support proposal'}</text><text x="169" y="72">xᵢ,ₖ</text>
+          <text x="295" y="50">{zh ? '查询模型' : 'Query model'}</text><text x="295" y="72">∇Lq</text>
+          <text x="198" y="127">{zh ? '更新' : 'Update'}</text>
+          <text x="198" y="151">{zh ? '投影到像素预算' : 'Project to the pixel budget'}</text>
+        </g>
       </>}
     </svg>
     <figcaption><Localized en={study.en} zh={study.zh} /></figcaption>

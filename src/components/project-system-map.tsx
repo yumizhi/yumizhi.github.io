@@ -1,133 +1,108 @@
-import type { ReactNode } from 'react';
-import { Localized as T } from './language';
+'use client';
+
+import { useState } from 'react';
+import { Expand, ExternalLink, X } from 'lucide-react';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
+import { LensRefraction } from './ui/cupertino/glass-optics';
+import { PillSwitch } from './pill-switch';
+import { asset } from '@/lib/paths';
+import { useLanguage } from './language';
+import './system-figures.css';
 
 export type ProjectVisualKind = 'originmark' | 'epub-toolkit' | 'personal-agent';
-
-function Node({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return <div className="arch-node"><strong>{title}</strong><span>{children}</span></div>;
-}
-
-function Layer({ role, children }: { role: ReactNode; children: ReactNode }) {
-  return <div className="arch-layer"><div className="arch-role">{role}</div><div className="arch-circuit">{children}</div></div>;
-}
-
-// Coordinates are percentages of the circuit column, so wires meet node centers at any width.
-const connectors = {
-  down: { path: 'M50 0V22', ends: [50] },
-  fork: { path: 'M50 0V10 M25 22V10H75V22', ends: [25, 75] },
-  join: { path: 'M25 0V12H75V0 M50 12V22', ends: [50] },
-  adapters: { path: 'M16.67 0V11H50V0 M33.33 11V22 M83.33 0V22', ends: [33.33, 83.33] },
-  formats: { path: 'M33.33 0V11H83.33V0 M50 11V22', ends: [50] },
-};
-function Wire({ type = 'down' }: { type?: keyof typeof connectors }) {
-  const {path, ends} = connectors[type];
-  return <svg className="arch-wire" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
-    <path d={path}/>
-    {ends.map(x => <path key={x} d={`M${x - .8} 17 L${x} 22 L${x + .8} 17`}/>)}
-  </svg>;
-}
-
-function OriginMap() {
-  return <>
-    <Layer role={<T en="Entry" zh="请求入口"/>}>
-      <Node title={<T en="Studio → FastAPI" zh="工作台 → FastAPI"/>}><T en="Input artifact, operation and policy" zh="输入产物、操作与策略"/></Node>
-      <Wire/>
-    </Layer>
-    <Layer role={<T en="Control plane" zh="控制平面"/>}>
-      <Node title={<T en="Run & job ledger" zh="运行与任务账本"/>}><T en="PostgreSQL commits the job and outbox entry together" zh="PostgreSQL 同一事务写入任务与待发消息"/></Node>
-      <Wire/>
-      <Node title={<T en="Dispatcher → RabbitMQ" zh="派发器 → RabbitMQ"/>}><T en="The queue carries a job ID to the eligible worker" zh="队列将任务 ID 送到匹配的工作进程"/></Node>
-      <Wire type="fork"/>
-    </Layer>
-    <Layer role={<T en="Compute plane" zh="计算平面"/>}>
-      <div className="arch-pair">
-        <Node title={<T en="Native CPU" zh="原生 CPU 计算"/>}><T en="Pillow RGB → PyO3 → Rust watermark kernels" zh="Pillow 输出 RGB，经 PyO3 交给 Rust 水印算子"/></Node>
-        <Node title={<T en="Model runtimes" zh="模型运行时"/>}><T en="Isolated TIDE process or resident inference runtime" zh="独立 TIDE 进程或常驻推理运行时"/></Node>
-      </div>
-      <Wire type="join"/>
-    </Layer>
-    <Layer role={<T en="Persistence" zh="持久化"/>}>
-      <Node title={<T en="Commit under the current lease" zh="凭当前租约提交结果"/>}><T en="PostgreSQL records execution. Object storage holds the media bytes." zh="PostgreSQL 记录执行状态，对象存储保存媒体字节。"/></Node>
-    </Layer>
-  </>;
-}
-
-function EpubMap() {
-  return <>
-    <Layer role={<T en="Entry points" zh="操作入口"/>}>
-      <div className="arch-triple">
-        <Node title={<T en="Browser" zh="浏览器"/>}>Web Worker</Node>
-        <Node title="Node CLI"><T en="File streams" zh="文件流"/></Node>
-        <Node title="Python CLI"><T en="Local files" zh="本地文件"/></Node>
-      </div>
-      <Wire type="adapters"/>
-    </Layer>
-    <Layer role={<T en="Archive engines" zh="归档引擎"/>}>
-      <div className="arch-engines">
-        <Node title="TypeScript"><T en="Shared merge, split and inspect modules" zh="浏览器与 Node 共享合并、拆分和检查模块"/></Node>
-        <Node title="Python"><T en="Read and write volumes" zh="分卷读写"/></Node>
-      </div>
-      <Wire type="formats"/>
-    </Layer>
-    <Layer role={<T en="On-disk contract" zh="文件协议"/>}>
-      <Node title={<T en="EPUB + merge record" zh="EPUB 与书内合并记录"/>}>META-INF/epub-merge-tool.json</Node>
-      <Wire/>
-    </Layer>
-    <Layer role={<T en="Restored output" zh="还原输出"/>}>
-      <Node title={<T en="Individual volumes" zh="独立分卷"/>}><T en="Restore each volume’s paths, spine and navigation" zh="按卷恢复资源路径、书脊顺序与目录"/></Node>
-    </Layer>
-  </>;
-}
-
-function WorkspaceMap() {
-  return <>
-    <Layer role={<T en="Entry points" zh="调用入口"/>}>
-      <div className="arch-pair">
-        <Node title={<T en="Web workspace" zh="网页工作台"/>}><T en="Member invocation" zh="成员调用应用"/></Node>
-        <Node title={<T en="QQ / WeChat" zh="QQ / 微信"/>}><T en="Channel and sender binding" zh="渠道与发送者绑定"/></Node>
-      </div>
-      <Wire type="join"/>
-    </Layer>
-    <Layer role={<T en="Application plane" zh="应用控制面"/>}>
-      <Node title={<T en="Resolve a published release" zh="解析已发布版本"/>}><T en="Bind member, deployment and request key to a run" zh="将成员、部署版本与请求键绑定到一次运行"/></Node>
-      <Wire/>
-    </Layer>
-    <Layer role={<T en="Execution plane" zh="执行平面"/>}>
-      <Node title={<T en="Workflow engine" zh="工作流引擎"/>}><T en="Claim a run, load the graph and dispatch the next node" zh="认领运行，读取版本化流程图，派发下一节点"/></Node>
-      <Wire type="fork"/>
-      <div className="arch-pair">
-        <Node title={<T en="Model node" zh="模型节点"/>}><T en="Runtime adapter → model provider" zh="运行时适配器 → 模型服务"/></Node>
-        <Node title={<T en="Connector node" zh="连接器节点"/>}><T en="Capability policy → tool call or approval" zh="能力策略 → 工具调用或等待审批"/></Node>
-      </div>
-      <Wire type="join"/>
-    </Layer>
-    <Layer role={<T en="Durable state" zh="持久状态"/>}>
-      <Node title={<T en="SQLite step checkpoints" zh="SQLite 步骤检查点"/>}><T en="Artifact and inbox nodes commit their local output with the checkpoint" zh="产物与收件箱节点在提交本地输出时一并写入检查点"/></Node>
-    </Layer>
-  </>;
-}
-
-const maps = {
-  originmark: {
-    diagram: OriginMap, en: 'From job submission to compute', zh: '从任务提交到计算执行',
-    caption: {en: 'Workers claim jobs from the ledger and fetch the input by object key and hash. The two compute paths are alternatives selected by the engine profile.', zh: '工作进程从账本认领任务，按对象键和哈希读取输入。计算层的两路是按引擎配置选择的执行路径。'},
-  },
-  'epub-toolkit': {
-    diagram: EpubMap, en: 'Three entry points, two engines', zh: '三个入口，两套归档引擎',
-    caption: {en: 'The browser worker and Node CLI import the same TypeScript operations. Python reads the same in-book record with its own implementation, so a collection can cross runtimes between merge and split.', zh: '浏览器 Worker 和 Node CLI 导入同一组 TypeScript 操作。Python 用自己的实现读取同一份书内记录，因此合并和拆分可以在两种运行环境中完成。'},
-  },
-  'personal-agent': {
-    diagram: WorkspaceMap, en: 'From an invocation to a recorded step', zh: '从应用调用到步骤落盘',
-    caption: {en: 'Studio publishes the graph before invocation. Within a run, the graph supplies node order and the worker checks its lease before committing. The branches show two node types the engine can dispatch.', zh: '调用之前，Studio 已发布工作流。运行中，流程图决定节点顺序，工作进程在提交前核对租约。分叉表示引擎可以派发的两类节点。'},
-  },
+export type SubsystemKind = 'native' | 'invocation' | 'ownership' | 'recovery';
+const figures = {
+  originmark: [
+    ['OriginMark’s control and compute planes', 'The request enters through FastAPI. PostgreSQL stores the job and the outbox entry together. RabbitMQ routes the job ID. The worker retrieves the image by its object key, checks its digest and invokes the selected engine. Only the current lease holder can publish the result.'],
+    ['OriginMark 的控制平面与计算平面', '控制平面登记要做的事，计算平面负责执行。队列只传任务编号，工作进程凭存储键另取原图。提交时还要核对租约，即这个进程在限定时间内处理本次任务的资格。'],
+  ],
+  'epub-toolkit': [
+    ['Where the three entry points meet', 'Browser and Node share the TypeScript engine. Python implements the same archive contract. The point of interoperability is the book on disk. Either engine can use its embedded record to restore the volumes.'],
+    ['三个入口在何处汇合', '浏览器和 Node 共用 TypeScript 引擎，Python 独立实现同一文件协议。跨语言交接发生在磁盘上的合订本。两端都能读取书内记录，恢复各卷。'],
+  ],
+  'personal-agent': [
+    ['From a member request to a checkpoint', 'A member requests a task. The application fixes the version to execute and the worker follows that version’s steps. A checkpoint is the saved result of one step. It lets another worker continue the run. A delivery step can send the finished note back to the member.'],
+    ['从成员请求到步骤检查点', '成员发起请求后，应用确定本次执行的版本，工作进程按该版本的流程处理任务。检查点是一份已保存的步骤结果，接手的进程可以据此继续。流程包含投递步骤时，写好的笔记会回到成员收件箱。'],
+  ],
+  native: [
+    ['From encoded image to native kernel', 'Pillow checks and decodes the input. The native adapter accepts RGB pixels, dimensions and a profile. The Rust extension embeds a token or reads a frame. File encoding and credential signing follow their own paths.'],
+    ['从图像文件到原生算子', 'Pillow 检查并解码文件。原生适配器将 RGB 像素、尺寸与配置交给 Rust 扩展，由对应的算子嵌入标识或读取水印帧。文件编码和凭据签名各有独立的处理环节。'],
+  ],
+  invocation: [
+    ['The identity of one model call', 'The queue narrows the set of eligible workers. The invocation ID pairs a reply with a particular attempt. Lease ownership decides whether that attempt may commit. These checks concern three different boundaries.'],
+    ['一次模型调用的身份', '队列限定哪些工作进程可以接单，调用标识将返回值配对到某次尝试，租约决定这次尝试能否提交。这三次检查分别发生在路由、进程通信和持久化边界。'],
+  ],
+  ownership: [
+    ['Two names for the same font', 'The example assumes matching media types and identical bytes. Pooling saves the font once. Splitting follows each volume’s own record, so two different names can be restored from the shared payload.'],
+    ['同一字体的两个文件名', '图中两份字体的媒体类型与内容字节相同，合订时可以共用一份数据。拆分按各自来源卷的记录执行，同一份共享字体便能还原成两个不同名称。'],
+  ],
+  recovery: [
+    ['Three outcomes of a running step', 'An approval gate can suspend the run. A committed last step finishes it. A lost response after a dispatched external effect calls for reconciliation. The figure selects these transitions from the larger state machine.'],
+    ['执行中步骤的三种去向', '审批门可以挂起运行；末步成功提交后，运行结束；已派发的外部动作若失去回执，则需要核对结果。这里选取了完整状态机中语义不同的三条路径。'],
+  ],
 };
 
-export function LayeredDiagram({kind}: { kind: ProjectVisualKind }) {
-  const { diagram: Diagram, en, zh, caption } = maps[kind];
-  const id = kind + '-architecture';
-  return <figure id={id} className="system-map struct-arch-figure" aria-labelledby={id + '-title'}>
-    <h4 id={id + '-title'}><T en={en} zh={zh}/></h4>
-    <div className="arch-map"><Diagram/></div>
-    <figcaption><T {...caption}/>{kind === 'epub-toolkit' && <>{' '}<a href="https://github.com/yumizhi/lightweight_epub_merge_tool/blob/60707c4737cc39559a13a4b94b30a22ca37b1d4b/ts/src/merge-record.ts"><T en="Merge record format" zh="合并记录的格式定义"/></a></>}</figcaption>
-  </figure>;
+type FigureKind = keyof typeof figures;
+const groups: Record<ProjectVisualKind, readonly FigureKind[]> = {
+  originmark: ['originmark', 'native', 'invocation'],
+  'epub-toolkit': ['epub-toolkit', 'ownership'],
+  'personal-agent': ['personal-agent', 'recovery'],
+};
+const shortLabels: Record<FigureKind, [string, string]> = {
+  originmark: ['Platform', '平台总览'], native: ['Pixels', '像素处理'], invocation: ['Model call', '模型调用'],
+  'epub-toolkit': ['Engines', '归档引擎'], ownership: ['File paths', '资源路径'],
+  'personal-agent': ['Member request', '成员请求'], recovery: ['Run states', '运行状态'],
+};
+
+function Graphic({ kind, language, title }: { kind: FigureKind; language: string; title: string }) {
+  const path = asset('/images/architecture/' + kind + '-' + language);
+  return <picture>
+    <source media="(max-width: 36rem)" srcSet={path + '-narrow.svg'} />
+    <img src={path + '.svg'} alt={title} loading="lazy" />
+  </picture>;
 }
+
+export function SystemFigure({ kind }: { kind: ProjectVisualKind | SubsystemKind }) {
+  const { language } = useLanguage();
+  const [title, caption] = figures[kind][language === 'zh' ? 1 : 0];
+  const overview = kind === 'originmark' || kind === 'epub-toolkit' || kind === 'personal-agent';
+  const id = kind === 'native' ? 'originmark-media-pipeline' : kind + (overview ? '-architecture' : '-diagram');
+  const [selected, setSelected] = useState<FigureKind>(kind);
+  const local = language === 'zh' ? 1 : 0;
+  const [viewerTitle, viewerCaption] = figures[selected][local];
+  const group = Object.values(groups).find(items => items.includes(kind))!;
+  const openLabel = (local ? '放大查看 · ' : 'Enlarge diagram · ') + title;
+  return (
+    <figure id={id} className={'system-map ' + (overview ? 'struct-arch-figure' : 'subsystem-figure')} aria-labelledby={id + '-title'}>
+      <h4 id={id + '-title'}>{title}</h4>
+      <Dialog onOpenChange={open => { if (open) setSelected(kind); }}>
+        <DialogTrigger asChild>
+          <button type="button" className="system-plate" aria-label={openLabel}>
+            <Graphic kind={kind} language={language} title={title} />
+            <span className="plate-expand"><Expand size={15} /></span>
+          </button>
+        </DialogTrigger>
+        <DialogContent className="diagram-reader" showCloseButton={false}>
+          <div className="diagram-reader-head">
+            <DialogTitle>{viewerTitle}</DialogTitle>
+            <DialogClose className="reader-glass diagram-dismiss" aria-label={local ? '关闭图解' : 'Close diagram'}>
+              <LensRefraction /><X size={18} />
+            </DialogClose>
+          </div>
+          <div className="diagram-reader-body">
+            <Graphic kind={selected} language={language} title={viewerTitle} />
+            <DialogDescription aria-live="polite">{viewerCaption}</DialogDescription>
+          </div>
+          <div className="diagram-reader-tools">
+            <PillSwitch label={local ? '项目图解' : 'Project diagrams'} value={selected} onChange={setSelected}
+              items={group.map(value => ({value, label: shortLabels[value][local]}))} />
+            <a href={asset('/images/architecture/' + selected + '-' + language + '.svg')} target="_blank" rel="noreferrer" aria-label={local ? '打开矢量原图' : 'Open vector original'} title={local ? '打开矢量原图' : 'Open vector original'}><ExternalLink size={16} /></a>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
+export const LayeredDiagram = SystemFigure;
