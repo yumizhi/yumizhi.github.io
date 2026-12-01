@@ -79,13 +79,15 @@ export default function CV(){
     </section>
     <section id="cv-engineering" className="resume-section resume-engineering">
      <h2><Localized en="Software projects" zh="软件项目"/></h2>
-     {cvProjects.map(({project, summary})=>(
+     {cvProjects.map(({project, contributions})=>(
       <article key={project.slug} className="resume-entry resume-project">
        <header className="resume-entry-heading">
         <h3>{project.title}</h3>
         <time className="resume-project-date" dateTime={String(project.year)}>{project.year}</time>
        </header>
-       <p className="resume-intro"><Localized {...summary}/></p>
+       <ul className="resume-contributions">{contributions.map(item =>
+        <li key={item.en}><Localized {...item}/></li>
+       )}</ul>
        <div className="resume-project-links">
         <Link className="resume-study-pill" href={`/projects/${project.slug}/`}><Localized en="Project case study" zh="项目详解"/></Link>
         {project.repo&&<a href={project.repo}>GitHub <ArrowUpRight size={11} aria-hidden="true"/></a>}

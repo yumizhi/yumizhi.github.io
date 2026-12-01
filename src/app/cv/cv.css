@@ -98,7 +98,8 @@
 .asu-resume .resume-project-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;color:var(--resume-accent);font-size:11px;margin-top:10px;overflow-wrap:anywhere}
 .asu-resume .resume-project-links a{display:inline-flex;align-items:center;gap:5px}
 .asu-resume .resume-project+.resume-project{margin-top:12px}
-.asu-resume .resume-project .resume-intro{margin:2px 0 0}
+.asu-resume .resume-contributions{list-style:disc;margin:.25em 0 .35em;padding-inline-start:1.1em}
+.asu-resume .resume-contributions li+li{margin-top:.15em}
 .asu-resume .resume-project .resume-project-links{margin-top:4px}
 .asu-resume .resume-award-list{display:flex;flex-wrap:wrap;gap:5px 24px;list-style:none;padding:0;font-size:13px;line-height:1.5}
 .asu-resume .resume-award-list li{display:inline-flex;align-items:baseline;gap:6px}

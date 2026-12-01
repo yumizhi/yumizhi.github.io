@@ -54,30 +54,28 @@ export const cvIndustry = {
  ],
 };
 
-type CVProjectEntry = {project:typeof projects[number]; summary:CVText};
-
-export const cvProject:CVProjectEntry = {
- project:projects.find(project=>project.slug==="epub-toolkit")!,
- summary:{
-  en:"Open-source EPUB 2/3 engine for reversible multi-volume merging and splitting with SHA-256 deduplication. Runs in a TypeScript Web Worker and as a Python CLI.",
-  zh:"开源 EPUB 2/3 处理引擎，支持多卷可逆合并与拆分及 SHA-256 资源去重。提供 TypeScript Web Worker 与 Python CLI 两种运行方式。",
- },
-};
+type CVProjectEntry = {project:typeof projects[number]; contributions:CVText[]};
 
 export const cvProjects:CVProjectEntry[] = [
  {
   project:projects.find(project=>project.slug==="personal-agent")!,
-  summary:{
-   en:"Self-hosted workspace and Studio for multi-channel tasks, scheduled source watches, and workflow authoring. SQLite checkpoints make runs resumable, with verified report delivery.",
-   zh:"自托管智能体工作台与 Studio，支持多渠道任务、定时追踪信息源和工作流编排。通过 SQLite 检查点恢复运行，并验证报告送达。",
-  },
+  contributions:[
+   {en:"Implemented versioned workflow releases and deployment-specific resource permissions so each run retains the version and grants used at execution.", zh:"实现工作流版本发布与按部署授权，将每次运行关联到当时使用的流程版本和资源权限。"},
+   {en:"Added persistent source watches with cited reports, delivery records and replay of corrected runs.", zh:"开发可持续运行的信源关注任务，保存报告引文和投递记录，支持回查更正前后的运行。"},
+  ],
  },
  {
   project:projects.find(project=>project.slug==="originmark")!,
-  summary:{
-   en:"Image provenance workspace for TIDE generation and protection, independent watermark readback, and C2PA verification. PostgreSQL and RabbitMQ coordinate leased job execution.",
-   zh:"图像溯源工作台，支持 TIDE 生成与保护、独立水印回读和 C2PA 验证。以 PostgreSQL 和 RabbitMQ 协调基于租约的任务执行。",
-  },
+  contributions:[
+   {en:"Integrated Rust watermark kernels with Python through PyO3 and packaged the classical worker independently of PyTorch.", zh:"通过 PyO3 将 Rust 水印算子接入 Python，独立打包经典运算进程，使其可在没有 PyTorch 的环境中部署。"},
+   {en:"Recorded engine and build identities for provenance jobs and added readback checks on the signed files delivered to recipients.", zh:"为溯源任务记录引擎与构建标识，并在签发后重新读取交付文件，核对其中的水印与内容凭据。"},
+  ],
  },
- cvProject,
+ {
+  project:projects.find(project=>project.slug==="epub-toolkit")!,
+  contributions:[
+   {en:"Implemented reversible EPUB merging with per-volume path and reference records that restore individual books after shared assets are deduplicated.", zh:"实现 EPUB 可逆合并，用分卷路径和引用记录保留资源归属，共享素材去重后仍可恢复独立分卷。"},
+   {en:"Added cross-engine round-trip checks for the TypeScript and Python tools, including EPUBCheck validation of the restored files.", zh:"为 TypeScript 与 Python 工具建立跨实现的合并、拆分往返校验，并用 EPUBCheck 检查还原后的文件。"},
+  ],
+ },
 ];
