@@ -22,6 +22,7 @@ export type CaseFigure =
   | 'epub-calculator'
   | 'agent-firewall'
   | 'merge-record'
+  | 'workspace-preview'
   | 'epub-docs'
   | 'tide-link';
 
@@ -114,18 +115,19 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("OriginMark is a workspace for generating watermarked images, protecting existing media and inspecting a file received from someone else. Generation starts with a prompt. Protection starts with an existing image and a policy for embedding or signing. Verification starts with the file a recipient actually received.", "OriginMark 围绕三种任务组织工作台：根据提示词生成带水印图像，为已有图像嵌入水印或签发凭据，以及核验从外部收到的文件。三条路径的输入不同，共享媒体处理、任务执行与证据记录。"),
         copy("The control plane records jobs and policies. A Rust extension handles classical watermark kernels, while separate model workers handle neural inference. Their outputs meet at the release boundary: the system reads the final file back and records watermark presence, payload recovery, credential integrity and signer trust as distinct observations.", "控制面记录任务与策略，Rust 扩展执行经典水印算子，独立模型进程负责神经网络推理。这些结果在文件交付时汇合：系统回读最终文件，分别记录水印是否存在、载荷能否恢复、凭据是否完整以及签名者是否受信。"),
       ] },
+      { figure: 'workspace-preview' },
       {
         title: copy('Generate, protect and verify', '生成、保护与核验'),
         steps: [
           step(
             'generate',
-            copy('In-Generation Mark', '生成期原生写入'),
+            copy('Generate from a prompt', '从提示词生成图像'),
             copy('Synthesize matched clean and TIDE-watermarked images under identical prompts and seeds to inspect visual fidelity alongside spectral distance.', '使用相同提示词与随机种子并行生成无水印参照图与 TIDE 带水印样本，直观比对构图保真度与频谱可分性。'),
             copy('Matched clean & marked pair', '同源无水印对照与带水印成图'),
           ),
           step(
             'protect',
-            copy('Protect, Sign & Re-verify', '保护、签名与签后字节复核'),
+            copy('Protect an existing file', '保护已有文件'),
             copy('Normalize pixels with Pillow, embed the watermark, inject C2PA manifest, and re-decode the exact downloadable file bytes before release.', '用 Pillow 规范化像素，按策略嵌入水印，注入 C2PA 清单后对最终交付字节重新解码验签与回读。'),
             copy('Signed artifact + release receipt', '签发文件与核验回执'),
           ),
@@ -159,11 +161,11 @@ export const projectArticles: Record<string, CaseSection[]> = {
     section(
       'architecture',
       copy("Request handling and compute ownership", "从请求接入到计算执行"),
-      { figure: 'architecture' },
       { paragraphs: [
         copy("A verification request crosses three process boundaries. FastAPI accepts the request and records a run. The dispatcher publishes its job ID to a resource queue. The worker claims the job, verifies the input hash against object storage and invokes the engine selected for that job. This is why the queue can carry an identifier while large image files stay in storage.", "一份核验请求经过三个进程边界。FastAPI 接收请求并登记运行，派发器把任务编号送到资源队列，工作进程认领任务后按哈希校验对象存储中的输入，再调用该任务指定的引擎。因此队列只传编号，大图像始终由存储层交付。"),
         copy("The native path begins with decoded RGB pixels. Pillow handles decoding and orientation. The configured Rust backend receives the RGB buffer through PyO3 for classical watermark embedding or decoding. A TIDE job instead invokes an isolated model process. Both paths report to the same execution ledger, so a result can be traced back to the job and input that produced it.", "原生计算从已经解码的 RGB 像素开始。Pillow 负责解码与方向校正。选择 Rust 后端时，Python 经 PyO3 将 RGB 缓冲区交给经典水印算子嵌入或解码。TIDE 任务则调用独立模型进程。两条路径汇入同一执行账本，可以从结果追溯到产生它的任务与输入。"),
       ] },
+      { figure: 'architecture' },
       {
         title: copy("Routing by execution identity", "用执行身份决定任务路由"),
         paragraphs: [
@@ -339,20 +341,21 @@ export const projectArticles: Record<string, CaseSection[]> = {
       copy("A reversible EPUB collection", "可拆回分卷的 EPUB 合订本"),
       { paragraphs: [
         copy("EPUB Toolkit combines multiple EPUB volumes into a navigable collection and splits collections produced by the toolkit back into their constituent books. A reader sees one publication with a single reading order. Underneath it, each source volume still owns its metadata, documents and resource references.", "EPUB Toolkit 可以将多卷 EPUB 合并成一本有完整目录和阅读顺序的合订本，也能把由工具生成的合订本拆回分卷。读者面对的是一本书，引擎仍需区分各卷的元数据、正文、字体、图片及其引用关系。"),
-        copy("The engine reads each package and its spine, builds a map of archive paths, rewrites document references and writes the combined package. A merge record preserves the information needed for splitting. The browser worker and command-line tools expose these operations in different environments.", "引擎先解析各卷的包文档与书脊，再建立归档路径映射、改写正文引用并输出合订包。书内的合并记录保留拆分所需的信息。浏览器工作线程和命令行工具让这套流程可以用于交互整理和批处理。"),
+        copy("Open the two-volume collection below and read past the end of Light. The next page belongs to Shade. Inside the archive, both chapters originally had the name 01.xhtml. Keeping both pages reachable requires two things: a separate path for each chapter and a reading order that passes from one volume to the next.", "打开下面的两卷合订本，翻过《光》的最后一页，下一页就属于《影》。在原来的两本书里，这两章恰好都叫 01.xhtml。要让两页都能读到，每份正文都需要独立的路径，还需要一份从上一卷延伸到下一卷的阅读顺序。"),
       ] },
+      { figure: 'merge-record' },
       {
         title: copy('Merging and restoring a collection', '从来源分卷到合订本，再拆回原卷'),
         steps: [
           step(
             'collect',
-            copy('Two-Phase Lazy Index', '两阶段轻量索引'),
+            copy('Index each volume', '读取分卷索引'),
             copy('Parse only ZIP central directories, container.xml, OPF manifests, and navigation trees inside a Worker—leaving heavy media compressed.', '入队仅在 Worker 中读取中央目录、OPF 清单与导航树，不提前解压大体积插图与字体。'),
             copy('Kilobyte package ASTs', '数 KB 级各卷包结构摘要'),
           ),
           step(
             'merge',
-            copy('Namespace, Pool & Rewrite', '隔离、池化与引用重写'),
+            copy('Write the collection', '写出合订本'),
             copy('Isolate XHTML/CSS paths per volume, deduplicate identical fonts/images, rewrite relative links, and emit META-INF/epub-merge-tool.json.', '按卷隔离章节样式路径、按哈希池化共享资源、单遍重写相对 URI 并写入内嵌合并清单。'),
             copy('EPUB 3 + merge-record.json', 'EPUB 3 合订本与合并记录'),
           ),
@@ -374,6 +377,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
           copy("Readers can drag books into order or use the ordering controls. Automatic sorting first examines the filename, with title and the first table-of-contents label as fallbacks. An ambiguous order key is reported to the user. The chosen list is shared by the preview and the merge writer, so moving a volume changes both.", "读者可以拖动分卷，也可以使用排序控件。自动排序先看文件名，再尝试书名和目录首项标题。若两卷得到相同排序键，工具会报告歧义。预览和合并写出使用同一份列表，因此调整卷序会同时改变两处的结果。"),
         ],
       },
+      { figure: 'workspace-preview' },
       {
         title: copy("Three workspaces and one worker", "三个工作区如何共享一个后台线程"),
         paragraphs: [
@@ -462,9 +466,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         figure: 'epub-path-roundtrip',
       },
       {
-        figure: 'merge-record',
-      },
-      {
         title: copy("Resource identity and volume ownership", "资源身份与分卷归属"),
         paragraphs: [
           copy("Two byte-identical resources can share storage in the collection while belonging to different volumes. The merge record preserves both source paths. A chapter title cannot reconstruct that relationship, or indicate which volume owned a font never listed in the table of contents.", "两个字节完全相同的资源可以在合订本内共用一份存储，却分别属于不同分卷。合并记录保存两个来源路径。只看章节标题，无法还原这种归属，也无法判断一款从未列入可视目录的字体属于哪卷。"),
@@ -540,24 +541,28 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Personal Agent connects a self-hosted inbox, a workflow authoring Studio and chat channels. A member can request a task in a conversation or subscribe to recurring work. The system binds each run to a workflow release, executes its steps and delivers the resulting artifact to the intended member.", "Personal Agent 把自托管收件箱、工作流编排 Studio 和聊天渠道连接起来。成员可以在会话中委托任务，也可以订阅周期性工作。系统把每次运行绑定到一个已发布版本，逐步执行，再把产物投递给对应成员。"),
         copy("The architecture separates member identity and channel bindings, workflow definitions, execution state and delivery. A reading note illustrates the boundary: the note can be complete even while a chat delivery is retrying. Persisting both states lets an operator recover the failed part without repeating the reading step.", "架构依次处理成员身份与渠道绑定、工作流定义、运行状态和消息投递。以阅读笔记为例，内容可能已经完成，聊天投递却仍在重试。分开保存这两种状态，恢复时便只需重试未完成的部分。"),
       ] },
+      { figure: 'agent-reading-note' },
+      { paragraphs: [
+        copy("The two links in the note lead in different directions. Its citation leads out to the SQLite manual. Its run link leads back into the workspace, to the particular execution that assembled and delivered the note. Following that second link connects a member’s inbox to the author’s published workflow.", "笔记里的两条链接通向不同的地方。引文指向 SQLite 手册，运行链接则回到工作台，找到整理并投递这份笔记的那一次执行。沿着第二条链接往回看，就能从成员的收件箱走到作者发布的工作流。"),
+      ] },
       {
         title: copy('A recurring reading task', '一项定期阅读任务的执行过程'),
         steps: [
           step(
             'bind',
-            copy('Pin Snapshot & Schedule', '锁定快照与排期绑定'),
+            copy('Schedule a published version', '为已发布的版本设置排期'),
             copy('Bind a recurring watch to an immutable published app snapshot, explicit member identity, and quiet-hour delivery policy.', '将周期性关注任务绑定至不可变的已发布应用快照、明确成员身份与免打扰投递策略。'),
             copy('Pinned watch configuration', '版本锁定的排期配置'),
           ),
           step(
             'checkpoint',
-            copy('Fenced Step & Write Gate', '租约检查点与写入挂起'),
+            copy('Save progress at each step', '保存每一步的执行进度'),
             copy('Persist each step checkpoint in SQLite with lease fencing; suspend external writes cleanly to disk until approved.', '带租约保护将每步节点产物写入 SQLite 检查点，遇到外部写入立即落盘挂起并释放工作线程。'),
             copy('Crash-resumable run state', '崩溃可续跑的执行轨迹'),
           ),
           step(
             'deliver',
-            copy('Cited Delivery & Fresh Auth', '引证投递与权限复核'),
+            copy('Deliver the note', '把笔记送到成员手中'),
             copy('Re-verify channel access at delivery time and dispatch reading notes with traceable upstream source links and run receipts.', '投递前二次核验成员与渠道权限，发送附带原文出处链接与运行回溯入口的阅读笔记。'),
             copy('Source-cited inbox & chat note', '带出处收件箱与聊天回执'),
           ),
@@ -574,6 +579,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
           copy("Deployments can narrow the allowed knowledge collections and tools. Explicit dependencies of a workflow stay visible as required steps. Rolling back appends a deployment that restores an earlier version and policy, retaining the history of what members could call at each point.", "部署可以缩小准许检索的资料集合和可调用工具范围。流程中显式依赖的资源会标为步骤所需。回滚会追加一条部署，恢复较早的版本与策略，因此任一时刻成员用过哪个版本仍可追溯。"),
         ],
       },
+      { figure: 'workspace-preview' },
       {
         title: copy("Giving a citation an address", "给引文留下可以回访的位置"),
         paragraphs: [
@@ -656,7 +662,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
             "上下文容量与访问权限是两个独立约束。先由渠道和成员身份决定哪些存储可读，再在允许的资料中按词元预算取舍。即使群聊任务还有剩余上下文空间，也不会因此获得私有资料。",
           ),
         ],
-        figure: 'agent-reading-note',
       },
       {
         figure: 'agent-firewall',

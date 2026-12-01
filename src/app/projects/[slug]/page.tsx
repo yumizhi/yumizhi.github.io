@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { projects } from '@/lib/content';
-import { TransitionLink } from '@/components/providers';
+import { ProjectReturn } from '@/components/project-return';
 import { Button } from '@/components/ui/button';
 import { Localized } from '@/components/language';
 import { ProjectCaseStudy } from '@/components/project-case-study';
@@ -36,10 +36,7 @@ export default async function Project({params}:{params:Promise<{slug:string}>}) 
   { en: 'Core Stack', zh: '核心技术' }, { en: 'Delivery / Access', zh: '交付 / 访问' },
  ];
  return <article className="editorial-shell portfolio-editorial project-detail" data-case={p.slug}>
-  <nav className="breadcrumb" aria-label="Project breadcrumb">
-   <TransitionLink href="/projects/"><Localized en="Projects" zh="项目" /></TransitionLink>
-   <span aria-hidden="true">/</span><span aria-current="page" lang="en">{p.title}</span>
-  </nav>
+  <ProjectReturn />
   <header className="detail-heading portfolio-heading">
    <h1 lang="en">{p.title}</h1>
    <p className="hero-description"><Localized {...header.overview} /></p>

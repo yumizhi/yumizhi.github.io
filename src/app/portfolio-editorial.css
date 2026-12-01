@@ -111,11 +111,6 @@
   .portfolio-project-index .project-card { grid-template-columns: minmax(0,1fr); gap: .9rem; }
 }
 
-.dark .portfolio-editorial [data-light-capture] .stage-window {
-  background: var(--paper-plate-frame);
-  border: 1px solid var(--paper-plate-border);
-  box-shadow: var(--paper-plate-shadow);
-}
 .dark .portfolio-editorial [data-light-capture] .stage-capture img {
   background: var(--paper-plate-mat);
   filter: brightness(.93) contrast(1.03);

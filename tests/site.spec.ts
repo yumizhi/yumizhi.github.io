@@ -356,16 +356,44 @@ test('device controls switch to the captured mobile screenshot', async ({ page }
  }
 });
 
-test('TIDE guidance compares matched paper samples and aligned error details', async ({ page }) => {
+test('TIDE explains the learned condition with the original vocabulary projection', async ({ page }) => {
  await page.goto('/research/tide/#trajectory-figure');
  const figure = page.locator('#trajectory-figure');
- await expect(figure.locator('.guidance-image img')).toHaveCount(4);
- await expect(figure.locator('img.guidance-difference')).toHaveCount(3);
- for (const link of ['Fig. 14', 'Fig. 19']) await expect(figure.getByRole('link',{name:link})).toBeVisible();
- for (const image of await figure.getByRole('img').all()) {
-   await image.scrollIntoViewIfNeeded();
-   await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(200);
+ await expect(figure.getByRole('row')).toHaveCount(4);
+ for (const [model, word, similarity] of [['SD 1.5','niss','0.9545'],['SD 2.0','ukip','0.9135'],['SD 2.1','broom','0.9337']]) {
+   const row = figure.getByRole('row', {name: new RegExp(model)});
+   await expect(row).toContainText(word);
+   await expect(row).toContainText(similarity);
  }
+ await expect(figure.getByRole('link')).toHaveAttribute('href', /pdf#page=17$/);
+ await expect(page.locator('img[src*="desk-guidance"]')).toHaveCount(0);
+});
+test('EPUB keeps the mobile device selected across all four actual panels', async ({page}) => {
+ await page.setViewportSize({width: 390, height: 844});
+ await page.goto('/projects/epub-toolkit/');
+ for (const name of ['Merge','Output','Split','Inspect']) {
+   await choosePreview(page,name);
+   await expect(page.getByRole('button',{name:'Mobile',exact:true})).toHaveAttribute('aria-pressed','true');
+   const visible = page.locator('.stage-capture[aria-hidden=false] img');
+   await expect(visible).toHaveAttribute('src', new RegExp(name.toLowerCase()+'-mobile.webp$'));
+   await expect.poll(() => visible.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(600);
+ }
+});
+test('project return remembers the entry page after section navigation', async ({page}) => {
+ for (const path of ['/','/projects/','/cv/']) {
+   await page.goto(path);
+   const entry=page.locator('main a[href="/projects/originmark/"]').first();
+   await entry.click();
+   await page.waitForURL('**/projects/originmark/');
+   const back=page.locator('.project-return');
+   await expect(back).toHaveAccessibleName('Back');
+   await page.evaluate(() => {location.hash='architecture';});
+   await back.click();
+   await expect(page).toHaveURL(url => url.pathname===path);
+ }
+ await page.goto('about:blank');
+ await page.goto('/projects/originmark/');
+ await expect(page.locator('.project-return')).toHaveAttribute('href','/projects/');
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -875,8 +903,8 @@ test('printed research figures keep their composition and omit playback controls
  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
  for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
   await page.goto('/research/' + slug + '/');
-  const figure = page.locator(slug === 'tide' ? '.guidance-comparison' : '.scroll-study');
-  await expect(figure.locator(slug === 'tide' ? '.guidance-plates' : 'svg')).toBeVisible();
+  const figure = page.locator(slug === 'tide' ? '.token-projection' : '.scroll-study');
+  await expect(figure.locator(slug === 'tide' ? 'table' : 'svg')).toBeVisible();
   await expect(figure.getByRole('button')).toHaveCount(0);
   await expect(figure.locator('figcaption')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));

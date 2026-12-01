@@ -1,5 +1,4 @@
 import { Localized } from '../language';
-import { GuidanceComparison } from '../tide/guidance-comparison';
 import { PaperEquation } from './paper-equation';
 import './evidence-figure.css';
 import './worked-figures.css';
@@ -95,7 +94,6 @@ export function TideGuidanceMath() {
       en="The two weights sum to s. Giving less weight to the watermark therefore returns weight to the text branch. The minimum text allocation is set by ŝ. These weights govern the mixture at this step rather than the length of the whole sampling trajectory."
       zh="两路权重之和保持为 s。水印少用的份额归回文本分支，ŝ 给文本预留最低份额。这个预算控制的是当前步两路残差的配比。"
     /></p>
-    <GuidanceComparison />
   </>;
 }
 

@@ -90,7 +90,6 @@
   border: 1px solid color-mix(in srgb, var(--figure-accent) 25%, var(--figure-rule));
   border-radius: .45rem;
   background: var(--background);
-  box-shadow: 3px 4px 0 var(--figure-tint);
 }
 .epub-archive-head { display: flex; gap: .55rem; align-items: center; padding: .25rem .4rem .55rem; }
 .epub-archive-head svg { flex: none; color: var(--figure-accent); }

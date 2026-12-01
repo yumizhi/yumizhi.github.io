@@ -42,7 +42,8 @@ for (const language of ['en', 'zh'] as const) {
         expect(await sections.evaluateAll(nodes => nodes.map(node => node.id))).toEqual(projectArticles[entry.slug].map(section => section.id));
         await expect(article.locator('.project-spec-strip > div')).toHaveCount(4);
         await expect(article.locator('.project-spec-strip dd')).toHaveText([String(entry.year), ...projectHeaders[entry.slug].specs.map(spec => spec[language])], { useInnerText: true });
-        await expect(article.locator('.project-spec-strip + #preview .project-demo')).toBeVisible();
+        const previewSection = entry.slug === 'originmark' ? 'preview' : entry.slug === 'epub-toolkit' ? 'book-workspace' : 'studio';
+        await expect(article.locator('#'+previewSection+' .project-demo')).toBeVisible();
         await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
         await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
         await expect(article.locator('.struct-arch-figure')).toHaveCount(1);
@@ -73,7 +74,7 @@ test('paper mechanisms remain readable without motion or playback controls', asy
   for (const [slug, id] of [['tide','trajectory-figure'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
     await page.goto('/research/' + slug + '/#' + id);
     const figure = page.locator('#' + id);
-    await expect(figure.locator(slug === 'tide' ? '.guidance-plates' : 'svg')).toBeVisible();
+    await expect(figure.locator(slug === 'tide' ? 'table' : 'svg')).toBeVisible();
     await expect(figure.locator('figcaption')).toBeVisible();
     await expect(figure.getByRole('button')).toHaveCount(0);
     await expect(page.locator('#method .paper-equation').first()).toBeVisible();

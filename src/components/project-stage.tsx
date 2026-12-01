@@ -63,7 +63,6 @@ export function ProjectStage({ project }: { project: Project }) {
               style={{
                 '--capture-ratio': activeRatio,
                 '--mobile-capture-ratio': mobileRatio,
-                borderRadius: effectiveDevice === 'mobile' ? 24 : project.slug === 'personal-agent' ? 8 : 16,
               } as CSSProperties}
             >
               {views.map(item => {
@@ -115,7 +114,7 @@ export function ProjectStage({ project }: { project: Project }) {
                     className={project.slug === 'epub-toolkit' ? 'stage-lightbox-media paper-plate' : 'stage-lightbox-media'}
                     layoutId={`image-${view}-${effectiveDevice}`}
                     transition={{ layout: timing }}
-                    style={{ borderRadius: effectiveDevice === 'mobile' ? 24 : 16 }}
+                    data-device={effectiveDevice}
                   >
                     <picture>
                       <img

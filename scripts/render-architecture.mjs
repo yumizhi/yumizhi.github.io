@@ -1,27 +1,9 @@
 // Render both sizes from the same topology. Narrow layouts retain full-size type.
 import { writeFile } from 'node:fs/promises';
 const directory = new URL('../public/images/architecture/', import.meta.url);
-const tones = {
-  neutral: ['#f1f3f6', '#e6e9ed', '#ced4dd', '#424f60'],
-  blue: ['#eef3ff', '#dfe9ff', '#9cb4e8', '#405a8a'],
-  amber: ['#fdf4ec', '#f5e2d0', '#d9b38c', '#86522c'],
-  green: ['#eff8f3', '#dcf0e6', '#9ac7b3', '#356454'],
-};
-const darkTones = {
-  neutral: ['#2c3039', '#232730', '#505664', '#d4d9e3'],
-  blue: ['#2c374b', '#252e3f', '#536582', '#cfddff'],
-  amber: ['#3e352f', '#322b27', '#75604d', '#f3d3b4'],
-  green: ['#2c3934', '#25302d', '#4f6b5d', '#cae9d8'],
-};
-const variables = (colors) =>
-  Object.entries(colors)
-    .map(([key, values]) =>
-      values.map((v, i) => '--' + key + i + ':' + v).join(';'),
-    )
-    .join(';');
 const defs = `<style>
-  :root{--ink:#202b37;--sub:#465363;--wire:#7d8b9d;${variables(tones)}}
-  @media screen and (prefers-color-scheme:dark){:root{--ink:#f2f4fa;--sub:#d1d6df;--wire:#99a5b3;${variables(darkTones)}}}
+  :root{--ink:#262832;--sub:#515361;--wire:#9595a2;--neutral:#7b7987;--blue:#626781;--amber:#85675b;--green:#56776d;--wash:#f6f5f8}
+  @media screen and (prefers-color-scheme:dark){:root{--ink:#efedf3;--sub:#c4c3cd;--wire:#898995;--neutral:#aeabba;--blue:#b6bad6;--amber:#d4b9a9;--green:#a2c3b6;--wash:#212127}}
   text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:var(--ink)}
 </style><defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M1 1 L5 3 L1 5" fill="none" stroke="var(--wire)" stroke-linejoin="round"/></marker></defs>`;
 function label(
@@ -36,12 +18,12 @@ function label(
   const escaped = value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" style="fill:${color}">${escaped}</text>`;
 }
-function surface(x, y, w, h, tone, r = 10) {
-  const stroke = tone === 'neutral' ? 'none' : `var(--${tone}2)`;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="var(--${tone}0)" stroke="${stroke}"/>`;
+// Open brackets group several labels without placing a tile behind each one.
+function bracket(x, y, w, h, tone) {
+  return `<path d="M${x + 9} ${y}H${x}v${h}h9 M${x + w - 9} ${y}h9v${h}h-9" fill="none" stroke="var(--${tone})" stroke-opacity=".58"/>`;
 }
-function strip(x, y, w, h, tone) {
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--${tone}1)"/>`;
+function baseline(x, y, w, tone) {
+  return `<path d="M${x} ${y}h${w}" stroke="var(--${tone})" stroke-width="1.4"/>`;
 }
 function line(d, arrow = false, dashed = false) {
   return `<path d="${d}" fill="none" stroke="var(--wire)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"${arrow ? ' marker-end="url(#arrow)"' : ''}${dashed ? ' stroke-dasharray="4 5"' : ''}/>`;
@@ -57,7 +39,7 @@ function canvas(width, language) {
     centers = [left + half / 2, right - half / 2];
   function band(y, tone, title, detail) {
     return (
-      surface(left, y, right - left, 68, tone) +
+      bracket(left, y, right - left, 68, tone) +
       label(mid, y + 28, title, small ? 17 : 20, 630) +
       label(mid, y + 51, detail, small ? 13 : 15, 450, 'middle', 'var(--sub)')
     );
@@ -65,7 +47,7 @@ function canvas(width, language) {
   function branch(y, index, tone, title, rows) {
     const x = index === 0 ? left : right - half;
     return (
-      surface(x, y, half, 104, tone) +
+      bracket(x, y, half, 104, tone) +
       label(centers[index], y + 29, title, small ? 16 : 19, 630) +
       rows
         .map((row, i) =>
@@ -95,7 +77,7 @@ function canvas(width, language) {
   }
   function entry(title) {
     return (
-      surface(mid - 90, 9, 180, 42, 'neutral', 12) +
+      baseline(mid - 40, 49, 80, 'neutral') +
       label(mid, 36, title, small ? 15 : 17, 610)
     );
   }
@@ -130,10 +112,10 @@ function originmark({ t, small, mid, left, right, half, fork }) {
   const lines = [];
 
   lines.push(
-    surface(mid - 88, 6, 176, 34, 'neutral'),
+    baseline(mid - 56, 40, 112, 'neutral'),
     label(mid, 28, 'Studio · FastAPI', 15, 600),
     line(`M${mid} 40 V56`, true),
-    surface(left, 58, full, 94, 'blue'),
+    `<rect x="${left}" y="58" width="${full}" height="94" fill="var(--wash)"/>`,
     label(mid, 83, t('Control plane', '控制平面'), heading, 650),
     label(
       mid,
@@ -154,7 +136,6 @@ function originmark({ t, small, mid, left, right, half, fork }) {
   ];
   for (const [x, name, role] of routeNodes) {
     lines.push(
-      strip(x, 107, cell, 40, 'blue'),
       label(x + cell / 2, 124, name, textSize, 610),
       label(
         x + cell / 2,
@@ -174,7 +155,7 @@ function originmark({ t, small, mid, left, right, half, fork }) {
       `M${queueMid} 147 V161 Q${queueMid} 166 ${queueMid - 5} 166 H${workerX + 5} Q${workerX} 166 ${workerX} 171 V184`,
       true,
     ),
-    surface(left, 186, workerWidth, 60, 'neutral'),
+    bracket(left, 186, workerWidth, 60, 'neutral'),
     label(
       workerX,
       211,
@@ -191,7 +172,7 @@ function originmark({ t, small, mid, left, right, half, fork }) {
       'middle',
       'var(--sub)',
     ),
-    surface(storeX, 186, right - storeX, 60, 'neutral'),
+    bracket(storeX, 186, right - storeX, 60, 'neutral'),
     label(
       (storeX + right) / 2,
       211,
@@ -260,20 +241,19 @@ function originmark({ t, small, mid, left, right, half, fork }) {
   engines.forEach(([tone, name, rows], i) => {
     const x = i === 0 ? left : right - half;
     lines.push(
-      surface(x, computeY, half, computeH, tone),
+      bracket(x, computeY, half, computeH, tone),
       label(x + half / 2, computeY + 26, name, heading, 650),
     );
     rows.forEach((row, j) => {
       const rowY = computeY + 37 + j * 27;
       lines.push(
-        strip(x + 10, rowY, half - 20, 23, tone),
         label(x + half / 2, rowY + 16, row, textSize, 500),
       );
     });
   });
   lines.push(
     fork(computeY + computeH, 452, true),
-    surface(left, 452, full, 48, 'neutral'),
+    bracket(left, 452, full, 48, 'neutral'),
     label(
       mid,
       473,
@@ -353,7 +333,7 @@ function native({ t, mid, left, right, small, band }) {
         'start',
         'var(--sub)',
       ) +
-      surface(left, 120, right - left, 104, 'amber') +
+      bracket(left, 120, right - left, 104, 'amber') +
       label(
         mid,
         146,
@@ -374,7 +354,6 @@ function native({ t, mid, left, right, small, band }) {
         .map((name, i) => {
           const x = left + 12 + i * step;
           return (
-            strip(x + 2, 181, step - 4, 28, 'amber') +
             label(x + step / 2, 200, name, small ? 13 : 15, 570)
           );
         })
@@ -399,7 +378,7 @@ function invocation(c) {
   [t('Worker', '工作进程'), t('Model process', '常驻模型进程')].forEach(
     (name, i) => {
       drawing +=
-        surface(xs[i] - w / 2, 10, w, 54, i ? 'green' : 'blue') +
+        baseline(xs[i] - w / 2, 58, w, i ? 'green' : 'blue') +
         label(xs[i], 43, name, small ? 15 : 19, 620) +
         line(`M${xs[i]} 64V231`, false, true);
     },
@@ -436,11 +415,11 @@ function memberRun(c) {
   actors.forEach((name, i) => {
     const x = xs[i];
     diagram +=
-      surface(x - actorWidth / 2, 12, actorWidth, 38, tones[i], 11) +
+      baseline(x - actorWidth / 2, 48, actorWidth, tones[i]) +
       label(x, 37, name, small ? 15 : 18, 620) +
       line(`M${x} 50V320`, false, true);
   });
-  diagram += strip(xs[2] - 5, 182, 10, 86, 'green');
+  diagram += `<path d="M${xs[2]} 182v86" stroke="var(--green)" stroke-width="4"/>`;
   const exchanges = [
     [0, 1, 116, t('Send request', '发起请求')],
     [1, 2, 182, t('Queue a pinned run', '派发固定版本的任务')],
@@ -460,7 +439,7 @@ function memberRun(c) {
       small ? 11.5 : 14,
       500,
       'start',
-      'var(--blue3)',
+      'var(--blue)',
     ) +
     label(
       xs[2] - 12,
@@ -469,7 +448,7 @@ function memberRun(c) {
       small ? 12 : 15,
       500,
       'end',
-      'var(--green3)',
+      'var(--green)',
     ) +
     label(
       xs[1] + 9,
@@ -478,9 +457,9 @@ function memberRun(c) {
       small ? 12 : 14,
       500,
       'start',
-      'var(--blue3)',
+      'var(--blue)',
     );
-  diagram += `<circle cx="${xs[1]}" cy="287" r="4" fill="var(--blue3)"/>`;
+  diagram += `<circle cx="${xs[1]}" cy="287" r="4" fill="var(--blue)"/>`;
   return [337, diagram];
 }
 function ownership(c) {
@@ -496,7 +475,7 @@ function ownership(c) {
       `M${join} 172 C${join} 212 ${x} 199 ${x} 248`,
     ];
     paths.forEach((path) => {
-      drawing += `<path d="${path}" fill="none" stroke="var(--${tone}3)" stroke-width="1.8"/>`;
+      drawing += `<path d="${path}" fill="none" stroke="var(--${tone})" stroke-width="1.8"/>`;
     });
     const path = i ? 'B / type.woff' : 'A / font.woff';
     drawing +=
@@ -519,9 +498,7 @@ function ownership(c) {
         'var(--sub)',
       );
   });
-  const w = small ? 236 : 280;
   drawing +=
-    surface(mid - w / 2, 123, w, 56, 'neutral', 16) +
     label(mid, 146, t('One font file', '一份字体文件'), small ? 16 : 19, 650) +
     label(
       mid,
@@ -562,8 +539,7 @@ function recovery(c) {
     const y = 85 + i * 80;
     drawing +=
       line(`M${x} ${y + 30}H${box - 2}`, true) +
-      surface(box, y, right - box, 61, tone) +
-      `<circle cx="${box + 18}" cy="${y + 30}" r="4" fill="var(--${tone}3)"/>` +
+      `<circle cx="${box + 18}" cy="${y + 30}" r="4" fill="var(--${tone})"/>` +
       label(
         box + 33,
         y + 22,

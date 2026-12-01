@@ -5,6 +5,7 @@ import { Localized } from '../language';
 import { PaperArticle } from '../paper-article';
 import { PaperTitle } from '../paper-title';
 import { TideVerificationPath } from './verification-path';
+import { TokenProjection } from './token-projection';
 import { TideComparison } from './comparison';
 import { TideResults } from './results';
 import { TideGuidanceMath, TideInjectionMath, TideTrainingMath, TideVerificationMath } from '../paper-figures/tide-math';
@@ -39,6 +40,7 @@ export function TidePaper({paper}:{paper:Paper}) {
       <p className="tide-prose"><Localized en="There is also a constraint on the values written. A real-valued latent has conjugate Fourier pairs: the coefficient at the opposite frequency is the complex conjugate. A pair with values a + ib and a − ib contributes a real signal after inversion. Appendix C imposes this symmetry on the complex template and the resulting spectrum. The binary mask alone only tells the algorithm where to write." zh="写入值还要满足一个结构约束。实值潜变量的频谱成共轭对：相反频率处的系数互为复共轭。例如 a + ib 与 a − ib 这一对，经逆变换叠加为实信号。论文附录 C 对复数模板和写入后的频谱施加这种对称性。二值掩码只给出位置，本身无法约束复系数的相位关系。" /></p>
       <h3 className="paper-subsection"><Localized en="Training two quantities on a frozen generator" zh="冻结生成器后，两个学习量各自负责什么" /></h3>
       <TideTrainingMath/>
+      <TokenProjection/>
       <h3 className="paper-subsection"><Localized en="Allocating the guidance budget" zh="引导预算的分配"/></h3><TideGuidanceMath/>
     </div></section>
     <section id="verification" className="tide-results tide-bound tide-evidence-results">

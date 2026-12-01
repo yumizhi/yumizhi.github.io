@@ -18,6 +18,7 @@ import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
   switch (kind) {
+    case 'workspace-preview': return <div className="workflow-preview"><ProjectStage project={project} /></div>;
     case 'coefficient': return <CoefficientStudy />;
     case 'book-structure': return <EpubBookStructure />;
     case 'native': case 'invocation': case 'ownership': case 'recovery': return <SystemFigure kind={kind} />;
@@ -49,7 +50,6 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           {block.title && <h3><Text {...block.title} /></h3>}
           {block.paragraphs?.map(p=><p key={p.en}><Text {...p} /></p>)}
         </div>}
-        {section.id === 'preview' && index === 0 && <div className="workflow-preview"><ProjectStage project={project} /></div>}
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
         {block.steps && block.title && <ProjectCaseFlow slug={project.slug} title={block.title} steps={block.steps} />}
         {block.decisions && <ul className="case-decision-grid" role="list">
