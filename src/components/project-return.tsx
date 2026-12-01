@@ -17,6 +17,7 @@ function navigation() {
 export function ProjectReturnProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const previous = useRef<Arrival | null>(null);
+  const projectEntry = useRef<{ path: string; from: Arrival | null } | null>(null);
   const [arrival, setArrival] = useState<Arrival | null>(null);
   useEffect(() => {
     const here = () => { previous.current = { href: location.href, key: navigation()?.currentEntry?.key }; };
@@ -24,8 +25,13 @@ export function ProjectReturnProvider({ children }: { children: ReactNode }) {
       const referrer = document.referrer && new URL(document.referrer);
       const saved = history.state?.projectArrival;
       const previousPage = previous.current && new URL(previous.current.href).pathname !== location.pathname ? previous.current : null;
-      const from = saved?.path === location.pathname ? saved.from : previousPage ??
+      const candidate = previousPage ??
         (referrer && referrer.origin === location.origin && referrer.pathname !== location.pathname ? { href: referrer.href } : null);
+      const fromArchitecture = candidate && new URL(candidate.href).pathname === location.pathname.replace(/\/?$/, '/architecture/');
+      let from = candidate;
+      if (fromArchitecture) from = projectEntry.current?.path === location.pathname ? projectEntry.current.from : null;
+      if (saved?.path === location.pathname) from = saved.from;
+      projectEntry.current = { path: location.pathname, from };
       setArrival(from);
       history.replaceState({ ...history.state, projectArrival: { path: location.pathname, from } }, '');
     } else setArrival(null);

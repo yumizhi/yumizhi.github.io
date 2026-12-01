@@ -197,7 +197,7 @@ test('writing links to the published diffusion article', async ({ page }) => {
 test('project detail changes the actual screenshot',async({page})=>{
  await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Inspect');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-inspect/);
 });
-for (const route of [...allRoutes, '/404.html', '/about/']) {
+for (const route of [...allRoutes, ...['originmark','epub-toolkit','personal-agent'].map(slug => '/projects/' + slug + '/architecture/'), '/404.html', '/about/']) {
  for (const colorScheme of ['light', 'dark'] as const) {
   test(`accessibility ${colorScheme} ${route}`, async ({ page }) => {
    test.setTimeout(120_000);
@@ -517,14 +517,22 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:1280, height:900 });
   await page.goto(`/projects/${slug}/#architecture`);
   const figure = page.locator(`figure#${slug}-architecture`);
-  const poster = figure.locator('.system-plate img');
-  await expect(poster).toHaveAttribute('src', '/images/architecture/' + slug + '-en.svg');
-  await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(200);
+  const grid = figure.locator('.atlas-grid');
+  await expect(grid.locator('.atlas-band')).toHaveCount(slug === 'epub-toolkit' ? 4 : 5);
+  await expect(grid.locator('.atlas-group').first()).toBeVisible();
+  const pillar = grid.locator('.atlas-pillar');
+  const adjacent = grid.locator('.atlas-band').nth(1);
+  const desktop = (await pillar.boundingBox())!;
+  const band = (await adjacent.boundingBox())!;
+  expect(desktop.x).toBeGreaterThanOrEqual(band.x + band.width);
+  expect(desktop.height).toBeGreaterThan(band.height);
   const detail = page.locator('.subsystem-figure');
   await expect(detail).toHaveCount(slug === 'originmark' ? 2 : 1);
   for (const caption of await detail.locator('figcaption').all()) await expect(caption).not.toBeEmpty();
   await page.setViewportSize({ width:320, height:740 });
-  await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).currentSrc)).toContain(slug + '-en-narrow.svg');
+  const mobile = (await pillar.boundingBox())!;
+  const lastBand = (await grid.locator('.atlas-band').last().boundingBox())!;
+  expect(mobile.y).toBeGreaterThanOrEqual(lastBand.y + lastBand.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : slug === 'epub-toolkit' ? 'Reading and validating a collection' : 'Delivery and permissions');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
@@ -558,7 +566,7 @@ test('diagram reader navigates between related figures and restores reading focu
  await expect(reader).toHaveAccessibleName('OriginMark’s control and compute planes');
  await reader.getByRole('button', { name: 'Pixels', exact: true }).click();
  await expect(reader).toHaveAccessibleName('From encoded image to native kernel');
- await expect(reader.getByRole('link', {name:'Open vector original'})).toHaveAttribute('href', /native-en.svg$/);
+ await expect(reader.getByRole('link', {name:'Read architecture document'})).toHaveAttribute('href', '/projects/originmark/architecture/#native');
  await page.keyboard.press('Escape');
  await expect(reader).toBeHidden();
  await expect(trigger).toBeFocused();
@@ -926,4 +934,48 @@ test('capture editorial figures at desktop reading width', async ({ page }) => {
   await page.waitForTimeout(600);
   await page.locator('#' + id).screenshot({ path: 'docs/qa/screenshots/' + file + '-1440.png' });
  }
+});
+
+test('architecture documents connect every structural layer to a detailed view in both languages', async ({page}) => {
+ for (const slug of ['originmark','epub-toolkit','personal-agent']) {
+  await page.goto('/projects/' + slug + '/');
+  const figure = page.locator('#' + slug + '-architecture');
+  await figure.locator('.atlas-map-link').click();
+  const document = page.locator('.atlas-document');
+  await expect(document).toBeVisible();
+  for (const language of ['en','zh']) {
+   await page.evaluate(lang => localStorage.setItem('homepage-language',lang), language);
+   await page.reload();
+   await expect(page.locator('html')).toHaveAttribute('lang',language);
+   for (const link of await document.locator('.atlas-grid a, nav a').all()) {
+    const href = await link.getAttribute('href');
+    await expect(document.locator(href!)).toHaveCount(1);
+   }
+   await document.locator('.atlas-group-name a').first().click();
+   const section = new URL(page.url()).hash;
+   await expect(document.locator(section + ' h2')).toBeInViewport();
+   for (const width of [320,768,1280]) {
+    await page.setViewportSize({width,height:900});
+    expect(await document.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width === 1280) {
+     const rail = (await page.locator('.site-rail').boundingBox())!;
+     const overview = (await document.locator('.atlas-overview').boundingBox())!;
+     expect(overview.x).toBeGreaterThan(rail.x + rail.width);
+    }
+   }
+  }
+  await document.locator('.atlas-back').click();
+  await expect(figure).toBeInViewport();
+ }
+});
+
+test('the architecture detour keeps the project’s original return destination', async ({page}) => {
+ await page.goto('/cv/');
+ await page.locator('main a[href="/projects/originmark/"]').first().click();
+ await page.locator('#originmark-architecture .atlas-map-link').click();
+ await page.locator('.atlas-grid a[href="#native"]').click();
+ await page.locator('.atlas-back').click();
+ await expect(page.locator('#originmark-architecture')).toBeInViewport();
+ await page.locator('.project-return').click();
+ await expect(page).toHaveURL(url => url.pathname === '/cv/');
 });

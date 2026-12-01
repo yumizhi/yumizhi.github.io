@@ -1,29 +1,21 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { Expand, ExternalLink, X } from 'lucide-react';
+import { ArrowRight, Expand, ExternalLink, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { LensRefraction } from './ui/cupertino/glass-optics';
 import { PillSwitch } from './pill-switch';
 import { asset } from '@/lib/paths';
 import { useLanguage } from './language';
+import { ArchitectureLandscape, SubjectView, VectorView } from './architecture/views';
+import { landscapes, type Language, type Project } from './architecture/landscapes';
+import { subjects } from './architecture/subjects';
 import './system-figures.css';
 
-export type ProjectVisualKind = 'originmark' | 'epub-toolkit' | 'personal-agent';
+export type ProjectVisualKind = Project;
 export type SubsystemKind = 'native' | 'invocation' | 'ownership' | 'recovery';
 const figures = {
-  originmark: [
-    ['OriginMark’s control and compute planes', 'The control plane fixes the work to be done. A job uses the native or model path according to its engine. PostgreSQL stores the execution record, object storage holds the files and RabbitMQ carries the job ID.'],
-    ['OriginMark 的控制平面与计算平面', '控制平面登记任务，工作进程根据配置选择原生算子或模型引擎。底部是两条计算路径共用的设施。PostgreSQL 保存执行记录，对象存储保存文件，RabbitMQ 传递任务编号。'],
-  ],
-  'epub-toolkit': [
-    ['Where the three entry points meet', 'Browser and Node share the TypeScript engine. Python implements the same archive contract. The point of interoperability is the book on disk. Either engine can use its embedded record to restore the volumes.'],
-    ['三个入口在何处汇合', '浏览器和 Node 共用 TypeScript 引擎，Python 独立实现同一文件协议。跨语言交接发生在磁盘上的合订本。两端都能读取书内记录，恢复各卷。'],
-  ],
-  'personal-agent': [
-    ['From a member request to a checkpoint', 'A member requests a task. The application fixes the version to execute and the worker follows that version’s steps. A checkpoint is the saved result of one step. It lets another worker continue the run. A delivery step can send the finished note back to the member.'],
-    ['从成员请求到步骤检查点', '成员发起请求后，应用确定本次执行的版本，工作进程按该版本的流程处理任务。检查点是一份已保存的步骤结果，接手的进程可以据此继续。流程包含投递步骤时，写好的笔记会回到成员收件箱。'],
-  ],
   native: [
     ['From encoded image to native kernel', 'Pillow checks and decodes the input. The native adapter accepts RGB pixels, dimensions and a profile. The Rust extension embeds a token or reads a frame. File encoding and credential signing follow their own paths.'],
     ['从图像文件到原生算子', 'Pillow 检查并解码文件。原生适配器将 RGB 像素、尺寸与配置交给 Rust 扩展，由对应的算子嵌入标识或读取水印帧。文件编码和凭据签名各有独立的处理环节。'],
@@ -42,7 +34,12 @@ const figures = {
   ],
 };
 
-type FigureKind = keyof typeof figures;
+type FigureKind = Project | keyof typeof figures;
+function isProject(kind: FigureKind): kind is Project { return kind in landscapes; }
+function figureText(kind: FigureKind, language: Language) {
+  if (isProject(kind)) return [landscapes[kind].title[language], landscapes[kind].description[language]];
+  return figures[kind][language === 'zh' ? 1 : 0];
+}
 const groups: Record<ProjectVisualKind, readonly FigureKind[]> = {
   originmark: ['originmark', 'native', 'invocation'],
   'epub-toolkit': ['epub-toolkit', 'ownership'],
@@ -51,37 +48,42 @@ const groups: Record<ProjectVisualKind, readonly FigureKind[]> = {
 const shortLabels: Record<FigureKind, [string, string]> = {
   originmark: ['Platform', '平台总览'], native: ['Pixels', '像素处理'], invocation: ['Model call', '模型调用'],
   'epub-toolkit': ['Engines', '归档引擎'], ownership: ['File paths', '资源路径'],
-  'personal-agent': ['Member request', '成员请求'], recovery: ['Run states', '运行状态'],
+  'personal-agent': ['Platform', '平台总览'], recovery: ['Run states', '运行状态'],
 };
 
-function Graphic({ kind, language, title }: { kind: FigureKind; language: string; title: string }) {
-  const path = asset('/images/architecture/' + kind + '-' + language);
-  return <picture>
-    <source media="(max-width: 36rem)" srcSet={path + '-narrow.svg'} />
-    <img src={path + '.svg'} alt={title} loading="lazy" />
-  </picture>;
+function Graphic({ kind, language, title }: { kind: FigureKind; language: Language; title: string }) {
+  if (isProject(kind)) return <ArchitectureLandscape project={kind} language={language} />;
+  if (kind === 'native') return <SubjectView subject={subjects.originmark.find(s => s.id === 'native')!} language={language} />;
+  return <VectorView file={kind} language={language} title={title} />;
 }
 
 export function SystemFigure({ kind }: { kind: ProjectVisualKind | SubsystemKind }) {
   const { language } = useLanguage();
-  const [title, caption] = figures[kind][language === 'zh' ? 1 : 0];
-  const overview = kind === 'originmark' || kind === 'epub-toolkit' || kind === 'personal-agent';
+  const [title, caption] = figureText(kind, language);
+  const overview = isProject(kind);
   const id = kind === 'native' ? 'originmark-media-pipeline' : kind + (overview ? '-architecture' : '-diagram');
   const [selected, setSelected] = useState<FigureKind>(kind);
   const local = language === 'zh' ? 1 : 0;
-  const [viewerTitle, viewerCaption] = figures[selected][local];
+  const [viewerTitle, viewerCaption] = figureText(selected, language);
   const group = Object.values(groups).find(items => items.includes(kind))!;
+  const project = group[0] as Project;
+  const documentPath = '/projects/' + project + '/architecture/';
+  const isStructural = isProject(selected) || selected === 'native';
+  const documentHref = documentPath + (selected === 'native' ? '#native' : '');
+  const linkLabel = isStructural ? (local ? '查看架构文档' : 'Read architecture document') : (local ? '打开矢量原图' : 'Open vector original');
   const openLabel = (local ? '放大查看 · ' : 'Enlarge diagram · ') + title;
   return (
     <figure id={id} className={'system-map ' + (overview ? 'struct-arch-figure' : 'subsystem-figure')} aria-labelledby={id + '-title'}>
       <h4 id={id + '-title'}>{title}</h4>
       <Dialog onOpenChange={open => { if (open) setSelected(kind); }}>
-        <DialogTrigger asChild>
-          <button type="button" className="system-plate" aria-label={openLabel}>
-            <Graphic kind={kind} language={language} title={title} />
-            <span className="plate-expand"><Expand size={15} /></span>
-          </button>
-        </DialogTrigger>
+        <div className="system-graphic">
+          <Graphic kind={kind} language={language} title={title} />
+          <DialogTrigger asChild>
+            <button type="button" className="system-plate" aria-label={openLabel}>
+              <span className="plate-expand"><Expand size={15} /></span>
+            </button>
+          </DialogTrigger>
+        </div>
         <DialogContent className="diagram-reader" showCloseButton={false}>
           <div className="diagram-reader-head">
             <DialogTitle>{viewerTitle}</DialogTitle>
@@ -96,11 +98,12 @@ export function SystemFigure({ kind }: { kind: ProjectVisualKind | SubsystemKind
           <div className="diagram-reader-tools">
             <PillSwitch label={local ? '项目图解' : 'Project diagrams'} value={selected} onChange={setSelected}
               items={group.map(value => ({value, label: shortLabels[value][local]}))} />
-            <a href={asset('/images/architecture/' + selected + '-' + language + '.svg')} target="_blank" rel="noreferrer" aria-label={local ? '打开矢量原图' : 'Open vector original'} title={local ? '打开矢量原图' : 'Open vector original'}><ExternalLink size={16} /></a>
+            {isStructural ? <Link href={documentHref} aria-label={linkLabel} title={linkLabel}><ArrowRight size={16} /></Link>
+              : <a href={asset('/images/architecture/' + selected + '-' + language + '.svg')} target="_blank" rel="noreferrer" aria-label={linkLabel} title={linkLabel}><ExternalLink size={16} /></a>}
           </div>
         </DialogContent>
       </Dialog>
-      <figcaption>{caption}</figcaption>
+      <figcaption>{caption}{overview && <Link className="atlas-map-link" href={documentPath}>{local ? '展开子系统架构' : 'Explore subsystem architecture'} <ArrowRight size={14}/></Link>}</figcaption>
     </figure>
   );
 }
