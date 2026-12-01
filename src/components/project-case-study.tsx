@@ -46,7 +46,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       <section className="case-section" id={section.id} tabIndex={-1} aria-labelledby={'case-'+section.id}>
       <header className="project-story-heading"><h2 id={'case-'+section.id}><Text {...section.title} /></h2></header>
       <div className="case-chapters">{section.blocks.map((block,index) => <Fragment key={index}>
-        {block.paragraphs && <div className="case-prose case-chapter">
+        {block.paragraphs && <div className="case-prose case-chapter" id={block.anchor}>
           {block.title && <h3><Text {...block.title} /></h3>}
           {block.paragraphs?.map(p=><p key={p.en}><Text {...p} /></p>)}
         </div>}

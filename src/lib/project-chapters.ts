@@ -36,6 +36,7 @@ export type Decision = CaseCheck & { tag: keyof typeof tags };
 export const decisionTags = tags;
 
 export type CaseBlock = {
+  anchor?: string;
   title?: Bilingual;
   paragraphs?: Bilingual[];
   figure?: CaseFigure;
@@ -109,114 +110,31 @@ export const projectHeaders: Record<string, { overview: Bilingual; specs: Biling
 export const projectArticles: Record<string, CaseSection[]> = {
   originmark: [
     section(
-      'preview',
-      copy("Image provenance from creation to verification", "从图像生成、保护到来源核验"),
-      { paragraphs: [
-        copy("OriginMark is a workspace for generating watermarked images, protecting existing media and inspecting a file received from someone else. Generation starts with a prompt. Protection starts with an existing image and a policy for embedding or signing. Verification starts with the file a recipient actually received.", "OriginMark 围绕三种任务组织工作台：根据提示词生成带水印图像，为已有图像嵌入水印或签发凭据，以及核验从外部收到的文件。三条路径的输入不同，共享媒体处理、任务执行与证据记录。"),
-        copy("The control plane records jobs and policies. A Rust extension handles classical watermark kernels, while separate model workers handle neural inference. Their outputs meet at the release boundary: the system reads the final file back and records watermark presence, payload recovery, credential integrity and signer trust as distinct observations.", "控制面记录任务与策略，Rust 扩展执行经典水印算子，独立模型进程负责神经网络推理。这些结果在文件交付时汇合：系统回读最终文件，分别记录水印是否存在、载荷能否恢复、凭据是否完整以及签名者是否受信。"),
-      ] },
+      'preview', copy('The image workspace', '图像工作台'),
+      { paragraphs: [copy(
+        "Studio keeps the input, processing settings and resulting file in one workspace. Protection starts with an existing image and a publication policy. Generation starts with a text prompt. Verification accepts a file from a recipient. A fourth mode, Experiment, applies image transformations and measures what can still be recovered.",
+        "工作台把输入、处理配置和输出文件放在一起。保护已有图像时，需要选定文件与发布策略；生成图像时，输入是一段提示词；核验时，可以直接打开收件人拿到的文件。工作台还提供变换实验，用来观察图像经过编辑后还能读出哪些水印信息。",
+      )] },
       { figure: 'workspace-preview' },
-      {
-        title: copy('Generate, protect and verify', '生成、保护与核验'),
-        steps: [
-          step(
-            'generate',
-            copy('Generate from a prompt', '从提示词生成图像'),
-            copy('Synthesize matched clean and TIDE-watermarked images under identical prompts and seeds to inspect visual fidelity alongside spectral distance.', '使用相同提示词与随机种子并行生成无水印参照图与 TIDE 带水印样本，直观比对构图保真度与频谱可分性。'),
-            copy('Matched clean & marked pair', '同源无水印对照与带水印成图'),
-          ),
-          step(
-            'protect',
-            copy('Protect an existing file', '保护已有文件'),
-            copy('Normalize pixels with Pillow, embed the watermark, inject C2PA manifest, and re-decode the exact downloadable file bytes before release.', '用 Pillow 规范化像素，按策略嵌入水印，注入 C2PA 清单后对最终交付字节重新解码验签与回读。'),
-            copy('Signed artifact + release receipt', '签发文件与核验回执'),
-          ),
-          step(
-            'verify',
-            copy('Read the evidence', '分别读取各项核验证据'),
-            copy('Evaluate zero-bit spectral match, multi-bit payload token, C2PA signature integrity, and certificate trust as four separate verdicts.', '独立评估零比特频谱匹配、多比特载荷检索、签名完整性与签发者信任链，四项结论互不掩盖。'),
-            copy('Typed audit report', '结构化可复现核验报告'),
-          ),
-        ],
-      },
+      { anchor: 'workspace', paragraphs: [copy(
+        "The library groups versions of an image within a project. Selecting the original JPEG or the signed PNG opens that particular file. A run records the operation that produced it; the publication record identifies the copy released to a recipient. Two images can look identical on the canvas and still have different file digests.",
+        "图片库按项目组织素材，把同一图像的多个版本放在一起。选择最初上传的 JPEG 或签名后的 PNG，打开的是各自的文件。运行记录保存产生该版本的操作，发布记录则标明交到收件人手中的那一份。两张图在画布上看起来相同，文件摘要仍可能不同。",
+      )] },
     ),
     section(
-      'workspace',
-      copy("Projects, files and runs", "项目、文件与运行"),
-      {
-        title: copy("Picking a file in Studio", "工作台里选中的究竟是哪一份文件"),
-        paragraphs: [
-          copy("A project is the boundary for the image library. The library groups related versions into a file family. Selecting a family opens its available versions; selecting a version supplies a particular file to Studio. This distinction matters when a source, a protected copy and a later export all have the same visible subject.", "项目是图库的范围。同一张图的相关版本组成一个文件家族。先选家族可以看到各个版本，再选版本才确定交给工作台的具体文件。原图、带水印副本和导出图看起来可能一模一样；处理哪一份，取决于所选文件。"),
-          copy("Studio keeps the input and the images produced by the current run together. Equal-size images can be overlaid or compared pixel by pixel; images of different dimensions can be inspected side by side at their own proportions. Following a run link retrieves its inputs and outputs again after a refresh.", "工作台把本次输入与这次运行产出的图像放在一起。两图尺寸一致时可以叠加查看，也可以查看逐像素差异；尺寸不同时则按各自比例并排展示。刷新页面后，运行链接仍能取回同一组输入和输出。"),
-        ],
-      },
-      {
-        title: copy("Keeping the bytes and their history together", "图像文件与操作记录怎样关联"),
-        paragraphs: [
-          copy("The object store holds the file contents. A database record carries the project, object key and digest. The key tells the worker where to read; the digest is the expected fingerprint of the bytes it should find there. The thumbnail is a viewing aid. The full object is the input to protection and verification.", "对象存储保存文件内容，数据库记录文件所属项目、存储键和摘要。存储键回答“到哪里读取”，摘要相当于这份文件的指纹，用来核对实际读到的内容。图库缩略图用于浏览，保护和核验读取的是完整对象。"),
-          copy("A run records an operation on those files. A release records the published output and its evidence. An inspection can begin independently with a file supplied by a recipient. Keeping these records separate lets someone inspect a file before they know whether it belongs to a release.", "运行记录描述对文件执行过的操作；发行记录保存已经发布的文件及其证据。收件人拿到一份外部图片时，也可以单独发起核验。即使还不知道图片能否关联某次发行，核验仍然有明确的输入。"),
-        ],
-      },
-    ),
-    section(
-      'architecture',
-      copy("Request handling and compute ownership", "从请求接入到计算执行"),
-      { paragraphs: [
-        copy("A verification request crosses three process boundaries. FastAPI accepts the request and records a run. The dispatcher publishes its job ID to a resource queue. The worker claims the job, verifies the input hash against object storage and invokes the engine selected for that job. This is why the queue can carry an identifier while large image files stay in storage.", "一份核验请求经过三个进程边界。FastAPI 接收请求并登记运行，派发器把任务编号送到资源队列，工作进程认领任务后按哈希校验对象存储中的输入，再调用该任务指定的引擎。因此队列只传编号，大图像始终由存储层交付。"),
-        copy("The native path begins with decoded RGB pixels. Pillow handles decoding and orientation. The configured Rust backend receives the RGB buffer through PyO3 for classical watermark embedding or decoding. A TIDE job instead invokes an isolated model process. Both paths report to the same execution ledger, so a result can be traced back to the job and input that produced it.", "原生计算从已经解码的 RGB 像素开始。Pillow 负责解码与方向校正。选择 Rust 后端时，Python 经 PyO3 将 RGB 缓冲区交给经典水印算子嵌入或解码。TIDE 任务则调用独立模型进程。两条路径汇入同一执行账本，可以从结果追溯到产生它的任务与输入。"),
-      ] },
+      'architecture', copy('System architecture', '系统架构'),
+      { paragraphs: [copy(
+        "Studio submits work through FastAPI. The control plane records the input, policy and engine for each job. Workers execute the selected implementation. Native and neural computation share the job and publication records, so the same workspace can display results from either path.",
+        "Studio 通过 FastAPI 提交任务。控制平面记录每项任务的输入、策略和引擎，由工作进程执行对应的实现。原生计算与模型推理共用任务和发布记录，因此两条路径的处理结果都可以回到同一个工作台。",
+      )] },
       { figure: 'architecture' },
       {
-        title: copy("Routing by execution identity", "用执行身份决定任务路由"),
         paragraphs: [
           copy("A release policy can name an engine long before a worker is ready to load it. At acceptance, the service freezes an execution specification with the job. It includes the engine and profile IDs, model lock digest, implementation identity, runtime protocol and preprocessing profile. These fields matter together. Two workers advertising the same algorithm can still produce incompatible evidence if they use different model weights or interpret the input pixels differently.", "发布策略选定引擎时，工作进程可能还没有加载模型。服务在受理任务时就把执行规格随任务保存下来，其中包括引擎与配置标识、模型锁文件摘要、实现身份、运行时协议和预处理配置。这些字段要合在一起看。两个进程即使用同名算法，只要权重版本不同，或对输入像素有不同解释，它们生成的核验证据就不能直接互换。"),
           copy("For jobs with a frozen specification, the queue name combines the resource class with a digest of the numerical identity and any required build. The outbox stores that destination alongside the job ID. Compatibility also checks that the worker implements the required operations. A worker capable of decoding a payload may still be unsuitable for a job that embeds one. Older jobs without a frozen specification use the resource queue directly.", "对已经固定规格的任务，队列名由资源类别、数值执行身份及指定构建的摘要共同决定。待发表同时保存目标队列和任务编号。兼容性检查还要核对进程支持的操作，因此只能解码载荷的进程不能承接嵌入任务。较早的任务可能没有固定规格，仍可直接使用按资源类别划分的队列。"),
         ],
       },
       {
-        title: copy("Inside the compute plane", "计算平面内部的一次调用"),
-        paragraphs: [
-          copy("A claimed verification job identifies a project and a stored input. The worker loads the target and asset records, checks their project ownership, then reads the object using its key and expected hash. This keeps large media off the broker and gives a retry a precise input to retrieve. A digest mismatch stops the attempt before the engine can attach a result to the wrong bytes.", "认领一份核验任务后，工作进程先加载核验对象与媒体记录，核对它们所属的项目，再凭对象键和预期哈希读取文件。这样，消息队列不必搬运大图像，重试也有了确定的输入。若实际字节与记录中的摘要不符，执行就在调用引擎之前停止，避免把一份有效的核验结果记到错误文件上。"),
-          copy("For a classical watermark the adapter passes normalized RGB bytes, dimensions and the selected profile across the PyO3 boundary. The Rust core chooses the Haar, DCT or combined kernel corresponding to that profile. For resident model inference a parent process instead owns a pipe to a child that has loaded an engine. Keeping the model resident amortizes initialization across jobs. Keeping the pipe inside the adapter gives the parent a concrete resource it can discard after an interrupted call.", "经典水印适配器经 PyO3 传递规范化 RGB 字节、图像尺寸和选定配置。Rust 核心据此选择 Haar、DCT 或组合算子。常驻模型推理走另一条边界：父进程持有管道，子进程负责加载引擎。连续任务可复用已加载模型；而管道归适配器所有，一次调用中断时，父进程也有明确的资源可以关闭。"),
-          copy("During a resident call the parent polls for a reply and services the heartbeat while waiting. The request carries an invocation ID derived for the claim. A reply carrying another ID is rejected. A failed exchange closes the process and pipe so an unread reply cannot be mistaken for the next job’s result. The isolated TIDE adapter also has its own interpreter and exchange lifecycle. This separation lets each runtime control how it starts, times out and recovers.", "常驻推理期间，父进程轮询回复，并在等待时续租。请求携带与本次认领关联的调用标识；收到其他标识的回复会被拒绝。通信失败后关闭子进程和管道，可以防止积压的旧回复被下一任务读走。隔离的 TIDE 适配器则管理自己的解释器和交换目录。各运行时分别定义启动、超时与恢复方式。"),
-        ],
-        figure: 'invocation',
-      },
-      {
-        title: copy("Validating the result at the boundary", "结果返回时重新核对执行环境"),
-        paragraphs: [
-          copy("The invocation wrapper records the manifest before execution, validates the result for the requested engine operation and records the observed identity after execution. Where a serving replica is used, the response supplies the manifest of the replica that actually served the request. A replica can restart between admission and inference. Recording the observed identity preserves that distinction for a later audit.", "调用封装在执行前记录清单，返回后按引擎和操作检验结果结构，再记录实际观测到的执行身份。使用独立推理副本时，响应须带回真正处理请求的副本清单。副本可能在任务受理和推理之间重启，因此保留执行后的观测值，才能在复核时判断究竟由哪个环境产出了结果。"),
-          copy("A well-formed response can still arrive too late. Ownership is checked against the ledger when work is published. This separates two questions that often get conflated during recovery: whether a process finished the computation and whether its claim still authorizes a state change. The lease-recovery example below follows the latter decision.", "格式正确的响应也可能到达得太晚。结果发布时，系统还要回到账本核对认领权。恢复过程中有两件事需要分别处理：一个进程完成了计算，以及它此刻仍有权修改任务状态。下文的租约接管示例追踪的就是后一项判断。"),
-        ],
-      },
-    ),
-    section(
-      'implementation',
-      copy("From input bytes to a release", "从输入字节到发布记录"),
-      {
-        title: copy("Reading and normalizing input images", "读取与规范化图像"),
-        paragraphs: [
-          copy(
-            "The compressed file size does not bound the memory needed to decode it. The Pillow decoder checks the format and pixel count before loading the image. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
-            "压缩文件的大小不能限定解码所需内存。Pillow 解码层先检查格式与像素总数，再载入图像。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。",
-          ),
-          copy(
-            "After applying EXIF orientation, the codec returns RGB pixels. Transparent regions are composited onto white. Classical embedding, decoding and image comparison can then work against a common pixel representation.",
-            "校正 EXIF 方向后，解码层输出 RGB 像素，透明区域合成到白色背景。经典水印的嵌入、解码和图像比较由此获得一致的像素表示。",
-          ),
-        ],
-        figure: 'native',
-      },
-      {
-        title: copy("Reading the token from transform blocks", "从变换块里读回标识"),
-        paragraphs: [
-          copy("The classical engine carries a 96-bit release token. A 32-bit checksum forms the rest of its 128-bit frame. Each block contributes a luminance coefficient to one bit position. Embedding shifts that coefficient to the nearest allowed even or odd quantization level for the desired bit. The direction of the pixel change depends on the basis for the selected profile. For the combined profile, the DCT operates on the low-frequency Haar subband.", "经典引擎携带 96 位发布标识，再附上 32 位校验和，组成 128 位帧。每个图像块取一个亮度变换系数，对应帧中的一个比特。写入时，算子根据目标比特选择偶数或奇数量化级，把系数推到最近的合适位置。像素沿哪个方向调整，由配置选择的基函数决定。组合配置在 Haar 低频子带上计算 DCT 系数。"),
-          copy("A larger image can contribute several blocks to the same bit. The decoder combines their votes, with smaller contributions near a decision boundary, then checks the reconstructed frame. The checksum detects inconsistent reads. The recovered token links to a release record, while the separate credential check supplies evidence about the signer.", "图像足够大时，多个块可为同一比特提供观测。解码器汇总这些投票，越接近判决边界的观测贡献越小，再对拼回的帧检查校验和。校验和能发现读数不一致；读出的标识用于关联发布记录，签名身份则由后续的凭据核验提供证据。"),
-        ],
-        figure: 'coefficient',
-      },
-      {
-        title: copy("Dispatch and lease ownership", "派发任务与租约归属"),
         paragraphs: [
           copy(
             "A job row and a queue message must describe the same unit of work. If they are written independently, a crash between the writes can leave an accepted job without a message. The control plane writes the job and its outbox entry in one PostgreSQL transaction. A dispatcher publishes the committed entry to RabbitMQ.",
@@ -229,25 +147,69 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
         figure: 'originmark-pipeline',
       },
+      { paragraphs: [copy(
+        "A worker reads the file from object storage and checks its digest against the job record. If a worker loses its lease during computation, a replacement can take over. Each claim has a new version. The original worker may still finish, but the database will only accept a result carrying the current claim.",
+        "工作进程根据存储键取回文件，先和任务记录里的摘要核对。执行期间如果租约到期，其他进程可以接手。每次认领都会产生新的版本号，旧进程即使完成计算，也只能持有旧版本；数据库提交时再核对一次，就能把结果归给当前有效的执行。",
+      )] },
+    ),
+    section(
+      'implementation', copy('Native computation and model inference', '原生计算与模型推理'),
       {
-        title: copy("Verifying the signed file", "核验签名后的文件"),
+        title: copy('Pixels and the Rust adapter', '像素与 Rust 适配器'),
         paragraphs: [
           copy(
-            "The encoder and signer operate after watermark insertion. A check on the decoded input says nothing about changes made by those later operations. OriginMark therefore treats the completed file as a new verification input before releasing it.",
-            "编码和签名都发生在水印嵌入之后。只检查内存中的图像，无法看见后续环节可能带来的变化。因此，OriginMark 在交付前把已经编码、签名的文件作为新输入重新核验。",
+            "The compressed file size does not bound the memory needed to decode it. The Pillow decoder checks the format and pixel count before loading the image. This check belongs before conversion, watermarking and scoring, since all three need a decoded image.",
+            "压缩文件的大小不能限定解码所需内存。Pillow 解码层先检查格式与像素总数，再载入图像。色彩转换、水印和评分都要用到解码图像，因此检查必须在它们之前。",
           ),
           copy(
-            "The receipt links the report to the released bytes. A recovered payload can identify a record, while an intact signature can authenticate the signed claims. Signer trust depends on a separate trust policy. Each observation remains visible even when another channel returns no evidence.",
-            "回执将报告绑定到交付字节。恢复出的载荷可以指向一条记录，完好的签名可以认证已签署的声明，而是否信任签名者取决于核验方的信任策略。即使某一路没有证据，其他观测仍分别保留。",
+            "After applying EXIF orientation, the codec returns RGB pixels. Transparent regions are composited onto white. Classical embedding, decoding and image comparison can then work against a common pixel representation.",
+            "校正 EXIF 方向后，解码层输出 RGB 像素，透明区域合成到白色背景。经典水印的嵌入、解码和图像比较由此获得一致的像素表示。",
           ),
         ],
-        figure: 'originmark-teapot-report',
+        figure: 'native',
       },
+      { paragraphs: [copy(
+        "The Rust extension exposes operations for embedding, decoding, comparing RGB images and producing a difference image. The PyO3 wrapper releases the Python interpreter lock while the core performs these calculations. The adapter returns pixels or decoded evidence to Python, which handles file encoding. The NumPy implementation is also available as a reference for the classical profiles.",
+        "Rust 扩展提供嵌入、解码、RGB 图像比较和差异图计算。PyO3 在调用计算核心时释放 Python 解释器锁，完成后将像素或解码结果返回给 Python，由后者负责文件编码。经典水印配置另有一份 NumPy 实现，可供对照。",
+      )] },
       {
-        figure: 'originmark-matrix',
+        paragraphs: [
+          copy("The classical engine carries a 96-bit release token. A 32-bit checksum forms the rest of its 128-bit frame. Each block contributes a luminance coefficient to one bit position. Embedding shifts that coefficient to the nearest allowed even or odd quantization level for the desired bit. The direction of the pixel change depends on the basis for the selected profile. For the combined profile, the DCT operates on the low-frequency Haar subband.", "经典引擎携带 96 位发布标识，再附上 32 位校验和，组成 128 位帧。每个图像块取一个亮度变换系数，对应帧中的一个比特。写入时，算子根据目标比特选择偶数或奇数量化级，把系数推到最近的合适位置。像素沿哪个方向调整，由配置选择的基函数决定。组合配置在 Haar 低频子带上计算 DCT 系数。"),
+          copy("A larger image can contribute several blocks to the same bit. The decoder combines their votes, with smaller contributions near a decision boundary, then checks the reconstructed frame. The checksum detects inconsistent reads. The recovered token links to a release record, while the separate credential check supplies evidence about the signer.", "图像足够大时，多个块可为同一比特提供观测。解码器汇总这些投票，越接近判决边界的观测贡献越小，再对拼回的帧检查校验和。校验和能发现读数不一致；读出的标识用于关联发布记录，签名身份则由后续的凭据核验提供证据。"),
+        ],
+        figure: 'coefficient',
       },
+      { paragraphs: [copy(
+        "The neural path has a different unit of work. A classical kernel can return after processing one pixel buffer. A model worker can retain its loaded model for subsequent calls. The job record fixes the required engine and preprocessing profile; the invocation identifies the particular request sent to that model.",
+        "模型推理的调用单位有所不同。经典算子处理一份像素缓冲区后就可以返回，模型进程则可以保留已加载的权重，继续接收下一次调用。任务记录固定所需的引擎和预处理配置，每次发给模型进程的请求还有独立的调用标识。",
+      )] },
+      { figure: 'invocation' },
+      { figure: 'tide-link' },
       {
-        title: copy("Calibration under a change of codec", "编码格式变化后的阈值校准"),
+        paragraphs: [
+          copy("The invocation wrapper records the manifest before execution, validates the result for the requested engine operation and records the observed identity after execution. Where a serving replica is used, the response supplies the manifest of the replica that actually served the request. A replica can restart between admission and inference. Recording the observed identity preserves that distinction for a later audit.", "调用封装在执行前记录清单，返回后按引擎和操作检验结果结构，再记录实际观测到的执行身份。使用独立推理副本时，响应须带回真正处理请求的副本清单。副本可能在任务受理和推理之间重启，因此保留执行后的观测值，才能在复核时判断究竟由哪个环境产出了结果。"),
+          copy("A well-formed response can still arrive too late. Ownership is checked against the ledger when work is published. This separates two questions that often get conflated during recovery: whether a process finished the computation and whether its claim still authorizes a state change. The lease-recovery example below follows the latter decision.", "格式正确的响应也可能到达得太晚。结果发布时，系统还要回到账本核对认领权。恢复过程中有两件事需要分别处理：一个进程完成了计算，以及它此刻仍有权修改任务状态。下文的租约接管示例追踪的就是后一项判断。"),
+        ],
+      },
+    ),
+    section(
+      'decisions', copy('Publication and verification', '文件发布与核验'),
+      { anchor: 'issuance', paragraphs: [copy(
+        "Publication begins with the candidate file produced by the engine. Signing adds a content credential to that file. The service then reopens the signed bytes, checks the credential and reads the watermark again. The digest recorded at publication identifies the delivered file, including its credential.",
+        "发布从引擎输出的候选文件开始。签发过程向文件写入内容凭据。服务随后重新打开签名后的字节，检查凭据并再次读取水印。发布记录里的摘要对应最终交付的文件，其中已经包含这份凭据。",
+      )] },
+      {
+        paragraphs: [
+          copy("After encoding the marked pixels, the signing service builds a C2PA manifest. It includes the creation action and an OriginMark release assertion. When a source is supplied as an ingredient, the manifest also records that parent relationship. The signer writes the credential into the output image.", "水印像素编码成文件后，签发服务构造 C2PA 清单。清单包含创建动作和 OriginMark 的发行声明；若提供了原始素材，还会记录它与当前文件的来源关系。签名器将这份凭据写入输出图像。"),
+          copy("The verifier opens the resulting bytes and reads the active manifest. An absent manifest, a broken signature and a valid signature from an untrusted signer have different meanings. Publication records the object key, digest, evidence and publication time together. An audit event connects the published release to the worker that committed it.", "核验器重新打开签名后的字节并读取有效清单。找不到清单、签名已损坏、签名有效但签发者未受信任，是三种不同情况。发布时，对象键、文件摘要、证据和发布时间一并登记，审计事件还记录负责提交的工作进程。"),
+        ],
+      },
+      { figure: 'originmark-teapot-report' },
+      { paragraphs: [copy(
+        "The TIDE example above and the TrustMark publication at the start of the article produce different reports. The TIDE file carries a detectable watermark and no credential. The TrustMark file has a valid signature, but its issuer is outside the verifier’s trust configuration. The checks refer to different properties of each file.",
+        "这里的 TIDE 文件与开篇的 TrustMark 发布样本有两份不同的报告。前者可以检出水印，文件中没有内容凭据。后者的签名有效，签发者却不在核验方的信任配置内。水印是否存在、签名是否完整、签发者是否受信，分别描述一份文件的不同属性。",
+      )] },
+      {
         paragraphs: [
           copy(
             "A raw detector distance takes its meaning from a reference population of unmarked samples. Changing the model, preprocessing or codec can move that distribution. Reusing a threshold from a different profile can therefore change how often clean images are flagged.",
@@ -260,78 +222,11 @@ export const projectArticles: Record<string, CaseSection[]> = {
         ],
       },
       {
-        title: copy("Lease ownership at commit time", "提交结果时核对租约"),
-        paragraphs: [
-          copy("A paused worker can resume after another worker has claimed its job. Expiring the first lease makes the job available again, but it cannot retract work already in flight. Checking the claim version when the result is written lets the database reject a stale completion.", "进程可能在暂停期间失去租约，恢复时另一进程已接管任务。租约过期允许重新分配任务，却无法撤回已经在途的计算。因此在结果写入的同一事务里核对认领版本，才能拒绝旧进程迟到的提交。"),
-        ],
-      },
-    ),
-    section(
-      'issuance',
-      copy("Signing, publication and batch delivery", "凭据签发、发布与批量交付"),
-      {
-        title: copy("What the signature covers", "签名绑定的内容"),
-        paragraphs: [
-          copy("After encoding the marked pixels, the signing service builds a C2PA manifest. It includes the creation action and an OriginMark release assertion. When a source is supplied as an ingredient, the manifest also records that parent relationship. The signer writes the credential into the output image.", "水印像素编码成文件后，签发服务构造 C2PA 清单。清单包含创建动作和 OriginMark 的发行声明；若提供了原始素材，还会记录它与当前文件的来源关系。签名器将这份凭据写入输出图像。"),
-          copy("The verifier opens the resulting bytes and reads the active manifest. An absent manifest, a broken signature and a valid signature from an untrusted signer have different meanings. Publication records the object key, digest, evidence and publication time together. An audit event connects the published release to the worker that committed it.", "核验器重新打开签名后的字节并读取有效清单。找不到清单、签名已损坏、签名有效但签发者未受信任，是三种不同情况。发布时，对象键、文件摘要、证据和发布时间一并登记，审计事件还记录负责提交的工作进程。"),
-        ],
-      },
-      {
-        title: copy("Delivering a selection of files", "交付一批文件"),
         paragraphs: [
           copy("For a batch, a selection fixes which inputs the operator chose. The plan describes work on that selection; per-file results retain their own identities. A batch manifest can be inspected without downloading the pictures. This allows a reviewer to reconcile a particular source with the corresponding output.", "批量处理先固定操作者选择的输入，再为这次选择生成计划。每个文件的处理结果保留独立标识。审阅者可以先读批次清单，再沿其中一条记录找到来源文件和对应输出。"),
           copy("For a downloadable archive the service reads the stored outputs, verifies their digests and writes a ZIP containing the files and a manifest. The manifest preserves the association between archive path, source, release and output digest. That association survives when the archive is unpacked away from Studio.", "打包下载时，服务读取已保存的输出，复核摘要，再把文件和清单写入 ZIP。清单保留压缩包内路径、来源文件、发行编号与输出摘要的对应关系。收件人离开工作台解包后，仍能按这份清单核对交付物。"),
         ],
       },
-    ),
-    section(
-      'decisions',
-      copy("Reading a verification report", "解读核验报告"),
-      {
-        paragraphs: [
-          copy(
-            'The spectral detector measures how closely the recovered signal matches a template. Its threshold belongs to a particular calibration profile. A payload check attempts to recover an identifier. A credential check verifies the signed claims, and the trust policy evaluates the signer. Each result answers a different question about the same file.',
-            '频谱检测测量所读信号与模板的接近程度，再按相应校准配置的阈值判断是否检出。载荷检测尝试读出标识。凭据核验检查签署的声明，信任策略另外判断是否认可签发者。同一份文件可以得到不同的结果：例如，水印可以读出，文件中却没有签名清单。',
-          ),
-        ],
-      },
-      {
-        decisions: [
-          decision(
-            'verification',
-            copy('Read back the published file', '重新读取最终交付文件'),
-            copy(
-              'Every release artifact passes pre-signing quality checks and post-signing C2PA + watermark readback on the exact bytes uploaded to object storage.',
-              '签名前检查候选图像的质量，签名后重新读取交付文件，检查凭据并回读水印。',
-            ),
-          ),
-          decision(
-            'boundary',
-            copy('Separate provenance evidence from ownership claims', '区分客观溯源证据与版权归属推断'),
-            copy(
-            'A spectral match is statistical evidence whose meaning depends on the reference template and threshold. The signed manifest identifies the claims bound to the file. Authorship requires additional evidence about the people and circumstances involved.',
-            '频谱匹配的含义取决于参考模板和判定阈值，签名清单则说明哪些声明与文件绑定。作者身份还需要结合创作过程及其他来源材料判断。',
-            ),
-          ),
-          decision(
-            'tradeoff',
-            copy('Incremental item locking for partial retries', '行锁增量落库支持按项局部重试'),
-            copy(
-              'Multi-detector audits commit completed channel findings under a parent lock so transient GPU timeouts can retry a single detector without discarding finished checks.',
-              '多检测器核验在父记录锁下增量保存已完成通道的结果，单个模型超时重试不会抹去其余通道证据，批处理亦支持仅重跑失败项。',
-            ),
-          ),
-          decision(
-            'verification',
-            copy('Immutable input-bound audit snapshots', '核验报告与送检快照字节强绑定'),
-            copy(
-              'Read-only report links, PDFs, and JSON manifests pin the exact submitted SHA-256 and calibration version; resized derivatives require a separate audit.',
-              '导出的只读链接、PDF 与 JSON 均锁定送检字节 SHA-256 与校准版本；任何缩放重压后的衍生图都必须作为新样本独立送检。',
-            ),
-          ),
-        ],
-      },
-      { figure: 'tide-link' },
     ),
   ],
 

@@ -74,19 +74,15 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 /* The sequence is read across on a wide page and down on a phone. */
 .case-flow { margin: 0 auto; width: 100%; }
 .case-flow figcaption { margin: 0 0 1.1rem; font-size: 1rem; font-weight: 600; }
-.case-flow :is(.archive-trace,.watch-events,.evidence-readings) { list-style: none; margin: 0; padding: 0; }
+.case-flow :is(.archive-trace,.watch-events) { list-style: none; margin: 0; padding: 0; }
 .case-flow small { display: block; margin-top: .4rem; font-size: .8rem; color: var(--portfolio-secondary); }
-.case-flow strong,.evidence-readings > div > dt { font-size: .98rem; font-weight: 610; }
+.case-flow strong { font-size: .98rem; font-weight: 610; }
 .archive-trace { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; }
 .archive-trace dl { margin: .55rem 0 .85rem; }
 .archive-trace dl > div { padding: .32rem 0; }
 .archive-trace dt { color: var(--portfolio-secondary); font-size: .78rem; }
-.archive-trace dd,.evidence-readings dd { margin: 0; }
+.archive-trace dd { margin: 0; }
 .archive-trace code { font: .82rem/1.45 var(--font-mono); overflow-wrap: anywhere; }
-.evidence-readings > div { display: grid; grid-template-columns: minmax(7rem,1fr) minmax(0,2.4fr); gap: .5rem 1.4rem; padding-block: .8rem; border-top: 1px solid var(--border-subtle); }
-.verdict-reading { border-inline-start: 2px solid var(--border-subtle); padding-inline-start: .9rem; margin-top: .85rem; }
-.origin-verdict { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .4rem 0 0; font-size: .84rem; }
-.origin-verdict dt { color: var(--portfolio-secondary); }
 .watch-events li { position: relative; padding: 0 0 1.15rem 1.55rem; }
 .watch-events li:not(:last-child)::after { content: ""; position: absolute; inset: .65rem auto -.5rem .23rem; width: 1px; background: var(--border); }
 .watch-events li::before { content: ""; position: absolute; top: .49rem; left: 0; width: .52rem; height: .52rem; border-radius: 50%; background: var(--portfolio-link); }
@@ -110,7 +106,6 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 @media (max-width: 40rem) {
   .archive-trace { grid-template-columns: 1fr; }
   .archive-trace dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
-  .evidence-readings > div { grid-template-columns: 1fr; }
   .calibration-row { grid-template-columns: minmax(0,1fr) max-content; gap: .4rem .8rem; }
   .calibration-row strong { grid-area: 1 / 1; }
   .calibration-track { grid-area: 2 / 1; }

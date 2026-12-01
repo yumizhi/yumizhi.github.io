@@ -99,6 +99,10 @@ export const projects:Project[] = [{
   imageAlt: 'A ceramic teapot and pitcher from the OriginMark demonstration workspace',
   gallery: [],
   previews: [
+    { id: 'studio', label: 'Workspace', labelZh: '工作台', image: '/images/projects/originmark-studio.webp', width: 1586, height: 992,
+      mobile: '/images/projects/originmark-studio-mobile.webp', mobileWidth: 390, mobileHeight: 844,
+      alt: 'OriginMark Studio displaying a registered TrustMark publication of a ceramic still life.',
+      caption: 'A saved protection run. Studio keeps the source JPEG, published PNG and recovered evidence together.', captionZh: '工作台中的一次保护任务。来源 JPEG、已发布的 PNG 和回读证据保存在同一次运行中。' },
     { id: 'generate', label: 'Generate', labelZh: '生成', image: '/images/projects/originmark-generate.webp', width: 868, height: 716,
       alt: 'OriginMark comparison canvas with clean and watermarked TIDE outputs', caption: 'A clean and watermarked pair in the demo workspace.', captionZh: '演示空间中的无水印与带水印图像对照。' },
     { id: 'verify', label: 'Verify', labelZh: '验证', image: '/images/projects/originmark-verify.webp', width: 972, height: 690,

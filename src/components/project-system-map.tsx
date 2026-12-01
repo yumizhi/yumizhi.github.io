@@ -13,8 +13,8 @@ export type ProjectVisualKind = 'originmark' | 'epub-toolkit' | 'personal-agent'
 export type SubsystemKind = 'native' | 'invocation' | 'ownership' | 'recovery';
 const figures = {
   originmark: [
-    ['OriginMark’s control and compute planes', 'FastAPI records the job and its outbox entry in the same PostgreSQL transaction. A dispatcher sends the ID through RabbitMQ. The worker reads the image from object storage, checks its digest and calls the selected engine. Publication checks the claim and lease before updating the ledger.'],
-    ['OriginMark 的控制平面与计算平面', 'FastAPI 在同一笔 PostgreSQL 事务中登记任务与待发消息。派发器只向 RabbitMQ 发送任务编号。工作进程凭存储键读取原图、核对摘要，再按任务配置选用引擎。提交结果时要核对认领版本与租约，即这个进程在限定时间内处理任务的资格。'],
+    ['OriginMark’s control and compute planes', 'The control plane fixes the work to be done. A job uses the native or model path according to its engine. PostgreSQL stores the execution record, object storage holds the files and RabbitMQ carries the job ID.'],
+    ['OriginMark 的控制平面与计算平面', '控制平面登记任务，工作进程根据配置选择原生算子或模型引擎。底部是两条计算路径共用的设施。PostgreSQL 保存执行记录，对象存储保存文件，RabbitMQ 传递任务编号。'],
   ],
   'epub-toolkit': [
     ['Where the three entry points meet', 'Browser and Node share the TypeScript engine. Python implements the same archive contract. The point of interoperability is the book on disk. Either engine can use its embedded record to restore the volumes.'],

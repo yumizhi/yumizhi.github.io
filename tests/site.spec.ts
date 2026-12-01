@@ -526,7 +526,7 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.setViewportSize({ width:320, height:740 });
   await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).currentSrc)).toContain(slug + '-en-narrow.svg');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await jumpToSection(page, 'Verification & Trade-offs');
+  await jumpToSection(page, slug === 'originmark' ? 'Publication and verification' : 'Verification & Trade-offs');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
  }
 });
@@ -578,10 +578,9 @@ test('project figures show paths, verdicts and run stages without a control', as
  await expect(page.locator('.case-decision-grid').getByRole('heading', { name: 'Cross-engine EPUBCheck round-trip verification' })).toBeVisible();
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/projects/originmark/#preview');
- const panel = flow.locator('[data-case-step="verify"]');
- await expect(panel.getByText('Detected', { exact: true })).toBeVisible();
- await expect(panel.getByText('No credential', { exact: true })).toBeVisible();
- await expect(panel.getByText('Not evaluated', { exact: true })).toBeVisible();
+ const report = page.locator('#originmark-teapot-report');
+ await expect(report.locator('figcaption')).toContainText('no C2PA credential');
+ await expect(page.locator('#preview .stage-capture[aria-hidden=false] img')).toHaveAttribute('src', /originmark-studio/);
 
  await page.goto('/projects/personal-agent/#implementation');
  await expect(page.locator('#agent-checkpoint-pipeline ol > li')).toHaveCount(3);
@@ -889,7 +888,7 @@ test('print keeps each project architecture, walkthrough and decision visible', 
   for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.remotion-timeline-bar', '.apple-visual-controls', '.struct-inspector-tabs']) {
    await expect(page.locator(selector).first()).toBeHidden();
   }
-  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], ['.case-decision', 4]] as const) {
+  for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], [slug === 'originmark' ? '#originmark-teapot-report' : '.case-decision', slug === 'originmark' ? 1 : 4]] as const) {
    const elements = page.locator(selector);
    await expect(elements).toHaveCount(count);
    for (const element of await elements.all()) await expect(element).toBeVisible();

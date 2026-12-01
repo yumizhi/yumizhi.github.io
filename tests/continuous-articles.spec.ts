@@ -44,8 +44,14 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.project-spec-strip dd')).toHaveText([String(entry.year), ...projectHeaders[entry.slug].specs.map(spec => spec[language])], { useInnerText: true });
         const previewSection = entry.slug === 'originmark' ? 'preview' : entry.slug === 'epub-toolkit' ? 'book-workspace' : 'studio';
         await expect(article.locator('#'+previewSection+' .project-demo')).toBeVisible();
-        await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
-        await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
+        if (entry.slug === 'originmark') {
+          await expect(sections).toHaveCount(4);
+          await expect(article.locator('#preview')).toContainText(language === 'zh' ? '变换实验' : 'Experiment');
+          await expect(article.locator('#decisions #originmark-teapot-report')).toBeVisible();
+        } else {
+          await expect(article.locator('#decisions .case-decision')).toHaveCount(4);
+          await expect(article.locator('.case-flow [data-case-step]')).toHaveCount(3);
+        }
         await expect(article.locator('.struct-arch-figure')).toHaveCount(1);
         await expect(article.locator('.struct-pipeline-figure')).toHaveCount(1);
         await expect(article.locator('.code-design, pre')).toHaveCount(0);

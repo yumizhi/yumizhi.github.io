@@ -97,184 +97,42 @@ function canvas(width, language) {
   };
 }
 
-// The queue carries the job ID. Image bytes enter separately at the worker.
-function originmark({ t, small, mid, left, right, half, fork }) {
-  const textSize = small ? 13 : 15;
-  const heading = small ? 16 : 19;
-  const full = right - left;
-  const gap = small ? 14 : 24;
-  const cell = (full - gap - 20) / 2;
-  const workerWidth = small ? 182 : 330;
-  const storeX = small ? 233 : 432;
-  const workerX = left + workerWidth / 2;
-  const computeY = 298;
-  const computeH = 126;
-  const lines = [];
-
-  lines.push(
-    baseline(mid - 56, 40, 112, 'neutral'),
-    label(mid, 28, 'Studio · FastAPI', 15, 600),
-    line(`M${mid} 40 V56`, true),
-    `<rect x="${left}" y="58" width="${full}" height="94" fill="var(--wash)"/>`,
-    label(mid, 83, t('Control plane', '控制平面'), heading, 650),
-    label(
-      mid,
-      102,
-      t('Freeze the execution specification', '固定本次任务的执行规格'),
-      textSize,
-      450,
-      'middle',
-      'var(--sub)',
-    ),
-  );
-
-  const outboxX = left + 10;
-  const queueX = outboxX + cell + gap;
-  const routeNodes = [
-    [outboxX, 'PostgreSQL', t('Job + outbox', '任务与待发消息')],
-    [queueX, 'RabbitMQ', t('Job ID only', '只传任务编号')],
+function originmark({ t, small, mid, left, right, width, centers, half }) {
+  const pad = small ? 12 : 18;
+  const font = small ? 14 : 16;
+  const body = (x, y, text) => label(x, y, text, font, 440, 'middle', 'var(--sub)');
+  const title = (x, y, text) => label(x, y, text, small ? 17 : 20, 600);
+  const panel = (x, y, w, h, tone) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="url(#${tone})" stroke="var(--${tone}Edge)" stroke-width=".9"/>`;
+  const plates = [
+    '<style>:root{--apiTop:#f6f5fb;--apiBase:#eaeaf3;--apiEdge:#c8c7d7;--cpuTop:#fbf7f3;--cpuBase:#f3eae3;--cpuEdge:#d8c8bc;--netTop:#f3f7f6;--netBase:#e6efec;--netEdge:#bdcfc8}@media(prefers-color-scheme:dark){:root{--apiTop:#292936;--apiBase:#23232d;--apiEdge:#4f4e62;--cpuTop:#332d29;--cpuBase:#2d2926;--cpuEdge:#594b42;--netTop:#29332f;--netBase:#232d29;--netEdge:#45594e}}</style>',
+    '<defs>'+['api','cpu','net'].map(tone =>
+      `<linearGradient id="${tone}" x2="0" y2="1"><stop style="stop-color:var(--${tone}Top)"/><stop offset="1" style="stop-color:var(--${tone}Base)"/></linearGradient>`).join('')+'</defs>',
+    title(mid, 31, t('Image workspace', '图像工作台')),
+    body(mid, 54, t('Generate · Protect · Verify · Experiment', '生成 · 保护 · 核验 · 变换实验')),
+    line(`M${mid} 65v19`),
+    panel(left,84,right-left,80,'api'),
+    title(mid,115,t('Control plane','控制平面')),
+    body(mid,143,t('FastAPI · job specification and dispatch','FastAPI · 任务配置与派发')),
+    line(`M${mid} 164v12 M${centers[0]} 190v-14H${centers[1]}v14`),
   ];
-  for (const [x, name, role] of routeNodes) {
-    lines.push(
-      label(x + cell / 2, 124, name, textSize, 610),
-      label(
-        x + cell / 2,
-        141,
-        role,
-        small ? 12 : 14,
-        450,
-        'middle',
-        'var(--sub)',
-      ),
-    );
+  const lanes = [
+    ['cpu', t('Native compute','原生计算'), 'Pillow · PyO3 · Rust', t('Classical watermark','经典水印算子')],
+    ['net', t('Model inference','模型推理'), 'PyTorch · TIDE', t('Model workers','模型工作进程')],
+  ];
+  for (const [i,[tone, heading, stack, service]] of lanes.entries()) {
+    const x= i ? right-half : left, center=centers[i];
+    plates.push(panel(x,190,half,112,tone),title(center,223,heading),body(center,253,stack),body(center,278,service));
   }
-  lines.push(line(`M${outboxX + cell + 2} 127 H${queueX - 2}`, true));
-  const queueMid = queueX + cell / 2;
-  lines.push(
-    line(
-      `M${queueMid} 147 V161 Q${queueMid} 166 ${queueMid - 5} 166 H${workerX + 5} Q${workerX} 166 ${workerX} 171 V184`,
-      true,
-    ),
-    bracket(left, 186, workerWidth, 60, 'neutral'),
-    label(
-      workerX,
-      211,
-      t('Worker claims job', '工作进程认领任务'),
-      heading,
-      620,
-    ),
-    label(
-      workerX,
-      232,
-      t('Verify input digest', '核对输入摘要'),
-      textSize,
-      450,
-      'middle',
-      'var(--sub)',
-    ),
-    bracket(storeX, 186, right - storeX, 60, 'neutral'),
-    label(
-      (storeX + right) / 2,
-      211,
-      t('Object store', '对象存储'),
-      heading,
-      620,
-    ),
-    label(
-      (storeX + right) / 2,
-      232,
-      t('Image bytes', '原图字节'),
-      textSize,
-      450,
-      'middle',
-      'var(--sub)',
-    ),
-    line(`M${left + workerWidth} 207 H${storeX - 2}`, true),
-    label(
-      (storeX + left + workerWidth) / 2,
-      201,
-      t('key', '键'),
-      small ? 11 : 13,
-      500,
-    ),
-    line(`M${storeX} 223 H${left + workerWidth + 2}`, true, true),
-    label(
-      (storeX + left + workerWidth) / 2,
-      240,
-      t('bytes', '字节'),
-      small ? 11 : 13,
-      500,
-    ),
-  );
-
-  // The worker selects one engine. Both branches share a junction at the middle.
-  lines.push(
-    line(
-      `M${workerX} 246 V250 Q${workerX} 254 ${workerX + 4} 254 H${mid - 4} Q${mid} 254 ${mid} 258 V263`,
-    ),
-    fork(263, computeY),
-    label(
-      mid + 9,
-      272,
-      t('Select engine', '选择引擎'),
-      textSize,
-      520,
-      'start',
-      'var(--sub)',
-    ),
-  );
-  const engines = [
-    [
-      'amber',
-      t('Native compute', '原生计算'),
-      ['Pillow · RGB', 'PyO3 → Rust', 'Haar / DCT'],
-    ],
-    [
-      'green',
-      t('Model inference', '模型推理'),
-      [
-        t('Engine adapter', '选择引擎适配器'),
-        t('TIDE runtime', '隔离的 TIDE 进程'),
-      ],
-    ],
-  ];
-  engines.forEach(([tone, name, rows], i) => {
-    const x = i === 0 ? left : right - half;
-    lines.push(
-      bracket(x, computeY, half, computeH, tone),
-      label(x + half / 2, computeY + 26, name, heading, 650),
-    );
-    rows.forEach((row, j) => {
-      const rowY = computeY + 37 + j * 27;
-      lines.push(
-        label(x + half / 2, rowY + 16, row, textSize, 500),
-      );
-    });
+  plates.push(label(left+pad,350,t('Shared infrastructure','共享基础设施'),font,580,'start'),
+    line(`M${left+pad} 364H${right-pad}`));
+  const columns = [t('Object store','对象存储'),'PostgreSQL','RabbitMQ'];
+  const roles = [t('Image bytes','图像字节'),t('Job records','任务记录'),t('Job IDs','任务编号')];
+  columns.forEach((name,i)=>{
+    const x=(width-2*left)*(i+.5)/3+left;
+    plates.push(label(x,391,name,font,580),body(x,413,roles[i]));
   });
-  lines.push(
-    fork(computeY + computeH, 452, true),
-    bracket(left, 452, full, 48, 'neutral'),
-    label(
-      mid,
-      473,
-      t('PostgreSQL · execution ledger', 'PostgreSQL · 执行账本'),
-      heading,
-      630,
-    ),
-    label(
-      mid,
-      490,
-      t(
-        'Commit while the claim and lease are current',
-        '核对认领版本与有效租约后提交结果',
-      ),
-      textSize,
-      450,
-      'middle',
-      'var(--sub)',
-    ),
-  );
-  return [509, lines.join('')];
+  return [430,plates.join('')];
 }
 
 function epubArchitecture({ t, mid, band, branch, fork }) {
