@@ -18,3 +18,5 @@ The methods section retains the original equations, indexing discussion, guidanc
 The browser review used local static export, desktop Chromium at 1440 × 900 in English/light and mobile WebKit at 390 × 844 in Chinese/dark with reduced motion. Each browser displayed all five scenes and the three-row vocabulary table. Both reported zero horizontal overflow. The request log contains no retired presentation assets.
 
 The adjacent workspace directory `../outputs/craft-dec02/tide/` holds the desktop/mobile Figure 2 and vocabulary captures, page screenshots, comparison recording, browser-review JSON and HTTP status results. The status probe checks common old demonstration paths and selected retired media for 404, and the paper, poster and street crop for 200.
+
+The published plate now also supports [paired detail inspection](figure-two.md). The four-column plate, original five scenes, full-size figure and conference poster remain available. See the [second browser review](../../qa/craft-20261202/second-review.md) for the production checks.
