@@ -62,7 +62,7 @@
 .editorial-paper .tide-abstract { padding: clamp(1.75rem, 4vw, 2.5rem) 0 2rem; }
 .editorial-paper .tide-abstract h2 { margin-bottom: 17px; font: 650 25px/1.25 var(--editorial-font); letter-spacing: -.012em; }
 .editorial-paper :is(.tide-abstract p, .tide-prose) { font-size: 17px; line-height: 1.55; text-align: justify; text-align-last: start; }
-.editorial-paper :is(.tide-abstract p, .tide-prose) > [lang="en"] { hyphens: auto; }
+.editorial-paper :is(.tide-abstract p, .tide-prose) > [lang="en"] { hyphens: manual; overflow-wrap: break-word; }
 .paper-equation {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;

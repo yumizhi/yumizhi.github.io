@@ -1,0 +1,30 @@
+.preview-material { display: none; pointer-events: none; }
+.project-stage { position: relative; isolation: isolate; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .preview-material {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-feedback) var(--ease-out);
+  }
+  .preview-material[data-lit] { opacity: 1; }
+  .material-publication {
+    z-index: 2;
+    padding: 1px;
+    background: radial-gradient(ellipse 85% 100% at var(--light-x, 50%) var(--light-y, 45%), color-mix(in srgb, var(--nju-accent) 68%, transparent), transparent 90%);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .publication-spread .publication-margin figure { transition: opacity 150ms ease, translate var(--duration-feedback) var(--ease-out); }
+  .material-project {
+    z-index: -1;
+    background: radial-gradient(ellipse 43% 53% at var(--light-x, 50%) var(--light-y, 50%), color-mix(in srgb, var(--nju-accent) 14%, transparent), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  }
+}
+@supports not (mask-composite: exclude) {
+  .material-publication { display: none; }
+}

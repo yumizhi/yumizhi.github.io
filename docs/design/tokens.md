@@ -29,5 +29,3 @@ Source: `src/app/editorial-system.css`, route styles, and `src/lib/motion.ts`.
 ### December 2026 reading interactions
 
 The research index uses a shared title and, where both views actually display the same file, shared image bounds. Ordinary page text is present from the first paint. The figure viewer interpolates from its visible source rectangle and can reverse from its on-screen position. Reduced motion uses the destination immediately. An explicit language change retains the nearest visible article paragraph at the same screen offset. A system theme change preserves the colors of captured product and research images. Source selection and browser evidence are under `docs/design/craft/` and `docs/qa/craft-20261202/`.
-
-The optional Figure 2 inspection uses a 280 ms move between the selected paper crop and the comparison aperture. The sweep takes 2.6 seconds across a full image and stops at its edge. The range control takes over immediately. The duration belongs to this reading instrument, not to the model or sampling process. See [Figure 2 reading study](craft/figure-two.md).

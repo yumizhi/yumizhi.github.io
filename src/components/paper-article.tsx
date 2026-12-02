@@ -1,13 +1,13 @@
+import { ArticleReadingLayout } from './article-reading-layout';
 import { studyOpenings } from './paper-figures/study-openings';
 import type { ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
-import { papers, type Paper } from '@/lib/content';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import { type Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { CitationBlock } from './citation-popover';
 import { Localized } from './language';
-import { TransitionLink } from './providers';
 import { PaperNav } from './tide/paper-controls';
-import { PaperMastheadBack, PaperReaderToolbar, PaperReadNext } from './paper-navigation';
+import { WorkNavigation, WorkFooter } from './work-navigation';
 import { PaperFeature } from './paper-feature';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/cupertino/collapsible';
 import './tide/paper.css';
@@ -18,7 +18,7 @@ type PaperArticleProps = {
   title?: ReactNode;
   authorNotes: string[];
   affiliations: string[];
-  poster?: { preview: string; pdf: string };
+  poster?: { preview: string; compact?: string; pdf: string };
   methodPoster?: { image: string; alt: string };
   children: ReactNode;
 };
@@ -26,10 +26,6 @@ type PaperArticleProps = {
 export function PaperArticle({ paper, title, authorNotes, affiliations, poster, methodPoster, children }: PaperArticleProps) {
   const slug = paper.slug as keyof typeof studyOpenings;
   const opening = studyOpenings[slug];
-  const nextIndex = (papers.findIndex(item => item.slug === paper.slug) + 1) % papers.length;
-  const current = { slug: paper.slug, shortTitle: paper.shortTitle, venue: paper.venue, year: paper.year };
-  const paperLinks = papers.map(({ slug, shortTitle, venue, year }) => ({ slug, shortTitle, venue, year }));
-
   const abstract = (
     <section id="abstract" className="paper-abstract tide-bound" aria-labelledby="paper-abstract-heading">
       <h2 id="paper-abstract-heading"><Localized en="Abstract" zh="原文摘要" /></h2>
@@ -38,15 +34,10 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
   );
 
   return (
-    <article className="tide-paper editorial-paper" data-study={paper.slug}>
-      <div className="paper-reader-sticky">
-        <PaperReaderToolbar current={current} choices={paperLinks}>
-          <PaperNav slug={slug} />
-        </PaperReaderToolbar>
-      </div>
+    <ArticleReadingLayout className="tide-paper editorial-paper" data-study={paper.slug} data-work={paper.slug}
+      navigation={<WorkNavigation kind="research" slug={slug}><PaperNav slug={slug} /></WorkNavigation>}>
       <header className="paper-masthead-band">
         <div className="tide-masthead">
-          <PaperMastheadBack />
           <h1 lang="en">{title ?? paper.title}</h1>
           <ul className="tide-byline" aria-label="Authors" lang="en">
             {paper.authors.map((author, i) => <li key={author}>{author === 'Yihan Meng' ? <strong>{author}</strong> : author}<sup>{authorNotes[i]}</sup></li>)}
@@ -74,7 +65,7 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
       </header>
       <div className="paper-body-grid">
         <div className="tide-document">
-          {poster ? <PaperFeature primary image={poster.preview} width={2600} height={1672} pdf={poster.pdf}
+          {poster ? <PaperFeature primary image={poster.preview} compact={poster.compact} width={2600} height={1672} pdf={poster.pdf}
             alt="TIDE conference poster showing the method, benchmark results, and qualitative comparisons"
             title={{ en: 'Conference Poster · NeurIPS 2026', zh: '会议海报 · NeurIPS 2026' }} /> : methodPoster && <PaperFeature primary image={methodPoster.image} width={1280} height={720}
             alt={methodPoster.alt} title={{en: paper.shortTitle + ' · Method overview', zh: paper.shortTitle + ' · 方法概览'}} />}
@@ -89,12 +80,9 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
               <CitationBlock paper={paper} />
             </div>
           </section>
-          <footer className="tide-paper-footer">
-            <TransitionLink href="/research/"><ArrowLeft size={15} aria-hidden="true" /><Localized en="All publications" zh="全部论文" /></TransitionLink>
-            <PaperReadNext next={paperLinks[nextIndex]} />
-          </footer>
+          <WorkFooter kind="research" slug={slug} />
         </div>
       </div>
-    </article>
+    </ArticleReadingLayout>
   );
 }

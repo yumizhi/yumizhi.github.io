@@ -35,7 +35,7 @@ test('filtered publication entries restore their view, title focus and relative 
   const source = page.url();
   await title.click();
   await expect(page.locator('.editorial-paper h1')).toContainText('SASBO');
-  await page.locator('.paper-masthead-back').click();
+  await page.locator('.work-back').click();
   await expect(page).toHaveURL(source);
   await expect(search).toHaveValue('SASBO');
   await expect(title).toBeFocused();
@@ -64,6 +64,6 @@ test('a second navigation interrupts the title and plate without intercepting in
 test('a directly opened publication retains its catalogue link and has no shared source', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/research/sasbo/');
-  await expect(page.locator('.paper-masthead-back')).toHaveAttribute('href', '/research/');
+  await expect(page.locator('.work-back')).toHaveAttribute('href', '/research/');
   await expect(page.locator('body > [inert]')).toHaveCount(0);
 });

@@ -10,5 +10,5 @@ export function PaperNav({ slug }: { slug: keyof typeof studyOpenings }) {
     { id: 'verification', ...verification },
     { id: 'citation', en: 'Citation', zh: '引用' },
   ];
-  return <ArticleSectionNav embedded sections={sections} label={{ en: 'Paper sections', zh: '论文目录' }} />;
+  return <ArticleSectionNav sections={sections} label={{ en: 'Paper sections', zh: '论文目录' }} />;
 }

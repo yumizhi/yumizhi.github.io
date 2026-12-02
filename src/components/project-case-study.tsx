@@ -13,10 +13,9 @@ import { AgentContextBoundary, RestoredVolumes } from './project-record-figures'
 import { OriginMarkFigure } from './originmark-figure';
 import { asset } from '@/lib/paths';
 import { ProjectStage } from './project-stage';
-import { ProjectCaseContents } from './project-case-contents';
 import { ProjectArticleFigure } from './project-article-figures';
-import { projects, type Project } from '@/lib/content';
-import { projectArticles, projectHeaders, type CaseBlock } from '@/lib/project-chapters';
+import type { Project } from '@/lib/content';
+import { projectArticles, type CaseBlock } from '@/lib/project-chapters';
 import './project-case-study.css';
 
 function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; project: Project}) {
@@ -62,8 +61,7 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
 
 export function ProjectCaseStudy({ project }: { project: Project }) {
   return <>
-    {projectArticles[project.slug].map((section, index) => <Fragment key={section.id}>
-      {index === 1 && <ProjectCaseContents slug={project.slug} />}
+    {projectArticles[project.slug].map(section => <Fragment key={section.id}>
       <section className="case-section" id={section.id} tabIndex={-1} aria-labelledby={'case-'+section.id}>
       <header className="project-story-heading"><h2 id={'case-'+section.id}><Text {...section.title} /></h2></header>
       <div className="case-chapters">{section.blocks.map((block,index) => <Fragment key={index}>
@@ -74,14 +72,6 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         {block.figure && <CaseFigure kind={block.figure} project={project} />}
       </Fragment>)}</div>
     </section></Fragment>)}
-    <nav className="case-other-projects" aria-label="Other projects">
-      {projects.filter(other => other.slug !== project.slug).map(other =>
-        <TransitionLink key={other.slug} href={`/projects/${other.slug}/`}>
-          <small><Text {...projectHeaders[other.slug].specs[0]} /></small>
-          <strong lang="en">{other.title}</strong>
-        </TransitionLink>
-      )}
-      <TransitionLink href="/projects/"><Text en="All projects" zh="全部项目" /></TransitionLink>
-    </nav>
+
   </>;
 }

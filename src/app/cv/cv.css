@@ -1,8 +1,11 @@
 @import './asu-template.css';
 
 .cv-page{max-width:1010px}
-.cv-page-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px;padding:30px 0 22px}
-.cv-toolbar-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cv-options{display:none}
+.cv-page-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem 1rem;padding:30px 0 22px}
+.cv-toolbar-meta,.cv-anchor-nav{grid-column:1}
+.cv-options-panel{display:contents}
+.cv-toolbar-right{grid-column:2;grid-row:1 / 3;justify-self:end}
 .cv-toolbar-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .cv-toolbar-title{font-family:var(--font-display);font-size:1.05rem;font-weight:580;color:var(--ink-primary)}
 .cv-updated-pill{padding:2px 8px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--ink-secondary);font-family:var(--font-mono);font-size:11px;font-variant-numeric:tabular-nums}
@@ -107,7 +110,6 @@
 .asu-resume .resume-award-list li:first-child>span{font-weight:600}
 .asu-resume .resume-folio{display:flex;justify-content:space-between;margin-top:28px;font-size:10px;color:#716574}
 @media(max-width:620px){
- .cv-page-toolbar{flex-wrap:wrap;padding:25px 0;gap:12px}
  .asu-resume .resume-award-list{font-size:12px;gap:4px 18px}
  .asu-resume{font-size:13px;line-height:1.8}.asu-resume .resume-sheet{padding:23px 17px}.asu-resume .resume-header{grid-template-columns:minmax(0,1fr) 44px;gap:12px}.asu-resume .resume-header>img{width:44px;height:55px}.asu-resume h1{font-size:28px}.asu-resume .resume-position,.asu-resume .resume-credentials{font-size:11px}.asu-resume .resume-contact{font-size:9px;gap:6px 12px}.asu-resume .resume-education-row{font-size:12px;align-items:flex-start}.asu-resume .resume-school{align-items:flex-start}.asu-resume .resume-school>div{display:block}.asu-resume .resume-education-row strong{display:block}.asu-resume time{font-size:9px}.asu-resume .resume-entry-heading{display:block}.asu-resume .resume-entry-meta{display:flex;gap:10px;text-align:left;margin-top:4px;font-size:10px}.asu-resume .resume-topic{display:block;margin:3px 0;font-size:12px}.asu-resume h2{font-size:18px}.asu-resume .resume-company{align-items:flex-start;gap:7px;padding:0}.asu-resume .resume-company>div{font-size:11px}.asu-resume .resume-company>div>span{font-size:10px}.asu-resume .resume-company img{width:21px;height:21px}.asu-resume .resume-result{font-size:12px}.asu-resume .resume-project-links{font-size:9px}.asu-resume .resume-project-links a{display:block}.asu-resume .resume-running-head,.asu-resume .resume-folio{display:none}.asu-resume .resume-engineering-title{font-size:14px}
 }
@@ -143,3 +145,21 @@
   .cv-page[data-cv-mode="web"] .resume-bullets { line-height: 1.7; }
   .cv-toolbar-meta .cv-updated-pill { padding: 0; background: none; border: 0; }
 }
+
+@media screen and (max-width: 52rem) {
+  .cv-page-toolbar { grid-template-columns: 1fr; }
+  .cv-toolbar-right { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+@media screen and (max-width: 620px) {
+  .cv-page-toolbar { grid-template-columns: minmax(0,1fr) auto; padding: 1rem 0 .45rem; }
+  .cv-options { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding-inline: .5rem; border-radius: .5rem; color: var(--ink-secondary); font-size: .8125rem; }
+  .cv-options svg { transition: transform .18s ease-out; }
+  .cv-options[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .cv-options-panel { display: none; grid-column: 1 / -1; }
+  [data-expanded="true"] > .cv-options-panel { display: grid; gap: .5rem; padding-bottom: .75rem; }
+  .cv-anchor-nav { font-family: var(--font-sans); gap: 0 .9rem; }
+  .cv-anchor-nav a { display: inline-flex; align-items: center; min-height: 36px; }
+  .cv-page[data-cv-mode="web"] .resume-contact { font-size: .75rem; line-height: 1.5; gap: .25rem .85rem; }
+  .cv-page[data-cv-mode="web"] .resume-contact a { min-height: 1.65rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cv-options svg { transition: none; } }

@@ -1,9 +1,11 @@
+import { ArticleReadingLayout } from '@/components/article-reading-layout';
 import {absoluteURL} from '@/lib/paths';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { projects } from '@/lib/content';
-import { ProjectReturn } from '@/components/project-return';
+import { WorkNavigation, WorkFooter } from '@/components/work-navigation';
+import { ProjectCaseContents } from '@/components/project-case-contents';
 import { Button } from '@/components/ui/button';
 import { Localized } from '@/components/language';
 import { ProjectCaseStudy } from '@/components/project-case-study';
@@ -35,8 +37,8 @@ export default async function Project({params}:{params:Promise<{slug:string}>}) 
   { en: 'Year', zh: '年份' }, { en: 'Focus / Role', zh: '方向 / 角色' },
   { en: 'Core Stack', zh: '核心技术' }, { en: 'Delivery / Access', zh: '交付 / 访问' },
  ];
- return <article className="editorial-shell portfolio-editorial project-detail" data-case={p.slug}>
-  <ProjectReturn />
+ return <ArticleReadingLayout className="editorial-shell portfolio-editorial project-detail" data-case={p.slug} data-work={p.slug}
+      navigation={<WorkNavigation kind="projects" slug={p.slug}><ProjectCaseContents slug={p.slug} /></WorkNavigation>}>
   <header className="detail-heading portfolio-heading">
    <h1 lang="en">{p.title}</h1>
    <p className="hero-description"><Localized {...header.overview} /></p>
@@ -54,5 +56,6 @@ export default async function Project({params}:{params:Promise<{slug:string}>}) 
   </dl>
   <ProjectCaseStudy project={p} />
   {p.repo && <p className="project-availability"><Localized en={p.technology} zh={p.technologyZh??p.technology}/> <a href={p.repo} target="_blank" rel="noreferrer"><Localized en="Documentation" zh="使用文档"/> <ArrowUpRight size={13}/></a></p>}
- </article>;
+  <WorkFooter kind="projects" slug={p.slug} />
+ </ArticleReadingLayout>;
 }

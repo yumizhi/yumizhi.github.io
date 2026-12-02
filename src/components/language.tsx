@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 type Language = 'en' | 'zh';
 const LanguageContext = createContext({language: 'en' as Language, setLanguage: (_language: Language) => {}});
@@ -24,10 +24,15 @@ function currentParagraph(): ReadingAnchor | null {
 export function LanguageProvider({children}: {children: ReactNode}) {
   const [language,setCurrent] = useState<Language>('en');
   const anchor = useRef<ReadingAnchor | null>(null);
-  useEffect(() => {
-    setCurrent(localStorage.getItem('homepage-language') === 'zh' ? 'zh' : 'en');
-  }, []);
+  const hydrated = useRef(false);
   useLayoutEffect(() => {
+    if (!hydrated.current) {
+      hydrated.current = true;
+      if (document.documentElement.dataset.siteLanguage === 'zh' && language === 'en') {
+        setCurrent('zh');
+        return;
+      }
+    }
     document.documentElement.lang = language;
     document.documentElement.dataset.siteLanguage = language;
     const saved = anchor.current;

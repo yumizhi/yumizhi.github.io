@@ -5,6 +5,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/r
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { PillSwitch } from './pill-switch';
+import { PreviewMaterial } from './preview-material';
 import { Localized, useLanguage } from './language';
 import { asset } from '@/lib/paths';
 import type { Project } from '@/lib/content';
@@ -61,6 +62,7 @@ export function ProjectStage({ project }: { project: Project }) {
             </Dialog.Trigger>
           </div>
           <div className="project-stage">
+            <PreviewMaterial surface="project" />
             <motion.div
               layout
               layoutId="product-screenshot"

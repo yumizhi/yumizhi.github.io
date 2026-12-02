@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { Languages, Menu, Monitor, X } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from './ui/coss/button';
 import { Kbd } from './ui/coss/kbd';
 import { SegmentedControl } from './ui/coss/segmented-control';
@@ -81,17 +80,16 @@ export function Header({ index }: { index: SearchItem[] }) {
   const toggleLanguage = () => {
     const next = language === 'en' ? 'zh' : 'en';
     setLanguage(next);
-    toast(next === 'zh' ? '已切换为中文' : 'Switched to English');
   };
   const toggleTheme = () => setTheme(dark ? 'light' : 'dark');
   const languageLabel = language === 'en' ? '中文 (Switch to Chinese)' : 'EN (Switch to English)';
-  const themeLabel = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  const themeLabel = language === 'zh' ? (dark ? '切换浅色主题' : '切换深色主题') : (dark ? 'Switch to light theme' : 'Switch to dark theme');
   const themeTip = language === 'zh' ? (dark ? '切换浅色主题' : '切换深色主题') : (dark ? 'Light theme' : 'Dark theme');
 
   return <>
     <header className="site-header">
       <div className="header-inner">
-        <SegmentedControl render={<nav aria-label="Main navigation" data-glass-selection="" />} className="site-rail reader-glass">
+        <SegmentedControl render={<nav aria-label={language === 'zh' ? '主导航' : 'Main navigation'} data-glass-selection="" />} className="site-rail reader-glass">
           {destinations.map(({ href, icon: Icon, ...name }) => (
             <Tooltip key={href}>
               <TooltipTrigger asChild>
@@ -170,7 +168,7 @@ export function Header({ index }: { index: SearchItem[] }) {
                 <SheetTitle><Localized en="Explore" zh="浏览" /></SheetTitle>
                 <SheetClose className="drawer-close" aria-label={language === 'zh' ? '关闭' : 'Close'}><X size={18} /></SheetClose>
               </div>
-              <nav className="sheet-nav" aria-label="Mobile navigation">
+              <nav className="sheet-nav" aria-label={language === 'zh' ? '移动导航' : 'Mobile navigation'}>
                 {destinations.map(({ href, icon: Icon, ...name }) => (
                   <TransitionLink key={href} href={href} onClick={() => setMenu(false)} aria-current={sectionOf(pathname, href) ? 'page' : undefined}>
                     <Icon size={18} aria-hidden="true" />{name[language]}

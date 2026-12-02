@@ -137,7 +137,10 @@ test('supplied artboards follow the article language and use the wider desktop f
         const img = figure.locator('img');
         await expect(img).toHaveAttribute('src', new RegExp('\\.' + lang + '\\.svg$'));
         const bounds = (await img.boundingBox())!;
+        const toc = (await page.locator('.article-section-nav').boundingBox())!;
         expect(bounds.width).toBeCloseTo(1040, 0);
+        expect(toc.x - (bounds.x + bounds.width)).toBeGreaterThanOrEqual(12);
+        expect(toc.x + toc.width).toBeLessThanOrEqual(1440 - 16);
         expect(Math.abs(bounds.x * 2 + bounds.width - 1440)).toBeLessThanOrEqual(2);
       }
     }
@@ -152,7 +155,15 @@ test('method posters load at their intrinsic aspect ratios and legacy figure lin
   ] as const) {
     await page.goto('/research/' + slug + '/');
     const poster = page.locator('#paper-feature img');
-    await expect.poll(() => poster.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(1000);
+    await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const dimensions = await poster.evaluate((img: HTMLImageElement) => ({
+      displayed: img.clientWidth / img.clientHeight,
+      decoded: img.naturalWidth / img.naturalHeight,
+    }));
+    expect(dimensions.displayed).toBeCloseTo(dimensions.decoded, 2);
+    await page.locator('#paper-feature button').first().click();
+    await expect.poll(() => page.locator('.paper-lightbox-viewport img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+    await page.keyboard.press('Escape');
     for (const anchor of legacy) {
       await page.evaluate(id => { location.hash = id; }, anchor);
       await expect(page.locator('#' + anchor)).toBeInViewport();

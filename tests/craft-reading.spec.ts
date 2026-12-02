@@ -39,3 +39,22 @@ test('citation text stays available when the system clipboard rejects a copy',as
   await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
   await expect(dialog.getByRole('tabpanel')).toContainText('@inproceedings');
 });
+
+test('mobile poster stays visible while the full-resolution original loads',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let release!: () => void;
+  const held = new Promise<void>(resolve => {release = resolve});
+  await page.route('**/images/tide-paper/poster.webp', async route => {await held; await route.continue()});
+  try {
+    await page.goto('/research/tide/',{waitUntil:'domcontentloaded'});
+    const opener=page.locator('#paper-feature .paper-feature-image');
+    await expect.poll(()=>opener.locator('img').evaluate((img:HTMLImageElement)=>img.complete && img.currentSrc)).toMatch(/poster-800\.webp$/);
+    await opener.click();
+    const large=page.locator('.paper-lightbox-viewport img');
+    await expect(large).toHaveAttribute('src',/poster-800\.webp$/);
+    release();
+    await expect(large).toHaveAttribute('src',/\/poster\.webp$/);
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  } finally {release()}
+});

@@ -10,7 +10,7 @@ test('an in-paper citation anchor keeps the exact catalogue entry and its active
   await expect(page.locator('.editorial-paper h1')).toBeFocused();
   await page.locator('.tide-paper-actions [href="#citation"]').click();
   await expect(page).toHaveURL(/#citation$/);
-  const back = page.locator('.paper-masthead-back');
+  const back = page.locator('.work-back');
   await expect(back).toHaveAttribute('href', source);
   await back.click();
   await expect(title).toBeFocused();
@@ -53,7 +53,7 @@ test('homepage modified links open separately and reduced-motion reading preserv
   await homeTitle.press('Enter');
   await expect(page.locator('.editorial-paper h1')).toBeFocused();
   await expect(page.locator('body > [inert]')).toHaveCount(0);
-  await page.locator('.paper-masthead-back').click();
+  await page.locator('.work-back').click();
   await expect(homeTitle).toBeFocused();
   await expect(page).toHaveURL(/\/#publications$/);
 });

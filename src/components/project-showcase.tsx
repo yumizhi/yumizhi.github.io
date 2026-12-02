@@ -5,7 +5,7 @@ import {Localized} from './language';
 import type {Project} from '@/lib/content';
 
 export function ProjectShowcase({project}:{project:Project}) {
-  return <article className="project-showcase product-story">
+  return <article className="project-showcase product-story" data-project={project.slug}>
     <div className="product-copy">
       <h2 lang="en"><TransitionLink href={`/projects/${project.slug}/`}>{project.title}</TransitionLink></h2>
       <p className="product-description"><Localized en={project.summary} zh={project.summaryZh??project.summary}/></p>

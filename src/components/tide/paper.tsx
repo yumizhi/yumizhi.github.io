@@ -19,7 +19,7 @@ const affiliations = [
 
 export function TidePaper({paper}:{paper:Paper}) {
   return <PaperArticle paper={paper} authorNotes={authorNotes} affiliations={affiliations}
-    poster={{ preview: '/images/tide-paper/poster.webp', pdf: '/files/tide-neurips-2026-poster.pdf' }}
+    poster={{ preview: '/images/tide-paper/poster.webp', compact: '/images/tide-paper/poster-800.webp', pdf: '/files/tide-neurips-2026-poster.pdf' }}
     title={<PaperTitle>{paper.title}</PaperTitle>}>
 
     <section id="method" className="tide-method-band"><div className="tide-bound">

@@ -45,7 +45,7 @@
 .atlas-pillar > div:last-child span { padding-inline-start: .45rem; border-inline-start: 2px solid color-mix(in srgb,#9990b2 48%,transparent); }
 .atlas-vector,.atlas-vector img { display: block; width: 100%; height: auto; }
 .atlas-document { width: min(100% - 3rem, 64rem); margin: clamp(2rem,6vw,5rem) auto 6rem; }
-.atlas-back,.atlas-document nav a,.atlas-document nav > span,.atlas-document figcaption,.atlas-map-link {
+.atlas-back,.atlas-document figcaption,.atlas-map-link {
   font: 500 .85rem/1.55 var(--font-sans);
 }
 .atlas-back,.atlas-map-link { display: inline-flex; align-items: center; gap: .45rem; color: var(--portfolio-link); }
@@ -55,11 +55,7 @@
 .atlas-document header p { color: var(--muted-foreground); font-size: 1.06rem; }
 .atlas-overview { margin: 0 0 clamp(2.5rem,6vw,4.5rem); }
 .atlas-document figcaption { margin: .65rem 0 0; color: var(--muted-foreground); }
-.atlas-reading { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0,3fr); gap: clamp(1.5rem,5vw,5rem); }
-.atlas-reading nav { align-self: start; position: sticky; top: 5.5rem; display: grid; gap: .5rem; }
-.atlas-reading nav > span { font-weight: 650; }
-.atlas-reading nav a { color: var(--muted-foreground); }
-.atlas-reading nav a:hover { color: var(--portfolio-link); }
+.atlas-reading { min-width: 0; }
 .atlas-reading section { margin-block-end: clamp(2.8rem,6vw,4.8rem); scroll-margin-top: 5.5rem; }
 .atlas-reading section h2 { font: 530 clamp(1.5rem,3vw,2.15rem)/1.2 var(--font-display); }
 .atlas-components { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; }
@@ -95,10 +91,6 @@
   .atlas-pillar > div:last-child { display: flex; flex-wrap: wrap; gap: .4rem .8rem; }
   .atlas-cells { display: flex; flex-wrap: wrap; }
   .atlas-cells > span { flex: 1 1 4.75rem; }
-}
-@media (max-width: 46rem) {
-  .atlas-reading { display: block; }
-  .atlas-reading nav { position: static; margin-bottom: 2.5rem; padding-inline-start: .85rem; border-inline-start: 2px solid var(--border-subtle); }
 }
 @media (max-width: 36rem) {
   .atlas-document { width: calc(100% - 2rem); }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { asset } from '@/lib/paths';
 import { Localized } from './language';
+import { PreviewMaterial } from './preview-material';
 
 const proofs = {
   tide: { file: '/images/tide-paper/tide-street.webp', en: 'Street scene · Figure 2', zh: '街景样本 · 图 2' },
@@ -35,6 +36,7 @@ export function PublicationPreview({ slug, hidden }: { slug: string; hidden: boo
   return <aside className="publication-margin" aria-hidden="true" inert>
     <figure data-visible={Boolean(proof && !hidden)}>
       <div className="publication-proof" ref={frame}>
+        <PreviewMaterial surface="publication" />
         {Object.entries(proofs).map(([key, item]) =>
           <img key={key} data-slug={key} data-shown={key === decoded} src={asset(item.file)} alt="" decoding="async" />)}
       </div>

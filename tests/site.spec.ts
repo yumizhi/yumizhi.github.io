@@ -12,8 +12,10 @@ async function choosePreview(page: Page, name: string) {
 }
 
 async function jumpToSection(page: Page, name: string) {
- await page.locator('.article-section-nav').getByRole('button').click();
- await page.getByRole('menuitem', { name, exact: true }).click();
+ const nav = page.locator('.article-section-nav');
+ const toggle = nav.getByRole('button', { name: /^Contents(?:,|$)/ });
+ if (await toggle.isVisible()) await toggle.click();
+ await nav.getByRole('link', { name, exact: true }).click();
  await expect(page.getByRole('menu')).toHaveCount(0);
 }
 
@@ -238,7 +240,7 @@ test('paper and project details keep the white editorial frame', async ({ page }
    expect(detail.x + detail.width / 2).toBe(home.x + home.width / 2);
  }
  await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
- await expect(page.locator('.reader-dock a')).toHaveCount(0);
+ await expect(page.locator('.article-section-nav a')).toHaveCount(5);
  await expect(page.locator('.reader-progress-ring')).toHaveCount(0);
  for (const path of details) {
    await page.goto(path);
@@ -385,7 +387,7 @@ test('project return remembers the entry page after section navigation', async (
    const entry=page.locator('main a[href="/projects/originmark/"]').first();
    await entry.click();
    await page.waitForURL('**/projects/originmark/');
-   const back=page.locator('.project-return');
+   const back=page.locator('.work-back');
    await expect(back).toHaveAccessibleName('Back');
    await page.evaluate(() => {location.hash='architecture';});
    await back.click();
@@ -393,7 +395,7 @@ test('project return remembers the entry page after section navigation', async (
  }
  await page.goto('about:blank');
  await page.goto('/projects/originmark/');
- await expect(page.locator('.project-return')).toHaveAttribute('href','/projects/');
+ await expect(page.locator('.work-back')).toHaveAttribute('href','/projects/');
 });
 test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
@@ -499,13 +501,13 @@ test('case studies expose anchored architecture, pipelines, and design decisions
  await expect(page.locator('#architecture').getByRole('heading', { level: 2 })).toBeInViewport();
  await jumpToSection(page, 'Durable workflow execution');
  await expect(page).toHaveURL(/#implementation$/);
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Durable workflow execution$/);
+ await expect(sections.locator('a[href="#implementation"]')).toHaveAttribute('aria-current', 'location');
  await expect(page.locator('#implementation #agent-checkpoint-pipeline')).toBeVisible();
  await expect(page.locator('.code-design')).toHaveCount(0);
  await jumpToSection(page, 'Delivery and permissions');
  await expect(page.locator('#decisions')).toContainText('requires fresh owner approval');
- await expect(sections.getByRole('button')).toHaveAccessibleName(/, Delivery and permissions$/);
- await page.getByRole('navigation', { name: 'Other projects' }).getByRole('link', { name: 'OriginMark' }).click();
+ await expect(sections.locator('a[href="#decisions"]')).toHaveAttribute('aria-current', 'location');
+ await page.getByRole('navigation', { name: 'Adjacent works' }).getByRole('link', { name: /OriginMark/ }).click();
  await expect(page.locator('.case-project-reference').getByRole('link', { name: /TIDE/ })).toHaveAttribute('href', '/research/tide/');
  await page.goto('/projects/epub-toolkit/#implementation');
  await expect(page.locator('.epub-merge-record')).toBeVisible();
@@ -629,8 +631,11 @@ test('publication previews share a size and shift from two columns to a single r
 test('the reader switches papers from a deep section and returns to its entry list', async ({ page }) => {
  await page.goto('/');
  await page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study' }).click();
- await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
+ await expect(page.locator('.work-back')).toHaveAttribute('href', '/');
+ const readingDocument = await page.evaluate(() => performance.timeOrigin);
  await jumpToSection(page, 'Verification by partial inversion');
+ await expect(page.locator('#verification')).toBeInViewport();
+ await expect(page.locator('html')).not.toHaveAttribute('data-section-jump', '');
  const picker = page.getByRole('button', { name: /switch publication/i });
  await expect(picker).toBeInViewport();
  await picker.focus();
@@ -640,13 +645,15 @@ test('the reader switches papers from a deep section and returns to its entry li
  await expect(picker).toBeFocused();
  await picker.click();
  await page.getByRole('menuitem', { name: /SASBO/ }).click();
- await expect(page).toHaveURL(/research\/sasbo\/\?from=home$/);
- await page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true }).click();
+ await expect(page).toHaveURL(/research\/sasbo\/$/);
+ await page.locator('.work-back').click();
+ await expect(page).toHaveURL(/research\/tide\/\?from=home#verification$/);
+ expect(await page.evaluate(() => performance.timeOrigin)).toBe(readingDocument);
+ await expect(page.locator('#verification')).toBeInViewport();
+ await page.locator('.work-back').click();
  await expect(page).toHaveURL(new URL('/', page.url()).href);
- await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
- await expect(page.getByRole('heading', { name: 'Yihan Meng', exact: true })).toBeInViewport();
  await page.goto('/research/tide/');
- await expect(page.locator('.tide-masthead').getByRole('link', { name: 'All publications' })).toHaveAttribute('href', '/research/');
+ await expect(page.locator('.work-catalogue')).toHaveAttribute('href', '/research/');
 });
 
 test('the mobile paper chooser opens from the bottom and keeps the entry route', async ({ page }) => {
@@ -666,8 +673,8 @@ test('the mobile paper chooser opens from the bottom and keeps the entry route',
  await expect(picker).toBeFocused();
  await picker.click();
  await sheet.getByRole('link', { name: /SASBO/ }).click();
- await expect(page).toHaveURL(/research\/sasbo\/\?from=home$/);
- await expect(page.locator('.tide-masthead').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
+ await expect(page).toHaveURL(/research\/sasbo\/$/);
+ await expect(page.locator('.work-back')).toHaveAttribute('href', '/research/tide/?from=home#verification');
 });
 
 test('product poster stays composed and its interface has inner framing',async({page})=>{
@@ -685,7 +692,7 @@ test('language switch separates names and persists across pages and reloads', as
  await expect(page.getByRole('heading', { level: 1, name: '蒙一涵', exact: true })).toBeVisible();
  await expect(page.locator('.portfolio-home')).not.toContainText('奖学金');
 
- await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: '简历', exact: true }).click();
+ await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '简历', exact: true }).click();
  await expect(page).toHaveURL(/\/cv\//);
  await expect(page.getByRole('heading', { level: 1, name: '蒙一涵', exact: true })).toBeVisible();
  await expect(page.locator('.resume-honors')).toContainText('校长奖学金');
@@ -760,23 +767,22 @@ test('comparison pills switch real scenes without styling the document', async (
  await expect(page.locator('[data-optical-target]')).toHaveCount(0);
 });
 
-test('reading rails clear the article and the mobile guide has an opaque reading surface', async ({ page }) => {
+test('reading rails clear the equations and narrow windows have one folded index', async ({ page }) => {
  await page.goto('/research/tide/#method');
  for (const width of [1440, 1024, 834, 768, 390, 320]) {
    await page.setViewportSize({ width, height: 800 });
    const equation = page.locator('.paper-equation').first();
-   await equation.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 50, behavior: 'instant' }));
+   await equation.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 110, behavior: 'instant' }));
    const eq = (await equation.boundingBox())!;
-   const dock = (await page.locator('.reader-dock').boundingBox())!;
-   await expect(equation).toHaveCSS('filter', 'none');
-   if (width >= 816) {
-     const rail = (await page.locator('.site-rail').boundingBox())!;
-     expect(rail.x + rail.width).toBeLessThan(eq.x);
-     expect(dock.x).toBeGreaterThan(eq.x + eq.width);
-     await expect(page.locator('.reader-contents-label')).toBeVisible();
+   const nav = page.locator('.article-section-nav');
+   await expect(nav).toHaveCount(1);
+   if (width >= 1024) {
+     await expect(nav.getByRole('link').first()).toBeVisible();
+     expect((await nav.boundingBox())!.x).toBeGreaterThan(eq.x + eq.width);
    } else {
-     await expect(page.locator('.paper-reader-sticky')).toHaveCSS('background-color', await page.locator('.paper-masthead-band').evaluate(el => getComputedStyle(el).backgroundColor));
-     expect(dock.y + dock.height).toBeLessThanOrEqual(eq.y + 1);
+     await expect(nav.getByRole('button', { name: 'Contents' })).toHaveAttribute('aria-expanded','false');
+     const tools = (await page.locator('.reading-layout-tools').boundingBox())!;
+     expect(tools.y + tools.height).toBeLessThanOrEqual(eq.y + 1);
    }
  }
 });
@@ -850,7 +856,7 @@ test('mobile project navigation keeps its glass within the control and remembers
  await page.setViewportSize({ width: 390, height: 844 });
  await page.emulateMedia({ colorScheme: 'dark' });
  await page.goto('/projects/personal-agent/');
- const contents = page.locator('.case-contents');
+ const contents = page.getByRole('navigation', { name: 'Project sections' });
  const width = (await contents.getByRole('button').boundingBox())!.width;
  await expect(contents).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
  expect((await contents.boundingBox())!.width).toBeCloseTo(width, 0);
@@ -894,7 +900,7 @@ test('print keeps each project architecture, walkthrough and decision visible', 
  await page.emulateMedia({ media: 'print' });
  for (const slug of ['epub-toolkit', 'originmark', 'personal-agent']) {
   await page.goto(`/projects/${slug}/`);
-  for (const selector of ['.site-header', '.site-footer', '.case-contents', '.preview-dock', '.case-other-projects', '.remotion-timeline-bar', '.apple-visual-controls', '.struct-inspector-tabs']) {
+  for (const selector of ['.site-header', '.site-footer', '.work-reader-sticky', '.preview-dock', '.work-footer', '.remotion-timeline-bar', '.apple-visual-controls', '.struct-inspector-tabs']) {
    await expect(page.locator(selector).first()).toBeHidden();
   }
   for (const [selector, count] of [['.struct-arch-figure', 1], ['.struct-pipeline-figure', 1], [slug === 'originmark' ? '#originmark-teapot-report' : '#decisions', 1]] as const) {
@@ -973,6 +979,6 @@ test('the article keeps the original return destination after reading an inline 
  await page.goto('/cv/');
  await page.locator('main a[href="/projects/originmark/"]').first().click();
  await page.locator('#originmark-lease-recovery').scrollIntoViewIfNeeded();
- await page.locator('.project-return').click();
+ await page.locator('.work-back').click();
  await expect(page).toHaveURL(url => url.pathname === '/cv/');
 });

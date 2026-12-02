@@ -27,3 +27,11 @@ The final recording captures real Chromium compositor output at 1440 × 900. The
 | WebKit, 390 × 844, touch emulation, reduced motion | A tap through SASBO and its citation returns to the matching filtered URL, restores title focus and leaves no overlay. |
 
 The seven Chromium regressions live in `tests/craft-navigation.spec.ts` and `tests/craft-publications.spec.ts`. The browser recordings, actual intermediate PNGs, captured states and the cold-request reproduction are in `outputs/craft-dec02/second/navigation/` beside the repository. The touch check used desktop WebKit emulation. Physical iPhone timing was not measured.
+
+## Shared paper and project navigation
+
+The six work pages use the same Back link, explicit catalogue link, work chooser, adjacent-work controls and titled footer navigation. The first and last works have one neighbour each. The project footer also replaces the earlier related-projects block. The independent architecture document retains its parent-figure anchor for direct visits.
+
+Back follows the actual in-site entry, including a previous work, a search result, a CV link, or a filtered catalogue. A direct visit falls back to the corresponding catalogue. The same short work name can travel from its measured glyph bounds into the destination heading and reverse from its current position. Long titles use the cropped typesetting exchange. Media can travel only between matching displayed images.
+
+Browser checks covered the six work pages, project-to-project navigation in both directions, catalogue and CV origins, keyboard focus, restored scroll, filtered history and the mobile chooser. A 390 px English viewport fits Back, the catalogue, the neighbour controls, the chooser and the 44 px contents button on one row. Recorded desktop frames, a project-switch interruption, dark Chinese mobile captures and the per-route accessibility measurements are in `outputs/craft-dec02/scope-correction/navigation/` beside the repository.
