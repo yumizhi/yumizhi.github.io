@@ -5,7 +5,7 @@ import { asset } from '@/lib/paths';
 import { Localized } from './language';
 
 const proofs = {
-  tide: { file: '/images/tide-paper/poster.webp', en: 'Conference poster', zh: '会议海报' },
+  tide: { file: '/images/tide-paper/tide-street.webp', en: 'Street scene · Figure 2', zh: '街景样本 · 图 2' },
   sasbo: { file: '/images/sasbo-method-poster.webp', en: 'Sparse support and channel changes', zh: '稀疏扰动的位置与通道变化' },
   'sparse-meta-learning': { file: '/images/sam-method-overview.svg', en: 'Classifier groups and transfer evaluation', zh: '分类器分组与迁移评估' },
 };

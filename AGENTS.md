@@ -14,4 +14,4 @@ Keep paper, PDF and project links directly accessible. Support reading in either
 
 For complex motion, compare real-content prototypes outside the exported site. Check the source, destination, interruption, reverse journey and history restoration in a browser. Keep evidence and source notes under the design and QA directories. Keep development controls and third-party study material out of the public export.
 
-The owner retired the robot image series and the animated watermark-insertion demonstration. Exclude both from homepage covers, research previews, optional galleries, and new paper illustrations. Use approved paper photography or text for these reading surfaces.
+The owner retired the website-specific robot sampling series and the animated watermark-insertion demonstration. Exclude both from homepage covers, research previews, optional galleries, and new paper illustrations. Preserve the original paper, full poster, Figure 2 and its published robot sample.

@@ -1,6 +1,6 @@
 # Research index and paper navigation
 
-The catalogue opens as a chronological list. Year, venue, title, full byline, contribution and citation controls share one reading column. On a wide screen the margin holds the actual poster or method figure for the current publication. Grid view retains the larger covers.
+The catalogue opens as a chronological list. Year, venue, title, full byline, contribution and citation controls share one reading column. On a wide screen the margin holds the original paper sample or method figure for the current publication. Grid view retains the larger covers.
 
 ## Two compositions at 1440 × 900
 
@@ -8,7 +8,7 @@ The paired prototypes use the same titles, papers, viewport and current selectio
 
 | Paper | Material in the margin |
 | --- | --- |
-| TIDE | NeurIPS conference poster, the same file as the opening poster in the article |
+| TIDE | Street scene from Figure 2, TIDE column |
 | SASBO | Method plate with the observed dog image and changed channels |
 | Sparse Attack with Meta-Learning | Classifier groups and transfer-evaluation figure |
 

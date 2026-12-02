@@ -46,7 +46,7 @@ export function TidePaper({paper}:{paper:Paper}) {
       <p className="tide-prose"><Localized en="A useful way to read this distance is to consider a received image and an edited copy. Let e be the difference between their recovered spectra at the write step. By the triangle inequality, the change in the template distance is bounded by the mean absolute size of e inside the mask. Thus a marked sample with a large gap below the threshold has more room for inversion error than one sitting near the threshold." zh="可以用一个扰动界来理解这项距离。取同一张图在编辑前后的两个版本，分别反演到写入步，记所得频谱之差为 e。由三角不等式，到模板的距离变化至多是 e 在掩码内的平均绝对值。因此，两张图即使编辑前都能检出，距离阈值余量较大的那张，也能容纳更大的反演偏差。" /></p>
 
       <p className="tide-prose"><Localized en="Figure 2 pairs images generated from the same seed and prompt. The unmarked generation is the reference for comparing layout and detail. The verifier does not need that partner." zh="图 2 将同一种子、同一提示词生成的图像并排展示。无水印图像提供构图与细节的参照。实际核验时不需要这张对照图。"/></p>
-      <TideComparison paper={paper.paper} caption={paper.imageCaption} />
+      <TideComparison original="/images/tide-results-original.webp" caption={paper.imageCaption} />
       <p className="tide-prose"><Localized en="This bound concerns the recovered latent. A crop, for example, changes the input to the encoder and every subsequent inversion step. Its effect on the masked spectrum must be measured after that path. A small-looking edit in pixels alone supplies no numerical upper bound on e. The qualitative plate below shows the kinds of inputs the verifier may encounter." zh="这个界涉及的是恢复后的潜变量。以裁剪为例，它改变了编码器的输入，差异还会经过后面的每一步反演，直至传到掩码所选的频带。肉眼看到的像素变化很小，并不能直接给出 e 的数值上界。下方原图对照展示了核验者实际可能面对的输入。" /></p>
       <TideResults />
 
