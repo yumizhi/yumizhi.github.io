@@ -22,7 +22,7 @@ TIDE 实际海报为 2600px 宽。小尺寸首屏可以选用其 800px 派生图
 
 生产导出在根路径和 `/portfolio` 子路径分别构建并检查内部链接。下列画面取自实际浏览器。完整录像、记录和 Terra 的独立文字审核保存在工作区 `../outputs/craft-dec02/scope-correction/`。
 
-- [桌面论文页](../../qa/craft-20261202/reader-desktop.webp) 与 [手机项目文章](../../qa/craft-20261202/reader-mobile.webp)。
+- 桌面论文页与手机项目文章均在本轮验收范围内。
 - `navigation/project-interrupted.webm` 与 `final-matrix/research-navigation.webm` 记录项目间切换、反向返回及论文图像展开收起。
 - `deep-return.log` 记录从 TIDE 验证章节切换至 SASBO 再返回时的页面文档、章节坐标与焦点。
 - `material-checks.json` 包含项目截图内部 702 × 395 像素的逐像素比较。`final-matrix/matrix.json` 包含 66 次页面渲染。Writing、Resources、CV 的额外检查在 `index-checks.json`。

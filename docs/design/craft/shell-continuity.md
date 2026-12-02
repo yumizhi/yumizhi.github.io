@@ -22,4 +22,4 @@ The main capture writes a continuous WebM, route marks, per-frame rectangles and
 
 The cold-load check uses fresh contexts and independently delays the actual portrait and Latin UI font. It requires samples from before and after decoding, and checks the title and portrait boxes, the column's horizontal edges, title visibility and scroll. These measurements begin when the document supplies a measurable element. Review the corresponding video for visible flashes between documents and use the route recordings to judge composition and motion.
 
-Local review evidence for this pass is in `../outputs/grid-continuity/`. The prior audit is retained in `../outputs/shell-continuity/`.
+Local review evidence for this pass is in `../outputs/grid-continuity/`. The prior audit’s written findings remain in `../outputs/shell-continuity/audit.md`.

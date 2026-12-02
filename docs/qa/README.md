@@ -4,7 +4,7 @@ On 2026-11-01 the recovered source passed `npm run typecheck`, `npm run build`, 
 
 The suite covers five viewport sizes, research filters, hover and keyboard interaction, search, themes, navigation, BibTeX, PDF controls, MDX, reduced motion, legacy URLs, and accessibility. GitHub Actions repeats the suite against an HTTP server.
 
-Existing WebP screenshots are in `screenshots/`; recorded interaction GIFs are in `animations/`. These are implementation review evidence. The open visual findings in `../design/review-2026-11-01.md` still require review.
+The browser tests generate local screenshots in `screenshots/`. The interaction capture script writes to `animations/`. The recordings from this historical run have been removed. The open visual findings in `../design/review-2026-11-01.md` still require review.
 
 ## Preview locally
 
