@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="324" viewBox="0 0 360 324" font-family="system-ui,sans-serif">
-<style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#202c38"]{fill:#e5ebf2}[stroke="#202c38"]{stroke:#e5ebf2}[fill="#526475"]{fill:#c0cbd7}[stroke="#526475"]{stroke:#c0cbd7}[fill="#8292a3"]{fill:#8da0b1}[stroke="#8292a3"]{stroke:#8da0b1}[fill="#e8effa"]{fill:#202e40}[stroke="#e8effa"]{stroke:#202e40}[fill="#c8d8f0"]{fill:#344f70}[stroke="#c8d8f0"]{stroke:#344f70}[fill="#345f99"]{fill:#b1d0f6}[stroke="#345f99"]{stroke:#b1d0f6}[fill="#f7eee7"]{fill:#332b27}[stroke="#f7eee7"]{stroke:#332b27}[fill="#e4cbb7"]{fill:#614b3b}[stroke="#e4cbb7"]{stroke:#614b3b}[fill="#8c5738"]{fill:#f3c399}[stroke="#8c5738"]{stroke:#f3c399}[fill="#e7f1ea"]{fill:#23332e}[stroke="#e7f1ea"]{stroke:#23332e}[fill="#c8dfd0"]{fill:#365647}[stroke="#c8dfd0"]{stroke:#365647}[fill="#37674c"]{fill:#b2d9bf}[stroke="#37674c"]{stroke:#b2d9bf}[fill="#e9eef2"]{fill:#252c34}[stroke="#e9eef2"]{stroke:#252c34}[fill="#d8e0e7"]{fill:#394552}[stroke="#d8e0e7"]{stroke:#394552}[fill="#516475"]{fill:#c9d4df}[stroke="#516475"]{stroke:#c9d4df}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style>
-<text x="16" y="26" font-size="15" font-weight="600" text-anchor="start" fill="#202c38">Execution order</text>
-<text x="172" y="57" font-size="15" font-weight="600" text-anchor="middle" fill="#202c38">Worker A</text>
-<text x="287" y="57" font-size="15" font-weight="600" text-anchor="middle" fill="#202c38">Worker B</text>
-<path d="M12 86 H345" stroke="#d8e0e7" stroke-dasharray="4 4"/>
-<text x="12" y="81" font-size="13" font-weight="400" text-anchor="start" fill="#202c38">Claim A</text>
-<path d="M12 145 H345" stroke="#d8e0e7" stroke-dasharray="4 4"/>
-<text x="12" y="140" font-size="13" font-weight="400" text-anchor="start" fill="#202c38">Lease expires</text>
-<path d="M12 204 H345" stroke="#d8e0e7" stroke-dasharray="4 4"/>
-<text x="12" y="199" font-size="13" font-weight="400" text-anchor="start" fill="#202c38">Claim B</text>
-<path d="M12 270 H345" stroke="#d8e0e7" stroke-dasharray="4 4"/>
-<text x="12" y="265" font-size="13" font-weight="400" text-anchor="start" fill="#202c38">B commits</text>
-<rect x="124" y="86" width="93" height="59" rx="5" fill="#c8d8f0"/>
-<text x="170" y="118" font-size="12" font-weight="600" text-anchor="middle" fill="#202c38">Model execution</text>
-<rect x="124" y="145" width="93" height="148" rx="5" fill="#e4cbb7"/>
-<text x="170" y="229" font-size="13" font-weight="600" text-anchor="middle" fill="#202c38">Late result</text>
-<rect x="241" y="204" width="97" height="66" rx="5" fill="#c8dfd0"/>
-<text x="289" y="240" font-size="12" font-weight="600" text-anchor="middle" fill="#202c38">Retry execution</text>
-<text x="170" y="312" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Reject A</text>
-<text x="289" y="291" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Accept B</text>
+<style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#2B2431"]{fill:#F0EBF3}[stroke="#2B2431"]{stroke:#F0EBF3}[fill="#5B5263"]{fill:#D0C7D7}[stroke="#5B5263"]{stroke:#D0C7D7}[fill="#888091"]{fill:#A99DAF}[stroke="#888091"]{stroke:#A99DAF}[fill="#E7DDF2"]{fill:#392D49}[stroke="#E7DDF2"]{stroke:#392D49}[fill="#C5ADDE"]{fill:#604879}[stroke="#C5ADDE"]{stroke:#604879}[fill="#64407F"]{fill:#DFBDF3}[stroke="#64407F"]{stroke:#DFBDF3}[fill="#E7E5EB"]{fill:#32303B}[stroke="#E7E5EB"]{stroke:#32303B}[fill="#C6C4D1"]{fill:#524E61}[stroke="#C6C4D1"]{stroke:#524E61}[fill="#5C576C"]{fill:#CBC7D9}[stroke="#5C576C"]{stroke:#CBC7D9}[fill="#F1E2EA"]{fill:#432F3B}[stroke="#F1E2EA"]{stroke:#432F3B}[fill="#DEC1CF"]{fill:#654B58}[stroke="#DEC1CF"]{stroke:#654B58}[fill="#784B66"]{fill:#EDC2D8}[stroke="#784B66"]{stroke:#EDC2D8}[fill="#EBE9EF"]{fill:#2C2A32}[stroke="#EBE9EF"]{stroke:#2C2A32}[fill="#D6D2DE"]{fill:#45414C}[stroke="#D6D2DE"]{stroke:#45414C}[fill="#5C5768"]{fill:#D1CAD9}[stroke="#5C5768"]{stroke:#D1CAD9}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style>
+<text x="16" y="26" font-size="15" font-weight="600" text-anchor="start" fill="#2B2431">Execution order</text>
+<text x="172" y="57" font-size="15" font-weight="600" text-anchor="middle" fill="#2B2431">Worker A</text>
+<text x="287" y="57" font-size="15" font-weight="600" text-anchor="middle" fill="#2B2431">Worker B</text>
+<path d="M12 86 H345" stroke="#D6D2DE" stroke-dasharray="4 4"/>
+<text x="12" y="81" font-size="13" font-weight="400" text-anchor="start" fill="#2B2431">Claim A</text>
+<path d="M12 145 H345" stroke="#D6D2DE" stroke-dasharray="4 4"/>
+<text x="12" y="140" font-size="13" font-weight="400" text-anchor="start" fill="#2B2431">Lease expires</text>
+<path d="M12 204 H345" stroke="#D6D2DE" stroke-dasharray="4 4"/>
+<text x="12" y="199" font-size="13" font-weight="400" text-anchor="start" fill="#2B2431">Claim B</text>
+<path d="M12 270 H345" stroke="#D6D2DE" stroke-dasharray="4 4"/>
+<text x="12" y="265" font-size="13" font-weight="400" text-anchor="start" fill="#2B2431">B commits</text>
+<rect x="124" y="86" width="93" height="59" rx="5" fill="#C5ADDE"/>
+<text x="170" y="118" font-size="12" font-weight="600" text-anchor="middle" fill="#2B2431">Model execution</text>
+<rect x="124" y="145" width="93" height="148" rx="5" fill="#C6C4D1"/>
+<text x="170" y="229" font-size="13" font-weight="600" text-anchor="middle" fill="#2B2431">Late result</text>
+<rect x="241" y="204" width="97" height="66" rx="5" fill="#DEC1CF"/>
+<text x="289" y="240" font-size="12" font-weight="600" text-anchor="middle" fill="#2B2431">Retry execution</text>
+<text x="170" y="312" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Reject A</text>
+<text x="289" y="291" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Accept B</text>
 </svg>

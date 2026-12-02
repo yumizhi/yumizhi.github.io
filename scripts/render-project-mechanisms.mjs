@@ -1,5 +1,5 @@
 // Draw the interfaces at article width, with an independently composed phone edition.
-import { drawEditions, group, paint, rect, word } from './figure-surface.mjs';
+import { projectPalette, drawEditions, group, paint, rect, word } from './figure-surface.mjs';
 
 const line = (d, tone, width = 1.5, dashed = false) =>
   '<path d="'+d+'" fill="none" stroke="'+paint(tone)+'" stroke-width="'+width+'" stroke-linecap="round"'+(dashed?' stroke-dasharray="4 5"':'')+'/>';
@@ -98,4 +98,4 @@ function toolCall({w,narrow,t}) {
 
 drawEditions(new URL('../public/images/article-plates/',import.meta.url),{
   'compute-engines':engines, 'payload-frame':frame, 'agent-read-call':toolCall,
-});
+},projectPalette);

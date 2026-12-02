@@ -205,13 +205,13 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 .record-study dt, .context-host p, .merged-package span { color: color-mix(in srgb, var(--portfolio-secondary) 70%, var(--portfolio-ink)); font-size: .84rem; }
 .record-study code { font-size: .86em; overflow-wrap: anywhere; }
 .context-host, .restore-books { padding: clamp(.75rem, 2vw, 1.4rem); background: color-mix(in srgb, var(--portfolio-ink) 4%, var(--background)); border-radius: .5rem; }
-.context-call { margin-block: 1rem; padding: 1rem; border-inline-start: .2rem solid #6d89b1; background: color-mix(in srgb, #7492c4 13%, var(--background)); }
+.context-call { margin-block: 1rem; padding: 1rem; border-inline-start: .2rem solid #8557a1; background: color-mix(in srgb, #956eb1 21%, var(--background)); }
 .context-call dl { margin-top: .6rem; }
 .context-call dl div, .context-commit { display: grid; grid-template-columns: minmax(5rem, 1fr) 2.4fr; gap: .5rem; }
 .context-commit { border-top: 1px solid var(--border); padding-top: .7rem; font-size: .88rem; }
 .merged-package { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .85rem; }
 .restore-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; margin-top: .8rem; }
-.restore-columns > div { border-top: 2px solid #79988a; background: var(--background); padding: .75rem; }
+.restore-columns > div { border-top: 2px solid #8a709f; background: var(--background); padding: .75rem; }
 .restore-columns h3 { margin-bottom: .7rem; }
 @media (max-width: 33rem) { .restore-columns { grid-template-columns: 1fr; } }
 .om-plate > a { display: block; cursor: zoom-in; }

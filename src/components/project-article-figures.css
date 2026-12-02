@@ -255,11 +255,11 @@
 .contract-note { margin: .85rem 0 0; font-size: .85rem; color: var(--figure-muted); }
 .path-editions,.run-binding { display: grid; gap: .65rem; }
 .path-editions { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.path-editions .article-path-sheet { background: color-mix(in srgb,#8494aa 12%,var(--background)); border: 0; }
-.path-editions .article-path-sheet:nth-child(2) { background: color-mix(in srgb,#8cae9c 22%,var(--background)); }
+.path-editions .article-path-sheet { background: color-mix(in srgb,#83798e 13%,var(--background)); border: 0; }
+.path-editions .article-path-sheet:nth-child(2) { background: color-mix(in srgb,#936bb1 28%,var(--background)); }
 .run-binding { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.run-binding > div { padding: .9rem; border-radius: .48rem; background: color-mix(in srgb,#8198c1 21%,var(--background)); }
-.run-binding > div:nth-child(2) { background: color-mix(in srgb,#8cae9c 23%,var(--background)); }
+.run-binding > div { padding: .9rem; border-radius: .48rem; background: color-mix(in srgb,#916cad 21%,var(--background)); }
+.run-binding > div:nth-child(2) { background: color-mix(in srgb,#aa7994 23%,var(--background)); }
 .run-binding dt { color: var(--figure-muted); font-size: .8rem; margin: .6rem 0 .18rem; }
 .run-binding dd { margin: 0; }
 .run-binding p { grid-column: 1 / -1; padding: .7rem .85rem; border-radius: .38rem; background: var(--bg-surface); }

@@ -1,41 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="446" viewBox="0 0 360 446" font-family="system-ui,sans-serif">
-<style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#202c38"]{fill:#e5ebf2}[stroke="#202c38"]{stroke:#e5ebf2}[fill="#526475"]{fill:#c0cbd7}[stroke="#526475"]{stroke:#c0cbd7}[fill="#8292a3"]{fill:#8da0b1}[stroke="#8292a3"]{stroke:#8da0b1}[fill="#e8effa"]{fill:#202e40}[stroke="#e8effa"]{stroke:#202e40}[fill="#c8d8f0"]{fill:#344f70}[stroke="#c8d8f0"]{stroke:#344f70}[fill="#345f99"]{fill:#b1d0f6}[stroke="#345f99"]{stroke:#b1d0f6}[fill="#f7eee7"]{fill:#332b27}[stroke="#f7eee7"]{stroke:#332b27}[fill="#e4cbb7"]{fill:#614b3b}[stroke="#e4cbb7"]{stroke:#614b3b}[fill="#8c5738"]{fill:#f3c399}[stroke="#8c5738"]{stroke:#f3c399}[fill="#e7f1ea"]{fill:#23332e}[stroke="#e7f1ea"]{stroke:#23332e}[fill="#c8dfd0"]{fill:#365647}[stroke="#c8dfd0"]{stroke:#365647}[fill="#37674c"]{fill:#b2d9bf}[stroke="#37674c"]{stroke:#b2d9bf}[fill="#e9eef2"]{fill:#252c34}[stroke="#e9eef2"]{stroke:#252c34}[fill="#d8e0e7"]{fill:#394552}[stroke="#d8e0e7"]{stroke:#394552}[fill="#516475"]{fill:#c9d4df}[stroke="#516475"]{stroke:#c9d4df}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style>
-<rect x="5" y="8" width="350" height="82" rx="5" fill="#e9eef2"/>
-<text x="16" y="29" font-size="15" font-weight="600" text-anchor="start" fill="#202c38">Source representation</text>
+<style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#2B2431"]{fill:#F0EBF3}[stroke="#2B2431"]{stroke:#F0EBF3}[fill="#5B5263"]{fill:#D0C7D7}[stroke="#5B5263"]{stroke:#D0C7D7}[fill="#888091"]{fill:#A99DAF}[stroke="#888091"]{stroke:#A99DAF}[fill="#E7DDF2"]{fill:#392D49}[stroke="#E7DDF2"]{stroke:#392D49}[fill="#C5ADDE"]{fill:#604879}[stroke="#C5ADDE"]{stroke:#604879}[fill="#64407F"]{fill:#DFBDF3}[stroke="#64407F"]{stroke:#DFBDF3}[fill="#E7E5EB"]{fill:#32303B}[stroke="#E7E5EB"]{stroke:#32303B}[fill="#C6C4D1"]{fill:#524E61}[stroke="#C6C4D1"]{stroke:#524E61}[fill="#5C576C"]{fill:#CBC7D9}[stroke="#5C576C"]{stroke:#CBC7D9}[fill="#F1E2EA"]{fill:#432F3B}[stroke="#F1E2EA"]{stroke:#432F3B}[fill="#DEC1CF"]{fill:#654B58}[stroke="#DEC1CF"]{stroke:#654B58}[fill="#784B66"]{fill:#EDC2D8}[stroke="#784B66"]{stroke:#EDC2D8}[fill="#EBE9EF"]{fill:#2C2A32}[stroke="#EBE9EF"]{stroke:#2C2A32}[fill="#D6D2DE"]{fill:#45414C}[stroke="#D6D2DE"]{stroke:#45414C}[fill="#5C5768"]{fill:#D1CAD9}[stroke="#5C5768"]{stroke:#D1CAD9}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style>
+<rect x="5" y="8" width="350" height="82" rx="5" fill="#EBE9EF"/>
+<text x="16" y="29" font-size="15" font-weight="600" text-anchor="start" fill="#2B2431">Source representation</text>
 <rect x="15.0" y="37" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="96.0" y="54" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Source Artifact</text>
-<text x="96.0" y="70" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Role · byte hash</text>
+<text x="96.0" y="54" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Source Artifact</text>
+<text x="96.0" y="70" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Role · byte hash</text>
 <rect x="180.0" y="37" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="261.0" y="54" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Input Asset</text>
-<text x="261.0" y="70" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Materialized or reused</text>
-<rect x="5" y="95" width="350" height="127" rx="5" fill="#e8effa"/>
-<text x="16" y="116" font-size="15" font-weight="600" text-anchor="start" fill="#202c38">Protect Run</text>
+<text x="261.0" y="54" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Input Asset</text>
+<text x="261.0" y="70" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Materialized or reused</text>
+<rect x="5" y="95" width="350" height="127" rx="5" fill="#E7DDF2"/>
+<text x="16" y="116" font-size="15" font-weight="600" text-anchor="start" fill="#2B2431">Protect Run</text>
 <rect x="15.0" y="124" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="96.0" y="141" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Input snapshot</text>
-<text x="96.0" y="157" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Selected asset</text>
+<text x="96.0" y="141" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Input snapshot</text>
+<text x="96.0" y="157" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Selected asset</text>
 <rect x="180.0" y="124" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="261.0" y="141" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Engine / policy</text>
-<text x="261.0" y="157" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Operation settings</text>
+<text x="261.0" y="141" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Engine / policy</text>
+<text x="261.0" y="157" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Operation settings</text>
 <rect x="15.0" y="169" width="327.0" height="41" rx="5" fill="#ffffff"/>
-<text x="178.5" y="186" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Execution</text>
-<text x="178.5" y="202" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Associated job</text>
-<rect x="5" y="227" width="350" height="82" rx="5" fill="#e7f1ea"/>
-<text x="16" y="248" font-size="15" font-weight="600" text-anchor="start" fill="#202c38">Output artifacts</text>
+<text x="178.5" y="186" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Execution</text>
+<text x="178.5" y="202" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Associated job</text>
+<rect x="5" y="227" width="350" height="82" rx="5" fill="#F1E2EA"/>
+<text x="16" y="248" font-size="15" font-weight="600" text-anchor="start" fill="#2B2431">Output artifacts</text>
 <rect x="15.0" y="256" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="96.0" y="273" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Signed image</text>
-<text x="96.0" y="289" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Output digest</text>
+<text x="96.0" y="273" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Signed image</text>
+<text x="96.0" y="289" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Output digest</text>
 <rect x="180.0" y="256" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="261.0" y="273" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Evidence report</text>
-<text x="261.0" y="289" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Readback / checks</text>
+<text x="261.0" y="273" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Evidence report</text>
+<text x="261.0" y="289" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Readback / checks</text>
 <rect x="5" y="314" width="350" height="127" rx="5" fill="#f0ecf6"/>
-<text x="16" y="335" font-size="15" font-weight="600" text-anchor="start" fill="#202c38">Release record</text>
+<text x="16" y="335" font-size="15" font-weight="600" text-anchor="start" fill="#2B2431">Release record</text>
 <rect x="15.0" y="343" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="96.0" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Release ID</text>
-<text x="96.0" y="376" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Publication identity</text>
+<text x="96.0" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Release ID</text>
+<text x="96.0" y="376" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Publication identity</text>
 <rect x="180.0" y="343" width="162.0" height="41" rx="5" fill="#ffffff"/>
-<text x="261.0" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">File digest</text>
-<text x="261.0" y="376" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Downloadable bytes</text>
+<text x="261.0" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">File digest</text>
+<text x="261.0" y="376" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Downloadable bytes</text>
 <rect x="15.0" y="388" width="327.0" height="41" rx="5" fill="#ffffff"/>
-<text x="178.5" y="405" font-size="14" font-weight="600" text-anchor="middle" fill="#202c38">Verification</text>
-<text x="178.5" y="421" font-size="12" font-weight="400" text-anchor="middle" fill="#526475">Associated evidence</text>
+<text x="178.5" y="405" font-size="14" font-weight="600" text-anchor="middle" fill="#2B2431">Verification</text>
+<text x="178.5" y="421" font-size="12" font-weight="400" text-anchor="middle" fill="#5B5263">Associated evidence</text>
 </svg>

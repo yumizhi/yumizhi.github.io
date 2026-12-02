@@ -1,6 +1,6 @@
 // Controlled illustrations for the system and subsystem views. Vertical spacing
 // describes containment; intervals in the runtime view share an event axis.
-import {drawEditions,group,rect,word} from './figure-surface.mjs';
+import {projectPalette,drawEditions,group,rect,word} from './figure-surface.mjs';
 const dir=new URL('../public/images/architecture/',import.meta.url);
 
 function invocation({w,narrow,t}) {
@@ -28,10 +28,10 @@ function ownership({w,narrow,t}) {
     for(let i=0;i<2;i++) {
       const x=i*160;
       art+=rect(x,32,155,92,i?'violet':'blue')+word(x+10,53,i?'B.epub':'A.epub',15,'text',610)
-        +file(x+10,81,'01.xhtml',i?'plum':'indigo')+file(x+10,108,fonts[i],'teal');
+        +file(x+10,81,'01.xhtml',i?'plum':'indigo')+file(x+10,108,fonts[i],'shared');
     }
     art+=rect(0,139,w,143,'paper')+word(10,162,t('Collection · resource paths','合集中的资源路径'),16,'text',630)
-      +file(12,190,chapters[0],'indigo')+file(12,216,chapters[1],'plum')+file(12,242,'v1/font.woff','teal')
+      +file(12,190,chapters[0],'indigo')+file(12,216,chapters[1],'plum')+file(12,242,'v1/font.woff','shared')
       +word(12,268,t('A and B both reference this font.','两卷的字体记录指向同一份数据。'),14,'muted');
     art+=word(8,307,t('Restore by source record','按来源记录恢复'),16,'text',630);
     for(let i=0;i<2;i++)art+=word(10,334+i*28,i?'B':'A',15,i?'plum':'indigo',650)
@@ -43,14 +43,14 @@ function ownership({w,narrow,t}) {
   for(let i=0;i<2;i++)for(const x of [0,548]){
     const y=40+i*112;
     art+=rect(x,y,172,97,i?'violet':'blue')+word(x+12,y+23,i?'B.epub':'A.epub',16,'text',640)
-      +file(x+12,y+53,'01.xhtml',i?'plum':'indigo')+file(x+12,y+80,fonts[i],'teal');
+      +file(x+12,y+53,'01.xhtml',i?'plum':'indigo')+file(x+12,y+80,fonts[i],'shared');
   }
-  art+=rect(252,40,216,209,'paper')+file(265,93,chapters[0],'indigo')+file(265,146,'v1/font.woff','teal')
+  art+=rect(252,40,216,209,'paper')+file(265,93,chapters[0],'indigo')+file(265,146,'v1/font.woff','shared')
     +word(275,167,t('One stored payload','一份字体字节'),13,'muted')+file(265,205,chapters[1],'plum');
   for(const [x,side] of [[172,1],[548,-1]]){
     const end=x+side*80, bend=x+side*39;
     art+=edge('M'+x+' 89 H'+end,'indigo')+edge('M'+x+' 201 H'+end,'plum')
-      +edge('M'+x+' 116 H'+bend+' V142 H'+end+' M'+x+' 228 H'+bend+' V142','teal');
+      +edge('M'+x+' 116 H'+bend+' V142 H'+end+' M'+x+' 228 H'+bend+' V142','shared');
   }
   art+=rect(0,263,w,40,'neutral')+word(12,288,'MergeRecord',16,'text',650)
     +word(145,288,t('Source archive  ·  original href  ·  merged href  ·  reference edits','来源卷　·　原文件路径　·　合订路径　·　逐处引用改写'),15);
@@ -101,4 +101,4 @@ function stack({w,narrow,t},kind) {
   data[6].forEach((v,i)=>{const width=(w-10)/3;art+=rect(i*(width+5),248,width,40,'neutral',5)+word(i*(width+5)+width/2,274,v,narrow?13:15,'text',580,'middle');});
   return [290,art];
 }
-drawEditions(dir,{invocation,ownership,recovery,'personal-agent':request,originmark:c=>stack(c,'originmark'),'epub-toolkit':c=>stack(c,'epub-toolkit'),native:c=>stack(c,'native')});
+drawEditions(dir,{invocation,ownership,recovery,'personal-agent':request,originmark:c=>stack(c,'originmark'),'epub-toolkit':c=>stack(c,'epub-toolkit'),native:c=>stack(c,'native')},projectPalette);

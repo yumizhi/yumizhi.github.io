@@ -5,7 +5,7 @@ import './render-research-figures.mjs';
 import './render-project-mechanisms.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
-import {drawEditions,rect,word} from './figure-surface.mjs';
+import {projectPalette,drawEditions,rect,word} from './figure-surface.mjs';
 
 function lease({w,narrow,t}) {
   const left=narrow?8:118, range=w-left-8;
@@ -24,7 +24,7 @@ function lease({w,narrow,t}) {
   art+=word(8,y3+60,t('A returns after the takeover.','A 在接管之后才交回计算结果。'),15,'text',600)+word(8,y3+84,t('Result fence: 4     Current fence: 5','结果所带版本：4     当前账本版本：5'),14,'muted');
   return [y3+94,art];
 }
-drawEditions(new URL('../public/images/article-plates/',import.meta.url),{lease});
+drawEditions(new URL('../public/images/article-plates/',import.meta.url),{lease},projectPalette);
 
 // Preserve the previously shared poster URL with the new composition.
 await sharp(new URL('../public/images/sam-method-overview.svg',import.meta.url).pathname)

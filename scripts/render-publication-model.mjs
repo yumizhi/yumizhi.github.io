@@ -1,4 +1,4 @@
-import {drawEditions,group,rect,word} from './figure-surface.mjs';
+import {projectPalette,drawEditions,group,rect,word} from './figure-surface.mjs';
 const dir=new URL('../public/images/article-plates/',import.meta.url);
 
 function book({w,narrow,t}) {
@@ -66,4 +66,4 @@ function book({w,narrow,t}) {
   art+=panel(2,'green',t('Publication model','逻辑出版物'),t('What the reader can address','阅读器可定位的对象'),model);
   return [height,art];
 }
-drawEditions(dir,{book});
+drawEditions(dir,{book},projectPalette);

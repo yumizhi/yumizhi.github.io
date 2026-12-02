@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { drawEditions, group, rect, word } from './figure-surface.mjs';
+import { projectPalette, drawEditions, group, rect, word } from './figure-surface.mjs';
 
 const dir=new URL('../public/images/article-plates/',import.meta.url);
 const street=readFileSync(new URL('../public/images/tide-paper/tide-street.webp',import.meta.url)).toString('base64');
@@ -129,4 +129,5 @@ function watch({w,narrow,t}) {
   });
   return [268,art];
 }
-drawEditions(dir,{readback,projection,coefficient,gates,roles,watch});
+drawEditions(dir,{readback,projection,gates,roles});
+drawEditions(dir,{coefficient,watch},projectPalette);

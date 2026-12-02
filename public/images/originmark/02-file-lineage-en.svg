@@ -1,63 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="402" viewBox="0 0 1120 402" role="img" aria-label="Conceptual lineage of one protected file, from source artifact to published release">
 <title>Conceptual lineage of one protected file, from source artifact to published release</title>
-<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8292a3"/></marker><style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#202c38"]{fill:#e5ebf2}[stroke="#202c38"]{stroke:#e5ebf2}[fill="#526475"]{fill:#c0cbd7}[stroke="#526475"]{stroke:#c0cbd7}[fill="#8292a3"]{fill:#8da0b1}[stroke="#8292a3"]{stroke:#8da0b1}[fill="#e8effa"]{fill:#202e40}[stroke="#e8effa"]{stroke:#202e40}[fill="#c8d8f0"]{fill:#344f70}[stroke="#c8d8f0"]{stroke:#344f70}[fill="#345f99"]{fill:#b1d0f6}[stroke="#345f99"]{stroke:#b1d0f6}[fill="#f7eee7"]{fill:#332b27}[stroke="#f7eee7"]{stroke:#332b27}[fill="#e4cbb7"]{fill:#614b3b}[stroke="#e4cbb7"]{stroke:#614b3b}[fill="#8c5738"]{fill:#f3c399}[stroke="#8c5738"]{stroke:#f3c399}[fill="#e7f1ea"]{fill:#23332e}[stroke="#e7f1ea"]{stroke:#23332e}[fill="#c8dfd0"]{fill:#365647}[stroke="#c8dfd0"]{stroke:#365647}[fill="#37674c"]{fill:#b2d9bf}[stroke="#37674c"]{stroke:#b2d9bf}[fill="#e9eef2"]{fill:#252c34}[stroke="#e9eef2"]{stroke:#252c34}[fill="#d8e0e7"]{fill:#394552}[stroke="#d8e0e7"]{stroke:#394552}[fill="#516475"]{fill:#c9d4df}[stroke="#516475"]{stroke:#c9d4df}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style></defs>
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#888091"/></marker><style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#2B2431"]{fill:#F0EBF3}[stroke="#2B2431"]{stroke:#F0EBF3}[fill="#5B5263"]{fill:#D0C7D7}[stroke="#5B5263"]{stroke:#D0C7D7}[fill="#888091"]{fill:#A99DAF}[stroke="#888091"]{stroke:#A99DAF}[fill="#E7DDF2"]{fill:#392D49}[stroke="#E7DDF2"]{stroke:#392D49}[fill="#C5ADDE"]{fill:#604879}[stroke="#C5ADDE"]{stroke:#604879}[fill="#64407F"]{fill:#DFBDF3}[stroke="#64407F"]{stroke:#DFBDF3}[fill="#E7E5EB"]{fill:#32303B}[stroke="#E7E5EB"]{stroke:#32303B}[fill="#C6C4D1"]{fill:#524E61}[stroke="#C6C4D1"]{stroke:#524E61}[fill="#5C576C"]{fill:#CBC7D9}[stroke="#5C576C"]{stroke:#CBC7D9}[fill="#F1E2EA"]{fill:#432F3B}[stroke="#F1E2EA"]{stroke:#432F3B}[fill="#DEC1CF"]{fill:#654B58}[stroke="#DEC1CF"]{stroke:#654B58}[fill="#784B66"]{fill:#EDC2D8}[stroke="#784B66"]{stroke:#EDC2D8}[fill="#EBE9EF"]{fill:#2C2A32}[stroke="#EBE9EF"]{stroke:#2C2A32}[fill="#D6D2DE"]{fill:#45414C}[stroke="#D6D2DE"]{stroke:#45414C}[fill="#5C5768"]{fill:#D1CAD9}[stroke="#5C5768"]{stroke:#D1CAD9}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style></defs>
 <rect x="0" y="0" width="1120" height="402" rx="12" fill="#f8fafc" stroke="none" stroke-width="1"/>
-<rect x="20" y="16" width="240" height="368" rx="8" fill="#e9eef2" stroke="none" stroke-width="1"/>
-<text x="34" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="start">Source representation</text>
-<rect x="278" y="16" width="254" height="368" rx="8" fill="#e8effa" stroke="none" stroke-width="1"/>
-<text x="292" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#345f99" text-anchor="start">Operation</text>
-<rect x="550" y="16" width="274" height="368" rx="8" fill="#e7f1ea" stroke="none" stroke-width="1"/>
-<text x="564" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#37674c" text-anchor="start">Output artifacts</text>
+<rect x="20" y="16" width="240" height="368" rx="8" fill="#EBE9EF" stroke="none" stroke-width="1"/>
+<text x="34" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#5C5768" text-anchor="start">Source representation</text>
+<rect x="278" y="16" width="254" height="368" rx="8" fill="#E7DDF2" stroke="none" stroke-width="1"/>
+<text x="292" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#64407F" text-anchor="start">Operation</text>
+<rect x="550" y="16" width="274" height="368" rx="8" fill="#F1E2EA" stroke="none" stroke-width="1"/>
+<text x="564" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#784B66" text-anchor="start">Output artifacts</text>
 <rect x="842" y="16" width="258" height="368" rx="8" fill="#f0ecf6" stroke="none" stroke-width="1"/>
 <text x="856" y="44" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#665287" text-anchor="start">Publication</text>
-<rect x="35" y="70" width="210" height="107" rx="5" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
-<path d="M223 70 V92 H245" fill="none" stroke="#d8e0e7" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="49" y="99" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#516475" text-anchor="start">Source Artifact</text>
-<text x="49" y="126" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Role · byte hash</text>
-<text x="49" y="148" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">MIME · dimensions</text>
-<rect x="35" y="233" width="210" height="107" rx="5" fill="#ffffff" stroke="#d8e0e7" stroke-width="1"/>
-<path d="M223 233 V255 H245" fill="none" stroke="#d8e0e7" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="49" y="262" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#516475" text-anchor="start">Input Asset</text>
-<text x="49" y="289" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Materialized or reused</text>
-<text x="49" y="311" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Input bytes</text>
-<path d="M140 177 V231" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<text x="149" y="208" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#526475" text-anchor="start">reuse</text>
-<rect x="293" y="106" width="224" height="199" rx="7" fill="#ffffff" stroke="#c8d8f0" stroke-width="1"/>
-<text x="405" y="138" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="23" font-weight="600" fill="#345f99" text-anchor="middle">Protect Run</text>
-<rect x="306" y="153" width="198" height="39" rx="4" fill="#e8effa" stroke="none" stroke-width="1"/>
-<text x="317" y="170" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#202c38" text-anchor="start">Input snapshot</text>
-<text x="317" y="185" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#526475" text-anchor="start">Selected asset</text>
-<rect x="306" y="198" width="198" height="39" rx="4" fill="#e8effa" stroke="none" stroke-width="1"/>
-<text x="317" y="215" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#202c38" text-anchor="start">Engine / policy</text>
-<text x="317" y="230" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#526475" text-anchor="start">Operation settings</text>
-<rect x="306" y="243" width="198" height="39" rx="4" fill="#e8effa" stroke="none" stroke-width="1"/>
-<text x="317" y="260" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#202c38" text-anchor="start">Execution</text>
-<text x="317" y="275" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#526475" text-anchor="start">Associated job</text>
-<path d="M245 286 H291" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<rect x="566" y="67" width="242" height="110" rx="5" fill="#ffffff" stroke="#c8dfd0" stroke-width="1"/>
-<path d="M786 67 V89 H808" fill="none" stroke="#c8dfd0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="580" y="96" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#37674c" text-anchor="start">Signed image</text>
-<text x="580" y="123" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Final serialized bytes</text>
-<text x="580" y="145" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Output digest</text>
-<rect x="566" y="233" width="242" height="107" rx="5" fill="#ffffff" stroke="#c8dfd0" stroke-width="1"/>
-<path d="M786 233 V255 H808" fill="none" stroke="#c8dfd0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="580" y="262" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#37674c" text-anchor="start">Evidence report</text>
-<text x="580" y="289" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Readback / checks</text>
-<text x="580" y="311" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#526475" text-anchor="start">Operation outcome</text>
-<path d="M517 182 H540 V122 H564" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<path d="M517 227 H540 V286 H564" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="35" y="70" width="210" height="107" rx="5" fill="#ffffff" stroke="#D6D2DE" stroke-width="1"/>
+<path d="M223 70 V92 H245" fill="none" stroke="#D6D2DE" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="49" y="99" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#5C5768" text-anchor="start">Source Artifact</text>
+<text x="49" y="126" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Role · byte hash</text>
+<text x="49" y="148" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">MIME · dimensions</text>
+<rect x="35" y="233" width="210" height="107" rx="5" fill="#ffffff" stroke="#D6D2DE" stroke-width="1"/>
+<path d="M223 233 V255 H245" fill="none" stroke="#D6D2DE" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="49" y="262" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#5C5768" text-anchor="start">Input Asset</text>
+<text x="49" y="289" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Materialized or reused</text>
+<text x="49" y="311" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Input bytes</text>
+<path d="M140 177 V231" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<text x="149" y="208" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#5B5263" text-anchor="start">reuse</text>
+<rect x="293" y="106" width="224" height="199" rx="7" fill="#ffffff" stroke="#C5ADDE" stroke-width="1"/>
+<text x="405" y="138" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="23" font-weight="600" fill="#64407F" text-anchor="middle">Protect Run</text>
+<rect x="306" y="153" width="198" height="39" rx="4" fill="#E7DDF2" stroke="none" stroke-width="1"/>
+<text x="317" y="170" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#2B2431" text-anchor="start">Input snapshot</text>
+<text x="317" y="185" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#5B5263" text-anchor="start">Selected asset</text>
+<rect x="306" y="198" width="198" height="39" rx="4" fill="#E7DDF2" stroke="none" stroke-width="1"/>
+<text x="317" y="215" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#2B2431" text-anchor="start">Engine / policy</text>
+<text x="317" y="230" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#5B5263" text-anchor="start">Operation settings</text>
+<rect x="306" y="243" width="198" height="39" rx="4" fill="#E7DDF2" stroke="none" stroke-width="1"/>
+<text x="317" y="260" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#2B2431" text-anchor="start">Execution</text>
+<text x="317" y="275" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#5B5263" text-anchor="start">Associated job</text>
+<path d="M245 286 H291" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="566" y="67" width="242" height="110" rx="5" fill="#ffffff" stroke="#DEC1CF" stroke-width="1"/>
+<path d="M786 67 V89 H808" fill="none" stroke="#DEC1CF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580" y="96" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#784B66" text-anchor="start">Signed image</text>
+<text x="580" y="123" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Final serialized bytes</text>
+<text x="580" y="145" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Output digest</text>
+<rect x="566" y="233" width="242" height="107" rx="5" fill="#ffffff" stroke="#DEC1CF" stroke-width="1"/>
+<path d="M786 233 V255 H808" fill="none" stroke="#DEC1CF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580" y="262" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="21" font-weight="600" fill="#784B66" text-anchor="start">Evidence report</text>
+<text x="580" y="289" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Readback / checks</text>
+<text x="580" y="311" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5B5263" text-anchor="start">Operation outcome</text>
+<path d="M517 182 H540 V122 H564" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<path d="M517 227 H540 V286 H564" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
 <rect x="856" y="106" width="230" height="199" rx="6" fill="#ffffff" stroke="#dcd2e9" stroke-width="1"/>
 <text x="971" y="138" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="23" font-weight="600" fill="#665287" text-anchor="middle">Release record</text>
 <rect x="869" y="153" width="204" height="39" rx="4" fill="#f0ecf6" stroke="none" stroke-width="1"/>
-<text x="880" y="170" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#202c38" text-anchor="start">Release ID</text>
-<text x="880" y="185" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#526475" text-anchor="start">Publication identity</text>
+<text x="880" y="170" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#2B2431" text-anchor="start">Release ID</text>
+<text x="880" y="185" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#5B5263" text-anchor="start">Publication identity</text>
 <rect x="869" y="198" width="204" height="39" rx="4" fill="#f0ecf6" stroke="none" stroke-width="1"/>
-<text x="880" y="215" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#202c38" text-anchor="start">File digest</text>
-<text x="880" y="230" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#526475" text-anchor="start">Downloadable bytes</text>
+<text x="880" y="215" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#2B2431" text-anchor="start">File digest</text>
+<text x="880" y="230" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#5B5263" text-anchor="start">Downloadable bytes</text>
 <rect x="869" y="243" width="204" height="39" rx="4" fill="#f0ecf6" stroke="none" stroke-width="1"/>
-<text x="880" y="260" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#202c38" text-anchor="start">Verification</text>
-<text x="880" y="275" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#526475" text-anchor="start">Associated evidence</text>
-<path d="M808 122 H854" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<path d="M808 286 H854" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<text x="560" y="392" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#526475" text-anchor="middle">Conceptual lineage, not a physical database schema</text>
+<text x="880" y="260" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#2B2431" text-anchor="start">Verification</text>
+<text x="880" y="275" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="400" fill="#5B5263" text-anchor="start">Associated evidence</text>
+<path d="M808 122 H854" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<path d="M808 286 H854" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<text x="560" y="392" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#5B5263" text-anchor="middle">Conceptual lineage, not a physical database schema</text>
 </svg>

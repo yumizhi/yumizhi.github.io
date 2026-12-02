@@ -1,44 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="365" viewBox="0 0 1120 365" role="img" aria-label="Illustrative job recovery timeline with expired lease and stale commit rejection">
 <title>Illustrative job recovery timeline with expired lease and stale commit rejection</title>
-<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8292a3"/></marker><style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#202c38"]{fill:#e5ebf2}[stroke="#202c38"]{stroke:#e5ebf2}[fill="#526475"]{fill:#c0cbd7}[stroke="#526475"]{stroke:#c0cbd7}[fill="#8292a3"]{fill:#8da0b1}[stroke="#8292a3"]{stroke:#8da0b1}[fill="#e8effa"]{fill:#202e40}[stroke="#e8effa"]{stroke:#202e40}[fill="#c8d8f0"]{fill:#344f70}[stroke="#c8d8f0"]{stroke:#344f70}[fill="#345f99"]{fill:#b1d0f6}[stroke="#345f99"]{stroke:#b1d0f6}[fill="#f7eee7"]{fill:#332b27}[stroke="#f7eee7"]{stroke:#332b27}[fill="#e4cbb7"]{fill:#614b3b}[stroke="#e4cbb7"]{stroke:#614b3b}[fill="#8c5738"]{fill:#f3c399}[stroke="#8c5738"]{stroke:#f3c399}[fill="#e7f1ea"]{fill:#23332e}[stroke="#e7f1ea"]{stroke:#23332e}[fill="#c8dfd0"]{fill:#365647}[stroke="#c8dfd0"]{stroke:#365647}[fill="#37674c"]{fill:#b2d9bf}[stroke="#37674c"]{stroke:#b2d9bf}[fill="#e9eef2"]{fill:#252c34}[stroke="#e9eef2"]{stroke:#252c34}[fill="#d8e0e7"]{fill:#394552}[stroke="#d8e0e7"]{stroke:#394552}[fill="#516475"]{fill:#c9d4df}[stroke="#516475"]{stroke:#c9d4df}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style></defs>
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#888091"/></marker><style>@media(prefers-color-scheme:dark){[fill="#f8fafc"]{fill:#191d23}[stroke="#f8fafc"]{stroke:#191d23}[fill="#ffffff"]{fill:#20262e}[stroke="#ffffff"]{stroke:#20262e}[fill="#2B2431"]{fill:#F0EBF3}[stroke="#2B2431"]{stroke:#F0EBF3}[fill="#5B5263"]{fill:#D0C7D7}[stroke="#5B5263"]{stroke:#D0C7D7}[fill="#888091"]{fill:#A99DAF}[stroke="#888091"]{stroke:#A99DAF}[fill="#E7DDF2"]{fill:#392D49}[stroke="#E7DDF2"]{stroke:#392D49}[fill="#C5ADDE"]{fill:#604879}[stroke="#C5ADDE"]{stroke:#604879}[fill="#64407F"]{fill:#DFBDF3}[stroke="#64407F"]{stroke:#DFBDF3}[fill="#E7E5EB"]{fill:#32303B}[stroke="#E7E5EB"]{stroke:#32303B}[fill="#C6C4D1"]{fill:#524E61}[stroke="#C6C4D1"]{stroke:#524E61}[fill="#5C576C"]{fill:#CBC7D9}[stroke="#5C576C"]{stroke:#CBC7D9}[fill="#F1E2EA"]{fill:#432F3B}[stroke="#F1E2EA"]{stroke:#432F3B}[fill="#DEC1CF"]{fill:#654B58}[stroke="#DEC1CF"]{stroke:#654B58}[fill="#784B66"]{fill:#EDC2D8}[stroke="#784B66"]{stroke:#EDC2D8}[fill="#EBE9EF"]{fill:#2C2A32}[stroke="#EBE9EF"]{stroke:#2C2A32}[fill="#D6D2DE"]{fill:#45414C}[stroke="#D6D2DE"]{stroke:#45414C}[fill="#5C5768"]{fill:#D1CAD9}[stroke="#5C5768"]{stroke:#D1CAD9}[fill="#f0ecf6"]{fill:#2e2a38}[stroke="#f0ecf6"]{stroke:#2e2a38}[fill="#dcd2e9"]{fill:#524665}[stroke="#dcd2e9"]{stroke:#524665}[fill="#665287"]{fill:#d7c6ed}[stroke="#665287"]{stroke:#d7c6ed}[fill="#fae9e8"]{fill:#3b2c30}[stroke="#fae9e8"]{stroke:#3b2c30}[fill="#e9c3c1"]{fill:#63454a}[stroke="#e9c3c1"]{stroke:#63454a}[fill="#934b48"]{fill:#f2b5b0}[stroke="#934b48"]{stroke:#f2b5b0}}</style></defs>
 <rect x="0" y="0" width="1120" height="365" rx="12" fill="#f8fafc" stroke="none" stroke-width="1"/>
-<text x="20" y="32" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#526475" text-anchor="start">Execution order</text>
-<path d="M202 27 H1095" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<rect x="18" y="56" width="1084" height="62" rx="5" fill="#e9eef2" stroke="none" stroke-width="1"/>
-<text x="34" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="start">Job / claim</text>
-<rect x="18" y="128" width="1084" height="62" rx="5" fill="#e9eef2" stroke="none" stroke-width="1"/>
-<text x="34" y="164" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="start">Worker A</text>
-<rect x="18" y="200" width="1084" height="62" rx="5" fill="#e9eef2" stroke="none" stroke-width="1"/>
-<text x="34" y="236" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="start">Worker B</text>
-<rect x="18" y="272" width="1084" height="62" rx="5" fill="#e9eef2" stroke="none" stroke-width="1"/>
-<text x="34" y="308" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#516475" text-anchor="start">Commit gate</text>
-<path d="M238 51 V334" fill="none" stroke="#d8e0e7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
-<text x="238" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#526475" text-anchor="middle">Claim A</text>
-<path d="M478 51 V334" fill="none" stroke="#d8e0e7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
-<text x="478" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#526475" text-anchor="middle">Lease expires</text>
-<path d="M677 51 V334" fill="none" stroke="#d8e0e7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
-<text x="677" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#526475" text-anchor="middle">Claim B</text>
-<path d="M892 51 V334" fill="none" stroke="#d8e0e7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
-<text x="892" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#526475" text-anchor="middle">B commits</text>
-<rect x="238" y="66" width="240" height="42" rx="5" fill="#c8d8f0" stroke="none" stroke-width="1"/>
-<text x="358" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#345f99" text-anchor="middle">Active claim A</text>
-<rect x="478" y="66" width="199" height="42" rx="5" fill="#f7eee7" stroke="#e4cbb7" stroke-width="1"/>
-<text x="577" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#8c5738" text-anchor="middle">Requeued</text>
-<rect x="677" y="66" width="215" height="42" rx="5" fill="#c8dfd0" stroke="none" stroke-width="1"/>
-<text x="784" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#37674c" text-anchor="middle">Active claim B</text>
-<rect x="892" y="66" width="190" height="42" rx="5" fill="#e7f1ea" stroke="#c8dfd0" stroke-width="1"/>
-<text x="987" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#37674c" text-anchor="middle">Result committed</text>
-<rect x="238" y="138" width="240" height="42" rx="5" fill="#c8d8f0" stroke="none" stroke-width="1"/>
-<text x="358" y="165" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#345f99" text-anchor="middle">Model execution</text>
-<rect x="478" y="138" width="513" height="42" rx="5" fill="#f7eee7" stroke="#e4cbb7" stroke-width="1"/>
-<text x="734" y="165" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="500" fill="#8c5738" text-anchor="middle">The old call may continue after expiry</text>
-<rect x="677" y="210" width="215" height="42" rx="5" fill="#c8dfd0" stroke="none" stroke-width="1"/>
-<text x="784" y="236" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#37674c" text-anchor="middle">Retry execution</text>
-<path d="M892 252 V271" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
-<path d="M991 180 V271" fill="none" stroke="#8292a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" stroke-dasharray="6 5"/>
-<rect x="759" y="281" width="153" height="43" rx="5" fill="#e7f1ea" stroke="#c8dfd0" stroke-width="1"/>
-<text x="835" y="308" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#37674c" text-anchor="middle">Accept B</text>
+<text x="20" y="32" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#5B5263" text-anchor="start">Execution order</text>
+<path d="M202 27 H1095" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="18" y="56" width="1084" height="62" rx="5" fill="#EBE9EF" stroke="none" stroke-width="1"/>
+<text x="34" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#5C5768" text-anchor="start">Job / claim</text>
+<rect x="18" y="128" width="1084" height="62" rx="5" fill="#EBE9EF" stroke="none" stroke-width="1"/>
+<text x="34" y="164" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#5C5768" text-anchor="start">Worker A</text>
+<rect x="18" y="200" width="1084" height="62" rx="5" fill="#EBE9EF" stroke="none" stroke-width="1"/>
+<text x="34" y="236" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#5C5768" text-anchor="start">Worker B</text>
+<rect x="18" y="272" width="1084" height="62" rx="5" fill="#EBE9EF" stroke="none" stroke-width="1"/>
+<text x="34" y="308" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="600" fill="#5C5768" text-anchor="start">Commit gate</text>
+<path d="M238 51 V334" fill="none" stroke="#D6D2DE" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="238" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#5B5263" text-anchor="middle">Claim A</text>
+<path d="M478 51 V334" fill="none" stroke="#D6D2DE" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="478" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#5B5263" text-anchor="middle">Lease expires</text>
+<path d="M677 51 V334" fill="none" stroke="#D6D2DE" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="677" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#5B5263" text-anchor="middle">Claim B</text>
+<path d="M892 51 V334" fill="none" stroke="#D6D2DE" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="892" y="49" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="600" fill="#5B5263" text-anchor="middle">B commits</text>
+<rect x="238" y="66" width="240" height="42" rx="5" fill="#C5ADDE" stroke="none" stroke-width="1"/>
+<text x="358" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#64407F" text-anchor="middle">Active claim A</text>
+<rect x="478" y="66" width="199" height="42" rx="5" fill="#E7E5EB" stroke="#C6C4D1" stroke-width="1"/>
+<text x="577" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#5C576C" text-anchor="middle">Requeued</text>
+<rect x="677" y="66" width="215" height="42" rx="5" fill="#DEC1CF" stroke="none" stroke-width="1"/>
+<text x="784" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#784B66" text-anchor="middle">Active claim B</text>
+<rect x="892" y="66" width="190" height="42" rx="5" fill="#F1E2EA" stroke="#DEC1CF" stroke-width="1"/>
+<text x="987" y="92" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#784B66" text-anchor="middle">Result committed</text>
+<rect x="238" y="138" width="240" height="42" rx="5" fill="#C5ADDE" stroke="none" stroke-width="1"/>
+<text x="358" y="165" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#64407F" text-anchor="middle">Model execution</text>
+<rect x="478" y="138" width="513" height="42" rx="5" fill="#E7E5EB" stroke="#C6C4D1" stroke-width="1"/>
+<text x="734" y="165" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="500" fill="#5C576C" text-anchor="middle">The old call may continue after expiry</text>
+<rect x="677" y="210" width="215" height="42" rx="5" fill="#DEC1CF" stroke="none" stroke-width="1"/>
+<text x="784" y="236" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="600" fill="#784B66" text-anchor="middle">Retry execution</text>
+<path d="M892 252 V271" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)"/>
+<path d="M991 180 V271" fill="none" stroke="#888091" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" stroke-dasharray="6 5"/>
+<rect x="759" y="281" width="153" height="43" rx="5" fill="#F1E2EA" stroke="#DEC1CF" stroke-width="1"/>
+<text x="835" y="308" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#784B66" text-anchor="middle">Accept B</text>
 <rect x="923" y="281" width="161" height="43" rx="5" fill="#fae9e8" stroke="#e9c3c1" stroke-width="1"/>
 <text x="1003" y="308" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="600" fill="#934b48" text-anchor="middle">Reject A</text>
-<text x="560" y="351" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#526475" text-anchor="middle">Illustrative ordering only · recovery assumes retry budget remains</text>
+<text x="560" y="351" font-family="Inter, Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#5B5263" text-anchor="middle">Illustrative ordering only · recovery assumes retry budget remains</text>
 </svg>
