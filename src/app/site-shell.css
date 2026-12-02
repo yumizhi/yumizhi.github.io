@@ -1,0 +1,52 @@
+/* The root layout owns these tracks for the lifetime of the document.
+   Only viewport dimensions choose their size. Both rails use the outer
+   figure track; the directory and reading columns share its centre line. */
+.site-shell {
+  --site-gutter: 24px;
+  --directory-measure: 51rem;
+  --reading-measure: var(--directory-measure);
+  --figure-measure: var(--directory-measure);
+  --contents-measure: 10.75rem;
+  --contents-gap: .75rem;
+  --masthead-space: 3.25rem;
+  --margin-gap: clamp(1rem, 2.2vw, 2.25rem);
+  --margin-top: clamp(1.5rem, 4vh, 3rem);
+  --editorial-copy-width: 654px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.site-shell > main { flex: 1 0 auto; min-width: 0; }
+.site-shell > .site-header { flex: none; position: sticky; top: 0; }
+.site-shell .site-header .header-inner { height: var(--masthead-space); }
+.site-shell > .site-footer { flex: none; }
+
+@media (max-width: 370px) {
+  .site-shell { --site-gutter: 20px; }
+}
+@media screen and (min-width: 51rem) and (min-height: 32rem) {
+  .site-shell {
+    --masthead-space: 0px;
+    --margin-rail-width: 3.125rem;
+    --directory-measure: min(51rem, calc(100vw - 12rem));
+    --margin-offset: max(1rem, calc((100% - var(--figure-measure)) / 2 - var(--margin-gap) - var(--margin-rail-width)));
+  }
+  .site-shell .site-header .header-inner { height: auto; }
+}
+@media screen and (min-width: 64rem) {
+  .site-shell {
+    --contents-gap: clamp(.75rem, calc((100vw - 65rem) / 2 - var(--contents-measure) - 1rem), var(--margin-gap));
+    --figure-measure: min(65rem, calc(100vw - 2 * (var(--contents-measure) + var(--contents-gap) + 1rem)));
+    --directory-measure: min(51rem, var(--figure-measure));
+    --reading-measure: min(44rem, var(--directory-measure));
+  }
+}
+@media screen and (min-width: 73rem) and (min-height: 32rem) {
+  .site-shell { --margin-rail-width: 7.5rem; }
+}
+@media print {
+  .site-shell {
+    display: block; --site-gutter: 0px; --directory-measure: 100%;
+    --reading-measure: 100%; --figure-measure: 100%; --masthead-space: 0px;
+  }
+}

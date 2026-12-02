@@ -1,12 +1,12 @@
 main :is(.editorial-paper, .project-detail) {
-  --detail-copy: var(--editorial-shell-width);
-  --detail-visual: var(--editorial-shell-width);
+  --detail-copy: var(--reading-measure);
+  --detail-visual: var(--reading-measure);
   --editorial-copy-width: var(--detail-copy);
 }
 
 main .project-detail.portfolio-editorial,
 main .editorial-paper .paper-body-grid {
-  width: min(var(--editorial-shell-width), calc(100% - 2 * var(--editorial-gutter)));
+  width: min(var(--reading-measure), calc(100% - 2 * var(--site-gutter)));
   min-inline-size: 0;
   margin-inline: auto;
 }
@@ -14,7 +14,7 @@ main :is(.editorial-paper, .project-detail) :is(.detail-text, .case-prose, .proj
   inline-size: min(100%, var(--detail-copy)); margin-inline: auto;
 }
 main .editorial-paper .tide-masthead {
-  width: min(var(--detail-copy), var(--editorial-shell-width), calc(100% - 2 * var(--editorial-gutter)));
+  width: min(var(--detail-copy), calc(100% - 2 * var(--site-gutter)));
 }
 main .editorial-paper .tide-masthead h1 { margin-block: 0 .875rem; }
 main .editorial-paper .tide-byline {
@@ -94,10 +94,6 @@ main .project-detail :is(.case-chapters > *, .case-prose > *, .case-section) { m
   }
 }
 
-/* Set the reading measure on the containing column, including its figures. */
-@media screen and (min-width: 75rem) {
-  main :is(.editorial-paper, .project-detail) { --editorial-shell-width: 44rem; }
-}
 main .editorial-paper :is(.tide-prose, .tide-abstract p), main .project-detail .case-prose p {
   line-height: 1.75; text-align: start; text-wrap: pretty;
 }

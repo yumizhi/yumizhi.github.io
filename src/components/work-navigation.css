@@ -34,7 +34,7 @@
   .work-browse { justify-content: space-between; border-block: 1px solid var(--border-subtle); }
 }
 @media (max-width:63.99rem) {
-  .work-reader-rail { padding-block: .2rem; justify-content: space-between; width: min(var(--editorial-shell-width), calc(100vw - 2.5rem)); }
+  .work-reader-rail { padding-block: .2rem; justify-content: space-between; width: min(var(--directory-measure), calc(100vw - 2.5rem)); }
   .work-locations a, .work-picker, .work-direction { min-height: 44px; }
 }
 @media (max-width:40rem) {
@@ -83,7 +83,7 @@
 @media (max-width:63.99rem) {
   .work-reader-rail {
     display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.65fr) auto;
-    gap: .4rem; width: min(var(--editorial-shell-width),calc(100vw - 2 * var(--editorial-gutter)));
+    gap: .4rem; width: min(var(--directory-measure),calc(100vw - 2 * var(--site-gutter)));
     padding: .2rem 0; margin-inline: auto;
   }
   .work-reader-rail .work-locations { gap: .1rem; justify-content: start; }

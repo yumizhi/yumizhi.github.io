@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motionTokens } from '@/lib/motion';
 
 type Origin = { slug: string; url: string; offset: number; linkIndex: number | null; key?: string; keyboard?: boolean; focusId?: string; href?: string; occurrence?: number };
-type HistoryNavigation = { currentEntry?: { key: string }; entries(): { key: string }[]; traverseTo(key: string): unknown };
+type HistoryNavigation = EventTarget & { currentEntry?: { key: string }; entries(): { key: string }[]; traverseTo(key: string): unknown };
 const navigation = () => (window as Window & { navigation?: HistoryNavigation }).navigation;
 const SearchNavigation = createContext<((href: string) => void) | null>(null);
 export const useSearchNavigation = () => useContext(SearchNavigation);
@@ -152,6 +152,11 @@ function reveal(old: Capture | undefined, heading: HTMLElement | null, moving: {
 
 export function PublicationNavigation({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const previousPath = useRef(pathname);
+  const scrollPositions = useRef(new Map<string, number>());
+  const scrollEntry = useRef<string | undefined>(undefined);
+  const pendingScroll = useRef<{ path: string; y: number } | null>(null);
+  const pageEntrance = useRef<Animation | null>(null);
   const intent = useRef<Intent | null>(null);
   const cleanup = useRef<() => void>(() => {});
   const moving = useRef<{ slug?: string; title?: HTMLElement; plate?: HTMLImageElement }>({});
@@ -175,6 +180,79 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
   }
 
   useLayoutEffect(() => {
+    const oldRestoration = history.scrollRestoration;
+    const nav = navigation();
+    const initialKey = nav?.currentEntry?.key;
+    // Native restoration can run against the outgoing DOM during a client-side
+    // traversal. Only take ownership when the browser exposes stable entry keys.
+    if (initialKey) history.scrollRestoration = 'manual';
+    scrollEntry.current = initialKey;
+    const storageKey = 'portfolio-scroll-positions';
+    if (initialKey) {
+      try {
+        const saved: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? '[]');
+        if (Array.isArray(saved)) for (const entry of saved) {
+          if (Array.isArray(entry) && typeof entry[0] === 'string' && Number.isFinite(entry[1])) {
+            scrollPositions.current.set(entry[0], entry[1]);
+          }
+        }
+      } catch { /* Private browsing may disable session storage. */ }
+      const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      const y = scrollPositions.current.get(initialKey);
+      if (y !== undefined && (visit?.type === 'reload' || visit?.type === 'back_forward')) {
+        window.scrollTo({top:y, behavior:'instant'});
+      }
+    }
+    function rememberScroll() {
+      if (scrollEntry.current && !pendingScroll.current) scrollPositions.current.set(scrollEntry.current, scrollY);
+    }
+    let traversing = false;
+    function navigationStarted(event: Event) {
+      // Anchor clicks also fire popstate. Leave new fragment entries to the
+      // native smooth scroll; replay offsets only when visiting an existing one.
+      rememberScroll();
+      traversing = (event as Event & {navigationType?: string}).navigationType === 'traverse';
+    }
+    function captureTraversal() {
+      if (!initialKey) return;
+      const key = nav?.currentEntry?.key;
+      scrollEntry.current = key;
+      if (!traversing) return;
+      traversing = false;
+      const y = key ? scrollPositions.current.get(key) : undefined;
+      const samePage = location.pathname === asset(previousPath.current);
+      const sameDocumentHash = samePage && location.hash;
+      let target: HTMLElement | null = null;
+      if (sameDocumentHash) {
+        let id = location.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch { /* Keep a literal percent sign. */ }
+        target = document.getElementById(id);
+        if (target) {
+          if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+          target.focus({preventScroll:true});
+        }
+      }
+      if (y !== undefined && !samePage) {
+        pendingScroll.current = {path:location.pathname, y};
+      } else {
+        pendingScroll.current = null;
+        if (y !== undefined) window.scrollTo({top:y, behavior:'instant'});
+        else target?.scrollIntoView({behavior:'instant'});
+      }
+    }
+    function savePositions() {
+      rememberScroll();
+      if (!initialKey) return;
+      try {
+        const historyKeys = new Set(nav?.entries().map(entry => entry.key));
+        const positions = [...scrollPositions.current].filter(([key]) => historyKeys.has(key));
+        sessionStorage.setItem(storageKey, JSON.stringify(positions));
+      } catch { /* The in-memory positions still work for a client-side traversal. */ }
+    }
+    nav?.addEventListener('navigate', navigationStarted);
+    window.addEventListener('pagehide', savePositions);
+    window.addEventListener('scroll', rememberScroll, { passive: true });
+    window.addEventListener('popstate', captureTraversal);
     function click(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
       if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
@@ -198,6 +276,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         }
       }
       cancel();
+      pendingScroll.current = null;
       const slug = workSlug(url.pathname);
       if (!slug) return;
       const entry = listEntry(slug);
@@ -233,6 +312,8 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       intent.current = { slug: origin.slug, path: location.pathname, origin, returning: Boolean(returning), source, media };
     }
     function hashChange() {
+      scrollEntry.current = navigation()?.currentEntry?.key;
+      if (scrollEntry.current) scrollPositions.current.set(scrollEntry.current, scrollY);
       // Native fragment links create a fresh entry without the router's state.
       // Preserve the opaque route snapshot so a later traversal can reuse this document.
       const sameRoute = routeEntry.current?.address === location.pathname + location.search;
@@ -263,6 +344,11 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
     window.addEventListener('touchmove', interrupt, { passive: true });
     window.addEventListener('pagehide', cancel);
     return () => {
+      history.scrollRestoration = oldRestoration;
+      nav?.removeEventListener('navigate', navigationStarted);
+      window.removeEventListener('pagehide', savePositions);
+      window.removeEventListener('scroll', rememberScroll);
+      window.removeEventListener('popstate', captureTraversal);
       motionPreference.removeEventListener('change', motionChanged);
       document.removeEventListener('click', click, true); window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hashChange); window.removeEventListener('wheel', interrupt);
@@ -273,6 +359,18 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     const next = intent.current;
+    if (pendingScroll.current?.path === location.pathname) {
+      if (!next) window.scrollTo({ top: pendingScroll.current.y, behavior: 'instant' });
+      pendingScroll.current = null;
+    }
+    scrollEntry.current = navigation()?.currentEntry?.key;
+    pageEntrance.current?.cancel();
+    if (previousPath.current !== pathname && !next && !reduce()) {
+      const page = document.querySelector<HTMLElement>('.site-page-enter');
+      if (page) pageEntrance.current = page.animate([{ opacity: .72 }, { opacity: 1 }],
+        { duration: motionTokens.navigation.duration * 1000, easing: 'ease-out' });
+    }
+    previousPath.current = pathname;
     routeEntry.current = { address: location.pathname + location.search, state: history.state };
     reader.current = history.state?.publicationOrigin ? { origin: history.state.publicationOrigin, depth: history.state.publicationDepth ?? 1 } : null;
     if (!next || next.path !== location.pathname) { cancel(); return; }

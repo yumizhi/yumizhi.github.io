@@ -296,9 +296,7 @@ body, .site-header { transition: background-color 220ms, color 220ms, border-col
 @media print {
   html:has(:is(.project-detail, .editorial-paper)),
   body:has(:is(.project-detail, .editorial-paper)) {
-    --editorial-shell-width: 100%;
     --editorial-copy-width: 100%;
-    --editorial-gutter: 0px;
     color-scheme: light;
     background: #fff;
     color: #111;

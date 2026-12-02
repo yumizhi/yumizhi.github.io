@@ -232,17 +232,11 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   padding: .2rem 0; opacity: 1; transform: none;
 }
 @media screen and (min-width: 75rem) and (min-height: 32rem) {
-  :root:has(.project-detail .technical-figure) {
-    --technical-art-width: min(65rem, calc(100vw - 2 * (var(--margin-rail-width) + var(--margin-gap) + 1.25rem)));
-    --editorial-shell-width: var(--technical-art-width);
-  }
   .project-detail .case-chapters > .technical-figure {
-    width: var(--technical-art-width);
-    margin-inline-start: calc((100% - var(--technical-art-width)) / 2);
+    width: var(--figure-measure);
+    margin-inline-start: calc((100% - var(--figure-measure)) / 2);
   }
-  .project-detail:has(.technical-figure) .case-contents .article-section-nav {
-    left: calc(50% + var(--technical-art-width) / 2 + var(--margin-gap));
-  }
+
 }
 @media print { .technical-figure .paper-zoom { display: none; } }
 
@@ -253,4 +247,8 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 
 @media (min-width: 621px) {
   .stage-lightbox-media[data-device="desktop"] img { max-height: calc(100dvh - 160px); }
+}
+
+.technical-figure .architecture-reference {
+  color: var(--portfolio-link); text-decoration: underline; text-underline-offset: .18em;
 }

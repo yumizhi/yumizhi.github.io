@@ -14,11 +14,6 @@
 }
 
 
-body:has(.portfolio-home) .site-footer {
-  margin-block-start: 0;
-  padding-block: .75rem 1.5rem;
-}
-
 .ph-shell {
   margin-inline: auto;
   padding-block: clamp(1.5rem, 3.4vw, 2.5rem) 3.5rem;

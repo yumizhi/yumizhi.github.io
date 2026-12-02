@@ -44,7 +44,7 @@
 .atlas-pillar > div:last-child { display: grid; gap: .32rem; }
 .atlas-pillar > div:last-child span { padding-inline-start: .45rem; border-inline-start: 2px solid color-mix(in srgb,#9990b2 48%,transparent); }
 .atlas-vector,.atlas-vector img { display: block; width: 100%; height: auto; }
-.atlas-document { width: min(100% - 3rem, 64rem); margin: clamp(2rem,6vw,5rem) auto 6rem; }
+.atlas-document { width: min(calc(100% - 2 * var(--site-gutter)), var(--figure-measure)); margin: 0 auto 6rem; }
 .atlas-back,.atlas-document figcaption,.atlas-map-link {
   font: 500 .85rem/1.55 var(--font-sans);
 }
@@ -93,7 +93,6 @@
   .atlas-cells > span { flex: 1 1 4.75rem; }
 }
 @media (max-width: 36rem) {
-  .atlas-document { width: calc(100% - 2rem); }
   .atlas-components { grid-template-columns: 1fr; }
   .atlas-pipeline { grid-template-columns: 1fr; }
 }
@@ -111,10 +110,6 @@
 .atlas-kernels dl > div { padding: .55rem .4rem; border-radius: .36rem; background: color-mix(in srgb,var(--background) 82%,transparent); }
 .atlas-kernels dd { margin: .15rem 0 0; font-size: .85em; }
 .atlas-kernels code { font-family: var(--font-mono); font-size: .92em; }
-@media screen and (min-width: 51rem) and (min-height: 32rem) {
-  :root:has(.atlas-document) { --editorial-shell-width: min(64rem,calc(100vw - 2 * (var(--margin-rail-width) + var(--margin-gap) + 1.5rem))); }
-  .atlas-document { width: var(--editorial-shell-width); }
-}
 @container (max-width: 36rem) {
   .atlas-cells[data-count="4"] { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

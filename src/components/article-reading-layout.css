@@ -1,22 +1,13 @@
-.article-reading-layout { --reader-rail-width: 10.75rem; }
+.article-reading-layout { --reader-rail-width: var(--contents-measure); }
 .reading-layout-content { min-width: 0; }
-.work-reader-sticky { position: sticky; top: 0; z-index: 16; pointer-events: none; }
+.work-reader-sticky { position: sticky; top: var(--masthead-space); z-index: 16; pointer-events: none; }
 .reading-layout-tools { pointer-events: auto; background: var(--background); }
 @media (min-width: 64rem) {
-  :root:has(.article-reading-layout) {
-    --reader-space: calc(10.75rem + 2.5rem);
-    --editorial-shell-width: min(51rem, calc(100vw - 2 * var(--reader-space)));
-  }
-  .article-reading-layout.project-detail, .article-reading-layout.atlas-document {
-    --reader-gap: clamp(.75rem, calc((100vw - 65rem) / 2 - var(--reader-rail-width) - 1rem), var(--margin-gap, 1rem));
-    --reader-body-width: min(65rem,calc(100vw - 2 * (var(--reader-rail-width) + var(--reader-gap) + 1rem)));
-    --technical-art-width: var(--reader-body-width);
-  }
-  .article-reading-layout.atlas-document { width: var(--reader-body-width); }
-  .work-reader-sticky { top: var(--margin-top,1.5rem); height: 0; }
+  .article-reading-layout.atlas-document { width: var(--figure-measure); }
+  .work-reader-sticky { top: calc(var(--masthead-space) + var(--margin-top)); height: 0; }
   .reading-layout-tools {
     position: absolute; top: 0;
-    left: calc(50% + var(--reader-body-width,var(--editorial-shell-width)) / 2 + var(--reader-gap,var(--margin-gap,1rem)));
+    left: calc(50% + var(--figure-measure) / 2 + var(--contents-gap));
     width: var(--reader-rail-width); background: var(--background);
   }
 }
@@ -24,5 +15,12 @@
   .atlas-document .reading-layout-tools { width: fit-content; border-radius: .5rem; }
 }
 @media print { .work-reader-sticky { display: none !important; } }
-.text-reader { width: min(100% - 3rem, var(--editorial-shell-width, 51rem)); margin: 2.5rem auto; }
+.text-reader { width: min(100% - 3rem, var(--reading-measure)); margin: 2.5rem auto; }
 .text-reader .prose { max-width: 45rem; margin-inline: auto; }
+
+@media screen and (width < 64rem) {
+  /* The compact contents bar sits immediately below the persistent masthead. */
+  .article-reading-layout :is(section,figure,div,h3)[id] {
+    scroll-margin-block-start: calc(var(--masthead-space) + 3.75rem);
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useLanguage } from './language';
 import { PaperFeature } from './paper-feature';
 
@@ -56,7 +57,8 @@ export type TechnicalFigureName = keyof typeof figures;
 export function TechnicalFigure({ name }: { name: TechnicalFigureName }) {
   const { language } = useLanguage();
   const spec = figures[name];
+  const project = 'overview' in spec ? spec.id.replace(/-architecture$/, '') : null;
   return <PaperFeature id={spec.id} illustration={'overview' in spec ? 'overview' : 'detail'}
     image={'/images/technical-figures/' + name + '.' + language + '.svg'} width={1080} height={spec.height}
-    title={{ en: spec.en[0], zh: spec.zh[0] }} alt={spec[language][1]} caption={spec[language][2]} />;
+    title={{ en: spec.en[0], zh: spec.zh[0] }} alt={spec[language][1]} caption={<>{spec[language][2]}{project && <> <Link className="architecture-reference" href={'/projects/' + project + '/architecture/'}>{language === 'zh' ? '架构详解' : 'Architecture details'}</Link></>}</>} />;
 }

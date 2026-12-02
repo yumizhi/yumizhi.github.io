@@ -5,7 +5,7 @@
   --paper-gray: var(--editorial-surface);
   --paper-link: var(--editorial-link);
   --paper-column: var(--editorial-copy-width);
-  --paper-inset: var(--editorial-gutter);
+  --paper-inset: var(--site-gutter);
   --font-display: var(--editorial-font);
   font-family: var(--editorial-font);
 }
@@ -52,7 +52,7 @@
 }
 .editorial-paper .tide-paper-actions a:hover, .editorial-paper .tide-paper-actions a:first-child:hover { color: var(--paper-link); background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 
-.paper-body-grid { width: min(var(--editorial-shell-width), calc(100% - 2 * var(--paper-inset))); margin-inline: auto; }
+.paper-body-grid { width: min(var(--directory-measure), calc(100% - 2 * var(--paper-inset))); margin-inline: auto; }
 .editorial-paper .tide-document { min-width: 0; }
 .editorial-paper .tide-bound { width: 100%; }
 .editorial-paper :is(.tide-abstract, .tide-prose, .tide-chapter-head, .paper-subsection, .tide-quant, .tide-reading, .tide-paper-footer) {
@@ -136,7 +136,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: min(var(--editorial-shell-width), calc(100% - 2 * var(--paper-inset)));
+  width: min(var(--directory-measure), calc(100% - 2 * var(--paper-inset)));
   min-height: 3.2rem;
   margin-inline: auto;
 }
