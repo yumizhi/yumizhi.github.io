@@ -9,6 +9,7 @@ import { Menu, MenuLinkItem, MenuPopup, MenuTrigger } from './ui/coss/menu';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from './ui/sheet';
 import { Localized, useLanguage } from './language';
 import './ui/cupertino/glass.css';
+import { asset } from '@/lib/paths';
 import type { Paper } from '@/lib/content';
 
 type PaperLink = Pick<Paper, 'slug' | 'shortTitle' | 'venue' | 'year'>;
@@ -22,8 +23,10 @@ function MastheadLink({ fromHome = false }: { fromHome?: boolean }) {
   const [search, setSearch] = useState('');
   useEffect(() => {
     const origin = history.state?.publicationOrigin?.url;
-    setSearch(origin ? new URL(origin, location.href).search : '');
-  }, [pathname]);
+    const url = origin ? new URL(origin, location.href) : null;
+    const path = fromHome ? '/' : '/research/';
+    setSearch(url && url.pathname === asset(path) ? url.search + url.hash : '');
+  }, [pathname, fromHome]);
   return (
     <Link className="paper-masthead-back" href={(fromHome ? '/' : '/research/') + search}>
       <ArrowLeft size={14} aria-hidden="true" />

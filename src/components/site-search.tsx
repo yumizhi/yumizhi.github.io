@@ -1,6 +1,7 @@
 'use client';
 
-import type { RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import { useSearchNavigation } from './publication-navigation';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { BookOpen, FolderOpen, Languages, Mail, X } from 'lucide-react';
@@ -40,6 +41,9 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   const { language, setLanguage } = useLanguage();
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
+  const searchNavigation = useSearchNavigation();
+  const paperDestination = useRef<string | undefined>(undefined);
+  useEffect(() => { if (open) paperDestination.current = undefined; }, [open]);
   const en = language === 'en';
   const dark = resolvedTheme === 'dark';
 
@@ -144,7 +148,11 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
       return;
     }
     if (item.external) window.open(item.href, '_blank', 'noopener,noreferrer');
-    else router.push(item.href);
+    else {
+      paperDestination.current = item.href.match(/^\/research\/([\w-]+)\/?$/)?.[1];
+      searchNavigation?.(item.href);
+      router.push(item.href);
+    }
   }
 
   function renderIcon(item: PaletteItem) {
@@ -161,7 +169,11 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandDialogPopup className="site-command" finalFocus={trigger}>
+      <CommandDialogPopup className="site-command" finalFocus={() => {
+        const slug = paperDestination.current;
+        if (!slug) return trigger.current;
+        return document.querySelector<HTMLElement>(`.editorial-paper[data-study="${slug}"] h1`) ?? false;
+      }}>
         <CommandDialogPrimitive.Title className="sr-only">
           {en ? 'Search this site' : '站内搜索'}
         </CommandDialogPrimitive.Title>

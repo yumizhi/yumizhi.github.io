@@ -35,7 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <MotionConfig reducedMotion="user" transition={{ duration: motionTokens.layout, ease: motionTokens.ease }}>
           <TooltipProvider delayDuration={240}>
-            <ProjectReturnProvider><PublicationNavigation />{children}</ProjectReturnProvider>
+            <ProjectReturnProvider><PublicationNavigation>{children}</PublicationNavigation></ProjectReturnProvider>
             <EditorialToaster />
           </TooltipProvider>
         </MotionConfig>

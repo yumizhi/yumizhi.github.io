@@ -96,6 +96,7 @@ export function ResearchIndex() {
   const [query, setQuery] = useState('');
   const [view, setView] = useState('list');
   const [ready, setReady] = useState(false);
+  const [composition, setComposition] = useState('publications');
   const [preview, setPreview] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -108,6 +109,7 @@ export function ResearchIndex() {
     else pending.current = setTimeout(activate, 96);
   }
   useLayoutEffect(() => {
+    let first = true;
     const read = () => {
       const params = new URLSearchParams(location.search);
       let pref: string | null = null;
@@ -115,7 +117,10 @@ export function ResearchIndex() {
       const topic = params.get('topic') ?? 'All';
       setTopic(validTopics.has(topic) ? topic : 'All');
       setQuery(params.get('q') ?? '');
-      setView((params.get('view') ?? pref) === 'grid' ? 'grid' : 'list');
+      const view = (params.get('view') ?? pref) === 'grid' ? 'grid' : 'list';
+      setView(view);
+      if (first && (view !== 'list' || topic !== 'All' || params.get('q'))) setComposition('restored-publications');
+      first = false;
       setReady(true);
     };
     read();
@@ -188,7 +193,7 @@ export function ResearchIndex() {
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { cancelPending(); setPreview(null); } }}>
       {/* Restoring a URL or saved preference is the initial composition. A separate
           projection group keeps the server fallback out of the first layout transition. */}
-      <LayoutGroup key={ready ? 'interactive' : 'initial'} id={ready ? 'publications' : 'initial-publications'}>
+      <LayoutGroup key={composition} id={composition}>
         <motion.div layout={!reduced} className={view === 'grid' ? 'research-grid index-grid' : 'publication-list'}>
           <AnimatePresence initial={false} mode="popLayout">
             {found.map(p => {

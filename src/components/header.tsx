@@ -127,6 +127,7 @@ export function Header({ index }: { index: SearchItem[] }) {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                id="site-search-trigger"
                 ref={searchTrigger}
                 variant="ghost"
                 size="icon"
