@@ -1,0 +1,41 @@
+import { expect, test } from './fixtures';
+
+test('paper expansion can reverse immediately and returns focus without moving the page', async ({page})=>{
+  await page.goto('/research/tide/');
+  const opener=page.locator('#paper-feature .paper-feature-image');
+  await opener.scrollIntoViewIfNeeded();
+  const y=await page.evaluate(()=>scrollY);
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await expect(page.locator('.paper-image-flight')).toHaveCount(0);
+  expect(Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(4);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await opener.click();
+  await expect(page.locator('.paper-image-flight')).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+});
+
+test('a language change preserves a paragraph at reading height', async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/projects/epub-toolkit/');
+  await page.evaluate(()=>document.fonts.ready);
+  const paragraph=page.locator('.case-prose p').nth(12);
+  await paragraph.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-220,behavior:'instant'}));
+  const before=(await paragraph.boundingBox())!.y;
+  await page.getByRole('button',{name:/Switch to Chinese/}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang','zh');
+  await expect.poll(async()=>Math.abs((await paragraph.boundingBox())!.y-before)).toBeLessThan(5);
+});
+
+test('citation text stays available when the system clipboard rejects a copy',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new DOMException('Permission denied','NotAllowedError')}}}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Cite TIDE'}).click();
+  const dialog=page.getByRole('dialog',{name:'Cite TIDE'});
+  await dialog.getByRole('button',{name:'Copy BibTeX'}).click();
+  await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
+  await expect(dialog.getByRole('tabpanel')).toContainText('@inproceedings');
+});

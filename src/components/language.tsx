@@ -1,13 +1,50 @@
 'use client';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-type Language='en'|'zh';
-const LanguageContext=createContext({language:'en' as Language,setLanguage:(_language:Language)=>{}});
-export function LanguageProvider({children}:{children:ReactNode}){
- const [language,setCurrent]=useState<Language>('en');
- useEffect(()=>{const saved=localStorage.getItem('homepage-language')==='zh'?'zh':'en';setCurrent(saved);document.documentElement.lang=saved;document.documentElement.dataset.siteLanguage=saved;},[]);
- function setLanguage(next:Language){setCurrent(next);localStorage.setItem('homepage-language',next);document.documentElement.lang=next;document.documentElement.dataset.siteLanguage=next;}
- return <LanguageContext.Provider value={{language,setLanguage}}>{children}</LanguageContext.Provider>;
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+
+type Language = 'en' | 'zh';
+const LanguageContext = createContext({language: 'en' as Language, setLanguage: (_language: Language) => {}});
+type ReadingAnchor = { node: Element; top: number; path: string };
+
+function currentParagraph(): ReadingAnchor | null {
+  if (scrollY < 100 || document.querySelector('[role="dialog"]')) return null;
+  const line = Math.min(innerHeight / 3, 220);
+  const blocks = document.querySelectorAll('main :is(article, section[id]) :is(p, h2, h3, figure, table)');
+  let closest: ReadingAnchor | null = null;
+  for (const node of blocks) {
+    const rect = node.getBoundingClientRect();
+    if (rect.width === 0 || rect.bottom <= 72 || rect.top > innerHeight) continue;
+    if (!closest || Math.abs(rect.top - line) < Math.abs(closest.top - line)) {
+      closest = {node, top:rect.top, path:location.pathname};
+    }
+  }
+  return closest;
 }
-export function useLanguage(){return useContext(LanguageContext);}
-export function Localized({en,zh}:{en:ReactNode;zh:ReactNode}){return <><span data-language="en" lang="en">{en}</span><span data-language="zh" lang="zh">{zh}</span></>;}
+
+export function LanguageProvider({children}: {children: ReactNode}) {
+  const [language,setCurrent] = useState<Language>('en');
+  const anchor = useRef<ReadingAnchor | null>(null);
+  useEffect(() => {
+    setCurrent(localStorage.getItem('homepage-language') === 'zh' ? 'zh' : 'en');
+  }, []);
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dataset.siteLanguage = language;
+    const saved = anchor.current;
+    anchor.current = null;
+    if (saved?.node.isConnected && saved.path === location.pathname) {
+      window.scrollBy({top:saved.node.getBoundingClientRect().top - saved.top, behavior:'instant'});
+    }
+  }, [language]);
+  function setLanguage(next: Language) {
+    if (language === next) return;
+    anchor.current = currentParagraph();
+    localStorage.setItem('homepage-language',next);
+    setCurrent(next);
+  }
+  return <LanguageContext.Provider value={{language,setLanguage}}>{children}</LanguageContext.Provider>;
+}
+export function useLanguage() { return useContext(LanguageContext); }
+export function Localized({en,zh}: {en:ReactNode; zh:ReactNode}) {
+  return <><span data-language="en" lang="en">{en}</span><span data-language="zh" lang="zh">{zh}</span></>;
+}

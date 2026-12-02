@@ -103,3 +103,24 @@
   .research-grid .research-card:not([data-paper=tide]) .research-visual { aspect-ratio:3; display:grid; align-items:center; }
   .research-grid .research-card:not([data-paper=tide]) .research-plate-link { display:block; width:100%; }
 }
+
+/* The reading margin has a single fixed artwork aperture. Each plate is shown whole. */
+.publication-margin { display: none; }
+.publication-spread .publication-row { border-bottom: 0; }
+.publication-spread .publication-list > div + div { border-top: 1px solid var(--border-subtle); }
+.publication-row h2 a:active, .research-caption h2 a:active, .ph-study-header h3 a:active { color: var(--nju-accent); }
+@media (min-width: 1040px) and (hover: hover) and (pointer: fine) {
+  .publication-spread { width: calc(100% + clamp(0px, 35vw - 413px, 128px)); display: grid; grid-template-columns: minmax(0, 1.63fr) minmax(0, 1fr); column-gap: clamp(24px, 3.5vw, 64px); align-items: start; margin-top: 1.35rem; }
+  .publication-spread .publication-list { margin: 0; }
+  .publication-spread .publication-row { grid-template-columns: 2.7rem minmax(0, 1fr); gap: .7rem; }
+  .publication-margin { display: block; position: sticky; top: 6rem; padding-top: 1.2rem; }
+  .publication-margin figure { margin: 0; opacity: 0; transition: opacity 150ms ease; }
+  .publication-margin figure[data-visible=true] { opacity: 1; }
+  .publication-proof { position: relative; width: 100%; aspect-ratio: 1.54; isolation: isolate; background: var(--bg-surface); border-radius: 5px; overflow: hidden; }
+  .publication-proof img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 170ms ease; }
+  .publication-proof img[data-shown=true] { opacity: 1; z-index: 1; }
+  .publication-margin figcaption { margin: .65rem 0 0; color: var(--ink-secondary); font-size: .78rem; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publication-margin figure, .publication-proof img { transition: none; }
+}

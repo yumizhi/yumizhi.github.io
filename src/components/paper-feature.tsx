@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Maximize2, Minus, Plus, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Localized, useLanguage } from './language';
+import { moveFigure, stopFigureFlight } from './figure-flight';
 import { asset } from '@/lib/paths';
 import './paper-feature.css';
 
@@ -16,15 +17,29 @@ export function PaperFeature({ image, width, height, alt, title, caption, pdf, p
   const [open, setOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const inline = useRef<HTMLImageElement>(null);
+  const full = useRef<HTMLImageElement | null>(null);
+  const mountedImage = useCallback((image: HTMLImageElement | null) => {
+    full.current = image;
+    if (image && inline.current) moveFigure(inline.current, image, true);
+  }, []);
+  useEffect(() => {
+    const source = inline.current;
+    return () => stopFigureFlight(source);
+  }, []);
+  function changeOpen(next: boolean) {
+    if (!next && full.current && inline.current) moveFigure(inline.current, full.current, false);
+    setOpen(next);
+  }
   const { language } = useLanguage();
   const imageDescription = typeof alt === 'string' ? alt : alt[language];
   const inspect = { en: 'Zoom', zh: '放大查看' };
 
-  return <Dialog.Root open={open} onOpenChange={setOpen}>
+  return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <figure className={['paper-feature', illustration && 'technical-figure', illustration === 'overview' && 'struct-arch-figure'].filter(Boolean).join(' ')} id={id ?? (primary ? 'paper-feature' : undefined)}>
       <button type="button" className="paper-feature-image" aria-label={inspect[language] + ' · ' + title[language]}
         aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; setZoomed(Boolean(illustration && window.matchMedia('(max-width: 46rem)').matches)); setOpen(true); }}>
-        <img src={asset(image)} width={width} height={height} alt={imageDescription} loading={primary ? 'eager' : 'lazy'} fetchPriority={primary ? 'high' : undefined} />
+        <img ref={inline} src={asset(image)} width={width} height={height} alt={imageDescription} loading={primary ? 'eager' : 'lazy'} fetchPriority={primary ? 'high' : undefined} />
         <span className="paper-zoom"><Maximize2 size={14} aria-hidden="true" /><Localized {...inspect} /></span>
       </button>
       {!primary && <figcaption className="paper-feature-caption">
@@ -33,17 +48,17 @@ export function PaperFeature({ image, width, height, alt, title, caption, pdf, p
     </figure>
     <Dialog.Portal>
       <Dialog.Overlay className="paper-lightbox-overlay" />
-      <Dialog.Content className="paper-lightbox" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus(); }}>
+      <Dialog.Content className="paper-lightbox" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
         <div className="paper-lightbox-bar">
           <Dialog.Title><Localized {...title} /></Dialog.Title>
-          <button type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => setZoomed(!zoomed)}>
+          <button type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
             {zoomed ? <Minus size={17} /> : <Plus size={17} />}
           </button>
           {pdf && <a href={asset(pdf)} target="_blank" rel="noreferrer"><Localized en="Open PDF" zh="打开 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
           <Dialog.Close aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}><X size={19} /></Dialog.Close>
         </div>
         <div className="paper-lightbox-viewport" data-zoomed={zoomed} tabIndex={0} role="region" aria-label={title[language]}>
-          <img src={asset(image)} width={width} height={height} alt={imageDescription} />
+          <img ref={mountedImage} src={asset(image)} width={width} height={height} alt={imageDescription} />
         </div>
       </Dialog.Content>
     </Dialog.Portal>

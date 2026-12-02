@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ChevronDown, LayoutGrid, List, Search } from 'lucide-react';
 import { papers, site, type Paper } from '@/lib/content';
@@ -13,6 +13,7 @@ import { ExternalArrowIcon } from './icons/animated-icons';
 import { FilterTabs } from './filter-tabs';
 import { Localized, useLanguage } from './language';
 import { TransitionLink } from './providers';
+import { PublicationPreview, previewMedia } from './publication-preview';
 import { ResearchCard } from './research-card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -36,7 +37,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
   const [showAbstract, setShowAbstract] = useState(false);
 
   return (
-    <article className="publication-row">
+    <article className="publication-row" data-paper={paper.slug} data-testid={'research-row-' + paper.slug}>
       <time className="publication-year">{paper.year}</time>
       <div>
         <motion.p layoutId={'meta-' + paper.slug} className="paper-meta venue-name">
@@ -93,14 +94,56 @@ export function ResearchIndex() {
   const reduced = useReducedMotion();
   const [topic, setTopic] = useState('All');
   const [query, setQuery] = useState('');
-  const [view, setView] = useState('grid');
-
-  useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get('topic');
-    if (param && validTopics.has(param)) {
-      setTopic(param);
-    }
+  const [view, setView] = useState('list');
+  const [ready, setReady] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  function cancelPending() { clearTimeout(pending.current); }
+  function choosePreview(slug: string, fromKeyboard = false) {
+    if (!window.matchMedia(previewMedia).matches) return;
+    cancelPending();
+    const activate = () => { setDismissed(false); setPreview(slug); };
+    if (preview || fromKeyboard) activate();
+    else pending.current = setTimeout(activate, 96);
+  }
+  useLayoutEffect(() => {
+    const read = () => {
+      const params = new URLSearchParams(location.search);
+      let pref: string | null = null;
+      try { pref = localStorage.getItem('publication-view'); } catch {}
+      const topic = params.get('topic') ?? 'All';
+      setTopic(validTopics.has(topic) ? topic : 'All');
+      setQuery(params.get('q') ?? '');
+      setView((params.get('view') ?? pref) === 'grid' ? 'grid' : 'list');
+      setReady(true);
+    };
+    read();
+    window.addEventListener('popstate', read);
+    return () => { window.removeEventListener('popstate', read); cancelPending(); };
   }, []);
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { cancelPending(); setDismissed(true); setPreview(null); }
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, []);
+  function update(key: string, value: string) {
+    const url = new URL(location.href);
+    if (value && !(key === 'topic' && value === 'All')) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    history.replaceState(history.state, '', url);
+    setPreview(null);
+    setDismissed(false);
+    cancelPending();
+    if (key === 'q') setQuery(value);
+    if (key === 'topic') setTopic(value);
+    if (key === 'view') {
+      setView(value);
+      try { localStorage.setItem('publication-view', value); } catch {}
+    }
+  }
 
   const topics = topicDefs.map(({value, en, zh}) => ({
     value, label: <Localized en={en} zh={zh} />,
@@ -118,7 +161,7 @@ export function ResearchIndex() {
       <div className="filter-toolbar">
         <FilterTabs
           value={topic}
-          onChange={setTopic}
+          onChange={value => update('topic', value)}
           label={language === 'en' ? 'Filter research' : '筛选论文'}
           options={topics}
         />
@@ -129,18 +172,23 @@ export function ResearchIndex() {
               aria-label={searchLabel}
               placeholder={searchLabel}
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={e => update('q', e.target.value)}
             />
           </label>
           <FilterTabs
             value={view}
-            onChange={setView}
+            onChange={value => update('view', value)}
             label={language === 'en' ? 'Research display' : '显示方式'}
             options={displays}
           />
         </div>
       </div>
-      <LayoutGroup>
+      <div className={view === 'list' && found.length ? 'publication-spread' : undefined} data-research-ready={ready}
+        onPointerLeave={() => { cancelPending(); setPreview(null); }}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { cancelPending(); setPreview(null); } }}>
+      {/* Restoring a URL or saved preference is the initial composition. A separate
+          projection group keeps the server fallback out of the first layout transition. */}
+      <LayoutGroup key={ready ? 'interactive' : 'initial'} id={ready ? 'publications' : 'initial-publications'}>
         <motion.div layout={!reduced} className={view === 'grid' ? 'research-grid index-grid' : 'publication-list'}>
           <AnimatePresence initial={false} mode="popLayout">
             {found.map(p => {
@@ -149,6 +197,8 @@ export function ResearchIndex() {
                 <motion.div
                   layout={reduced ? false : 'position'}
                   key={p.slug}
+                  onPointerEnter={event => { if (view === 'list' && event.pointerType === 'mouse') choosePreview(p.slug); }}
+                  onFocusCapture={() => { if (view === 'list') choosePreview(p.slug, true); }}
                   className={featuredSpan ? 'research-grid-item--featured' : undefined}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -166,6 +216,8 @@ export function ResearchIndex() {
           </AnimatePresence>
         </motion.div>
       </LayoutGroup>
+      {view === 'list' && found.length > 0 && <PublicationPreview slug={found.find(p => p.slug === preview)?.slug ?? found[0].slug} hidden={dismissed} />}
+      </div>
       {!found.length && (
         <div className="empty-state">
           <h2><Localized en="No matching publications" zh="未找到匹配论文" /></h2>
@@ -175,7 +227,7 @@ export function ResearchIndex() {
               zh="试试按会议（NeurIPS、PAKDD、IJCNN）、年份搜索，或清除筛选。"
             />
           </p>
-          <Button variant="outline" onClick={() => { setQuery(''); setTopic('All'); }}>
+          <Button variant="outline" onClick={() => { update('q', ''); update('topic', 'All'); }}>
             <Localized en="Clear filters" zh="清除筛选" />
           </Button>
         </div>

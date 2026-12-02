@@ -113,8 +113,8 @@
 
 .dark .portfolio-editorial [data-light-capture] .stage-capture img {
   background: var(--paper-plate-mat);
-  filter: brightness(.93) contrast(1.03);
 }
+.dark .stage-lightbox-media.paper-plate img { filter: none; }
 .dark .stage-lightbox-media.paper-plate {
   background: var(--paper-plate-frame);
   border-color: var(--paper-plate-border);

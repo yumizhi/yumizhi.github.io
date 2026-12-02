@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
+import { PublicationNavigation } from './publication-navigation';
 import { ProjectReturnProvider } from './project-return';
 import { LanguageProvider } from './language';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -34,7 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <MotionConfig reducedMotion="user" transition={{ duration: motionTokens.layout, ease: motionTokens.ease }}>
           <TooltipProvider delayDuration={240}>
-            <ProjectReturnProvider>{children}</ProjectReturnProvider>
+            <ProjectReturnProvider><PublicationNavigation />{children}</ProjectReturnProvider>
             <EditorialToaster />
           </TooltipProvider>
         </MotionConfig>

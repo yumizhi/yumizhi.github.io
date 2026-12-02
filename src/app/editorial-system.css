@@ -105,15 +105,6 @@ body { font-family: var(--editorial-font); }
 
 @media (max-width: 370px) { :root { --editorial-gutter: 20px; } }
 
-@media screen and (prefers-reduced-motion: no-preference) {
-  .site-page-enter { animation: site-page-enter 120ms ease-out; }
-}
-
-@keyframes site-page-enter {
-  from { opacity: .92; }
-  to { opacity: 1; }
-}
-
 .publication-row .publication-synopsis { margin: .65rem 0 0; font-size: .9rem; line-height: 1.65; color: var(--portfolio-secondary, var(--muted-foreground)); }
 
 

@@ -1,8 +1,8 @@
 'use client';
 
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowLeft, BookOpen, Check, ChevronsUpDown, X } from 'lucide-react';
 import { Button } from './ui/coss/button';
 import { Menu, MenuLinkItem, MenuPopup, MenuTrigger } from './ui/coss/menu';
@@ -18,8 +18,14 @@ const detailUrl = (slug: string, fromHome: boolean) =>
   `/research/${slug}/${fromHome ? '?from=home' : ''}`;
 
 function MastheadLink({ fromHome = false }: { fromHome?: boolean }) {
+  const pathname = usePathname();
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    const origin = history.state?.publicationOrigin?.url;
+    setSearch(origin ? new URL(origin, location.href).search : '');
+  }, [pathname]);
   return (
-    <Link className="paper-masthead-back" href={fromHome ? '/' : '/research/'}>
+    <Link className="paper-masthead-back" href={(fromHome ? '/' : '/research/') + search}>
       <ArrowLeft size={14} aria-hidden="true" />
       {fromHome ? <Localized en="Home" zh="首页" /> : <Localized en="All publications" zh="全部论文" />}
     </Link>

@@ -31,3 +31,10 @@
   .paper-lightbox:has([data-zoomed="false"]) { inset-block: 50% auto; translate: 0 -50%; }
   .paper-lightbox-viewport[data-zoomed="false"] img { width: 100%; }
 }
+
+.paper-image-flight { position: fixed; z-index: 82; margin: 0; max-width: none; max-height: none; pointer-events: none; transform-origin: top left; }
+.paper-lightbox-viewport { touch-action: pan-x pan-y pinch-zoom; }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-lightbox-overlay[data-state="open"] { animation: paper-scrim 180ms ease-out; }
+  @keyframes paper-scrim { from { opacity: 0; } to { opacity: 1; } }
+}
