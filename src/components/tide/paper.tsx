@@ -1,11 +1,9 @@
 import { studyOpenings } from '../paper-figures/study-openings';
-import { PaperFeature } from '../paper-feature';
 import type { Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { Localized } from '../language';
 import { PaperArticle } from '../paper-article';
 import { PaperTitle } from '../paper-title';
-import { ArticlePlate } from '../article-plate';
 import { TokenProjection } from './token-projection';
 import { TideComparison } from './comparison';
 import { TideResults } from './results';
@@ -27,10 +25,6 @@ export function TidePaper({paper}:{paper:Paper}) {
     <section id="method" className="tide-method-band"><div className="tide-bound">
       <header className="tide-chapter-head"><h2><Localized {...studyOpenings.tide.method} /></h2></header>
       <p className="tide-prose"><Localized en="The method links generation and verification through an intermediate latent, the array the diffusion model updates during sampling. On the generation side, a frequency mask identifies where to write the template. On the verification side, the same mask identifies what to compare after partial inversion. The guidance applied between the write and the finished image determines how the inserted signal propagates." zh="生成与核验通过一个中间潜变量联系起来。潜变量是扩散模型在采样中逐步更新的数组。生成时，频率掩码指定模板写入哪些系数。核验时，对图像做部分反演，再用同一掩码选出参与比较的系数。从写入时刻到图像生成完毕，这段轨迹上的引导决定了信号如何继续传播。"/></p>
-      <PaperFeature image="/images/tide-paper/overview.webp" width={1800} height={1383}
-        alt="TIDE generation, adaptive guidance and partial inversion"
-        title={{ en: 'Figure 1 · TIDE architecture', zh: '图 1 · TIDE 方法框架' }}
-        caption={<Localized en="Learn the intermediate write, guide the remaining updates, then invert the received image back to the write." zh="训练中途写入的水印，引导后续去噪，再从收到的图像反演至写入步骤。" />} />
       <h3 className="paper-subsection" id="learning"><Localized en="The intermediate write" zh="中间步的频域写入"/></h3>
       <p className="tide-prose" id="hyperparameters"><span id="timing-study"><Localized
         en="The write time fixes two intervals. Before it, the clean and marked runs share their trajectory. After it, the model must carry the inserted signal into the final image. Moving the write later lengthens the first interval and shortens the second. The learned template and condition are trained for a particular write step."
@@ -46,14 +40,13 @@ export function TidePaper({paper}:{paper:Paper}) {
     <section id="verification" className="tide-results tide-bound tide-evidence-results">
       <header className="tide-chapter-head"><h2><Localized {...studyOpenings.tide.verification} /></h2></header>
       <p className="tide-prose"><Localized en="At verification time the available objects are a received image and the registered watermark configuration. The image supplies the observation. The configuration supplies the write step, mask and reference coefficients. Partial inversion estimates a latent at that step. Only after transforming this latent does the verifier have two arrays indexed by the same channel and frequency coordinates." zh="核验开始时，手里有待查图像和已登记的水印配置。图像提供观测，配置提供写入步、掩码以及作为参照的模板系数。部分反演先估计写入步对应的潜变量，对它做傅里叶变换后，观测与模板才成为两份能按相同通道、相同频率坐标逐项对照的数组。" /></p>
-      <ArticlePlate kind="readback" id="tide-readback-path" />
-      <p className="tide-prose"><Localized en="Take one selected position whose reference coefficient is a + ib and whose recovered value is c + id. Its contribution is the length of the difference in the complex plane. Two coefficients can have equal magnitude and different phase, so equally bright cells in the illustration need not match. The mask decides which positions enter this calculation. The template supplies the value expected at each one." zh="取掩码内一个位置，设模板值为 a + ib，恢复值为 c + id。这个位置贡献的误差，是两个点在复平面上的距离。两个系数可以有相同的幅度和不同的相位，因此示意图中同样明亮的两格也可能有误差。掩码负责选位置，模板则给出每个位置所期望的复数值。" /></p>
+      <p className="tide-prose" id="tide-readback-path"><Localized en="Take one selected position whose reference coefficient is a + ib and whose recovered value is c + id. Its contribution is the length of the difference in the complex plane. Two coefficients can have equal magnitude and different phase, so a magnitude-only view can hide a difference that the verifier measures. The mask decides which positions enter this calculation. The template supplies the value expected at each one." zh="取掩码内一个位置，设模板值为 a + ib，恢复值为 c + id。这个位置贡献的误差，是两个点在复平面上的距离。两个系数可以有相同的幅度和不同的相位，因此只看幅度会漏掉核验距离所计入的相位差。掩码负责选位置，模板则给出每个位置所期望的复数值。" /></p>
       <TideVerificationMath />
       <p className="tide-prose"><Localized en="A positive decision indicates the presence of the registered template. This is a zero-bit watermark: the test recovers no message or author identifier. The original prompt and seed are unnecessary for verification." zh="检测结果为阳性，表示恢复的信号与登记的模板相符。TIDE 使用零比特水印，核验只判断模板是否存在。原始提示词和随机种子无需随图像交付。"/></p>
       <p className="tide-prose"><Localized en="A useful way to read this distance is to consider a received image and an edited copy. Let e be the difference between their recovered spectra at the write step. By the triangle inequality, the change in the template distance is bounded by the mean absolute size of e inside the mask. Thus a marked sample with a large gap below the threshold has more room for inversion error than one sitting near the threshold." zh="可以用一个扰动界来理解这项距离。取同一张图在编辑前后的两个版本，分别反演到写入步，记所得频谱之差为 e。由三角不等式，到模板的距离变化至多是 e 在掩码内的平均绝对值。因此，两张图即使编辑前都能检出，距离阈值余量较大的那张，也能容纳更大的反演偏差。" /></p>
 
       <p className="tide-prose"><Localized en="Figure 2 pairs images generated from the same seed and prompt. The unmarked generation is the reference for comparing layout and detail. The verifier does not need that partner." zh="图 2 将同一种子、同一提示词生成的图像并排展示。无水印图像提供构图与细节的参照。实际核验时不需要这张对照图。"/></p>
-      {paper.image && <TideComparison original={paper.image} caption={paper.imageCaption} />}
+      <TideComparison paper={paper.paper} caption={paper.imageCaption} />
       <p className="tide-prose"><Localized en="This bound concerns the recovered latent. A crop, for example, changes the input to the encoder and every subsequent inversion step. Its effect on the masked spectrum must be measured after that path. A small-looking edit in pixels alone supplies no numerical upper bound on e. The qualitative plate below shows the kinds of inputs the verifier may encounter." zh="这个界涉及的是恢复后的潜变量。以裁剪为例，它改变了编码器的输入，差异还会经过后面的每一步反演，直至传到掩码所选的频带。肉眼看到的像素变化很小，并不能直接给出 e 的数值上界。下方原图对照展示了核验者实际可能面对的输入。" /></p>
       <TideResults />
 

@@ -9,11 +9,11 @@ import { PillSwitch } from '../pill-switch';
 const methods = [{ value: 'clean', label: 'Unmarked' }, { value: 'tree', label: 'Tree-Ring' }, { value: 'robin', label: 'ROBIN' }, { value: 'tide', label: 'TIDE' }];
 const scenes = [
   { id: 'car', en: 'Sports car', zh: '跑车' }, { id: 'interior', en: 'Interior', zh: '室内' },
-  { id: 'guitar', en: 'Guitarist', zh: '吉他手' }, { id: 'street', en: 'Street', zh: '街景' }, { id: 'robot', en: 'Robot', zh: '机器人' },
+  { id: 'guitar', en: 'Guitarist', zh: '吉他手' }, { id: 'street', en: 'Street', zh: '街景' },
 ];
 const sample = (method: string, scene: string) => asset(`/images/tide-paper/${method}-${scene}.webp`);
 
-export function TideComparison({ original, caption }: { original: string; caption: Paper['imageCaption'] }) {
+export function TideComparison({ paper, caption }: { paper: string; caption: Paper['imageCaption'] }) {
   const [sceneId, setSceneId] = useState('street');
   const scene = scenes.find(item => item.id === sceneId) ?? scenes[0];
   const { language } = useLanguage();
@@ -29,7 +29,7 @@ export function TideComparison({ original, caption }: { original: string; captio
     </div>
       <figcaption className="tide-figure-note">
         <span><strong><Localized en="Figure 2." zh="图 2。" /></strong>{' '}<Localized {...caption} /></span>
-        <a href={asset(original)} target="_blank" rel="noreferrer"><Localized en="Full figure" zh="完整原图" /></a>
+        <a href={asset(paper)} target="_blank" rel="noreferrer"><Localized en="Source paper (PDF)" zh="论文原文（PDF）" /></a>
       </figcaption>
   </figure>;
 }

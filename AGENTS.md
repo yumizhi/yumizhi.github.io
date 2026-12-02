@@ -7,3 +7,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Portfolio design
+
+Keep paper, PDF and project links directly accessible. Support reading in either language and theme, with a keyboard, touch, or reduced motion. Use the original scientific samples, cite the run and distinguish measured values from explanatory material.
+
+For complex motion, compare real-content prototypes outside the exported site. Check the source, destination, interruption, reverse journey and history restoration in a browser. Keep evidence and source notes under the design and QA directories. Keep development controls and third-party study material out of the public export.
+
+The owner retired the robot image series and the animated watermark-insertion demonstration. Exclude both from homepage covers, research previews, optional galleries, and new paper illustrations. Use approved paper photography or text for these reading surfaces.

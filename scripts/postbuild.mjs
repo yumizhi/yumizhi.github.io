@@ -9,3 +9,12 @@ fs.copyFileSync('out/about/index.html','out/about.html');
 // Preserve original public asset addresses still linked from old profile pages.
 fs.mkdirSync('out/images',{recursive:true});
 for(const [old,current] of [['nju_sign.svg','nju-seal.svg'],['pakdd2024.png','sasbo-original.png'],['avatar.PNG','avatar.png']])fs.copyFileSync(`public/images/${current}`,`out/images/${old}`);
+// The original research files stay in the repository. Omit the retired presentation media from Pages.
+for (const entry of [
+  'media/tide', 'images/pipeline', 'images/diffusion', 'videos/tide-story.mp4', 'videos/tide-concept.mp4',
+  'images/tide-results-original.webp', 'images/tide-comparison-plate.webp',
+  'images/tide-story-poster.webp', 'images/tide-concept-poster.webp', 'images/tide-paper/overview.webp',
+  'images/tide-robot-clean.webp', 'images/tide-robot-tide.webp', 'images/tide-robot-tree-ring.webp',
+  ...['en','en-narrow','zh','zh-narrow'].map(locale => 'images/article-plates/readback-'+locale+'.svg'),
+  ...['clean','robin','tide','tree'].map(method => 'images/tide-paper/'+method+'-robot.webp')
+]) fs.rmSync('out/'+entry,{recursive:true,force:true});

@@ -12,7 +12,7 @@ export type ArticleFigure =
 
 export type CaseCheck = { title: Bilingual; body: Bilingual };
 export type CaseFigure = TechnicalFigureName
-  | 'compute-engines' | 'payload-frame' | 'agent-read-call' | 'tide-method'
+  | 'compute-engines' | 'payload-frame' | 'agent-read-call'
   | ArticleFigure
   | 'agent-context-boundary' | 'epub-restore-map'
   | 'om-architecture' | 'om-lineage' | 'om-issuance' | 'om-recovery' | 'om-evidence' | 'om-batch'
@@ -150,7 +150,7 @@ export const projectArticles: Record<string, CaseSection[]> = {
           "扩散采样中的水印"), paragraphs: [
         copy("In the TIDE paper, the carrier is an intermediate latent in diffusion sampling. At a selected step the method writes a template into masked Fourier coefficients. The remaining denoising steps carry the modified latent into the image under adaptive guidance. At verification time the detector encodes the received pixels, partially inverts the trajectory and compares the recovered signal at the selected frequencies with the template. The comparison requires the registered configuration. It does not require the original prompt or seed.",
           "TIDE 论文把水印写入扩散采样的中间状态。采样到指定步时，算法在潜变量的频谱中选定一组系数并写入模板，再通过后续的引导与去噪生成图像。核验时，检测器将收到的像素编码为潜变量，沿轨迹反演至写入步，在相同频率位置与模板比较。这个过程需要登记的水印配置，无需知道生成时使用的提示词和随机种子。"),
-      ], figure: "tide-method" },
+      ] },
       { paragraphs: [
         copy("Bringing the research code into Studio also requires a reproducible interpretation of its output. The historical full profile pins its sampler, intermediate write and inversion settings. The centered deployment uses a different readout. A frozen classifier evaluates the 5–30 frequency band of a submitted 512 × 512 RGB image. A higher logit indicates stronger evidence. The cutoff belongs to that detector and checkpoint. Its integration check used a fixed prompt and seed to compare the clean and marked outputs with independent calls to the research package. Both pairs matched after decoding to RGB. That check establishes agreement on the generated pixels for the fixture. A decision on a newly received file uses the detector and cutoff registered for its profile.",
           "研究代码接入工作台时，生成结果和检测判据需要分别核对。早期的完整配置固定了采样器、写入步和反演设置。工作台的 centered 配置采用另一种检测方法。它在提交的 512 × 512 RGB 图像上运行冻结的分类器，分析 5–30 频带。分类器输出的分数越高，表明水印信号越强。判定阈值与检测器版本及模型权重配套使用。该配置的接入验收使用固定提示词和种子，分别调用研究包和平台接口，比较无水印图与带水印图。两组对应图像解码为 RGB 后，像素摘要各自一致。这项检查核对的是样例生成结果；判断一张新图是否带水印，仍要使用该配置登记的检测器和阈值。"),
