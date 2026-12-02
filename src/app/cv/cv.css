@@ -11,7 +11,7 @@
 .cv-updated-pill{padding:2px 8px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--ink-secondary);font-family:var(--font-mono);font-size:11px;font-variant-numeric:tabular-nums}
 .cv-anchor-nav{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px}
 .cv-anchor-nav a{color:var(--ink-secondary);padding:2px 0;transition:color 140ms ease}
-.cv-anchor-nav a:hover{color:var(--nju-accent);text-decoration:underline;text-underline-offset:3px}
+.cv-anchor-nav a:is(:hover,:focus-visible){color:var(--nju-accent);text-decoration:underline;text-underline-offset:3px}
 .cv-toolbar-right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .cv-page .resume-section{scroll-margin-top:4.5rem}
 .resume-paper-links{display:contents}
@@ -153,6 +153,8 @@
 @media screen and (max-width: 620px) {
   .cv-page-toolbar { grid-template-columns: minmax(0,1fr) auto; padding: 1rem 0 .45rem; }
   .cv-options { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding-inline: .5rem; border-radius: .5rem; color: var(--ink-secondary); font-size: .8125rem; }
+  .cv-options:is(:hover, :active, [aria-expanded="true"]) { background: var(--accent); }
+  .cv-options:focus-visible { outline: 2px solid var(--nju); outline-offset: -2px; }
   .cv-options svg { transition: transform .18s ease-out; }
   .cv-options[aria-expanded="true"] svg { transform: rotate(180deg); }
   .cv-options-panel { display: none; grid-column: 1 / -1; }

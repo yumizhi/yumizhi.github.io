@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { Eye, Link2, Search } from 'lucide-react';
@@ -28,6 +28,7 @@ export function ResourcesIndex() {
   const zh = language === 'zh';
   const [type, setType] = useState('All');
   const [q, setQ] = useState('');
+  const opener = useRef<HTMLButtonElement>(null);
   const [selected, setSelected] = useState<Resource | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -36,6 +37,11 @@ export function ResourcesIndex() {
       (type === 'All' || r.type === type) &&
       `${r.title} ${r.description} ${r.type}`.toLowerCase().includes(q.toLowerCase()),
   );
+
+  function openPreview(resource: Resource, button: HTMLButtonElement) {
+    opener.current = button;
+    setSelected(resource);
+  }
 
   async function copyLink(r: Resource) {
     try {
@@ -55,7 +61,7 @@ export function ResourcesIndex() {
         <FilterTabs
           value={type}
           onChange={setType}
-          label="Resource types"
+          label={zh ? '资料类型' : 'Resource types'}
           options={['All', 'Paper', 'CV', 'Slides', 'Poster'].map(t => ({
             value: t,
             label: (
@@ -93,7 +99,7 @@ export function ResourcesIndex() {
               <button
                 type="button"
                 className="resource-thumb-btn paper-plate"
-                onClick={() => setSelected(r)}
+                onClick={event => openPreview(r, event.currentTarget)}
                 aria-label={zh ? `查看 ${r.title} 首页缩略图` : `Open first-page preview of ${r.title}`}
               >
                 <img src={asset(r.preview)} width={52} height={68} alt="" loading="lazy" />
@@ -104,7 +110,7 @@ export function ResourcesIndex() {
               </div>
               <span className="resource-type">{r.type} · {r.year}<br />{r.size}</span>
               <div className="resource-actions">
-                <Button variant="outline" size="sm" onClick={() => setSelected(r)} aria-label={`Preview ${r.title}`}>
+                <Button variant="outline" size="sm" onClick={event => openPreview(r, event.currentTarget)} aria-label={zh ? `预览 ${r.title}` : `Preview ${r.title}`}>
                   <Eye size={15} /> <Localized en="Preview" zh="预览" />
                 </Button>
                 <Button
@@ -117,7 +123,7 @@ export function ResourcesIndex() {
                   <Localized en={copiedId === r.id ? 'Copied' : 'Copy link'} zh={copiedId === r.id ? '已复制' : '复制链接'} />
                 </Button>
                 <Button asChild variant="ghost" size="sm" className="anim-icon-host">
-                  <a href={asset(r.file)} download aria-label={`Download ${r.title}`}>
+                  <a href={asset(r.file)} download aria-label={zh ? `下载 ${r.title}` : `Download ${r.title}`}>
                     <DownloadAnimatedIcon size={15} />
                     <span className="download-label"><Localized en="Download" zh="下载" /></span>
                   </a>
@@ -146,7 +152,7 @@ export function ResourcesIndex() {
           </Button>
         </div>
       )}
-      <PDFViewer resource={selected} items={found} onSelect={setSelected} onClose={() => setSelected(null)} />
+      <PDFViewer opener={opener} resource={selected} items={found} onSelect={setSelected} onClose={() => setSelected(null)} />
     </>
   );
 }

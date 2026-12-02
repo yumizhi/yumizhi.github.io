@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -15,11 +15,13 @@ export function PDFViewer({
   items,
   onSelect,
   onClose,
+  opener,
 }: {
   resource: Resource | null;
   items?: Resource[];
   onSelect?: (next: Resource) => void;
   onClose: () => void;
+  opener: RefObject<HTMLButtonElement | null>;
 }) {
   const { language } = useLanguage();
   const zh = language === 'zh';
@@ -58,7 +60,25 @@ export function PDFViewer({
 
   return (
     <Dialog open={!!resource} onOpenChange={open => { if (!open) onClose(); }}>
-      <DialogContent className="pdf-dialog">
+      <DialogContent className="pdf-dialog" onKeyDownCapture={event => {
+        // Safari's Option-Tab traverses links and buttons, but its native
+        // traversal stops at the final control inside a trapped dialog.
+        if (event.key !== 'Tab' || !event.altKey) return;
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), a[href], [tabindex="0"]'
+        );
+        const first = controls[0], last = controls[controls.length - 1];
+        const boundary = event.shiftKey ? first : last;
+        if (document.activeElement === boundary) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }} onCloseAutoFocus={event => {
+        if (opener.current?.isConnected) {
+          event.preventDefault();
+          opener.current.focus({preventScroll: true});
+        }
+      }}>
         {resource && (
           <>
             <div className="pdf-toolbar">
@@ -104,7 +124,7 @@ export function PDFViewer({
                 </Button>
               </div>
             </div>
-            <div className="pdf-static-preview" tabIndex={0} role="region" aria-label="First page preview">
+            <div className="pdf-static-preview" tabIndex={0} role="region" aria-label={zh ? '首页预览' : 'First page preview'}>
               <div className="pdf-page-plate paper-plate"><img key={resource.id} src={asset(resource.preview)} alt={`First page preview of ${resource.title}`} /></div>
             </div>
             <p className="pdf-fallback">

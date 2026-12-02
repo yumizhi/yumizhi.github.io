@@ -1,9 +1,15 @@
 import { getWritingEntries } from '../src/lib/posts';
 import {test,expect} from './fixtures';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 const wcag21AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+function allowClipboard(context: BrowserContext) {
+ // WebKit permits writes through the click gesture and exposes only the read permission.
+ const webkit = context.browser()?.browserType().name() === 'webkit';
+ return context.grantPermissions(webkit ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write']);
+}
 
 async function choosePreview(page: Page, name: string) {
  const button = page.getByRole('group', { name: 'Choose preview' }).getByRole('button', { name, exact: true });
@@ -114,7 +120,7 @@ test('touch research links and mobile navigation work directly',async({page})=>{
 });
 test('the paper keeps the poster, abstract and citation accessible',async({page,context})=>{
  await page.setViewportSize(sizes[0]);
- await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/research/tide/');
+ await allowClipboard(context);await page.goto('/research/tide/');
  const poster = page.locator('#paper-feature');
  const inspect = poster.getByRole('button', { name: /^Zoom/ });
  await inspect.click();
@@ -252,7 +258,7 @@ test('paper and project details keep the white editorial frame', async ({ page }
 });
 
 test('contact buttons copy the email and offer to open mail', async ({ page, context }) => {
- await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await allowClipboard(context);
  await page.goto('/');
  for (const selector of ['.ph-contact', '.site-footer']) {
    await page.locator(selector).getByRole('button', { name: /Copy email/ }).click();
@@ -262,7 +268,7 @@ test('contact buttons copy the email and offer to open mail', async ({ page, con
 });
 
 test('citations switch formats with the keyboard and download BibTeX', async ({ page, context }) => {
- await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await allowClipboard(context);
  await page.goto('/');
  await page.getByRole('button', { name: 'Cite TIDE' }).click();
  const popover = page.getByRole('dialog', { name: 'Cite TIDE' });
@@ -282,7 +288,7 @@ test('citations switch formats with the keyboard and download BibTeX', async ({ 
 });
 
 test('command quick actions are below research and the TIDE citation copies', async ({ page, context }) => {
- await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await allowClipboard(context);
  await page.goto('/');
  await page.keyboard.press('Meta+k');
  const dialog = page.getByRole('dialog');
@@ -302,7 +308,7 @@ test('command quick actions are below research and the TIDE citation copies', as
 });
 
 test('resources use first-page previews and switch with arrow keys', async ({ page, context }) => {
- await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await allowClipboard(context);
  await page.goto('/resources/');
  await expect(page.locator('.resource-thumb-btn img')).toHaveCount(5);
  await page.getByRole('button', { name: 'Open first-page preview of TIDE — NeurIPS 2026', exact: true }).click();
@@ -388,7 +394,7 @@ test('project return remembers the entry page after section navigation', async (
    await entry.click();
    await page.waitForURL('**/projects/originmark/');
    const back=page.locator('.work-back');
-   await expect(back).toHaveAccessibleName('Back');
+   await expect(back).toHaveAccessibleName('Back to ' + (path === '/' ? 'Home' : path === '/cv/' ? 'CV' : 'Projects'));
    await page.evaluate(() => {location.hash='architecture';});
    await back.click();
    await expect(page).toHaveURL(url => url.pathname===path);
@@ -540,23 +546,32 @@ test('project architecture figures preserve their evidence on desktop and mobile
 });
 
 test('standalone architecture diagrams preserve routing and lane ownership on a phone', async ({ page }) => {
+ await page.setViewportSize({width: 320, height: 740});
+ // SVG text runs have their own coordinate system. Playwright's WebKit
+ // boundingBox may report (0,0) for text in a standalone SVG document.
+ const textRun = (label: string) => page.getByText(label, {exact:true}).evaluate(node => {
+   const text = node as unknown as SVGTextContentElement;
+   const start = text.getStartPositionOfChar(0);
+   const end = text.getEndPositionOfChar(text.getNumberOfChars() - 1);
+   return {x: start.x, y: start.y, right: end.x};
+ });
  for (const language of ['en', 'zh'] as const) {
   const zh = language === 'zh';
   await page.goto('/images/architecture/originmark-' + language + '-narrow.svg');
   for (const term of ['PostgreSQL', 'RabbitMQ', zh ? '对象存储' : 'Object store']) {
    await expect(page.getByText(term, {exact:true})).toBeVisible();
   }
-  const native = (await page.getByText(zh ? '原生计算' : 'Native compute', {exact:true}).boundingBox())!;
-  const model = (await page.getByText(zh ? '模型推理' : 'Model inference', {exact:true}).boundingBox())!;
+  const native = await textRun(zh ? '原生计算' : 'Native compute');
+  const model = await textRun(zh ? '模型推理' : 'Model inference');
   expect(Math.abs(native.y - model.y)).toBeLessThan(2);
-  expect(native.x + native.width).toBeLessThan(model.x);
+  expect(native.right).toBeLessThan(model.x);
   await page.goto('/images/architecture/personal-agent-' + language + '-narrow.svg');
   for (const term of [zh ? '成员' : 'Member', zh ? '应用' : 'Application', zh ? '工作进程' : 'Worker', 'SQLite']) {
    await expect(page.getByText(term, {exact:true})).toBeVisible();
   }
-  const run = (await page.getByText(zh ? '运行记录' : 'Run', {exact:true}).boundingBox())!;
-  const checkpoint = (await page.getByText(zh ? '检查点' : 'Checkpoint', {exact:true}).boundingBox())!;
-  expect(checkpoint.x).toBeGreaterThan(run.x + run.width);
+  const run = await textRun(zh ? '运行记录' : 'Run');
+  const checkpoint = await textRun(zh ? '检查点' : 'Checkpoint');
+  expect(checkpoint.x).toBeGreaterThan(run.right);
   expect(Math.abs(checkpoint.y - run.y)).toBeLessThan(2);
  }
 });
@@ -728,16 +743,39 @@ test('navigation responds during loading and remains interruptible',async({page}
 });
 
 
-test('project window resizes continuously as the pill control changes views',async({page})=>{
- await page.setViewportSize(sizes[0]);await page.goto('/projects/epub-toolkit/');await page.locator('.project-demo').scrollIntoViewIfNeeded();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
- const preview=page.getByRole('group',{name:'Choose preview'});
- const window=page.locator('.stage-window');const before=await window.boundingBox();
- await page.evaluate(()=>{const samples:number[]=[];(globalThis as unknown as {windowWidths:number[]}).windowWidths=samples;const end=performance.now()+800;function sample(){samples.push(document.querySelector('.stage-window')!.getBoundingClientRect().width);if(performance.now()<end)requestAnimationFrame(sample);}requestAnimationFrame(sample);});
- await preview.getByRole('button',{name:'Output',exact:true}).click();await page.waitForTimeout(650);const after=await window.boundingBox();const widths=await page.evaluate(()=>(globalThis as unknown as {windowWidths:number[]}).windowWidths);
- expect(before!.width-after!.width).toBeGreaterThan(100);expect(widths.some(w=>w<before!.width-5&&w>after!.width+5)).toBeTruthy();await expect(page.getByRole('listbox')).toHaveCount(0);
- for(const name of ['Split','Inspect','Merge']){await choosePreview(page,name);await page.waitForTimeout(60);}
- await expect(preview.getByRole('button', { name: 'Merge' })).toHaveAttribute('aria-pressed', 'true');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-merge/);await expect(page.locator('.stage-window')).toHaveCount(1);
+test('a desktop screenshot exchange keeps its aperture stable and separates the moving plates', async ({ page }) => {
+ await page.setViewportSize(sizes[0]);
+ await page.goto('/projects/epub-toolkit/');
+ const frame = page.locator('.stage-window');
+ await frame.scrollIntoViewIfNeeded();
+ await page.evaluate(() => document.fonts.ready);
+ const before = await frame.boundingBox();
+ const preview = page.getByRole('group', {name: 'Choose preview'});
+ await preview.getByRole('button', {name: 'Output', exact: true}).click();
+ const geometry = await frame.evaluate(node => {
+   const pair = Array.from(node.querySelectorAll<HTMLElement>('[data-view]')).filter(plate =>
+     plate.dataset.view === 'merge' || plate.dataset.view === 'output');
+   for (const plate of pair) {
+     const animation = plate.getAnimations()[0];
+     if (!animation) throw Error('Expected both screenshots to take part in the exchange');
+     animation.pause();
+     animation.currentTime = 95;
+   }
+   const [outgoing, incoming] = pair.map(plate => plate.getBoundingClientRect());
+   return { aperture: node.getBoundingClientRect().width, edgeGap: incoming.left - outgoing.right,
+     widths: [outgoing.width, incoming.width] };
+ });
+ expect(geometry.aperture).toBeCloseTo(before!.width, 0);
+ expect(Math.abs(geometry.edgeGap)).toBeLessThan(1);
+ for (const width of geometry.widths) expect(width).toBeCloseTo(geometry.aperture, 0);
+ for (const name of ['Merge', 'Split', 'Inspect']) {
+   await preview.getByRole('button', {name, exact: true}).click();
+ }
+ await expect.poll(() => frame.evaluate(node => node.getAnimations({subtree:true}).length)).toBe(0);
+ await expect(frame.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src', /epub-panel-inspect/);
+ await expect(frame.locator('[aria-hidden=true]').first()).toHaveCSS('opacity', '0');
 });
+
 test('continuous viewport resize preserves the selected frame and stage bounds',async({page})=>{
  await page.setViewportSize(sizes[0]);await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Output');await page.waitForTimeout(600);
  for(const width of [1100,820,801,800,700,621,620,600,480,390,375,620,800,1280]){

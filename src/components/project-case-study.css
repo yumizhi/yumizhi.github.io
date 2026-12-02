@@ -141,7 +141,7 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-window {
   --stage-cap: 26rem;
-  width: min(100%, calc(var(--stage-cap) * var(--capture-ratio))); height: auto; aspect-ratio: var(--capture-ratio);
+  width: 100%; height: min(100%, var(--stage-cap)); overflow: hidden;
   background: transparent; box-shadow: none; border: 0; border-radius: 0;
 }
 
@@ -184,7 +184,8 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   height: auto; padding-block: .5rem; grid-template-rows: auto;
 }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project][data-device="mobile"] .stage-window {
-  width: min(100%, 23rem);
+  width: min(100%, 23rem); height: auto; aspect-ratio: var(--capture-ratio);
+  transition: aspect-ratio 260ms cubic-bezier(.24,.68,.25,1);
 }
 .stage-lightbox-media[data-device="mobile"] {
   padding: 0; overflow: auto; max-height: calc(100dvh - 8rem); overscroll-behavior: contain;

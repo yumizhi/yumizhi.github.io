@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useSearchNavigation } from './publication-navigation';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -45,6 +45,23 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   const paperDestination = useRef<string | undefined>(undefined);
   useEffect(() => { if (open) paperDestination.current = undefined; }, [open]);
   const en = language === 'en';
+  // WebKit exposes these two boundaries as buttons to VoiceOver. Base UI
+  // supplies their focus handlers as siblings of the popup.
+  const labelFocusBoundaries = useCallback((popup: HTMLDivElement | null) => {
+    if (!popup?.parentElement) return;
+    const viewport = popup.parentElement;
+    const label = () => {
+      const guards = viewport.querySelectorAll(':scope > [data-base-ui-focus-guard]');
+      if (guards.length !== 2) return false;
+      guards[0].setAttribute('aria-label', en ? 'Last search control' : '最后一个搜索控件');
+      guards[1].setAttribute('aria-label', en ? 'First search control' : '第一个搜索控件');
+      return true;
+    };
+    if (label()) return;
+    const observer = new MutationObserver(() => { if (label()) observer.disconnect(); });
+    observer.observe(viewport, {childList: true});
+    return () => observer.disconnect();
+  }, [en]);
   const dark = resolvedTheme === 'dark';
 
   const tidePaper = papers.find(p => p.slug === 'tide');
@@ -169,7 +186,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandDialogPopup className="site-command" finalFocus={() => {
+      <CommandDialogPopup ref={labelFocusBoundaries} className="site-command" finalFocus={() => {
         const slug = paperDestination.current;
         if (!slug) return trigger.current;
         return document.querySelector<HTMLElement>(`article[data-work="${slug}"] h1`) ?? false;

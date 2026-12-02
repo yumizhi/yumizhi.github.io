@@ -5,6 +5,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/r
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { PillSwitch } from './pill-switch';
+import { useCaptureExchange } from './use-capture-exchange';
 import { PreviewMaterial } from './preview-material';
 import { Localized, useLanguage } from './language';
 import { asset } from '@/lib/paths';
@@ -40,6 +41,7 @@ export function ProjectStage({ project }: { project: Project }) {
   const title = language === 'zh' ? selected.labelZh ?? selected.label : selected.label;
   const hasMobile = Boolean(selected.mobile);
   const effectiveDevice = hasMobile ? preferredDevice ?? device : 'desktop';
+  const captureFrame = useCaptureExchange(view, effectiveDevice);
   const timing = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 360, damping: 34 };
   const items = views.map(item => ({ value: item.id, label: language === 'zh' ? item.labelZh ?? item.label : item.label }));
   const expand = language === 'zh' ? `放大${selected.labelZh ?? selected.label}截图` : `Expand ${project.title} ${selected.label.toLowerCase()} screenshot`;
@@ -64,9 +66,11 @@ export function ProjectStage({ project }: { project: Project }) {
           <div className="project-stage">
             <PreviewMaterial surface="project" />
             <motion.div
-              layout
+              layout="position"
+              layoutDependency={effectiveDevice + String(open)}
               layoutId="product-screenshot"
               className="stage-window"
+              ref={captureFrame}
               data-device={effectiveDevice}
               transition={{ layout: timing }}
               style={{
@@ -77,13 +81,10 @@ export function ProjectStage({ project }: { project: Project }) {
               {views.map(item => {
                 const useMobileSrc = effectiveDevice === 'mobile' && item.mobile;
                 return (
-                  <motion.picture
-                    layout="position"
+                  <picture
+                    data-view={item.id}
                     key={item.id}
                     className="stage-capture"
-                    initial={false}
-                    animate={{ opacity: view === item.id ? 1 : 0 }}
-                    transition={{ duration: reduced ? 0 : 0.24 }}
                     aria-hidden={view !== item.id}
                   >
                     <img
@@ -93,7 +94,7 @@ export function ProjectStage({ project }: { project: Project }) {
                       alt={view === item.id ? item.alt : ''}
                       loading={view === item.id ? 'eager' : 'lazy'}
                     />
-                  </motion.picture>
+                  </picture>
                 );
               })}
             </motion.div>

@@ -10,7 +10,7 @@ test('papers and projects share the same reading controls with direct catalogue 
       await expect(page.locator('.work-back')).toHaveAttribute('href', '/' + kind + '/');
       await expect(page.locator('.work-catalogue')).toHaveAttribute('href', '/' + kind + '/');
       await expect(page.locator('.work-reader-rail')).toHaveCount(1);
-      await expect(page.locator('.work-picker:visible')).toHaveAccessibleName(kind === 'research' ? /^Papers · Switch publication/ : /^Projects · Switch project/);
+      await expect(page.locator('.work-picker:visible')).toHaveAccessibleName(kind === 'research' ? / · Switch publication$/ : / · Switch project$/);
       for (const [rel, other] of [['prev', slugs[i-1]], ['next', slugs[i+1]]] as const) {
         const footer = page.locator(`.work-footer a[rel="${rel}"]`);
         if (other) {

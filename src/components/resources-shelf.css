@@ -36,8 +36,11 @@
 .dark .resource-thumb-btn img {
   filter: brightness(0.93) contrast(1.03);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .resource-row:hover .resource-thumb-btn,
+.resource-thumb-btn:focus-visible {
+  outline: 2px solid var(--nju);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .resource-thumb-btn:hover {
     transform: translateY(-2px) rotate(-2deg);
     border-color: var(--nju-border);
