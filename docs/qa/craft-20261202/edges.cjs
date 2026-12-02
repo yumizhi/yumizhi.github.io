@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+const fs=require('fs'),assert=require('assert/strict');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+ const context=await b.newContext({viewport:{width:1440,height:900}});
+ const page=await context.newPage(), report={};
+ const base=process.env.BASE_URL;
+ await page.goto(base+'/research/');
+ const link=page.locator('.publication-row h2 a').first();
+ const href=await link.getAttribute('href');
+ const tab=await page.context().newPage();await tab.goto(new URL(href,base).href);report.directTab=tab.url();assert.match(tab.url(),/research\/tide/);await tab.close();
+ const original=page.locator('.publication-margin img[data-shown=true]');
+ await page.locator('.publication-row h2 a').first().focus();await original.waitFor();report.normalPreview=await original.getAttribute('src');
+ await page.route('**/images/sasbo-method-poster.webp',r=>r.abort());
+ await page.reload();await page.locator('.publication-row h2 a').first().focus();await original.waitFor();await page.locator('[data-paper="sasbo"] h2 a').focus();await page.waitForTimeout(200);
+ report.failedPreview=await original.getAttribute('src');assert.equal(report.failedPreview,report.normalPreview);
+ await page.locator('[data-paper="sasbo"] h2 a').click();await page.waitForURL('**/research/sasbo/');assert.ok(await page.locator('main h1').isVisible());
+ await page.goto(base+'/projects/epub-toolkit/');
+ await (await context.newCDPSession(page)).send('Emulation.setDeviceMetricsOverride',{width:720,height:450,deviceScaleFactor:2,mobile:false});await page.waitForTimeout(150);
+ report.twoHundredPercentEquivalent=await page.evaluate(()=>({dpr:devicePixelRatio,cssWidth:innerWidth,documentWidth:document.documentElement.scrollWidth}));
+ assert.equal(report.twoHundredPercentEquivalent.documentWidth,720);
+ await b.close();fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));
+})().catch(e=>{console.error(e);process.exitCode=1});

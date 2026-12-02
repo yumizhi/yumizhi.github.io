@@ -80,10 +80,10 @@ for (const language of ['en', 'zh'] as const) {
 test('paper mechanisms remain readable without motion or playback controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [slug, id] of [['tide','tide-readback-path'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
+  for (const [slug, id] of [['tide','trajectory-figure'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
     await page.goto('/research/' + slug + '/#' + id);
     const figure = page.locator('#' + id);
-    await expect(figure.locator('picture img')).toBeVisible();
+    await expect(figure.locator(slug === 'tide' ? 'table' : 'picture img')).toBeVisible();
     await expect(figure.locator('figcaption')).toBeVisible();
     await expect(figure.getByRole('button')).toHaveCount(0);
     await expect(page.locator('#method .paper-equation').first()).toBeVisible();
@@ -94,7 +94,8 @@ test('paper mechanisms remain readable without motion or playback controls', asy
 
 test('desktop research captions share the same baseline', async ({ page }) => {
   await page.setViewportSize({width:1440, height:900});
-  await page.goto('/research/');
+  await page.goto('/research/?view=grid');
+  await page.locator('.research-grid').waitFor();
   await page.evaluate(() => document.fonts.ready);
   const captions = page.locator('[data-paper=sasbo] .research-caption, [data-paper=sparse-meta-learning] .research-caption');
   const positions = await captions.evaluateAll(nodes => nodes.map(e => e.getBoundingClientRect().top));

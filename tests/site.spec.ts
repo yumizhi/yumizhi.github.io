@@ -59,6 +59,7 @@ test('TIDE opens the paper and supports search from both directories', async ({ 
  await page.goto('/research/');
  await page.getByRole('button', { name: 'Watermarking', exact: true }).click();
  await page.getByRole('textbox', { name: 'Search research' }).fill('正交');
+ await page.getByRole('button', { name: 'Grid view', exact: true }).click();
  await expect.poll(coverImages).toEqual(images);
  await page.getByRole('button', { name: 'List view', exact: true }).click();
  await expect(page.locator('.publication-row')).toHaveCount(1);
@@ -168,7 +169,7 @@ test('home and the directories share their outside edges during navigation', asy
  for (const [path, label] of [['research', 'Research'], ['projects', 'Projects'], ['writing', 'Writing'], ['resources', 'Resources']]) {
    await nav.getByRole('link', { name: label, exact: true }).click();
    await expect(page).toHaveURL(new RegExp('/' + path + '/$'));
-   await expect(page.locator('.site-page-enter')).toHaveCSS('animation-name', 'site-page-enter');
+   await expect(page.locator('.site-page-enter')).toHaveCSS('animation-name', 'none');
    await expect(page.locator('.directory-page .page-heading > p')).toHaveCount(0);
    const button = (await home.boundingBox())!;
    const column = (await page.locator('.directory-page').boundingBox())!;
@@ -753,8 +754,8 @@ test('comparison pills switch real scenes without styling the document', async (
  await page.emulateMedia({ contrast: 'more' });
  await page.goto('/research/tide/#image-comparison');
  await expect(page.locator('#image-comparison img')).toHaveCount(4);
- await page.getByRole('group', { name: 'Image prompt' }).getByRole('button', { name: 'Robot' }).click();
- await expect(page.getByRole('img', { name: 'ROBIN · Robot' })).toHaveAttribute('src', /robin-robot\.webp$/);
+ await page.getByRole('group', { name: 'Image prompt' }).getByRole('button', { name: 'Interior' }).click();
+ await expect(page.getByRole('img', { name: 'ROBIN · Interior' })).toHaveAttribute('src', /robin-interior\.webp$/);
  await expect(page.locator('#method h2')).toHaveCSS('filter', 'none');
  await expect(page.locator('[data-optical-target]')).toHaveCount(0);
 });
@@ -910,8 +911,8 @@ test('printed research figures keep their composition and omit playback controls
  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
  for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
   await page.goto('/research/' + slug + '/');
-  const figure = page.locator(slug === 'tide' ? '#tide-readback-path' : slug === 'sasbo' ? '#mask-figure' : '#handoff-figure');
-  await expect(figure.locator('picture img')).toBeVisible();
+  const figure = page.locator(slug === 'tide' ? '#trajectory-figure figure' : slug === 'sasbo' ? '#mask-figure' : '#handoff-figure');
+  await expect(figure.locator(slug === 'tide' ? 'table' : 'picture img')).toBeVisible();
   await expect(figure.getByRole('button')).toHaveCount(0);
   await expect(figure.locator('figcaption')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));

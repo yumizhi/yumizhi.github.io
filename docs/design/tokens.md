@@ -25,3 +25,7 @@ Source: `src/app/editorial-system.css`, route styles, and `src/lib/motion.ts`.
 | Injection experiment | Selected marker and data update together; 460ms easing on the plot and bars |
 | Screenshot preview | 260ms crossfade; 420ms shared layout for expansion |
 | Reduced motion | Immediate control feedback and no shared geometry transitions |
+
+### December 2026 reading interactions
+
+The research index uses a shared title and, where both views actually display the same file, shared image bounds. Ordinary page text is present from the first paint. The figure viewer interpolates from its visible source rectangle and can reverse from its on-screen position. Reduced motion uses the destination immediately. An explicit language change retains the nearest visible article paragraph at the same screen offset. A system theme change preserves the colors of captured product and research images. Source selection and browser evidence are under `docs/design/craft/` and `docs/qa/craft-20261202/`.
