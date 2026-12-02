@@ -244,3 +244,12 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   }
 }
 @media print { .technical-figure .paper-zoom { display: none; } }
+
+.stage-lightbox-pager { position: absolute; top: calc(100% + .3rem); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 1rem); display: flex; align-items: center; gap: .75rem; background: #17171ded; border: 1px solid #ffffff38; color: white; border-radius: 999px; font-size: .81rem; }
+.stage-lightbox-pager button { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.stage-lightbox-pager button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.stage-lightbox-pager button:hover { background: #ffffff1f; }
+
+@media (min-width: 621px) {
+  .stage-lightbox-media[data-device="desktop"] img { max-height: calc(100dvh - 160px); }
+}

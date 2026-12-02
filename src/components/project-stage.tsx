@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { Maximize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { PillSwitch } from './pill-switch';
 import { Localized, useLanguage } from './language';
@@ -30,6 +30,13 @@ export function ProjectStage({ project }: { project: Project }) {
   }];
   const [view, setView] = useState(project.slug === 'originmark' ? 'generate' : views[0].id);
   const selected = views.find(item => item.id === view)!;
+  function stepView(offset: number) {
+    setView(current => {
+      const index = views.findIndex(item => item.id === current);
+      return views[(index + offset + views.length) % views.length].id;
+    });
+  }
+  const title = language === 'zh' ? selected.labelZh ?? selected.label : selected.label;
   const hasMobile = Boolean(selected.mobile);
   const effectiveDevice = hasMobile ? preferredDevice ?? device : 'desktop';
   const timing = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 360, damping: 34 };
@@ -56,7 +63,7 @@ export function ProjectStage({ project }: { project: Project }) {
           <div className="project-stage">
             <motion.div
               layout
-              layoutId={`image-${view}-${effectiveDevice}`}
+              layoutId="product-screenshot"
               className="stage-window"
               data-device={effectiveDevice}
               transition={{ layout: timing }}
@@ -107,12 +114,19 @@ export function ProjectStage({ project }: { project: Project }) {
                   transition={{ duration: reduced ? 0 : 0.2 }}
                 />
               </Dialog.Overlay>
-              <Dialog.Content forceMount asChild aria-describedby={undefined}>
+              <Dialog.Content forceMount asChild aria-describedby={undefined}
+                onKeyDown={event => {
+                  if (views.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+                  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    stepView(event.key === 'ArrowRight' ? 1 : -1);
+                  }
+                }}>
                 <motion.div layoutRoot className="stage-lightbox">
-                  <Dialog.Title className="sr-only">{project.title} — {selected.label}</Dialog.Title>
+                  <Dialog.Title className="sr-only">{project.title} — {title}</Dialog.Title>
                   <motion.div
                     className={project.slug === 'epub-toolkit' ? 'stage-lightbox-media paper-plate' : 'stage-lightbox-media'}
-                    layoutId={`image-${view}-${effectiveDevice}`}
+                    layoutId="product-screenshot"
                     transition={{ layout: timing }}
                     data-device={effectiveDevice}
                   >
@@ -125,6 +139,11 @@ export function ProjectStage({ project }: { project: Project }) {
                       />
                     </picture>
                   </motion.div>
+                  {views.length > 1 && <div className="stage-lightbox-pager">
+                    <button type="button" onClick={() => stepView(-1)} aria-label={language === 'zh' ? '上一张截图' : 'Previous screenshot'}><ChevronLeft size={18} /></button>
+                    <span aria-live="polite">{title}</span>
+                    <button type="button" onClick={() => stepView(1)} aria-label={language === 'zh' ? '下一张截图' : 'Next screenshot'}><ChevronRight size={18} /></button>
+                  </div>}
                   <Dialog.Close asChild>
                     <button
                       className="stage-lightbox-close reader-glass"

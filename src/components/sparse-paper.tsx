@@ -3,6 +3,7 @@ import type { Paper } from '@/lib/content';
 import { Localized } from './language';
 import { PaperArticle } from './paper-article';
 import { ArticlePlate } from './article-plate';
+import { SamTransfer } from './paper-figures/sam-transfer';
 import { SamProjectionMath, SamTaskMath } from './paper-figures/sam-method';
 import { SasboEvidence } from './paper-figures/sasbo-evidence';
 import { SasboAmplitudeMath, SasboArmMath, SasboMaskMath } from './paper-figures/sasbo-math';
@@ -58,15 +59,16 @@ export function SparsePaper({ paper }: { paper: Paper }) {
       <header className="tide-chapter-head"><h2><Localized {...studyOpenings[sasbo ? 'sasbo' : 'sparse-meta-learning'].verification} /></h2></header>
       {sasbo ? <>
         <p className="tide-prose"><Localized en="The original figure puts the input, the modified image and its support side by side. The first pair lets a reader examine appearance. In the support map, color identifies the affected channels at each position. It does not encode the classifier’s confidence or the perceptual importance of that position."
-          zh="论文将原图、改动后的图像和支撑图并列。前两张用于观察画面上的差别，右侧图中的颜色标识相应位置发生变化的通道。颜色不能用来读取分类置信度，也不能表示该位置在视觉上有多重要。" /></p>
+          zh="论文将原图、改动后的图像和支撑图并列。前两张用于观察画面上的差别，支撑图中的颜色标识相应位置发生变化的通道。颜色不能用来读取分类置信度，也不能表示该位置在视觉上有多重要。" /></p>
         {paper.image && <SasboEvidence original={paper.image} />}
-        <p className="tide-prose"><Localized en="For example, red and blue changes at a single location can appear as one magenta dot. A count of visible dots would therefore undercount the channel entries. The map also discards their magnitudes. Images with the same support can differ in appearance and classifier output. Reading it alongside the image pair preserves both distinctions."
-          zh="例如，同一位置的红、蓝通道同时变化，可以在支撑图上叠成一个品红色点。只数看得见的点就可能少算通道。支撑图也省略了各项的幅度，因此支撑集相同的两份扰动，仍可能产生不同的视觉效果和分类结果。将支撑图与左侧两幅图一起读，才能区分这两类信息。" /></p>
+        <p className="tide-prose"><Localized en="For example, red and blue changes at a single location can appear as one magenta dot. A count of visible dots would therefore undercount the channel entries. The map also discards their magnitudes. Images with the same support can differ in appearance and classifier output. The aligned windows above let you inspect the same location in the image pair and the map."
+          zh="例如，同一位置的红、蓝通道同时变化，可以在支撑图上叠成一个品红色点。只数看得见的点就可能少算通道。支撑图也省略了各项的幅度，因此支撑集相同的两份扰动，仍可能产生不同的视觉效果和分类结果。上图的三个局部窗口可对照查看同一位置的原图、改动图和支撑图。" /></p>
       </> : <>
         <p className="tide-prose"><Localized en="Projection answers a geometrical question about a single candidate. Among images satisfying the spatial and amplitude limits, it returns one closest to that candidate in squared distance. This can be checked using the two arrays and the stated budget. It says nothing by itself about the label a second classifier assigns to the projected image."
           zh="投影回答的是单个候选图像的几何问题。在满足空间预算和幅度限制的图像中，它给出与当前候选平方距离最小的一种。根据两个数组及预算就可以核对这一性质。另一分类器给投影后的图像什么标签，则需要单独评价。" /></p>
         <p className="tide-prose"><Localized en="The distinction is especially important for the word query in the method figure. That classifier supplies feedback during a task and belongs to the available pool. A target held out for evaluation contributes no such feedback. Reporting which models played each role is necessary to interpret a transfer result, even when the images and pixel budget are identical."
           zh="方法图中“查询模型”的含义尤其需要区分。它在任务内提供反馈，仍属于可用模型池。留作最终评估的目标模型没有参与这个过程。即使比较的是同一批图像、采用相同的像素预算，解读迁移结果时仍须知道各模型在实验中承担的角色。" /></p>
+        <SamTransfer />
       </>}
     </section>
   </PaperArticle>;

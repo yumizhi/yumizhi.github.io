@@ -1,28 +1,138 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { asset } from '@/lib/paths';
-import { Localized } from '../language';
+import { useLanguage } from '../language';
 import './evidence-figure.css';
 import './sasbo-evidence.css';
 
-const path = '/images/research-motion/sasbo-';
-const examples = [
-  { image: 'clean', en: 'Original', zh: '原图', alt: 'Unperturbed dog image from the paper' },
-  { image: 'attack', en: 'SASBO', zh: 'SASBO', alt: 'SASBO example of the same dog image' },
-  { image: 'map', en: 'Changed RGB channels', zh: '改动的 RGB 通道', alt: 'Colored points on black show changed channels in the paper figure' },
-];
+const side = 468;
+const windowPixels = 13;
+const halfWindow = Math.floor(windowPixels / 2);
+const plates = [
+  { file: 'clean', en: 'Original', zh: '原图' },
+  { file: 'attack', en: 'SASBO', zh: 'SASBO' },
+  { file: 'map', en: 'Support map', zh: '支撑图' },
+] as const;
+
+function url(file: string) {
+  return asset('/images/research-motion/sasbo-' + file + '.webp');
+}
+
+function clamp(value: number) {
+  return Math.max(0, Math.min(side - 1, value));
+}
 
 export function SasboEvidence({ original }: { original: string }) {
-  return <figure className="paper-evidence-figure">
-    <div className="sasbo-evidence-plates">
-      {examples.map(({ image, en, zh, alt }) => (
-        <div key={image}>
-          <h3><Localized en={en} zh={zh} /></h3>
-          <img src={asset(path + image + '.webp')} alt={alt} width={468} height={468} />
+  const { language } = useLanguage();
+  const zh = language === 'zh';
+  const instructions = useId();
+  const figureRef = useRef<HTMLElement>(null);
+  const [view, setView] = useState(0);
+  const [point, setPoint] = useState({ x: 228, y: 172 });
+  const [rasters, setRasters] = useState<Partial<Record<string, ImageData>>>({});
+  useEffect(() => {
+    let active = true;
+    function readPlates() {
+      for (const { file } of plates) {
+        const image = new Image();
+        image.onload = () => {
+          if (!active || image.naturalWidth !== side || image.naturalHeight !== side) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = side;
+          const context = canvas.getContext('2d');
+          if (!context) return;
+          context.drawImage(image, 0, 0);
+          const pixels = context.getImageData(0, 0, side, side);
+          setRasters(previous => ({ ...previous, [file]: pixels }));
+        };
+        image.src = url(file);
+      }
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      readPlates();
+    }, { rootMargin: '240px' });
+    if (figureRef.current) observer.observe(figureRef.current);
+    return () => { active = false; observer.disconnect(); };
+  }, []);
+
+  function locate(event: PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setPoint({
+      x: clamp(Math.floor((event.clientX - rect.left) * side / rect.width)),
+      y: clamp(Math.floor((event.clientY - rect.top) * side / rect.height)),
+    });
+  }
+
+  function move(event: KeyboardEvent<HTMLDivElement>) {
+    const directions: Record<string, readonly [number, number]> = {
+      ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+    };
+    const direction = directions[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    setPoint(previous => ({ x: clamp(previous.x + direction[0]), y: clamp(previous.y + direction[1]) }));
+  }
+
+  const position = (point.y * side + point.x) * 4;
+  return <figure ref={figureRef} className="paper-evidence-figure sasbo-inspector" id="sasbo-pixel-inspector">
+    <header className="sasbo-inspector-head">
+      <h3>{zh ? '逐像素看论文图 1' : 'Figure 1, pixel by pixel'}</h3>
+      <div role="group" aria-label={zh ? '查看图版' : 'Displayed plate'} className="sasbo-views">
+        {plates.map((plate, i) => <button key={plate.file} type="button" aria-pressed={view === i}
+          onClick={() => setView(i)}>{plate[language]}</button>)}
+      </div>
+    </header>
+    <div className="sasbo-inspector-body">
+      <div className="sasbo-picker" role="group" tabIndex={0} aria-label={zh ? '图版像素位置' : 'Plate pixel position'}
+        aria-describedby={instructions} onKeyDown={move}
+        onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          locate(event);
+        }}
+        onPointerMove={event => { if (event.currentTarget.hasPointerCapture(event.pointerId)) locate(event); }}>
+        {plates.map((plate, i) => <img key={plate.file} src={url(plate.file)} alt={zh ? '论文狗图 · ' + plate.zh : 'Dog example · ' + plate.en}
+          width={side} height={side} loading="lazy" draggable={false} hidden={view !== i} />)}
+        <span className="sasbo-reticle" aria-hidden="true" style={{
+          left: (point.x + .5) / side * 100 + '%', top: (point.y + .5) / side * 100 + '%',
+        }} />
+      </div>
+      <div className="sasbo-samples">
+        <div className="sasbo-location">
+          <strong>{zh ? '取样位置' : 'Sample position'}</strong>
+          <span className="sasbo-coordinates">{(['x', 'y'] as const).map(axis =>
+            <label key={axis}>{axis}<input aria-label={zh ? axis + ' 坐标' : axis + ' coordinate'}
+              type="number" min="0" max={side - 1} value={point[axis]}
+              onChange={event => {
+                const value = event.currentTarget.valueAsNumber;
+                if (Number.isFinite(value)) setPoint(previous => ({ ...previous, [axis]: clamp(Math.round(value)) }));
+              }} /></label>)}</span>
         </div>
-      ))}
+        {plates.map(plate => {
+          const data = rasters[plate.file]?.data;
+          const rgb = data?.slice(position, position + 3).join(' · ');
+          const grid = instructions + '-' + plate.file;
+          return <div className="sasbo-sample" key={plate.file}>
+            <svg aria-hidden="true" viewBox={`${point.x - halfWindow} ${point.y - halfWindow} ${windowPixels} ${windowPixels}`} className="sasbo-loupe">
+              <defs><pattern id={grid} width="1" height="1" patternUnits="userSpaceOnUse">
+                <path d="M0 1V0H1" fill="none" stroke="white" strokeOpacity=".32" strokeWidth=".07" />
+              </pattern></defs>
+              <image href={url(plate.file)} width={side} height={side} style={{ imageRendering: 'pixelated' }} />
+              <rect x={point.x - halfWindow} y={point.y - halfWindow} width={windowPixels} height={windowPixels} fill={`url(#${grid})`} />
+              <rect x={point.x} y={point.y} width="1" height="1" fill="none" stroke="black" strokeWidth="0.21" />
+              <rect x={point.x} y={point.y} width="1" height="1" fill="none" stroke="white" strokeWidth="0.09" />
+            </svg>
+            <div><strong>{plate[language]}</strong><small>RGB</small><output aria-label={plate[language] + ' RGB'} aria-live="off">{rgb ?? '—'}</output></div>
+          </div>;
+        })}
+      </div>
     </div>
-    <figcaption>
-      <Localized en="Example from Figure 1. Colored points mark the RGB channels that change." zh="论文图 1 的狗图示例。右图的彩色点标出发生变化的颜色通道。" />{' '}
-      <a href={asset(original)} target="_blank" rel="noreferrer"><Localized en="Complete figure" zh="完整原图" /></a>
+    <p className="sasbo-instructions" id={instructions}>{zh ? '点选或拖动取样框，也可用方向键逐像素移动。三个窗口均显示同一位置周围的 13 × 13 像素。' : 'Click or drag to sample. Arrow keys move one pixel. Each window shows the same 13 × 13 neighborhood.'}</p>
+    <figcaption>{zh ? '读数来自论文图 1 的 468 × 468 图版，坐标从左上角 (0, 0) 起算。支撑图记录通道改动的位置；RGB 为已发表图版的颜色值。' : 'Coordinates start at (0, 0) in the upper left of each 468 × 468 plate. The support map shows changed channels. The RGB values sample the published figure.'}{' '}
+      <a href={asset(original)} target="_blank" rel="noreferrer">{zh ? '完整原图' : 'Complete figure'}</a>
     </figcaption>
   </figure>;
 }
