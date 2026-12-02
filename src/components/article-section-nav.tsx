@@ -39,7 +39,7 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
     const targets = sections.map(({ id }) => document.getElementById(id));
     const links = Array.from(list.current?.querySelectorAll('a') ?? []);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const wide = window.matchMedia('(min-width: 64rem)');
+    const wide = window.matchMedia('(min-width: 76rem)');
     let frame = 0;
     let lastCurrent = -1;
 

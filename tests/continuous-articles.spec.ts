@@ -103,7 +103,7 @@ test('desktop research captions share the same baseline', async ({ page }) => {
   expect(positions[1]).toBe(positions[0]);
 });
 
-test('desktop figures and prose share both column edges', async ({ page }) => {
+test('desktop reading blocks use the leading grid line and a bounded prose measure', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const [route, shell, targets] of [
     ['/research/tide/', '.paper-body-grid', '.tide-prose, #trajectory-figure'],
@@ -117,7 +117,7 @@ test('desktop figures and prose share both column edges', async ({ page }) => {
       for (const block of blocks) {
         const box = (await block.boundingBox())!;
         expect(Math.abs(box.x - column.x), selector).toBeLessThanOrEqual(1.5);
-        expect(Math.abs(box.width - column.width), selector).toBeLessThanOrEqual(1.5);
+        expect(box.width, selector).toBeCloseTo(Math.min(720, column.width), 0);
       }
     }
   }
@@ -138,7 +138,7 @@ test('supplied artboards follow the article language and use the wider desktop f
         await expect(img).toHaveAttribute('src', new RegExp('\\.' + lang + '\\.svg$'));
         const bounds = (await img.boundingBox())!;
         const toc = (await page.locator('.article-section-nav').boundingBox())!;
-        expect(bounds.width).toBeCloseTo(1040, 0);
+        expect(bounds.width).toBeCloseTo(928, 0);
         expect(toc.x - (bounds.x + bounds.width)).toBeGreaterThanOrEqual(12);
         expect(toc.x + toc.width).toBeLessThanOrEqual(1440 - 16);
         expect(Math.abs(bounds.x * 2 + bounds.width - 1440)).toBeLessThanOrEqual(2);

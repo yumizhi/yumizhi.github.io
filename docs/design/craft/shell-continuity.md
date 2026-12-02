@@ -1,22 +1,25 @@
 # Site shell and route continuity
 
-The site shell lives on the persistent root layout. The viewport selects the left navigation width, contents rail width, inter-column gaps and masthead space once for every page. The same centre line anchors the 51rem directory, 44rem reading column and up-to-65rem illustration. The global rail and the contents rail clear the widest permitted artwork even when a particular article uses a narrower column. At a 1440px viewport this moves the global rail 112px to the left of its former Home position. Short and narrow screens retain the header in the top track. The compact reading controls stick below it.
+The persistent root layout owns the horizontal grid. Page headings, the footer and article text start on the same page edge. The page track is at most 49rem. Paragraphs can stop at 45rem, and supplied technical illustrations and the architecture overview can extend on either side to 58rem. The Home portrait occupies the leading track of its masthead. The name aligns with the text beside that portrait. The printed CV retains its sheet margins.
 
-Previously the article, technical figure and architecture styles set a root shell variable through descendant selectors. Mounting a new route could move the header and resize the footer before the content transition finished. Architecture document spacing could also shift the header vertically. Route styles now consume the shell's measures. Footer geometry is shared, and the architecture document can be reached from the existing overview figure caption.
+The tablet gutter grows before the vertical navigation appears at 51rem. At 76rem there is room for two rails, the page and a gap beside detailed artwork. Below that point the contents control uses the compact sticky toolbar. For example, a 1024px window gives the architecture overview 784px with compact contents. At 1440px the figure receives 928px, with 24px of space before the contents rail. Both navigation tracks use the artwork boundary even on pages without illustrations. The illustrations keep their existing full-size viewing controls.
 
-A history traversal can restore scroll before React commits its destination. In browsers with per-entry Navigation API keys, the navigation component saves entry offsets, restores ordinary routes in the layout effect and leaves publication-specific return and focus restoration to the existing work transition. Session storage carries positions over a reload. A native, newly clicked fragment retains its smooth scroll and gesture interruption. Revisiting a fragment restores its focus as well as its position. Browsers without entry keys retain native scrolling.
+Ordinary navigation moves visible text groups a short distance vertically. The preview and reading tools enter along the horizontal axis. Nested elements share the animation of their outermost group. A work entry or return gives the existing title and media transitions control of those elements. The global navigation and tools remain mounted. Reduced-motion users see the destination immediately.
 
-## Reproducing the recordings
+A history traversal can restore scroll before React commits its destination. In browsers with Navigation API entry keys, the site saves entry offsets and restores ordinary routes in a layout effect. Work returns retain the originating item and keyboard focus. Session storage carries positions over a reload. Fragment jumps support interruption. Browsers without entry keys retain native scroll handling.
 
-Start a static export preview. With Chrome and Playwright's video encoder installed, run the capture script once for each build in its own output directory.
+## Reproducing the browser audit
+
+Serve each static export separately and keep both builds fixed during capture. Provide Playwright's video encoder and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` when using a system Chromium browser.
 
 ```sh
 node scripts/continuity-capture.mjs http://127.0.0.1:3000 /tmp/portfolio-current
 node scripts/continuity-capture.mjs http://127.0.0.1:3001 /tmp/portfolio-baseline --baseline
+node scripts/continuity-load-probe.mjs http://127.0.0.1:3000 /tmp/portfolio-loading
 ```
 
-A trailing list of widths limits a run. The default is 390, 1024, 1100, 1280, 1440 and 1920 pixels. The mobile recording is a 390 × 844 touch-enabled browser context. Desktop recordings use a 900px viewport height. The script accepts the executable path in `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
+The main capture writes a continuous WebM, route marks, per-frame rectangles and a summary for each viewport. Append individual widths to run a subset. The first painted content, route animation, title position, page bounds, active indicator, right rail and ability to restore a scrolled view are distinct observations. The sticky rail may change height between articles and the footer may move vertically as content changes.
 
-Each viewport produces a real WebM, requestAnimationFrame samples, navigation marks and a summary. Failing routes or movements of more than one CSS pixel in persistent chrome produce a nonzero exit status. Desktop contents rails can change height with the number of sections. Footers can move vertically with the content. Indicator checks sample the visible geometry between links, and exclude the unpainted initial indicator. Baseline mode allows the missing in-article link and records the address-bar visit to the existing architecture document.
+The cold-load check uses fresh contexts and independently delays the actual portrait and Latin UI font. It requires samples from before and after decoding, and checks the title and portrait boxes, the column's horizontal edges, title visibility and scroll. These measurements begin when the document supplies a measurable element. Review the corresponding video for visible flashes between documents and use the route recordings to judge composition and motion.
 
-The workspace review bundle is at `../outputs/shell-continuity/review.html`. It links both films at each width, raw measurements, sampled video frames, history traces, keyboard focus checks and product-preview recordings.
+Local review evidence for this pass is in `../outputs/grid-continuity/`. The prior audit is retained in `../outputs/shell-continuity/`.

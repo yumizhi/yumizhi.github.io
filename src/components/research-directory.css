@@ -110,7 +110,7 @@
 .publication-spread .publication-list > div + div { border-top: 1px solid var(--border-subtle); }
 .publication-row h2 a:active, .research-caption h2 a:active, .ph-study-header h3 a:active { color: var(--nju-accent); }
 @media (min-width: 1040px) and (hover: hover) and (pointer: fine) {
-  .publication-spread { width: calc(100% + clamp(0px, 35vw - 413px, 128px)); display: grid; grid-template-columns: minmax(0, 1.63fr) minmax(0, 1fr); column-gap: clamp(24px, 3.5vw, 64px); align-items: start; margin-top: 1.35rem; }
+  .publication-spread { width: 100%; display: grid; grid-template-columns: minmax(0, 1.63fr) minmax(0, 1fr); column-gap: clamp(24px, 3.5vw, 64px); align-items: start; margin-top: 1.35rem; }
   .publication-spread .publication-list { margin: 0; }
   .publication-spread .publication-row { grid-template-columns: 2.7rem minmax(0, 1fr); gap: .7rem; }
   .publication-margin { display: block; position: sticky; top: 6rem; padding-top: 1.2rem; }

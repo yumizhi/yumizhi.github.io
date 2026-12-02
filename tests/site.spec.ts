@@ -235,14 +235,14 @@ test('paper and project details keep the white editorial frame', async ({ page }
  await page.emulateMedia({ colorScheme: 'light' });
  await page.goto('/');
  const home = (await page.locator('.ph-shell').boundingBox())!;
- expect(home.width).toBe(816);
+ expect(home.width).toBe(784);
  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
  const read = page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study', exact: true });
  await expect(read.locator('svg')).toHaveCount(0);
  await read.click();
  for (const selector of ['.tide-masthead', '.paper-body-grid']) {
    const detail = (await page.locator(selector).boundingBox())!;
-   expect(detail.width).toBe(704);
+   expect(detail.width).toBe(home.width);
    expect(detail.x + detail.width / 2).toBe(home.x + home.width / 2);
  }
  await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -252,7 +252,7 @@ test('paper and project details keep the white editorial frame', async ({ page }
    await page.goto(path);
    const detail = page.locator(path.startsWith('/research') ? '.paper-body-grid' : '.project-detail');
    const box = (await detail.boundingBox())!;
-   expect(box.width, path).toBe(704);
+   expect(box.width, path).toBe(home.width);
    expect(box.x + box.width / 2, path).toBe(home.x + home.width / 2);
  }
 });
@@ -807,14 +807,14 @@ test('comparison pills switch real scenes without styling the document', async (
 
 test('reading rails clear the equations and narrow windows have one folded index', async ({ page }) => {
  await page.goto('/research/tide/#method');
- for (const width of [1440, 1024, 834, 768, 390, 320]) {
+ for (const width of [1440, 1216, 1215, 1024, 834, 768, 390, 320]) {
    await page.setViewportSize({ width, height: 800 });
    const equation = page.locator('.paper-equation').first();
    await equation.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 110, behavior: 'instant' }));
    const eq = (await equation.boundingBox())!;
    const nav = page.locator('.article-section-nav');
    await expect(nav).toHaveCount(1);
-   if (width >= 1024) {
+   if (width >= 1216) {
      await expect(nav.getByRole('link').first()).toBeVisible();
      expect((await nav.boundingBox())!.x).toBeGreaterThan(eq.x + eq.width);
    } else {

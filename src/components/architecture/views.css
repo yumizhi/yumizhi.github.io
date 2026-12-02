@@ -44,11 +44,14 @@
 .atlas-pillar > div:last-child { display: grid; gap: .32rem; }
 .atlas-pillar > div:last-child span { padding-inline-start: .45rem; border-inline-start: 2px solid color-mix(in srgb,#9990b2 48%,transparent); }
 .atlas-vector,.atlas-vector img { display: block; width: 100%; height: auto; }
-.atlas-document { width: min(calc(100% - 2 * var(--site-gutter)), var(--figure-measure)); margin: 0 auto 6rem; }
+.atlas-document { width: min(calc(100% - 2 * var(--site-gutter)), var(--page-measure)); margin: 0 auto 6rem; }
 .atlas-back,.atlas-document figcaption,.atlas-map-link {
   font: 500 .85rem/1.55 var(--font-sans);
 }
 .atlas-back,.atlas-map-link { display: inline-flex; align-items: center; gap: .45rem; color: var(--portfolio-link); }
+@media screen and (min-width: 76rem) {
+  .atlas-document .atlas-overview { width: var(--figure-measure); margin-inline-start: calc((100% - var(--figure-measure)) / 2); }
+}
 .atlas-document header { margin: 2rem 0; }
 .atlas-document h1 { font: 520 clamp(2rem,5vw,4rem)/1.05 var(--font-display); letter-spacing: -.035em; }
 .atlas-document header p,.atlas-document section > p { margin: 1rem 0 1.35rem; max-width: 68ch; line-height: 1.7; overflow-wrap: anywhere; }

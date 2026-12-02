@@ -7,12 +7,16 @@ const [base, output, ...options] = process.argv.slice(2);
 if (!base || !output) throw Error('Supply the running static site URL and an evidence directory');
 const baseline = options.includes('--baseline');
 const requested = options.filter(arg => /^\d+$/.test(arg)).map(Number);
-const widths = requested.length ? requested : [390, 1024, 1100, 1280, 1440, 1920];
+const widths = requested.length ? requested : [390, 619, 620, 621, 815, 816, 817, 1023, 1024, 1025, 1100, 1167, 1168, 1215, 1216, 1217, 1280, 1440, 1920];
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ? {executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {channel:'chrome'});
 
 function instrument() {
   const frames = [];
+  let previous = [];
+  try { previous = JSON.parse(sessionStorage.getItem('__continuityFrames') || '[]'); } catch {}
+  window.auditPrevious = previous;
+  addEventListener('pagehide', () => { try { sessionStorage.setItem('__continuityFrames', JSON.stringify([...previous, frames])); } catch {} });
   const selectors = {
     nav: '.site-rail', tools: '.header-actions', search: '.header-actions [aria-label="Search site"]',
     language: '.header-actions .language-switch', theme: '.header-actions .theme-toggle, .header-actions button[aria-label*="theme"]',
@@ -34,7 +38,7 @@ function instrument() {
     return node;
   }
   function bounds(node) {
-    if (!node) return null;
+    if (!node || getComputedStyle(node).display === 'none') return null;
     const box = node.getBoundingClientRect();
     return [box.x,box.y,box.width,box.height].map(n => Math.round(n * 100) / 100);
   }
@@ -67,7 +71,7 @@ async function run(width) {
   const context = await browser.newContext({viewport,deviceScaleFactor:1,hasTouch:width < 500,
     isMobile:width < 500,recordVideo:{dir,size:viewport}});
   const page = await context.newPage();
-  const documents = [], marks = [], faults = [];
+  const documents = [], marks = [], faults = [], checks = [], settled = [];
   let generation = 0;
   await page.addInitScript(instrument);
   const settle = () => page.waitForTimeout(430);
@@ -77,13 +81,27 @@ async function run(width) {
       return {path:location.pathname, t:Math.round(performance.now()), scroll:scrollY};
     },name)});
   }
-  const saveDocument = async () => documents.push({generation, frames:await page.evaluate(() => window.auditFrames)});
+  const saveDocument = async () => {
+    const captured = await page.evaluate(() => ({previous:window.auditPrevious || [], current:window.auditFrames}));
+    for (const frames of captured.previous) documents.push({generation:documents.length, frames});
+    documents.push({generation:documents.length,frames:captured.current});
+  };
   const item = selector => page.locator(selector).first();
   async function click(name,selector,destination) {
     await mark(name);
     await item(selector).click({timeout:6000});
     await page.waitForURL(url => url.pathname === destination);
     await settle();
+    const sample = await page.evaluate(() => {
+      const rect = el => {if (!el) return null; const r=el.getBoundingClientRect(); return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*100)/100)};
+      const title=document.querySelector('main h1'), canvas=document.querySelector('.ph-shell, .directory-page, .paper-body-grid, .project-detail, .atlas-document, .cv-page');
+      const toc=document.querySelector('.reading-layout-tools');
+      return {path:location.pathname, scroll:scrollY, title:rect(title), canvas:rect(canvas), tocVisible:!!toc && getComputedStyle(toc).display!=='none' && !!toc.getBoundingClientRect().width && !document.querySelector('.toc-toggle')?.getClientRects().length};
+    });
+    await page.waitForTimeout(100);
+    sample.scrollAfter=await page.evaluate(()=>scrollY); settled.push(sample);
+    if (!baseline && sample.path !== '/' && sample.title && sample.canvas && Math.abs(sample.title[0]-sample.canvas[0])>1) faults.push(`Title/canvas left edges differ on ${sample.path}: ${sample.title[0]} vs ${sample.canvas[0]}`);
+    if (!baseline && Math.abs(sample.scrollAfter-sample.scroll)>2) faults.push(`Unexpected settled scroll on ${sample.path}: ${sample.scroll} → ${sample.scrollAfter}`);
   }
   const globalLink = route => '.site-rail a[href="' + route + '"]';
   const globalPage = (from,to) => click(from + ' → ' + to,globalLink(to),to);
@@ -102,6 +120,22 @@ async function run(width) {
     await click('Research → TIDE','main a[href^="' + paper + '"]',paper);
     await click('TIDE → Research (Back)','.work-back',research);
     await click('Research → TIDE again','main a[href^="' + paper + '"]',paper);
+    const toc = item('.toc-toggle:visible');
+    if (await toc.count()) {
+      await mark('Open contents'); await toc.click(); await settle();
+      checks.push({name:'contents open',expanded:await toc.getAttribute('aria-expanded')});
+      await mark('Close contents'); await toc.click(); await settle();
+      checks.push({name:'contents closed',expanded:await toc.getAttribute('aria-expanded')});
+    }
+    const opener = item('#paper-feature .paper-feature-image');
+    await opener.scrollIntoViewIfNeeded(); const beforeOverlay = await page.evaluate(() => scrollY);
+    await mark('Open paper preview'); await opener.click();
+    await page.getByRole('dialog').waitFor({state:'visible'}); await settle();
+    await mark('Close paper preview'); await page.keyboard.press('Escape'); await settle();
+    const afterOverlay = await page.evaluate(() => scrollY);
+    checks.push({name:'preview scroll restoration',before:beforeOverlay,after:afterOverlay,delta:Math.abs(beforeOverlay-afterOverlay)});
+    if (!baseline && Math.abs(beforeOverlay-afterOverlay)>4) faults.push('Preview close moved scroll by more than 4px');
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'})); await settle();
     const paperNext = item('.work-browse a[rel="next"]');
     await click('Paper → next paper','.work-browse a[rel="next"]',new URL(await paperNext.getAttribute('href'),base).pathname);
     await globalPage('paper',projects);
@@ -149,12 +183,28 @@ async function run(width) {
   const chrome = Object.fromEntries(['nav','tools','search','language','theme','footer'].map(key => [key,delta(key)]));
   if (!baseline) {
     for (const key of ['nav','tools','search','language','theme']) {
-      if (chrome[key].length !== 4 || chrome[key].some(d => d > 1)) faults.push(key+' changed: '+chrome[key].join(', '));
+      if ((chrome[key].length !== 4 && !['language','theme'].includes(key)) || chrome[key].some(d => d > 1)) faults.push(key+' changed: '+chrome[key].join(', '));
     }
     if (chrome.footer[0] > 1 || chrome.footer[2] > 1) faults.push('Footer inline bounds changed');
     if (frames.some(f => f.navId !== 1 || f.toolsId !== 2)) faults.push('Persistent chrome remounted');
   }
-  const desktopToc = width >= 1024 ? delta('toc') : [];
+  // Once content exists, the shared canvas must remain present and stationary.
+  const canvasDelta = delta('column');
+  const firstContent = frames.findIndex(frame => frame.title && frame.column);
+  const contentFrames = firstContent < 0 ? [] : frames.slice(firstContent);
+  const missingContent = contentFrames.filter(frame => !frame.title || !frame.column).length;
+  const wrapperFades = contentFrames.filter(frame => frame.opacity < 0.99).length;
+  const firstRouteFrames = Object.fromEntries(
+    [...new Set(frames.map(frame => frame.path))].map(route => [route, frames.find(frame => frame.path === route)])
+  );
+  if (!baseline) {
+    if (!contentFrames.length) faults.push('No painted title and canvas sampled');
+    if (canvasDelta.length !== 4 || canvasDelta[0] > 1 || canvasDelta[2] > 1) faults.push('Canvas inline bounds changed: ' + canvasDelta.join(', '));
+    if (missingContent) faults.push(`Missing title or canvas in ${missingContent} sampled frames`);
+    if (wrapperFades) faults.push(`Whole-page opacity below 0.99 in ${wrapperFades} sampled frames`);
+    if (settled.some(sample => !sample.title || !sample.canvas)) faults.push('Missing settled route title or canvas');
+  }
+  const desktopToc = settled.some(s => s.tocVisible) ? delta('toc') : [];
   if (!baseline && desktopToc.some((d,i) => i < 3 && d > 1)) faults.push('Contents rail moved: '+desktopToc.join(', '));
   // The active indicator travels between buttons inside the persistent rail.
   // Inspect intermediate frames in each uninterrupted document, excluding long capture gaps.
@@ -172,14 +222,28 @@ async function run(width) {
       if (step>.1) movement.push({step:Math.round(step*100)/100,dt:b.t-a.t,mark:b.mark,t:b.t});
     }
   }
-  const result = {width, marks:marks.length, frames:frames.length, chrome, desktopToc, faults,
+  // Compare only same-route, same-scroll adjacent frames at loading boundaries.
+  const loadingShifts = [];
+  for (const {frames: samples} of documents) for (let i=1;i<samples.length;i++) {
+    const a=samples[i-1], b=samples[i];
+    if (a.path !== b.path || Math.abs(a.scroll-b.scroll)>1 || b.t-a.t>50) continue;
+    if ((a.font !== b.font || a.imageReady !== b.imageReady) && a.title && b.title) {
+      const dx=Math.abs(a.title[0]-b.title[0]), dy=Math.abs(a.title[1]-b.title[1]);
+      loadingShifts.push({path:b.path,t:b.t,kind:a.font!==b.font?'font':'image',dx,dy});
+      const recent = marks.filter(m=>m.generation===documents.find(d=>d.frames===samples)?.generation && m.t<=b.t).at(-1);
+      if (!baseline && (!recent || b.t-recent.t>600) && Math.max(dx,dy)>1) faults.push(`Title shifted ${Math.max(dx,dy)}px on ${b.path} during loading at ${b.t}ms`);
+    }
+  }
+  if (!baseline) for (const c of checks) if (c.name==='contents open' && c.expanded!=='true' || c.name==='contents closed' && c.expanded!=='false') faults.push('Contents toggle failed: '+c.name);
+  const result = {width, checks, loadingShifts, settled, canvasDelta, missingContent, wrapperFades, firstRouteFrames, firstSample:frames[0] || null, marks:marks.length, frames:frames.length, chrome, desktopToc, faults,
     indicatorMovingFrames:movement.length, largestIndicatorStep:movement.sort((a,b)=>b.step-a.step)[0]};
+  if (!baseline && !settled.some(s=>s.path !== '/' && s.title && s.canvas)) result.faults.push('No title/canvas measurements captured');
   if (!baseline && !movement.length) result.faults.push('No moving selection indicator frames captured');
   const video=page.video();
   await context.close();
   await video.saveAs(path.join(dir,'journey.webm'));
   await video.delete();
-  await writeFile(path.join(dir,'frames.json'),JSON.stringify({marks,documents}));
+  await writeFile(path.join(dir,'frames.json'),JSON.stringify({marks,checks,settled,documents}));
   await writeFile(path.join(dir,'summary.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify(result));
   return result;

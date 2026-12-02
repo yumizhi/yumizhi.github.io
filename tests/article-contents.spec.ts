@@ -27,7 +27,7 @@ for (const route of ['/research/tide/', '/research/sasbo/', '/research/sparse-me
 }
 
 test('the position marker moves inside a chapter and the final section remains reachable on a short screen', async ({page}) => {
-  await page.setViewportSize({width:1100,height:400});
+  await page.setViewportSize({width:1280,height:400});
   await page.goto('/research/tide/');
   const nav=page.locator('.article-section-nav');
   const method=nav.locator('[href="#method"]');

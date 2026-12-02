@@ -156,7 +156,8 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
   const scrollPositions = useRef(new Map<string, number>());
   const scrollEntry = useRef<string | undefined>(undefined);
   const pendingScroll = useRef<{ path: string; y: number } | null>(null);
-  const pageEntrance = useRef<Animation | null>(null);
+  const pageEntrance = useRef<Animation[]>([]);
+  const cancelPageEntrance = () => { pageEntrance.current.forEach(animation => animation.cancel()); pageEntrance.current = []; };
   const intent = useRef<Intent | null>(null);
   const cleanup = useRef<() => void>(() => {});
   const moving = useRef<{ slug?: string; title?: HTMLElement; plate?: HTMLImageElement }>({});
@@ -265,6 +266,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         }
         return;
       }
+      cancelPageEntrance();
       if (link.matches('[data-work-back], .atlas-back')) {
         const current = reader.current;
         if (current && new URL(current.origin.url, location.origin).pathname === url.pathname) {
@@ -293,6 +295,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       }
     }
     function pop(event: PopStateEvent) {
+      cancelPageEntrance();
       const detail = document.querySelector<HTMLElement>('article[data-work]');
       if (detail && detail.dataset.work === workSlug(location.pathname)) { cancel(); return; }
       const departure = event.state?.publicationEntry as Origin | undefined;
@@ -331,6 +334,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       history.replaceState(restored, '');
     }
     function interrupt() {
+      cancelPageEntrance();
       if (!moving.current.slug) return;
       cleanup.current(); moving.current = {}; cleanup.current = () => {};
     }
@@ -353,6 +357,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       document.removeEventListener('click', click, true); window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hashChange); window.removeEventListener('wheel', interrupt);
       window.removeEventListener('touchmove', interrupt); window.removeEventListener('pagehide', cancel);
+      cancelPageEntrance();
       cancel();
     };
   }, []);
@@ -364,11 +369,33 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       pendingScroll.current = null;
     }
     scrollEntry.current = navigation()?.currentEntry?.key;
-    pageEntrance.current?.cancel();
-    if (previousPath.current !== pathname && !next && !reduce()) {
+    cancelPageEntrance();
+    if (previousPath.current !== pathname && !reduce()) {
       const page = document.querySelector<HTMLElement>('.site-page-enter');
-      if (page) pageEntrance.current = page.animate([{ opacity: .72 }, { opacity: 1 }],
-        { duration: motionTokens.navigation.duration * 1000, easing: 'ease-out' });
+      const visible = (element: HTMLElement) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 && box.top < innerHeight && box.bottom > 0;
+      };
+      // Work flights own the title and image. The reading controls can enter
+      // independently at commit, without changing their sticky parent geometry.
+      const groups = [
+        { selector: '.work-reader-rail, .reader-dock, .article-section-nav', x: 6, y: 0 },
+        ...(!next ? [
+          { selector: '.publication-margin, .research-visual, .ph-portrait, .ph-study-media, .project-card-cover, .atlas-overview', x: 6, y: 0 },
+          { selector: '.page-heading, .filter-toolbar, .publication-row, .research-caption, .ph-identity, .ph-section-heading, .ph-study-header, .project-card-copy, .writing-row, .resource-row > *, .resume-header, .resume-section, .article-header, .detail-heading, .atlas-document > .reading-layout-content > header, .atlas-reading > div > section, .tide-chapter-head, .tide-prose, .prose > *', x: 0, y: 8 },
+        ] : []),
+      ];
+      const animated: HTMLElement[] = [];
+      for (const { selector, x, y } of groups) {
+        for (const element of page?.querySelectorAll<HTMLElement>(selector) ?? []) {
+          if (!visible(element) || animated.some(other => other.contains(element) || element.contains(other))) continue;
+          animated.push(element);
+          pageEntrance.current.push(element.animate(
+            [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],
+            { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
+          ));
+        }
+      }
     }
     previousPath.current = pathname;
     routeEntry.current = { address: location.pathname + location.search, state: history.state };
