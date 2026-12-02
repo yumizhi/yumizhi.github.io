@@ -10,8 +10,8 @@ type HistoryNavigation = EventTarget & { currentEntry?: { key: string }; entries
 const navigation = () => (window as Window & { navigation?: HistoryNavigation }).navigation;
 const SearchNavigation = createContext<((href: string) => void) | null>(null);
 export const useSearchNavigation = () => useContext(SearchNavigation);
-type Capture = { ink: DOMRect; rect: DOMRect; font: string; weight: string; color: string; spacing: string; text: string };
-type Plate = { identity: string; src: string; left: number; top: number; width: number; height: number };
+type Capture = { ink: DOMRect; font: string; weight: string; color: string; spacing: string; text: string };
+type Plate = { radius: number; identity: string; src: string; left: number; top: number; width: number; height: number };
 type Intent = { media?: Plate; slug: string; path: string; source?: Capture; origin: Origin; returning: boolean };
 
 const workRoot = (kind: string) => asset('/' + kind + '/');
@@ -41,19 +41,31 @@ function capture(heading: HTMLElement | null): Capture | undefined {
   if (!heading || reduce() || typeof heading.animate !== 'function') return;
   const rect = heading.getBoundingClientRect();
   if (!rect.width || rect.top >= innerHeight || rect.bottom < 0) return;
+  const name = heading.innerText.trim();
+  if (!name || name.length > 32) return;
   const css = getComputedStyle(heading);
-  return { ink: textBounds(heading), rect, font: css.font, weight: css.fontWeight, color: css.color, spacing: css.letterSpacing, text: heading.innerText };
+  const ink = textBounds(heading);
+  if (!ink.width || ink.height > parseFloat(css.fontSize) * 1.6) return;
+  return { ink, font: css.font, weight: css.fontWeight, color: css.color, spacing: css.letterSpacing, text: heading.innerText };
 }
 
 function visiblePlate(image: HTMLImageElement | null): Plate | undefined {
   if (!image || reduce() || !image.complete || !image.naturalWidth) return;
   const rect = image.getBoundingClientRect();
-  if (!rect.width || rect.top > innerHeight - 40 || rect.bottom < 40) return;
+  if (!rect.width || !rect.height || rect.top > innerHeight - 40 || rect.bottom < 40) return;
+  if (typeof image.checkVisibility === 'function' && !image.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+  if (Number(getComputedStyle(image).opacity) < .95) return;
   if (getComputedStyle(image).objectFit === 'cover' && Math.abs(rect.width / rect.height - image.naturalWidth / image.naturalHeight) > .03) return;
+  // A cropped card and a full poster do not have the same painted frame.
+  for (let parent = image.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    if (!/(hidden|clip|auto|scroll)/.test(getComputedStyle(parent).overflow)) continue;
+    const clip = parent.getBoundingClientRect();
+    if (rect.left < clip.left - 2 || rect.right > clip.right + 2 || rect.top < clip.top - 2 || rect.bottom > clip.bottom + 2) return;
+  }
   const scale = Math.min(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
   const width = image.naturalWidth * scale;
   const height = image.naturalHeight * scale;
-  return { identity: image.dataset.original || image.src, src: image.currentSrc, left: rect.left + (rect.width - width) / 2, top: rect.top + (rect.height - height) / 2, width, height };
+  return { radius: parseFloat(getComputedStyle(image).borderTopLeftRadius) || 0, identity: image.dataset.original || image.src, src: image.currentSrc, left: rect.left + (rect.width - width) / 2, top: rect.top + (rect.height - height) / 2, width, height };
 }
 
 function marginPlate(slug: string) {
@@ -61,7 +73,7 @@ function marginPlate(slug: string) {
 }
 
 function sourcePlate(slug: string) {
-  return marginPlate(slug) ?? listEntry(slug)?.querySelector<HTMLImageElement>('.project-card-cover img, .product-poster img') ?? null;
+  return marginPlate(slug) ?? listEntry(slug)?.querySelector<HTMLImageElement>('.project-card-cover img[aria-hidden="false"], .project-studio-shot img:not([aria-hidden="true"]), .product-poster img:not([aria-hidden="true"])') ?? null;
 }
 function detailPlate() {
   return detailWork()?.querySelector<HTMLImageElement>('#paper-feature .paper-feature-image img, .stage-capture[aria-hidden="false"] img') ?? null;
@@ -69,9 +81,10 @@ function detailPlate() {
 
 function movePlate(from: Plate | undefined, image: HTMLImageElement | null, moving: { plate?: HTMLImageElement }) {
   const to = visiblePlate(image);
-  if (!image || !from || !to || to.identity !== from.identity || !image.animate) return () => {};
+  if (!image || !from || !to || to.identity !== from.identity || Math.abs((to.width / to.height) / (from.width / from.height) - 1) > .015 || !image.animate) return () => {};
   const clone = new Image();
   clone.alt = '';
+  clone.setAttribute('aria-hidden', 'true');
   clone.inert = true;
   clone.dataset.original = from.identity;
   clone.src = from.src;
@@ -80,9 +93,10 @@ function movePlate(from: Plate | undefined, image: HTMLImageElement | null, movi
     maxWidth: 'none', transformOrigin: '0 0' });
   document.body.append(clone);
   moving.plate = clone;
-  const timing = { duration: motionTokens.layout * 1000, easing: 'cubic-bezier(.22,1,.36,1)' };
+  const timing = { duration: motionTokens.plate * 1000, easing: motionTokens.cssEase };
   const transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`;
-  const move = clone.animate([{ transform: 'none' }, { transform }], timing);
+  const move = clone.animate([{ transform: 'none', borderRadius: from.radius + 'px' },
+    { transform, borderRadius: (to.radius * from.width / to.width) + 'px' }], timing);
   // The travelling image owns the pixels until it meets the destination.
   const reveal = image.animate([{ opacity: 0 }, { opacity: 0 }], { ...timing, fill: 'forwards' });
   function clean() { move.onfinish = null; move.cancel(); reveal.cancel(); clone.remove(); delete moving.plate; }
@@ -90,7 +104,7 @@ function movePlate(from: Plate | undefined, image: HTMLImageElement | null, movi
   return clean;
 }
 
-/* Preserve the old line breaks during the short exchange inside the new heading. */
+/* Carry a short, single-line name only when its glyphs fit both endpoints. */
 function reveal(old: Capture | undefined, heading: HTMLElement | null, moving: { title?: HTMLElement }) {
   if (!old || !heading || reduce()) return () => {};
   const rect = heading.getBoundingClientRect();
@@ -99,8 +113,14 @@ function reveal(old: Capture | undefined, heading: HTMLElement | null, moving: {
   // Measure the glyphs because a title link and an h1 have very different boxes.
   if (old.text.trim() === heading.innerText.trim() && old.text.length <= 32) {
     const end = textBounds(heading);
+    // Keep both endpoints in the title band. A catalogue name lower on the
+    // screen would otherwise travel through the newly visible article copy.
+    const inset = 2;
+    if (old.ink.top < rect.top - inset || old.ink.bottom > rect.bottom + inset ||
+        old.ink.left < rect.left - inset || old.ink.right > rect.right + inset) return () => {};
     const ghost = document.createElement('div');
     ghost.inert = true;
+    ghost.dataset.workTitleFlight = '';
     ghost.setAttribute('aria-hidden', 'true');
     ghost.textContent = old.text;
     Object.assign(ghost.style, { position: 'fixed', zIndex: '8', pointerEvents: 'none', left: '0', top: '0',
@@ -109,13 +129,14 @@ function reveal(old: Capture | undefined, heading: HTMLElement | null, moving: {
     document.body.append(ghost);
     const native = textBounds(ghost);
     if (native.width && end.width && old.ink.width &&
-        Math.abs(old.ink.width / native.width - old.ink.height / native.height) < .2) {
+        Math.abs(old.ink.width / native.width - old.ink.height / native.height) < .2 &&
+        Math.abs((end.width / end.height) / (native.width / native.height) - 1) < .12) {
       moving.title = ghost;
       const at = (box: DOMRect) => {
         const scale = box.width / native.width;
         return `translate(${box.x - native.x * scale}px,${box.y - native.y * scale}px) scale(${scale})`;
       };
-      const timing = { duration: motionTokens.layout * 1000, easing: 'cubic-bezier(.22,1,.36,1)' };
+      const timing = { duration: motionTokens.plate * 1000, easing: motionTokens.cssEase };
       const flight = ghost.animate([{ transform: at(old.ink) }, { transform: at(end) }], timing);
       const hidden = heading.animate([{ opacity: 0 }, { opacity: 0 }], { ...timing, fill: 'forwards' });
       function finish() { flight.onfinish = null; hidden.cancel(); flight.cancel(); ghost.remove(); delete moving.title; }
@@ -124,30 +145,7 @@ function reveal(old: Capture | undefined, heading: HTMLElement | null, moving: {
     }
     ghost.remove();
   }
-  const crop = document.createElement('div');
-  crop.inert = true;
-  crop.setAttribute('aria-hidden', 'true');
-  Object.assign(crop.style, { position: 'fixed', zIndex: '8', pointerEvents: 'none', overflow: 'hidden',
-    left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px' });
-  const ghost = document.createElement('div');
-  ghost.textContent = old.text;
-  Object.assign(ghost.style, { width: old.rect.width + 'px', font: old.font, fontWeight: old.weight,
-    letterSpacing: old.spacing, color: old.color, height: old.rect.height + 'px', margin: '0' });
-  crop.append(ghost);
-  document.body.append(crop);
-  moving.title = ghost;
-  // Long titles have different line breaks in the two settings. Confine their
-  // exchange to the heading aperture so letters never travel across the byline.
-  const limit = (distance: number) => Math.min(16, Math.max(-16, distance));
-  const dx = limit(old.rect.left - rect.left);
-  const dy = limit(old.rect.top - rect.top);
-  const options = { duration: motionTokens.navigation.duration * 1000, easing: 'linear' };
-  const outgoing = ghost.animate([{ opacity: .9, transform: `translate(${dx}px,${dy}px)` },
-    { opacity: 0, transform: 'translate(0,0)', offset: .34 }, { opacity: 0 }], options);
-  const incoming = heading.animate([{ opacity: 0 }, { opacity: 0, offset: .30 }, { opacity: 1, offset: .82 }, { opacity: 1 }], options);
-  function clean() { outgoing.onfinish = null; outgoing.cancel(); incoming.cancel(); crop.remove(); delete moving.title; }
-  outgoing.onfinish = clean;
-  return clean;
+  return () => {};
 }
 
 export function PublicationNavigation({ children }: { children: ReactNode }) {
@@ -156,8 +154,42 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
   const scrollPositions = useRef(new Map<string, number>());
   const scrollEntry = useRef<string | undefined>(undefined);
   const pendingScroll = useRef<{ path: string; y: number } | null>(null);
-  const pageEntrance = useRef<Animation[]>([]);
-  const cancelPageEntrance = () => { pageEntrance.current.forEach(animation => animation.cancel()); pageEntrance.current = []; };
+  // Only the live reading surface changes ink during a work switch. The
+  // sticky tools, picker and chapter rail are siblings outside this surface.
+  const handoff = useRef<{ opacity: () => number; animation: Animation } | null>(null);
+  const stopHandoff = () => {
+    handoff.current?.animation.cancel();
+    handoff.current = null;
+  };
+  function exchange(surface: HTMLElement | null, opacity: number, departing = false) {
+    if (!surface || reduce() || typeof surface.animate !== 'function') return;
+    const from = Number(getComputedStyle(surface).opacity);
+    stopHandoff();
+    // Return the old page to full contrast if a slow navigation is abandoned.
+    const animation = surface.animate(departing
+      ? [{ opacity: from }, { opacity, offset: .45 }, { opacity: 1 }]
+      : [{ opacity }, { opacity: 1 }], {
+      duration: (departing ? motionTokens.panel : motionTokens.pageExchange) * 1000,
+      easing: motionTokens.cssEase,
+    });
+    // React can detach the outgoing node at commit. Its timeline still
+    // describes the painted value even when computed style is unavailable.
+    const paintedOpacity = () => {
+      if (surface.isConnected) return Number(getComputedStyle(surface).opacity);
+      const progress = animation.effect?.getComputedTiming().progress;
+      if (progress == null) return 1;
+      if (departing && progress < .45) return from + (opacity - from) * progress / .45;
+      const rest = departing ? (progress - .45) / .55 : progress;
+      return opacity + (1 - opacity) * rest;
+    };
+    handoff.current = { opacity: paintedOpacity, animation };
+    animation.onfinish = () => { if (handoff.current?.animation === animation) handoff.current = null; };
+  }
+  function leavingFor(path: string) {
+    if (workSlug(asset(previousPath.current)) && workSlug(path)) {
+      exchange(document.querySelector('.reading-layout-content'), .82, true);
+    }
+  }
   const intent = useRef<Intent | null>(null);
   const cleanup = useRef<() => void>(() => {});
   const moving = useRef<{ slug?: string; title?: HTMLElement; plate?: HTMLImageElement }>({});
@@ -169,7 +201,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
     origin.key = navigation()?.currentEntry?.key;
     history.replaceState({ ...history.state, publicationEntry: origin }, '');
     intent.current = { slug: origin.slug, path: url.pathname, origin, source: capture(heading),
-      media: heading ? visiblePlate(sourcePlate(origin.slug)) : undefined, returning: false };
+      media: origin.linkIndex !== null ? visiblePlate(sourcePlate(origin.slug)) : undefined, returning: false };
   }
   function search(href: string) {
     const url = new URL(asset(href), location.href);
@@ -266,7 +298,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         }
         return;
       }
-      cancelPageEntrance();
+      leavingFor(url.pathname);
       if (link.matches('[data-work-back], .atlas-back')) {
         const current = reader.current;
         if (current && new URL(current.origin.url, location.origin).pathname === url.pathname) {
@@ -288,14 +320,13 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
           linkIndex: Array.from(entry.querySelectorAll('a')).indexOf(link) }, heading);
       } else {
         const picker = link.hasAttribute('data-work-picker');
-        const source = link.querySelector<HTMLElement>('strong') ?? (link.matches('[data-work-adjacent]') ? null : link);
         const focusId = picker ? (link.closest('[role=dialog]') ? 'work-picker-sheet' : 'work-picker-menu') : link.id;
         depart(url, { slug, url: localUrl(), offset: scrollY, linkIndex: null, keyboard: event.detail === 0,
-          focusId, href: link.href, occurrence: matchingLinks(link.href).indexOf(link) }, source);
+          focusId, href: link.href, occurrence: matchingLinks(link.href).indexOf(link) }, null);
       }
     }
     function pop(event: PopStateEvent) {
-      cancelPageEntrance();
+      leavingFor(location.pathname);
       const detail = document.querySelector<HTMLElement>('article[data-work]');
       if (detail && detail.dataset.work === workSlug(location.pathname)) { cancel(); return; }
       const departure = event.state?.publicationEntry as Origin | undefined;
@@ -305,12 +336,11 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       // Sample the presentation before cancelling a flight so reversal starts at its
       // current position. A palette result has no counterpart in the reading layout.
       const flight = moving.current.slug === origin.slug ? moving.current : {};
-      const sourceLink = origin.href ? matchingLinks(origin.href)[origin.occurrence ?? 0] : null;
-      let from = returning ? detail?.querySelector<HTMLElement>('h1') ?? null : entryHeading(listEntry(origin.slug)) ?? sourceLink?.querySelector<HTMLElement>('strong') ?? sourceLink ?? null;
+      let from = returning ? detail?.querySelector<HTMLElement>('h1') ?? null : entryHeading(listEntry(origin.slug));
       if (flight.title?.isConnected && Number(getComputedStyle(flight.title).opacity) > .5) from = flight.title;
       const plate = flight.plate?.isConnected ? flight.plate : returning ? detailPlate() : sourcePlate(origin.slug);
-      const source = origin.focusId === 'site-search-trigger' ? undefined : capture(from);
-      const media = visiblePlate(plate);
+      const source = origin.linkIndex === null ? undefined : capture(from);
+      const media = origin.linkIndex === null ? undefined : visiblePlate(plate);
       cancel();
       intent.current = { slug: origin.slug, path: location.pathname, origin, returning: Boolean(returning), source, media };
     }
@@ -334,7 +364,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       history.replaceState(restored, '');
     }
     function interrupt() {
-      cancelPageEntrance();
+      if (reduce()) stopHandoff();
       if (!moving.current.slug) return;
       cleanup.current(); moving.current = {}; cleanup.current = () => {};
     }
@@ -357,7 +387,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       document.removeEventListener('click', click, true); window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hashChange); window.removeEventListener('wheel', interrupt);
       window.removeEventListener('touchmove', interrupt); window.removeEventListener('pagehide', cancel);
-      cancelPageEntrance();
+      stopHandoff();
       cancel();
     };
   }, []);
@@ -369,38 +399,24 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       pendingScroll.current = null;
     }
     scrollEntry.current = navigation()?.currentEntry?.key;
-    cancelPageEntrance();
-    if (previousPath.current !== pathname && !reduce()) {
-      const page = document.querySelector<HTMLElement>('.site-page-enter');
-      const visible = (element: HTMLElement) => {
-        const box = element.getBoundingClientRect();
-        return box.width > 0 && box.height > 0 && box.top < innerHeight && box.bottom > 0;
-      };
-      // Work flights own the title and image. The reading controls can enter
-      // independently at commit, without changing their sticky parent geometry.
-      const groups = [
-        { selector: '.work-reader-rail, .reader-dock, .article-section-nav', x: 6, y: 0 },
-        ...(!next ? [
-          { selector: '.publication-margin, .research-visual, .ph-portrait, .ph-study-media, .project-card-cover, .atlas-overview', x: 6, y: 0 },
-          { selector: '.page-heading, .filter-toolbar, .publication-row, .research-caption, .ph-identity, .ph-section-heading, .ph-study-header, .project-card-copy, .writing-row, .resource-row > *, .resume-header, .resume-section, .article-header, .detail-heading, .atlas-document > .reading-layout-content > header, .atlas-reading > div > section, .tide-chapter-head, .tide-prose, .prose > *', x: 0, y: 8 },
-        ] : []),
-      ];
-      const animated: HTMLElement[] = [];
-      for (const { selector, x, y } of groups) {
-        for (const element of page?.querySelectorAll<HTMLElement>(selector) ?? []) {
-          if (!visible(element) || animated.some(other => other.contains(element) || element.contains(other))) continue;
-          animated.push(element);
-          pageEntrance.current.push(element.animate(
-            [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],
-            { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
-          ));
-        }
+    const oldPath = asset(previousPath.current);
+    const changed = previousPath.current !== pathname;
+    const workSwitch = changed && Boolean(workSlug(oldPath) && workSlug(location.pathname));
+    const oldInk = handoff.current?.opacity() ?? .88;
+    stopHandoff();
+    function arrive() {
+      if (workSwitch) {
+        exchange(document.querySelector('.reading-layout-content'), oldInk);
+      } else if (changed && !next && !workSlug(oldPath) && !workSlug(location.pathname) && pathname !== '/') {
+        exchange(document.querySelector('.site-page-enter'), .88);
       }
     }
     previousPath.current = pathname;
     routeEntry.current = { address: location.pathname + location.search, state: history.state };
     reader.current = history.state?.publicationOrigin ? { origin: history.state.publicationOrigin, depth: history.state.publicationDepth ?? 1 } : null;
-    if (!next || next.path !== location.pathname) { cancel(); return; }
+    if (!next) { arrive(); return; }
+    // A newer click may arrive before the previous route commits.
+    if (next.path !== location.pathname) return;
     if (!next.returning) {
       reader.current = { origin: next.origin, depth: history.state?.publicationDepth ?? 1 };
       history.replaceState({ ...history.state, publicationOrigin: next.origin, publicationDepth: reader.current.depth }, '');
@@ -430,24 +446,25 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         heading.focus({ preventScroll: true });
       }
       moving.current = { slug: next.slug };
-      const titleCleanup = reveal(next.source, heading, moving.current);
-      const arrival = !next.returning && !next.source && workSlug(new URL(next.origin.url, location.href).pathname) &&
-        heading && !reduce() ? heading.animate([{ opacity: .35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-          { duration: motionTokens.navigation.duration * 1000, easing: 'ease-out' }) : null;
+      arrive();
+      let titleCleanup = () => {};
       let plateCleanup = () => {};
       let mediaFrame = 0;
       let tries = 0;
       const flight = moving.current;
       function settlePlate() {
-        if (!next?.media || flight !== moving.current) return;
+        if (flight !== moving.current || !next) return;
         const image = next.returning ? sourcePlate(next.slug) : detailPlate();
         // Focus activates the returning row. Give a cached decode up to four frames
         // without delaying the route, scroll restoration or keyboard input.
-        if (next.returning && !image && ++tries <= 4) mediaFrame = requestAnimationFrame(settlePlate);
-        else plateCleanup = movePlate(next.media, image, flight);
+        if (next.media && next.returning && !image && ++tries <= 4) mediaFrame = requestAnimationFrame(settlePlate);
+        else {
+          plateCleanup = movePlate(next.media, image, flight);
+          if (!flight.plate) titleCleanup = reveal(next.source, heading, flight);
+        }
       }
       settlePlate();
-      cleanup.current = () => { cancelAnimationFrame(mediaFrame); titleCleanup(); plateCleanup(); arrival?.cancel(); };
+      cleanup.current = () => { cancelAnimationFrame(mediaFrame); titleCleanup(); plateCleanup(); };
       intent.current = null;
     }
     frame = requestAnimationFrame(finish);

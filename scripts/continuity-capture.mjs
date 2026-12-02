@@ -193,7 +193,7 @@ async function run(width) {
   const firstContent = frames.findIndex(frame => frame.title && frame.column);
   const contentFrames = firstContent < 0 ? [] : frames.slice(firstContent);
   const missingContent = contentFrames.filter(frame => !frame.title || !frame.column).length;
-  const wrapperFades = contentFrames.filter(frame => frame.opacity < 0.99).length;
+  const wrapperFades = contentFrames.filter(frame => frame.opacity <= 0.01 && !frame.flight).length;
   const firstRouteFrames = Object.fromEntries(
     [...new Set(frames.map(frame => frame.path))].map(route => [route, frames.find(frame => frame.path === route)])
   );
@@ -201,7 +201,7 @@ async function run(width) {
     if (!contentFrames.length) faults.push('No painted title and canvas sampled');
     if (canvasDelta.length !== 4 || canvasDelta[0] > 1 || canvasDelta[2] > 1) faults.push('Canvas inline bounds changed: ' + canvasDelta.join(', '));
     if (missingContent) faults.push(`Missing title or canvas in ${missingContent} sampled frames`);
-    if (wrapperFades) faults.push(`Whole-page opacity below 0.99 in ${wrapperFades} sampled frames`);
+    if (wrapperFades) faults.push(`Page wrapper fully hidden without a work flight in ${wrapperFades} sampled frames`);
     if (settled.some(sample => !sample.title || !sample.canvas)) faults.push('Missing settled route title or canvas');
   }
   const desktopToc = settled.some(s => s.tocVisible) ? delta('toc') : [];

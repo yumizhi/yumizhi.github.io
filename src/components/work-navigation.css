@@ -78,7 +78,8 @@
   .work-catalogue { flex: none; }
   .work-browse { border: 0; gap: 0; }
   .work-browse .work-direction { flex-basis: 1.4rem; }
-  .work-current { white-space: normal; text-wrap: balance; font-size: .835rem; }
+  .work-browse { min-height: 2.75rem; }
+  .work-current { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; font-size: .835rem; }
 }
 @media (width < 76rem) {
   .work-reader-rail {

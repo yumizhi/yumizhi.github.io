@@ -58,3 +58,20 @@ test('mobile poster stays visible while the full-resolution original loads',asyn
     await expect(opener).toBeFocused();
   } finally {release()}
 });
+
+test('reopening during a closing flight settles without a ghost or hidden image', async ({page}) => {
+  await page.goto('/research/tide/');
+  const opener = page.locator('#paper-feature .paper-feature-image');
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click();
+  await page.waitForTimeout(60);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(40);
+  await opener.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await expect.poll(() => page.locator('.paper-image-flight').count()).toBe(0);
+  await expect(opener.locator('img')).toBeVisible();
+  await expect(page.locator('body > [inert]')).toHaveCount(0);
+});

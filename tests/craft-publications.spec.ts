@@ -67,3 +67,52 @@ test('a directly opened publication retains its catalogue link and has no shared
   await expect(page.locator('.work-back')).toHaveAttribute('href', '/research/');
   await expect(page.locator('body > [inert]')).toHaveCount(0);
 });
+
+test('switching works keeps the picker in place and never carries its label into the article', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects/originmark/');
+  const picker = page.locator('#work-picker-menu');
+  const first = await picker.boundingBox();
+  await picker.click();
+  await page.evaluate(() => {
+    document.body.dataset.detachedTitles = '';
+    new MutationObserver(records => {
+      for (const record of records) for (const added of record.addedNodes) {
+        if (added instanceof HTMLDivElement && added.inert && added.style.position === 'fixed') {
+          document.body.dataset.detachedTitles += added.textContent?.trim() || '';
+        }
+      }
+    }).observe(document.body, { childList: true });
+  });
+  await page.locator('[data-work-picker][href="/projects/epub-toolkit/"]:visible').click();
+  await expect(page.locator('main h1')).toContainText('EPUB Toolkit');
+  await page.goBack();
+  await expect(page.locator('main h1')).toContainText('OriginMark');
+  expect(await picker.boundingBox()).toEqual(first);
+  await expect(page.locator('body')).toHaveAttribute('data-detached-titles', '');
+});
+
+test('a catalogue title below the reading header cannot fly across the article introduction', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects/');
+  await page.evaluate(() => {
+    document.body.dataset.titleOverlap = 'false';
+    function sample() {
+      const title = document.querySelector<HTMLElement>('[data-work-title-flight]');
+      const copy = document.querySelector('.project-detail .hero-description');
+      if (title && copy) {
+        const text = title.getBoundingClientRect();
+        const intro = copy.getBoundingClientRect();
+        if (text.top < intro.bottom && text.bottom > intro.top && text.left < intro.right && text.right > intro.left) {
+          document.body.dataset.titleOverlap = 'true';
+        }
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
+  await page.locator('article[data-project="originmark"] a[href^="/projects/originmark/"]').first().click();
+  await expect(page.locator('.project-detail .hero-description')).toBeVisible();
+  await page.waitForTimeout(400);
+  await expect(page.locator('body')).toHaveAttribute('data-title-overlap', 'false');
+});

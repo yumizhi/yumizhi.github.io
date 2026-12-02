@@ -7,6 +7,7 @@ import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 import { frame, cancelFrame, springValue } from "motion";
 import { selectionOptics } from "../cupertino/selection-optics";
+import { motionTokens } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type SegmentedControlSize = "default" | "lg" | "sm";
@@ -164,7 +165,7 @@ function measureItem(item: HTMLElement, root: HTMLElement): ActiveItemRect {
   };
 }
 
-const travel = { stiffness: 380, damping: 32, mass: .65, restDelta: .03, restSpeed: .3 };
+const travel = motionTokens.selectionSpring;
 const itemSelector = ':scope > a, :scope > button';
 
 function SegmentedControlIndicator(): React.ReactElement {
@@ -194,6 +195,7 @@ function SegmentedControlIndicator(): React.ReactElement {
       x: number;
       y: number;
       center: number;
+      scale: number;
       stops: Stop[];
       dragging: boolean;
       candidate: HTMLElement;
@@ -251,13 +253,14 @@ function SegmentedControlIndicator(): React.ReactElement {
       if (!glass || !e.isPrimary || e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const item = (e.target as Element).closest<HTMLElement>('button,a');
       if (!item || item.parentElement !== ink) return;
-      const stops = scrub ? children().map(el => {
+      const stops = scrub ? children().filter(el => el.offsetWidth && !el.matches(':disabled, [aria-disabled="true"]')).map(el => {
         const rect = measureItem(el, root!);
         return { item: el, rect, center: rect.left + rect.width/2 };
-      }) : [];
+      }).sort((a, b) => a.center - b.center) : [];
       const grabbed = stops.find(stop => stop.item === item);
       const center = item === current ? cx.get() : grabbed?.center ?? cx.get();
-      press = { id: e.pointerId, x: e.clientX, y: e.clientY, center, stops, dragging: false, candidate: item };
+      const scale = root!.getBoundingClientRect().width / getCssSize(root!).width || 1;
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, center, scale, stops, dragging: false, candidate: item };
       swallowClick = false;
       raise();
     }
@@ -270,14 +273,18 @@ function SegmentedControlIndicator(): React.ReactElement {
         press.dragging = true;
       }
       const { stops } = press;
-      const position = Math.max(stops[0].center, Math.min(stops[stops.length-1].center, press.center + dx));
+      const position = Math.max(stops[0].center, Math.min(stops[stops.length-1].center, press.center + dx / press.scale));
       const nearest = stops.reduce((a, b) =>
         Math.abs(position - a.center) <= Math.abs(position - b.center) ? a : b
       );
       press.candidate = nearest.item;
       // The original grip point stays under the finger; only release snaps to a stop.
       cx.jump(position);
-      if (width.get() !== nearest.rect.width) width[reduced.matches ? 'jump' : 'set'](nearest.rect.width);
+      const rightIndex = stops.findIndex(stop => stop.center >= position);
+      const right = stops[rightIndex];
+      const left = stops[Math.max(0, rightIndex - 1)];
+      const fraction = right.center === left.center ? 0 : (position - left.center) / (right.center - left.center);
+      width.jump(left.rect.width + (right.rect.width - left.rect.width) * fraction);
       paint();
     }
     function finish(e?: PointerEvent) {
@@ -319,7 +326,7 @@ function SegmentedControlIndicator(): React.ReactElement {
         mutations.observe(el, {attributes:true, attributeFilter:observedAttributes});
       }
     }
-    function preference() { lower(); sync(true); }
+    function preference() { finish(); lower(); sync(true); }
     optics?.resize();
     sync(true);
     observeItems();

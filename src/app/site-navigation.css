@@ -92,6 +92,14 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   box-shadow: 0 20px 64px #1b142632;
 }
 [data-slot="command-dialog-backdrop"] { backdrop-filter: none; }
+.site-command[data-slot="command-dialog-popup"], [data-slot="command-dialog-backdrop"] {
+  transition-duration: var(--motion-popup);
+  transition-timing-function: var(--motion-ease);
+}
+.site-command[data-slot="command-dialog-popup"][data-ending-style], [data-slot="command-dialog-backdrop"][data-ending-style] {
+  transition-duration: var(--motion-exit);
+  transition-timing-function: var(--motion-exit-ease);
+}
 .site-command::before { display: none; }
 .site-command [data-slot="autocomplete-input"] { padding-inline-end: 2.75rem; }
 .site-command .site-command-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; }
@@ -105,8 +113,8 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 .site-command-footer { background: var(--editorial-soft); }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-command[data-slot="command-dialog-popup"],
-  [data-slot="command-dialog-backdrop"] {
+  .site-command[data-slot="command-dialog-popup"]:is([data-ending-style], :not([data-ending-style])),
+  [data-slot="command-dialog-backdrop"]:is([data-ending-style], :not([data-ending-style])) {
     transition-duration: 0s;
   }
 }
@@ -120,6 +128,16 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   border: 0; border-radius: 1.45rem 0 0 1.45rem;
   background: var(--background);
   box-shadow: -4px 0 32px #1d132415, -1px 0 0 color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.site-drawer[data-slot="sheet-content"][data-state="open"],
+[data-slot="sheet-overlay"]:has(+ .site-drawer)[data-state="open"] {
+  animation-duration: var(--motion-panel);
+  animation-timing-function: var(--motion-ease);
+}
+.site-drawer[data-slot="sheet-content"][data-state="closed"],
+[data-slot="sheet-overlay"]:has(+ .site-drawer)[data-state="closed"] {
+  animation-duration: var(--motion-exit);
+  animation-timing-function: var(--motion-exit-ease);
 }
 [data-slot="sheet-overlay"]:has(+ .site-drawer) { background: rgb(26 20 29 / .16); }
 .site-drawer .mobile-nav-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 0 .8rem .65rem; }
@@ -164,7 +182,7 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   .drawer-setting { padding-inline-start: 0; column-gap: .35rem; font-size: .8125rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-drawer[data-slot="sheet-content"], [data-slot="sheet-overlay"]:has(+ .site-drawer) {
+  .site-drawer[data-slot="sheet-content"][data-state], [data-slot="sheet-overlay"]:has(+ .site-drawer)[data-state] {
     animation: none; transition: none;
   }
 }
@@ -282,11 +300,6 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 
 /* The next item in a group should label itself immediately on pointer transfer. */
 .nav-tooltip[data-state="instant-open"] { animation: none; }
-.nav-tooltip[data-state="delayed-open"] { animation: nav-label-in 135ms ease-out both; }
-@keyframes nav-label-in {
-  from { opacity: 0; translate: 0 2px; }
-  to { opacity: 1; translate: 0 0; }
-}
 .header-actions button:active, .drawer-segments button:active, .cv-options:active {
   background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
 }

@@ -223,7 +223,6 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
   filter: brightness(0.93) contrast(1.03);
 }
 
-body, .site-header { transition: background-color 220ms, color 220ms, border-color 220ms; }
 @font-face{font-family:Manrope;src:url('../../public/fonts/manrope-latin-variable.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap;}
 [data-language="zh"]{display:none;}html[data-site-language="zh"] [data-language="en"]{display:none;}html[data-site-language="zh"] [data-language="zh"]{display:contents;}
 .page-heading{padding:63px 0 34px;}.eyebrow{font-size:12px;line-height:1.5;color:var(--muted-foreground);letter-spacing:.015em;}.page-heading h1{font-size:55px;letter-spacing:-.04em;line-height:1.15;font-weight:530;margin-top:16px;}.page-heading>p{font-size:16px;line-height:1.8;color:var(--muted-foreground);max-width:650px;margin-top:19px;}

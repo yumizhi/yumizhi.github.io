@@ -226,15 +226,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .citation-code-frame { transition: height 240ms cubic-bezier(.22, 1, .36, 1); }
-  .citation-tab-panel code { transition: opacity 160ms ease; }
+  .citation-code-frame { transition: height var(--motion-panel) var(--motion-ease); }
+  .citation-tab-panel code { transition: opacity var(--motion-popup) var(--motion-ease); }
 
   .citation-popup.reader-glass {
-    transition: opacity 160ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+    transition: opacity var(--motion-popup) var(--motion-ease), scale var(--motion-popup) var(--motion-ease);
+  }
+  .citation-popup.reader-glass[data-ending-style] {
+    transition-duration: var(--motion-exit);
+    transition-timing-function: var(--motion-exit-ease);
   }
   .citation-popup.reader-glass:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: translateY(-4px) scale(0.97);
+    scale: .98;
   }
 }
 

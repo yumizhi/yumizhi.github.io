@@ -15,3 +15,10 @@ Keep paper, PDF and project links directly accessible. Support reading in either
 For complex motion, compare real-content prototypes outside the exported site. Check the source, destination, interruption, reverse journey and history restoration in a browser. Keep evidence and source notes under the design and QA directories. Keep development controls and third-party study material out of the public export.
 
 The owner retired the website-specific robot sampling series and the animated watermark-insertion demonstration. Exclude both from homepage covers, research previews, optional galleries, and new paper illustrations. Preserve the original paper, full poster, Figure 2 and its published robot sample.
+
+
+## Interaction motion
+
+Before changing navigation, figure viewing or animated controls, read [Motion direction](docs/design/craft/motion-direction.md). Keep the shell and reading controls stationary across routes. Ordinary pages exchange one content surface. Home returns directly to its resting layout. A shared flight needs matching visible artwork or a short name with compatible line breaks whose entire path fits the destination heading. Keep menu labels and navigation controls in place.
+
+For direct manipulation, track the pointer during the drag and settle on release. On reversal, sample the current visual state. Preserve scroll and focus before measuring the destination. Compare real interaction films at normal and slow speed with keyboard, reduced motion and rapid repeated input. Keep the latest comparison outside the exported site.

@@ -4,7 +4,7 @@ The persistent root layout owns the horizontal grid. Page headings, the footer a
 
 The tablet gutter grows before the vertical navigation appears at 51rem. At 76rem there is room for two rails, the page and a gap beside detailed artwork. Below that point the contents control uses the compact sticky toolbar. For example, a 1024px window gives the architecture overview 784px with compact contents. At 1440px the figure receives 928px, with 24px of space before the contents rail. Both navigation tracks use the artwork boundary even on pages without illustrations. The illustrations keep their existing full-size viewing controls.
 
-Ordinary navigation moves visible text groups a short distance vertically. The preview and reading tools enter along the horizontal axis. Nested elements share the animation of their outermost group. A work entry or return gives the existing title and media transitions control of those elements. The global navigation and tools remain mounted. Reduced-motion users see the destination immediately.
+Route motion follows the [interaction storyboards](motion-direction.md). The global navigation and tools remain mounted throughout. Reduced-motion users see the destination immediately.
 
 A history traversal can restore scroll before React commits its destination. In browsers with Navigation API entry keys, the site saves entry offsets and restores ordinary routes in a layout effect. Work returns retain the originating item and keyboard focus. Session storage carries positions over a reload. Fragment jumps support interruption. Browsers without entry keys retain native scroll handling.
 

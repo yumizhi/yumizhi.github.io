@@ -1,5 +1,6 @@
 'use client';
 
+import { motionTokens } from '@/lib/motion';
 import { useLayoutEffect, useRef } from 'react';
 
 type Plate = { node: HTMLElement; motion?: Animation };
@@ -69,13 +70,13 @@ export function useCaptureExchange(view: string, device: string) {
       }
       const travel = positions[index];
       if (Math.abs(travel) < .001) { settle(); return; }
-      const duration = Math.min(325, 285 * Math.sqrt(Math.abs(travel)));
+      const duration = 1000 * Math.min(motionTokens.gallery.maximum, motionTokens.gallery.step * Math.sqrt(Math.abs(travel)));
       const moving = plates.map((plate, i) => {
         plate.motion?.cancel();
         plate.node.style.opacity = '1';
         const transformAt = (x: number) => ({transform: 'translateX(' + (x * 100) + '%)'});
         plate.motion = plate.node.animate([transformAt(positions[i]), transformAt(positions[i] - travel)], {
-          duration, easing: 'cubic-bezier(.24,.68,.25,1)', fill: 'both',
+          duration, easing: motionTokens.gallery.ease, fill: 'both',
         });
         return plate.motion.finished;
       });

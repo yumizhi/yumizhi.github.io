@@ -1,3 +1,5 @@
+import { motionTokens } from '@/lib/motion';
+
 type Flight = {
   ghost: HTMLImageElement; source: HTMLImageElement; target: HTMLImageElement;
   animation: Animation; opening: boolean; inline: DOMRect; expanded: DOMRect;
@@ -75,16 +77,26 @@ export function moveFigure(source: HTMLImageElement, target: HTMLImageElement, o
   ghost.inert = true;
   ghost.className = 'paper-image-flight';
   Object.assign(ghost.style, {left:end.x+'px', top:end.y+'px', width:end.width+'px',
-    height:end.height+'px', backgroundColor:endStyle.backgroundColor});
+    height:end.height+'px', objectFit:'contain', backgroundColor:endStyle.backgroundColor});
   document.body.append(ghost);
   source.style.visibility = target.style.visibility = 'hidden';
-  const sx = start.width / end.width, sy = start.height / end.height;
-  const duration = Math.min(1, Math.sqrt(distance(start,end) / Math.max(1,distance(inline,expanded)))) * (opening ? 355 : 250);
-  const animation = ghost.animate([
-    {transform: `translate(${start.x-end.x}px,${start.y-end.y}px) scale(${sx},${sy})`, clipPath:startClip,
-      borderRadius: `${startRadius / sx}px / ${startRadius / sy}px`},
-    {transform:'none', clipPath:visibleInset(end,to.closest('.paper-lightbox-viewport')), borderRadius:endStyle.borderTopLeftRadius},
-  ], {duration, easing:'cubic-bezier(.22,.74,.18,1)', fill:'both'});
+  const timing = motionTokens.figure;
+  const fraction = Math.sqrt(distance(start, end) / Math.max(1, distance(inline, expanded)));
+  const duration = Math.min(1, fraction) * (opening ? timing.open : timing.close) * 1000;
+  const scale = start.width / end.width;
+  const translate = `translate(${start.x - end.x}px, ${start.y - end.y}px)`;
+  // A matched image needs only a compositor transform. A zoomed or newly
+  // cropped viewport can have another shape; animate its isolated frame and
+  // let object-fit maintain the proportions of the actual image inside.
+  const proportional = Math.abs(scale * end.height - start.height) < .5;
+  const first = proportional
+    ? { transform: `${translate} scale(${scale})`, borderRadius: startRadius / scale + 'px' }
+    : { transform: translate, width: start.width + 'px', height: start.height + 'px', borderRadius: startRadius + 'px' };
+  const last = { transform: 'none', clipPath: visibleInset(end, to.closest('.paper-lightbox-viewport')),
+    borderRadius: endStyle.borderTopLeftRadius };
+  const animation = ghost.animate([{ ...first, clipPath: startClip },
+    proportional ? last : { ...last, width: end.width + 'px', height: end.height + 'px' }],
+    { duration, easing: timing.ease, fill: 'both' });
   const flight = { ghost, source, target, animation, opening, inline, expanded };
   active = flight;
   motionPreference().addEventListener('change', preferenceChanged);
