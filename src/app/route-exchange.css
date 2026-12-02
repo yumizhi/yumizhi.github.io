@@ -1,0 +1,123 @@
+/* Two opaque page surfaces meet at one moving boundary. Each clip accounts for
+   its surface's travel, so both edges pass through the same viewport pixel. */
+:root {
+  view-transition-name:none;
+  --turn-time:300ms; --turn-edge:0px; --turn-left:var(--turn-edge); --turn-right:var(--turn-edge); --turn-span:100vw;
+  --turn-in:clamp(38px,7vw,104px); --turn-out:clamp(24px,4vw,60px);
+  --turn-curve:cubic-bezier(.38,.04,.24,1);
+}
+:root[data-route-scene=reading] { --turn-time:375ms; }
+:root[data-route-prototype=push] { --turn-in:var(--turn-span); --turn-out:var(--turn-span); }
+:root[data-route-prototype=aperture] { --turn-in:0px; --turn-out:0px; }
+
+::view-transition { pointer-events:none; }
+::view-transition-group(route-reading), ::view-transition-group(route-page), ::view-transition-group(route-tools),
+::view-transition-group(route-preview), ::view-transition-group(route-side) { animation:none; }
+::view-transition-image-pair(route-page) { clip-path:inset(0 var(--turn-edge)); }
+::view-transition-old(route-reading), ::view-transition-new(route-reading),
+::view-transition-old(route-page), ::view-transition-new(route-page) {
+  width:100%; height:auto; object-fit:none; object-position:left top;
+  mix-blend-mode:normal; animation:turn-forward-out var(--turn-time) var(--turn-curve) both;
+}
+::view-transition-new(route-reading), ::view-transition-new(route-page) { animation-name:turn-forward-in; }
+:root[data-turn=back]::view-transition-old(route-reading), :root[data-turn=back]::view-transition-old(route-page) { animation-name:turn-back-out; }
+:root[data-turn=back]::view-transition-new(route-reading), :root[data-turn=back]::view-transition-new(route-page) { animation-name:turn-back-in; }
+
+::view-transition-old(route-reading) { --turn-left:var(--old-reading-left,0px); --turn-right:var(--old-reading-right,0px); }
+::view-transition-new(route-reading) { --turn-left:var(--new-reading-left,0px); --turn-right:var(--new-reading-right,0px); }
+@keyframes turn-forward-out {
+  from {transform:translateX(0);clip-path:inset(0 var(--turn-right) 0 0)}
+  to {transform:translateX(calc(-1 * var(--turn-out)));clip-path:inset(0 calc(100% - var(--turn-left) - var(--turn-out)) 0 0)}
+}
+@keyframes turn-forward-in {
+  from {transform:translateX(var(--turn-in));clip-path:inset(0 0 0 calc(100% - var(--turn-right) - var(--turn-in)))}
+  to {transform:translateX(0);clip-path:inset(0 0 0 var(--turn-left))}
+}
+@keyframes turn-back-out {
+  from {transform:translateX(0);clip-path:inset(0 0 0 var(--turn-left))}
+  to {transform:translateX(var(--turn-out));clip-path:inset(0 0 0 calc(100% - var(--turn-right) - var(--turn-out)))}
+}
+@keyframes turn-back-in {
+  from {transform:translateX(calc(-1 * var(--turn-in)));clip-path:inset(0 calc(100% - var(--turn-left) - var(--turn-in)) 0 0)}
+  to {transform:translateX(0);clip-path:inset(0 var(--turn-right) 0 0)}
+}
+
+.reading-layout-tools { view-transition-name:route-tools; }
+:root[data-route-relation=works] .reading-layout-tools {view-transition-name:none;}
+.reading-layout-tools .toc-panel { view-transition-name:route-side; }
+.publication-margin > figure { view-transition-name:route-preview; }
+::view-transition-old(route-preview), ::view-transition-old(route-side), ::view-transition-old(route-tools),
+::view-transition-new(route-preview), ::view-transition-new(route-side), ::view-transition-new(route-tools) {
+  mix-blend-mode:normal; width:100%; height:auto; object-fit:none; object-position:top left;
+  animation:turn-rail-out 280ms var(--turn-curve) both;
+}
+::view-transition-new(route-preview), ::view-transition-new(route-side), ::view-transition-new(route-tools) { animation-name:turn-rail-in; }
+:root[data-route-relation=works]::view-transition-old(route-tools) { display:none; }
+:root[data-route-relation=works]::view-transition-new(route-tools) { animation:none; }
+@keyframes turn-rail-out { from {clip-path:inset(0)} to {clip-path:inset(0 0 100%)} }
+@keyframes turn-rail-in { from {clip-path:inset(0 0 100%)} to {clip-path:inset(0)} }
+
+/* The same decoded plate remains fully visible as its bounds change. */
+::view-transition-group(route-artwork) { animation-duration:var(--turn-time); animation-timing-function:var(--turn-curve); }
+::view-transition-old(route-artwork), ::view-transition-new(route-artwork) {
+  width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;animation:none;
+}
+::view-transition-old(route-artwork) { visibility:hidden; }
+::view-transition-old(route-artwork):only-child { visibility:visible; animation:turn-rail-out 280ms var(--turn-curve) both; }
+::view-transition-new(route-artwork):only-child { animation:turn-rail-in 280ms var(--turn-curve) both; }
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration:0s !important; }
+}
+
+/* The production composition keeps the directory in place under an expanding
+   reading surface. Its first visible bounds come from the selected work.
+   Empty space in the paper is opaque, so two sets of text never mix. */
+:root[data-sheet]::view-transition-old(route-reading),
+:root[data-sheet]::view-transition-new(route-reading),
+:root[data-sheet]::view-transition-old(route-page),
+:root[data-sheet]::view-transition-new(route-page) {
+  background-color:var(--background); transform-origin:0 0;
+  animation:paper-under var(--turn-time) linear both;
+}
+:root[data-sheet=open]::view-transition-new(route-page),
+:root[data-sheet=open]::view-transition-new(route-reading) {
+  animation:paper-open var(--turn-time) cubic-bezier(.28,.1,.18,1) both;
+  z-index:2;
+}
+:root[data-sheet=close]::view-transition-old(route-page),
+:root[data-sheet=close]::view-transition-old(route-reading) {
+  animation:paper-close var(--turn-time) cubic-bezier(.36,.02,.3,1) both;
+  z-index:2;
+}
+:root[data-sheet=open][data-to-reader=true]::view-transition-group(route-reading),
+:root[data-sheet=close][data-from-reader=true]::view-transition-group(route-reading),
+:root[data-sheet=open][data-to-reader=false]::view-transition-group(route-page),
+:root[data-sheet=close][data-from-reader=false]::view-transition-group(route-page) {z-index:2;}
+:root[data-sheet]::view-transition-group(route-tools), :root[data-sheet]::view-transition-group(route-side),
+:root[data-sheet]::view-transition-group(route-preview) {z-index:3;}
+:root[data-sheet]::view-transition-group(route-artwork) {z-index:4;}
+@keyframes paper-under { from,to {clip-path:inset(0 max(0px,var(--turn-right)) 0 max(0px,var(--turn-left)));} }
+@keyframes paper-open {from {transform:var(--fold-transform);clip-path:var(--fold-clip)} to {transform:none;clip-path:var(--opened-clip)}}
+@keyframes paper-close {from {transform:none;clip-path:var(--opened-clip)} to {transform:var(--fold-transform);clip-path:var(--fold-clip)}}
+
+/* React can assign an automatic name to an unmatched enter/exit boundary.
+   Use the same explicit reader name on a first entry as on article-to-article
+   navigation. The column is unique in the visible document. */
+article[data-work] > .reading-layout-content { view-transition-name:route-reading !important; }
+
+.site-page-enter[data-reader-route=false] {view-transition-name:route-page !important;}
+:root[data-sheet=open][data-to-reader=true]::view-transition-group(route-preview) {z-index:1;}
+:root[data-sheet=close]::view-transition-old(route-tools),
+:root[data-sheet=close]::view-transition-old(route-side) {animation-duration:165ms;}
+:root[data-sheet][data-route-relation=pages][data-to-reader=true]::view-transition-group(route-reading),
+:root[data-sheet][data-route-relation=pages][data-from-reader=true]::view-transition-group(route-reading) {
+  animation:paper-elevation var(--turn-time) ease both;
+}
+@keyframes paper-elevation {
+  0%,100% {filter:drop-shadow(0 0 0 transparent)}
+  32% {filter:drop-shadow(0 3px 7px rgb(28 24 34 / .14))}
+}
+
+:root[data-sheet]::view-transition-new(route-tools):only-child {animation-delay:55ms; animation-duration:205ms;}
+:root[data-sheet][data-from-reader=true][data-to-reader=false]::view-transition-old(route-tools),
+:root[data-sheet][data-from-reader=true][data-to-reader=false]::view-transition-old(route-side) {animation-duration:140ms;}

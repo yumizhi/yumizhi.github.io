@@ -32,15 +32,16 @@ export function PublicationPreview({ slug, hidden }: { slug: string; hidden: boo
     return () => { current = false; };
   }, [enabled, slug]);
   if (!enabled) return null;
-  const proof = decoded && proofs[decoded];
+  const selected = Object.keys(proofs).indexOf(decoded ?? '');
+  const place = (index:number) => ({ transform: `translateX(${(index-selected)*100}%)` });
   return <aside className="publication-margin" aria-hidden="true" inert>
-    <figure data-visible={Boolean(proof && !hidden)}>
+    <figure data-visible={Boolean(decoded && !hidden)}>
       <div className="publication-proof" ref={frame}>
         <PreviewMaterial surface="publication" />
-        {Object.entries(proofs).map(([key, item]) =>
-          <img key={key} data-slug={key} data-shown={key === decoded} src={asset(item.file)} alt="" decoding="async" />)}
+        {Object.entries(proofs).map(([key, item],index) =>
+          <img key={key} style={place(index)} data-slug={key} data-shown={key === decoded} src={asset(item.file)} alt="" decoding="async" />)}
       </div>
-      {proof && <figcaption><Localized en={proof.en} zh={proof.zh} /></figcaption>}
+      <figcaption>{Object.entries(proofs).map(([key,item],index)=><span key={key} style={place(index)}><Localized en={item.en} zh={item.zh}/></span>)}</figcaption>
     </figure>
   </aside>;
 }

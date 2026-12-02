@@ -114,13 +114,14 @@
   .publication-spread .publication-list { margin: 0; }
   .publication-spread .publication-row { grid-template-columns: 2.7rem minmax(0, 1fr); gap: .7rem; }
   .publication-margin { display: block; position: sticky; top: 6rem; padding-top: 1.2rem; }
-  .publication-margin figure { margin: 0; opacity: 0; transition: opacity 150ms ease; }
-  .publication-margin figure[data-visible=true] { opacity: 1; }
+  .publication-margin figure { margin: 0; clip-path:inset(0 0 100%); transition:clip-path 240ms var(--turn-curve); }
+  .publication-margin figure[data-visible=true] { clip-path:inset(0); }
   .publication-proof { position: relative; width: 100%; aspect-ratio: 1.54; isolation: isolate; background: var(--bg-surface); border-radius: 5px; overflow: hidden; }
-  .publication-proof img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 170ms ease; }
-  .publication-proof img[data-shown=true] { opacity: 1; z-index: 1; }
-  .publication-margin figcaption { margin: .65rem 0 0; color: var(--ink-secondary); font-size: .78rem; line-height: 1.4; }
+  .publication-proof img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition:transform 270ms var(--turn-curve); }
+
+  .publication-margin figcaption > span {grid-area:1/1;transition:transform 270ms var(--turn-curve);}
+  .publication-margin figcaption { display:grid;overflow:clip;margin: .65rem 0 0; color: var(--ink-secondary); font-size: .78rem; line-height: 1.4; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .publication-margin figure, .publication-proof img { transition: none; }
+  .publication-margin figure, .publication-proof img, .publication-margin figcaption > span { transition: none; }
 }

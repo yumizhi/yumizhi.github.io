@@ -3,6 +3,8 @@
 import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { asset } from '@/lib/paths';
 import { usePathname } from 'next/navigation';
+import { routeTrack, turnDirection, measureReader, readingView, selectedOpening, composeTurn, publishTurn, anchored, type View } from '@/lib/route-track';
+import { historyFrame } from '@/lib/route-history-layer';
 import { motionTokens } from '@/lib/motion';
 
 type Origin = { slug: string; url: string; offset: number; linkIndex: number | null; key?: string; keyboard?: boolean; focusId?: string; href?: string; occurrence?: number };
@@ -25,6 +27,7 @@ const workSlug = (path: string) => {
   }
 };
 const localUrl = () => location.pathname + location.search + location.hash;
+const useShared = () => !['push','aperture'].includes(document.documentElement.dataset.routePrototype || '');
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const listEntry = (slug: string) => document.querySelector<HTMLElement>(`[data-paper="${slug}"], article[data-project="${slug}"], [aria-labelledby="home-${slug}-title"]`);
 const detailWork = () => document.querySelector<HTMLElement>('article[data-work]');
@@ -154,41 +157,59 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
   const scrollPositions = useRef(new Map<string, number>());
   const scrollEntry = useRef<string | undefined>(undefined);
   const pendingScroll = useRef<{ path: string; y: number } | null>(null);
-  // Only the live reading surface changes ink during a work switch. The
-  // sticky tools, picker and chapter rail are siblings outside this surface.
-  const handoff = useRef<{ opacity: () => number; animation: Animation } | null>(null);
-  const stopHandoff = () => {
-    handoff.current?.animation.cancel();
-    handoff.current = null;
-  };
-  function exchange(surface: HTMLElement | null, opacity: number, departing = false) {
-    if (!surface || reduce() || typeof surface.animate !== 'function') return;
-    const from = Number(getComputedStyle(surface).opacity);
-    stopHandoff();
-    // Return the old page to full contrast if a slow navigation is abandoned.
-    const animation = surface.animate(departing
-      ? [{ opacity: from }, { opacity, offset: .45 }, { opacity: 1 }]
-      : [{ opacity }, { opacity: 1 }], {
-      duration: (departing ? motionTokens.panel : motionTokens.pageExchange) * 1000,
-      easing: motionTokens.cssEase,
-    });
-    // React can detach the outgoing node at commit. Its timeline still
-    // describes the painted value even when computed style is unavailable.
-    const paintedOpacity = () => {
-      if (surface.isConnected) return Number(getComputedStyle(surface).opacity);
-      const progress = animation.effect?.getComputedTiming().progress;
-      if (progress == null) return 1;
-      if (departing && progress < .45) return from + (opacity - from) * progress / .45;
-      const rest = departing ? (progress - .45) / .55 : progress;
-      return opacity + (1 - opacity) * rest;
-    };
-    handoff.current = { opacity: paintedOpacity, animation };
-    animation.onfinish = () => { if (handoff.current?.animation === animation) handoff.current = null; };
-  }
-  function leavingFor(path: string) {
-    if (workSlug(asset(previousPath.current)) && workSlug(path)) {
-      exchange(document.querySelector('.reading-layout-content'), .82, true);
+  const fallback = useRef<{path: string; frame: NonNullable<ReturnType<typeof historyFrame>>} | null>(null);
+  const originView = useRef<View | undefined>(undefined);
+  const entryBounds = useRef<ReturnType<typeof selectedOpening>>(undefined);
+  const reversedFace = useRef<{transform:string;clipPath:string} | undefined>(undefined);
+  const recent = useRef({from:'',to:''});
+  function snapshot(path: string) {
+    if (path === asset(previousPath.current) || reduce() || (fallback.current?.path === path && fallback.current.frame.pending())) return;
+    let reverseStart: number | undefined;
+    reversedFace.current=undefined;
+    if (recent.current.from===path && recent.current.to===asset(previousPath.current)) {
+      const paper=document.getAnimations().find(a=>a instanceof CSSAnimation && /^paper-(open|close)$/.test(a.animationName));
+      if (paper instanceof CSSAnimation) {
+        const opens=paper.animationName==='paper-open';
+        const kind=workSlug(opens?recent.current.to:recent.current.from)?'route-reading':'route-page';
+        const painted=getComputedStyle(document.documentElement,`::view-transition-${opens?'new':'old'}(${kind})`);
+        if (painted.clipPath!=='none') {
+          reversedFace.current={transform:painted.transform,clipPath:painted.clipPath};
+          const timing=paper.effect?.getComputedTiming();
+          if (timing && typeof timing.duration==='number') reverseStart=1-Math.min(1,Number(paper.currentTime)/timing.duration);
+        }
+      }
+      const incoming=document.getAnimations().find(a=>a instanceof CSSAnimation && /^turn-(back|forward)-in$/.test(a.animationName));
+      const mode=document.documentElement.dataset.routePrototype;
+      if (incoming && mode!=='aperture') {
+        const participant=workSlug(recent.current.to)?'route-reading':'route-page';
+        const transform=getComputedStyle(document.documentElement,`::view-transition-new(${participant})`).transform;
+        const travel=mode==='push'?parseFloat(document.documentElement.style.getPropertyValue('--turn-span')):Math.min(104,Math.max(38,innerWidth*.07));
+        if (transform && transform!=='none' && travel>0) reverseStart=Math.min(1,Math.abs(new DOMMatrixReadOnly(transform).m41)/travel);
+      }
     }
+    const frame = historyFrame(Boolean(workSlug(path) && workSlug(asset(previousPath.current))),reverseStart);
+    fallback.current?.frame.discard();
+    fallback.current = frame ? {path, frame} : null;
+  }
+  function leavingFor(path: string, direction?: 'forward' | 'back') {
+    if (asset(previousPath.current) === path) return;
+    document.querySelectorAll<HTMLElement>('[style*="route-artwork"]').forEach(node=>node.style.removeProperty('view-transition-name'));
+    if (fallback.current && !fallback.current.frame.pending()) {
+      fallback.current.frame.discard(); fallback.current = null;
+    }
+    if (typeof document.startViewTransition !== 'function') snapshot(path);
+    const track=routeTrack();
+    originView.current=readingView();
+    entryBounds.current=undefined;
+    const root=document.documentElement;
+    root.dataset.fromReader=String(Boolean(workSlug(asset(previousPath.current))));
+    root.dataset.toReader=String(Boolean(workSlug(path)));
+    if (!anchored()) delete root.dataset.sheet;
+    measureReader('old',track.edge);
+    recent.current = {from:asset(previousPath.current),to:path};
+    document.documentElement.dataset.turn = direction ?? turnDirection(previousPath.current,path.slice(asset('/').length-1));
+    document.documentElement.dataset.routeRelation = workSlug(path) && workSlug(asset(previousPath.current)) ? 'works' : 'pages';
+    document.documentElement.dataset.routeScene = workSlug(path) || workSlug(asset(previousPath.current)) ? 'reading' : 'directory';
   }
   const intent = useRef<Intent | null>(null);
   const cleanup = useRef<() => void>(() => {});
@@ -198,14 +219,19 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
   const cancel = () => { intent.current = null; cleanup.current(); moving.current = {}; cleanup.current = () => {}; };
 
   function depart(url: URL, origin: Origin, heading: HTMLElement | null) {
+    entryBounds.current = origin.linkIndex===null?undefined:selectedOpening(listEntry(origin.slug));
+    const image = sourcePlate(origin.slug);
+    const media = origin.linkIndex !== null && useShared() ? visiblePlate(image) : undefined;
+    if (media && image && typeof document.startViewTransition === 'function') image.style.viewTransitionName='route-artwork';
     origin.key = navigation()?.currentEntry?.key;
     history.replaceState({ ...history.state, publicationEntry: origin }, '');
     intent.current = { slug: origin.slug, path: url.pathname, origin, source: capture(heading),
-      media: origin.linkIndex !== null ? visiblePlate(sourcePlate(origin.slug)) : undefined, returning: false };
+      media, returning: false };
   }
   function search(href: string) {
     const url = new URL(asset(href), location.href);
     cancel();
+    if (url.origin === location.origin) leavingFor(url.pathname);
     const slug = workSlug(url.pathname);
     if (url.origin === location.origin && slug && url.pathname !== location.pathname) {
       depart(url, { slug, url: localUrl(), offset: scrollY, linkIndex: null, keyboard: true, focusId: 'site-search-trigger' }, null);
@@ -240,11 +266,18 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       if (scrollEntry.current && !pendingScroll.current) scrollPositions.current.set(scrollEntry.current, scrollY);
     }
     let traversing = false;
+    let traverseDirection: 'back' | 'forward' = 'back';
     function navigationStarted(event: Event) {
       // Anchor clicks also fire popstate. Leave new fragment entries to the
       // native smooth scroll; replay offsets only when visiting an existing one.
       rememberScroll();
-      traversing = (event as Event & {navigationType?: string}).navigationType === 'traverse';
+      const change = event as Event & { navigationType?: string; destination?: {url:string;index:number} };
+      traversing = change.navigationType === 'traverse';
+      if (traversing && change.destination) {
+        const index = nav?.entries().findIndex(entry => entry.key === nav.currentEntry?.key) ?? -1;
+        traverseDirection = index >= 0 && change.destination.index > index ? 'forward' : 'back';
+        snapshot(new URL(change.destination.url).pathname);
+      }
     }
     function captureTraversal() {
       if (!initialKey) return;
@@ -298,7 +331,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         }
         return;
       }
-      leavingFor(url.pathname);
+      leavingFor(url.pathname, link.matches('[data-work-back],.atlas-back,[rel=prev]') ? 'back' : undefined);
       if (link.matches('[data-work-back], .atlas-back')) {
         const current = reader.current;
         if (current && new URL(current.origin.url, location.origin).pathname === url.pathname) {
@@ -326,7 +359,8 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       }
     }
     function pop(event: PopStateEvent) {
-      leavingFor(location.pathname);
+      snapshot(location.pathname);
+      leavingFor(location.pathname,traverseDirection);
       const detail = document.querySelector<HTMLElement>('article[data-work]');
       if (detail && detail.dataset.work === workSlug(location.pathname)) { cancel(); return; }
       const departure = event.state?.publicationEntry as Origin | undefined;
@@ -364,7 +398,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       history.replaceState(restored, '');
     }
     function interrupt() {
-      if (reduce()) stopHandoff();
+      fallback.current?.frame.discard(); fallback.current = null;
       if (!moving.current.slug) return;
       cleanup.current(); moving.current = {}; cleanup.current = () => {};
     }
@@ -387,7 +421,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       document.removeEventListener('click', click, true); window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hashChange); window.removeEventListener('wheel', interrupt);
       window.removeEventListener('touchmove', interrupt); window.removeEventListener('pagehide', cancel);
-      stopHandoff();
+      fallback.current?.frame.discard(); fallback.current = null;
       cancel();
     };
   }, []);
@@ -399,22 +433,26 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       pendingScroll.current = null;
     }
     scrollEntry.current = navigation()?.currentEntry?.key;
-    const oldPath = asset(previousPath.current);
-    const changed = previousPath.current !== pathname;
-    const workSwitch = changed && Boolean(workSlug(oldPath) && workSlug(location.pathname));
-    const oldInk = handoff.current?.opacity() ?? .88;
-    stopHandoff();
-    function arrive() {
-      if (workSwitch) {
-        exchange(document.querySelector('.reading-layout-content'), oldInk);
-      } else if (changed && !next && !workSlug(oldPath) && !workSlug(location.pathname) && pathname !== '/') {
-        exchange(document.querySelector('.site-page-enter'), .88);
-      }
-    }
+    measureReader('new',parseFloat(document.documentElement.style.getPropertyValue('--turn-edge'))||0);
     previousPath.current = pathname;
     routeEntry.current = { address: location.pathname + location.search, state: history.state };
     reader.current = history.state?.publicationOrigin ? { origin: history.state.publicationOrigin, depth: history.state.publicationDepth ?? 1 } : null;
-    if (!next) { arrive(); return; }
+    const presentFrame = () => {
+      const after=readingView(),before=originView.current;
+      const requestedBack=document.documentElement.dataset.turn==='back';
+      const landing=requestedBack && next?.returning ? selectedOpening(listEntry(next.slug)) : undefined;
+      const home=location.pathname===asset('/');
+      // The global Home link has no matching catalogue item. Reveal the actual
+      // portrait/intro together, rather than shrinking an unrelated work title
+      // onto the person's name at the last frame of the return.
+      const closing=requestedBack && (!home || Boolean(landing));
+      const anchor=landing ?? entryBounds.current ?? (home && !closing ? after?.lead : undefined);
+      const plan=anchored() && before && after ? composeTurn(before,after,closing,anchor) : undefined;
+      if (plan) publishTurn(plan);
+      if (fallback.current?.path === location.pathname) fallback.current.frame.play(plan,reversedFace.current);
+      reversedFace.current=undefined;
+    };
+    if (!next) { presentFrame(); return; }
     // A newer click may arrive before the previous route commits.
     if (next.path !== location.pathname) return;
     if (!next.returning) {
@@ -445,8 +483,8 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
       }
+      presentFrame();
       moving.current = { slug: next.slug };
-      arrive();
       let titleCleanup = () => {};
       let plateCleanup = () => {};
       let mediaFrame = 0;
@@ -459,15 +497,25 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         // without delaying the route, scroll restoration or keyboard input.
         if (next.media && next.returning && !image && ++tries <= 4) mediaFrame = requestAnimationFrame(settlePlate);
         else {
-          plateCleanup = movePlate(next.media, image, flight);
-          if (!flight.plate) titleCleanup = reveal(next.source, heading, flight);
+          if (!useShared()) return;
+          const target = visiblePlate(image);
+          if (!next.returning && image && target && next.media && target.identity === next.media.identity &&
+              Math.abs((target.width / target.height) / (next.media.width / next.media.height) - 1) < .015 &&
+              typeof document.startViewTransition === 'function') {
+            // Both images are decoded, visible and contain the same artwork.
+            // Let the compositor carry those pixels above the two text surfaces.
+            image.style.viewTransitionName = 'route-artwork';
+          } else {
+            plateCleanup = movePlate(next.media, image, flight);
+            if (!flight.plate) titleCleanup = reveal(next.source, heading, flight);
+          }
         }
       }
       settlePlate();
       cleanup.current = () => { cancelAnimationFrame(mediaFrame); titleCleanup(); plateCleanup(); };
       intent.current = null;
     }
-    frame = requestAnimationFrame(finish);
+    finish();
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
   return <SearchNavigation.Provider value={search}>{children}</SearchNavigation.Provider>;
