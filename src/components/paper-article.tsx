@@ -54,6 +54,10 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
               </ol>
             </CollapsibleContent>
           </Collapsible>
+          <div className="paper-chinese-intro" lang="zh">
+            <p>{paper.summaryZh ?? paper.summary}</p>
+            <a href="#overview">阅读中文解读</a>
+          </div>
           <div className="tide-paper-actions">
             <span className="tide-venue">{paper.venue} {paper.year}{paper.slug === 'sasbo' && <> · <Localized en="Oral" zh="口头报告" /></>}</span>
             <a target="_blank" rel="noreferrer" href={asset(paper.paper)}>PDF<ArrowUpRight size={13} aria-hidden="true" /></a>

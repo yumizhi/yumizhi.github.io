@@ -8,15 +8,17 @@ test('papers and projects share the same reading controls with direct catalogue 
     for (const [i, slug] of slugs.entries()) {
       await page.goto('/' + kind + '/' + slug + '/');
       await expect(page.locator('.work-back')).toHaveAttribute('href', '/' + kind + '/');
-      await expect(page.locator('.work-catalogue')).toHaveAttribute('href', '/' + kind + '/');
       await expect(page.locator('.work-reader-rail')).toHaveCount(1);
-      await expect(page.locator('.work-picker:visible')).toHaveAccessibleName(kind === 'research' ? / · Switch publication$/ : / · Switch project$/);
+      const picker = page.locator('#work-picker-menu');
+      await expect(picker).toHaveAccessibleName(kind === 'research' ? / · Switch publication$/ : / · Switch project$/);
+      await picker.click();
+      await expect(page.locator('.work-catalogue')).toHaveAttribute('href', '/' + kind + '/');
+      await page.keyboard.press('Escape');
       for (const [rel, other] of [['prev', slugs[i-1]], ['next', slugs[i+1]]] as const) {
         const footer = page.locator(`.work-footer a[rel="${rel}"]`);
         if (other) {
           await expect(footer).toHaveAttribute('href', '/' + kind + '/' + other + '/');
           await expect(footer.locator('strong')).not.toBeEmpty();
-          await expect(page.locator(`.work-direction[rel="${rel}"]`)).toHaveAttribute('href', '/' + kind + '/' + other + '/');
         } else await expect(footer).toHaveCount(0);
       }
     }
@@ -48,10 +50,10 @@ test('mobile project picker preserves its originating work and catalogue link', 
   const picker = page.getByRole('button', { name: /switch project/i });
   await picker.click();
   const sheet = page.getByRole('dialog', { name:'Projects' });
+  await expect(sheet.getByRole('link', { name:'All projects' })).toHaveAttribute('href','/projects/');
   await expect(sheet.getByRole('link', { name:/OriginMark/ })).toHaveAttribute('aria-current','page');
   await sheet.getByRole('link', { name:/Personal Agent/ }).click();
   await expect(page.locator('.work-back')).toHaveAttribute('href','/projects/originmark/#architecture');
-  await expect(page.locator('.work-catalogue')).toHaveAttribute('href','/projects/');
   await page.goBack();
   await expect(picker).toBeFocused();
 });

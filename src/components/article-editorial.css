@@ -407,3 +407,9 @@
 }
 .copy-bibtex-button { min-height: 2.75rem; }
 .copy-bibtex-status { display: block; margin-block-start: .5rem; }
+.paper-chinese-intro { display: none; margin-block: .85rem .35rem; color: var(--paper-ink); font-size: .9375rem; line-height: 1.7; }
+html[data-site-language=zh] .paper-chinese-intro { display: block; }
+.paper-chinese-intro a, .token-projection figcaption a { text-decoration: underline; text-underline-offset: .18em; }
+.editorial-paper .tide-paper-actions a { min-height: 2.75rem; }
+.figure-instruction { margin-block: 0 .65rem; color: var(--paper-caption); font-size: .875rem; line-height: 1.55; }
+.editorial-paper .tide-paper-actions a[href='#citation'] { min-width: 2.75rem; justify-content: center; }

@@ -30,7 +30,7 @@
   --font-display: 'Newsreader Variable', 'Noto Serif SC Variable', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
   --font-serif: var(--font-display);
   --font-sans: 'Inter Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC Variable', monospace;
 }
 
 /* Single unified OKLCH design token layer (Academic Editorial + Liquid Optics). */
@@ -74,7 +74,7 @@ html:root {
   /* 7. Three-Tier Typography Stack */
   --font-display: 'Newsreader Variable', 'Noto Serif SC Variable', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
   --font-sans: 'Inter Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC Variable', monospace;
   --editorial-font: var(--font-sans);
 
   /* 8. Component & Legacy Token Bridge */
@@ -187,7 +187,7 @@ html[data-site-language="zh"] body {
 }
 html[data-site-language="zh"] :is(h1, h2, h3):not([lang="en"]),
 :is(h1, h2, h3):lang(zh) {
-  letter-spacing: .02em;
+  letter-spacing: normal;
   line-height: 1.28;
 }
 html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
@@ -315,7 +315,10 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
    downloadable fallback on platforms without a matching local font. */
 @media screen and (max-width: 48rem) {
   :root {
-    --font-sans: 'Inter Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
+    --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
     --font-display: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC Variable', Georgia, serif;
   }
 }
+
+/* Native Chinese punctuation metrics, including a full-width stop at line end. */
+:lang(zh) { line-break: strict; text-spacing-trim: normal; }

@@ -1,8 +1,14 @@
 /* Keep the toolbar and close control visible while the document scrolls. */
 .pdf-dialog[data-slot="dialog-content"] {
   max-height: calc(100dvh - 1.5rem);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(7rem, 1fr);
+  overflow: auto;
   z-index: 60;
+}
+
+.pdf-dialog:has(.pdf-pan-hint)[data-slot="dialog-content"] {
+  grid-template-rows: auto auto minmax(7rem, 1fr);
 }
 
 .pdf-dialog .pdf-toolbar {
@@ -15,23 +21,48 @@
 .pdf-dialog .pdf-toolbar-actions {
   flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
   gap: .4rem;
 }
 
-.pdf-dialog .pdf-toolbar-actions :is(a, button),
-.pdf-dialog .pdf-preview-tools button {
-  min-height: 44px;
+.pdf-dialog .pdf-toolbar-actions :is(a, button) { min-height: 44px; }
+.pdf-dialog .pdf-toolbar-actions [aria-haspopup="menu"] { min-width: 44px; }
+
+.pdf-dialog .pdf-pan-hint {
+  margin: 0;
+  padding: 0 1rem .5rem;
+  font-size: .75rem;
+  color: var(--muted-foreground);
 }
 
-.pdf-dialog .pdf-preview-tools {
-  display: flex;
-  padding: 0 1rem .5rem;
+.pdf-action-menu {
+  min-width: 9rem;
+  padding: .25rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .16);
 }
+
+.pdf-action-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding-inline: .6rem;
+  border-radius: .4rem;
+  outline: none;
+  font-size: .875rem;
+}
+
+.pdf-action-menu [data-highlighted] { background: var(--accent); }
 
 .pdf-dialog .pdf-static-preview {
   padding: clamp(.65rem, 2.5vw, 1.5rem);
-  height: 65dvh;
-  min-height: 0;
+  height: 100%;
+  min-height: 7rem;
+  max-height: 65dvh;
 }
 
 .pdf-dialog .pdf-page-plate { width: min(40rem, 100%); margin-inline: auto; }
@@ -47,7 +78,9 @@
 }
 
 @media (max-height: 34rem) and (orientation: landscape) {
-  .pdf-dialog .pdf-toolbar { padding-block-start: .5rem; }
+  .pdf-dialog .pdf-toolbar { flex-direction: row; gap: .375rem .75rem; padding-block: .5rem; }
+  .pdf-dialog .pdf-toolbar h2 { line-height: 1.2; }
+  .pdf-dialog .pdf-toolbar p { margin-top: .15rem; }
 }
 
 .pdf-nav-group {

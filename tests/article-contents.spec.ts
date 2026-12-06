@@ -33,7 +33,9 @@ test('the position marker moves inside a chapter and the final section remains r
   const method=nav.locator('[href="#method"]');
   await page.locator('#method').evaluate(node=>node.scrollIntoView({behavior:'instant'}));
   await expect(method).toHaveAttribute('aria-current','location');
+  await nav.getByRole('button', { name: /^Contents/ }).click();
   const marker=()=>nav.locator('ol').evaluate(el=>parseFloat(el.style.getPropertyValue('--toc-position')));
+  await expect.poll(marker).toBeGreaterThan(0);
   const first=await marker();
   await page.evaluate(()=>scrollBy({top:220,behavior:'instant'}));
   await expect.poll(marker).toBeGreaterThan(first);

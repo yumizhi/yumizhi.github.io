@@ -50,22 +50,24 @@ function sectionOf(path: string, href: string) {
 function NavigationFeedback({ href, setPending }: { href: string; setPending: Dispatch<SetStateAction<string | null>> }) {
   const { pending } = useLinkStatus();
   const wasPending = useRef(false);
-  const [show, setShow] = useState(false);
+  const [delay, setDelay] = useState<'waiting' | 'long' | null>(null);
 
   useEffect(() => {
     if (!pending) {
       if (wasPending.current) setPending(target => target === href ? null : target);
       wasPending.current = false;
-      setShow(false);
+      setDelay(null);
       return;
     }
     wasPending.current = true;
-    const timer = window.setTimeout(() => setShow(true), 350);
-    return () => window.clearTimeout(timer);
+    const show = window.setTimeout(() => setDelay('waiting'), 350);
+    const extend = window.setTimeout(() => setDelay('long'), 4500);
+    return () => { window.clearTimeout(show); window.clearTimeout(extend); };
   }, [pending, href, setPending]);
 
   return <span className="navigation-feedback" role="status">
-    {pending && show && <Localized en="Opening…" zh="正在打开…" />}
+    {pending && delay === 'waiting' && <Localized en="Opening…" zh="正在打开…" />}
+    {pending && delay === 'long' && <Localized en="Still opening. Choose another page to cancel." zh="仍在打开。选择其他页面可取消。" />}
   </span>;
 }
 
@@ -116,24 +118,37 @@ export function Header({ index }: { index: SearchItem[] }) {
   const pathname = usePathname();
   const [pending, setPending] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
   const [menu, setMenu] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const { theme, setTheme } = useTheme();
   const searchTrigger = useRef<HTMLButtonElement>(null);
+  const searchReturn = useRef<HTMLButtonElement>(null);
+  const drawerReturn = useRef<HTMLButtonElement>(null);
+  const openingSearchFromDrawer = useRef(false);
   const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
-        setMenu(false);
-        setHasSearched(true);
-        setOpen(previous => !previous);
+        const readerMore = document.querySelector<HTMLButtonElement>('#reader-more-trigger');
+        searchReturn.current = readerMore?.offsetWidth ? readerMore : searchTrigger.current;
+        if (document.querySelector('.site-drawer[data-state="open"]')) {
+          openingSearchFromDrawer.current = true;
+          setMenu(false);
+        } else setOpen(previous => !previous);
       }
     };
+    function openReaderMenu(event: Event) {
+      drawerReturn.current = (event as CustomEvent<HTMLButtonElement>).detail;
+      setMenu(true);
+    }
     document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
+    document.addEventListener('site-menu-request', openReaderMenu);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('site-menu-request', openReaderMenu);
+    };
   }, []);
 
   useEffect(() => {
@@ -203,7 +218,7 @@ export function Header({ index }: { index: SearchItem[] }) {
                 size="icon"
                 className="anim-icon-host"
                 aria-labelledby="header-search-label"
-                onClick={() => { setHasSearched(true); setOpen(true); }}
+                onClick={() => { searchReturn.current = searchTrigger.current; setOpen(true); }}
               >
                 <SearchAnimatedIcon size={18} />
                 <span className="compact-action-label"><Localized en="Search" zh="搜索" /></span>
@@ -212,13 +227,13 @@ export function Header({ index }: { index: SearchItem[] }) {
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
               <Localized en="Search site" zh="站内搜索" />
-              <Kbd className="nav-tooltip-kbd">⌘K</Kbd>
+              <Kbd className="nav-tooltip-kbd">Ctrl / ⌘ K</Kbd>
             </TooltipContent>
           </Tooltip>
           <AppearanceMenu theme={theme ?? 'system'} setTheme={setTheme} />
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="mobile-menu" aria-labelledby="header-more-label">
+              <Button variant="ghost" size="icon" className="mobile-menu" aria-labelledby="header-more-label" onClick={() => { drawerReturn.current = null; }}>
                 <Menu size={18} aria-hidden="true" />
                 <Localized en="More" zh="更多" />
                 <span id="header-more-label" className="sr-only">
@@ -226,16 +241,31 @@ export function Header({ index }: { index: SearchItem[] }) {
                 </span>
               </Button>
             </SheetTrigger>
-            <SheetContent className="site-drawer" showCloseButton={false} aria-describedby={undefined}>
+            <SheetContent className="site-drawer" showCloseButton={false} aria-describedby={undefined}
+              onCloseAutoFocus={event => {
+                if (openingSearchFromDrawer.current) {
+                  event.preventDefault();
+                  openingSearchFromDrawer.current = false;
+                  setOpen(true);
+                } else if (drawerReturn.current?.isConnected) {
+                  event.preventDefault();
+                  drawerReturn.current.focus({ preventScroll: true });
+                }
+              }}>
               <div className="mobile-nav-heading">
-                <SheetTitle id="drawer-navigation-label"><Localized en="Navigation" zh="导航" /></SheetTitle>
+                <SheetTitle><span id="drawer-navigation-label"><Localized en="Navigation" zh="导航" /></span></SheetTitle>
                 <SheetClose className="drawer-close">
                   <X size={18} aria-hidden="true" />
                   <span className="sr-only"><Localized en="Close" zh="关闭" /></span>
                 </SheetClose>
               </div>
               <nav className="sheet-nav" aria-labelledby="drawer-navigation-label">
-                {destinations.filter(destination => !('primary' in destination)).map(({ href, icon: Icon, en, zh }) => (
+                {drawerReturn.current && <button type="button" className="drawer-search" onClick={() => {
+                  searchReturn.current = drawerReturn.current;
+                  openingSearchFromDrawer.current = true;
+                  setMenu(false);
+                }}><SearchAnimatedIcon size={18} /><Localized en="Search site" zh="搜索站内内容" /></button>}
+                {destinations.filter(destination => drawerReturn.current || !('primary' in destination)).map(({ href, icon: Icon, en, zh }) => (
                   <TransitionLink key={href} href={href} onNavigate={() => setMenu(false)} aria-current={sectionOf(pathname, href) ? 'page' : undefined}>
                     <Icon size={18} aria-hidden="true" /><Localized en={en} zh={zh} />
                   </TransitionLink>
@@ -269,7 +299,7 @@ export function Header({ index }: { index: SearchItem[] }) {
         </div>
       </div>
     </header>
-    {hasSearched && <SiteSearch index={index} open={open} onOpenChange={setOpen} trigger={searchTrigger} />}
+    <SiteSearch index={index} open={open} onOpenChange={setOpen} trigger={searchReturn} />
   </>;
 }
 

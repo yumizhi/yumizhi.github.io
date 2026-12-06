@@ -11,7 +11,7 @@ for (const language of ['en', 'zh'] as const) {
     for (const entry of [...papers, ...projects]) {
       const paper = 'abstract' in entry;
       await page.goto(`/${paper ? 'research' : 'projects'}/${entry.slug}/`);
-      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.locator('html')).toHaveAttribute('lang', language === 'zh' ? 'zh-Hans' : 'en');
       const article = page.locator(paper ? '.editorial-paper' : '.project-detail');
       await expect(article.locator('details, [data-slot="accordion"]')).toHaveCount(0);
 
@@ -132,7 +132,9 @@ test('supplied artboards follow the article language and use the wider desktop f
     for (const lang of ['en', 'zh']) {
       await page.evaluate(value => localStorage.setItem('homepage-language', value), lang);
       await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-Hans' : 'en');
+      // Exercise a reserved scrollbar gutter alongside the default platform layout.
+      if (lang === 'zh') await page.addStyleTag({content:'html{scrollbar-gutter:stable}::-webkit-scrollbar{width:15px}'});
       for (const figure of await figures.all()) {
         const img = figure.locator('img');
         await expect(img).toHaveAttribute('src', new RegExp('\\.' + lang + '\\.svg$'));
@@ -141,7 +143,10 @@ test('supplied artboards follow the article language and use the wider desktop f
         expect(bounds.width).toBeCloseTo(928, 0);
         expect(toc.x - (bounds.x + bounds.width)).toBeGreaterThanOrEqual(12);
         expect(toc.x + toc.width).toBeLessThanOrEqual(1440 - 16);
-        expect(Math.abs(bounds.x * 2 + bounds.width - 1440)).toBeLessThanOrEqual(2);
+        // The artwork expands around the reading grid. A classic scrollbar
+        // reserves space outside that grid on platforms without overlay scrollbars.
+        const grid = (await page.locator('article.project-detail').boundingBox())!;
+        expect(Math.abs(bounds.x + bounds.width / 2 - (grid.x + grid.width / 2))).toBeLessThanOrEqual(1);
       }
     }
   }

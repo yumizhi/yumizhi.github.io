@@ -2,24 +2,39 @@
 .reading-layout-content { min-width: 0; }
 .work-reader-sticky { position: sticky; top: var(--reader-masthead-offset); z-index: 16; pointer-events: none; }
 .reading-layout-tools { pointer-events: auto; background: var(--background); }
-@media (min-width: 76rem) {
+@media (min-width: 76rem) and (min-height: 30rem) {
   .work-reader-sticky { top: calc(var(--masthead-space) + var(--margin-top)); height: 0; }
   .reading-layout-tools {
     position: absolute; top: 0;
     left: calc(50% + var(--figure-measure) / 2 + var(--contents-gap));
-    width: var(--reader-rail-width); background: var(--background);
+    width: var(--reader-rail-width);
   }
 }
-@media (width < 76rem) {
-  .atlas-document .reading-layout-tools { width: fit-content; border-radius: .5rem; }
+@media (width < 76rem) or (height < 30rem) {
+  body:has(#main-content article.article-reading-layout[data-work]) > .site-header { display: none; }
+  html:has(#main-content article.article-reading-layout[data-work]) {
+    scroll-padding-top: 0;
+  }
+  article.article-reading-layout[data-work] .work-reader-sticky {
+    top: 0; z-index: 35; color: var(--foreground); pointer-events: auto;
+  }
+  article.article-reading-layout[data-work] .reading-layout-tools {
+    padding-block-start: env(safe-area-inset-top);
+  }
+  article.article-reading-layout[data-work] .reading-layout-tools::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--background); border-bottom: 1px solid var(--border-subtle);
+    box-shadow: 0 0 0 100vmax var(--background); clip-path: inset(0 -100vmax);
+    pointer-events: none;
+  }
+  article.article-reading-layout[data-work] .reading-layout-content :is([id], a, button, input, select, [tabindex]) {
+    /* Apply the shared inset to content so focusing the sticky bar cannot scroll the page. */
+    scroll-margin-block-start: calc(var(--reader-toolbar-height, 3.15rem) + .5rem) !important;
+  }
+  .article-reading-layout:not([data-work]) :is(section,figure,div,h3)[id] {
+    scroll-margin-block-start: calc(var(--masthead-space) + 3.75rem);
+  }
 }
 @media print { .work-reader-sticky { display: none !important; } }
 .text-reader { width: min(100% - 2 * var(--site-gutter), var(--page-measure)); margin: 2.5rem auto; }
 .text-reader .prose { max-width: var(--reading-measure); margin-inline: 0 auto; }
-
-@media screen and (width < 76rem) {
-  /* The compact contents bar sits immediately below the persistent masthead. */
-  .article-reading-layout :is(section,figure,div,h3)[id] {
-    scroll-margin-block-start: calc(var(--masthead-space) + 3.75rem);
-  }
-}

@@ -41,6 +41,7 @@ export function TideComparison({ original, caption }: { original: string; captio
   const scene = scenes.find(item => item.id === sceneId) ?? scenes[0];
   const { language } = useLanguage();
   return <figure id="image-comparison" className="tide-comparison">
+    <p className="figure-instruction"><Localized en="Choose a scene to compare the watermark methods." zh="选择场景，对比各水印方法。" /></p>
     <PillSwitch label={language === 'zh' ? '选择场景' : 'Image prompt'}
       items={scenes.map(item => ({ value: item.id, label: item[language] }))}
       value={sceneId} onChange={selectScene} />

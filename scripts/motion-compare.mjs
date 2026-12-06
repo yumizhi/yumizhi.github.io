@@ -68,6 +68,14 @@ async function capture(browser, width) {
     if (destination) await page.waitForURL(url => url.pathname === destination);
     await wait();
   }
+  async function siteDestination(name, destination) {
+    const more = page.locator('#reader-more-trigger:visible');
+    if (await more.count()) {
+      await click('Open reading navigation', '#reader-more-trigger');
+      return click(name, `.site-drawer a[href="${destination}"]`, destination);
+    }
+    return click(name, `.site-rail [href="${destination}"]`, destination);
+  }
   async function back(destination) {
     await mark('Browser Back');
     await page.goBack();
@@ -91,13 +99,15 @@ async function capture(browser, width) {
     await mark('Close paper image');
     await page.keyboard.press('Escape');
     await wait();
-    await click('TIDE → SASBO', '.work-browse [rel="next"]', '/research/sasbo/');
+    await click('Open work picker', '.work-picker:visible');
+    await click('TIDE → SASBO', '[data-work-picker][href="/research/sasbo/"]:visible', '/research/sasbo/');
     await back('/research/tide/');
-    await click('Paper → Projects', '.site-rail [href="/projects/"]', '/projects/');
+    await siteDestination('Paper → Projects', '/projects/');
     await click('Projects → OriginMark', 'main a[href^="/projects/originmark/"]', '/projects/originmark/');
-    await click('OriginMark → EPUB Toolkit', '.work-browse [rel="next"]', '/projects/epub-toolkit/');
+    await click('Open work picker', '.work-picker:visible');
+    await click('OriginMark → EPUB Toolkit', '[data-work-picker][href="/projects/epub-toolkit/"]:visible', '/projects/epub-toolkit/');
     await back('/projects/originmark/');
-    await click('Return Home', '.site-rail [href="/"]', '/');
+    await siteDestination('Return Home', '/');
   } catch (error) {
     console.error(variant, width, error);
     process.exitCode = 1;

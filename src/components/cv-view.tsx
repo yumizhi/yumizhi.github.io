@@ -28,12 +28,16 @@ export function CVWorkspace({ children }: { children: ReactNode }) {
             <Localized en="CV" zh="简历" />
           </span>
           <span className="cv-updated-pill">
-            <Localized en="Updated Nov 2026" zh="更新于 2026.11" />
+            <Localized
+              en={<><span>Updated</span> <time dateTime="2026-11">Nov 2026</time></>}
+              zh={<><span>更新于</span> <time dateTime="2026-11">2026.11</time></>}
+            />
           </span>
         </div>
         <button type="button" className="cv-options" aria-expanded={expanded} aria-controls="cv-options-panel" onClick={() => setExpanded(value => !value)}>
-          <Localized en="View & download" zh="阅读与下载" /><ChevronDown size={14} aria-hidden="true" />
+          <Localized en="Sections & layout" zh="章节与版式" /><ChevronDown size={14} aria-hidden="true" />
         </button>
+        <CVActions />
         <div className="cv-options-panel" id="cv-options-panel">
           <nav className="cv-anchor-nav" aria-label={language === 'zh' ? '简历章节导航' : 'CV sections'}>
             {cvAnchors.map(anchor => (
@@ -69,7 +73,6 @@ export function CVWorkspace({ children }: { children: ReactNode }) {
                 },
               ]}
             />
-            <CVActions />
           </div>
         </div>
       </div>

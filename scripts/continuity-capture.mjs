@@ -18,8 +18,8 @@ function instrument() {
   window.auditPrevious = previous;
   addEventListener('pagehide', () => { try { sessionStorage.setItem('__continuityFrames', JSON.stringify([...previous, frames])); } catch {} });
   const selectors = {
-    nav: '.site-rail', tools: '.header-actions', search: '.header-actions [aria-label="Search site"]',
-    language: '.header-actions .language-switch', theme: '.header-actions .theme-toggle, .header-actions button[aria-label*="theme"]',
+    nav: '.site-rail', tools: '.header-actions', search: '#site-search-trigger',
+    language: '.header-actions .language-switch', theme: '.appearance-trigger',
     indicator: '.site-rail [data-slot="segmented-control-indicator"]', selection: '.site-rail [data-selected]',
     main: '#main-content', title: 'main h1', column: '.ph-shell, .directory-page, .paper-body-grid, .project-detail, .atlas-document, .cv-page',
     toc: '.reading-layout-tools', preview: '.publication-margin', footer: '.site-footer',
@@ -104,7 +104,15 @@ async function run(width) {
     if (!baseline && Math.abs(sample.scrollAfter-sample.scroll)>2) faults.push(`Unexpected settled scroll on ${sample.path}: ${sample.scroll} → ${sample.scrollAfter}`);
   }
   const globalLink = route => '.site-rail a[href="' + route + '"]';
-  const globalPage = (from,to) => click(from + ' → ' + to,globalLink(to),to);
+  const globalPage = async (from,to) => {
+    const readingMore = item('#reader-more-trigger:visible');
+    if (await readingMore.count()) {
+      await mark('Open reading navigation');
+      await readingMore.click();
+      return click(from + ' → ' + to,`.site-drawer a[href="${to}"]`,to);
+    }
+    return click(from + ' → ' + to,globalLink(to),to);
+  };
   const home = '/', research = '/research/', projects = '/projects/', paper = '/research/tide/';
   const project = '/projects/originmark/', architecture = project + 'architecture/';
   try {
@@ -136,8 +144,9 @@ async function run(width) {
     checks.push({name:'preview scroll restoration',before:beforeOverlay,after:afterOverlay,delta:Math.abs(beforeOverlay-afterOverlay)});
     if (!baseline && Math.abs(beforeOverlay-afterOverlay)>4) faults.push('Preview close moved scroll by more than 4px');
     await page.evaluate(() => scrollTo({top:0,behavior:'instant'})); await settle();
-    const paperNext = item('.work-browse a[rel="next"]');
-    await click('Paper → next paper','.work-browse a[rel="next"]',new URL(await paperNext.getAttribute('href'),base).pathname);
+    const nextPaper = '/research/sasbo/';
+    const nextPaperLink = '.work-browse a[rel="next"], .work-footer a[rel="next"]';
+    await click('Paper → next paper',nextPaperLink,nextPaper);
     await globalPage('paper',projects);
     await click('Projects → OriginMark','main a[href^="' + project + '"]',project);
     await click('OriginMark → Projects (Back)','.work-back',projects);
@@ -152,9 +161,9 @@ async function run(width) {
       await settle();
     } else await click('Project → architecture',archLink,architecture);
     await click('Architecture → project','.atlas-back',project);
-    const other = item('.work-browse a[rel]');
-    const otherPath = new URL(await other.getAttribute('href'),base).pathname;
-    await click('Project → adjacent project','.work-browse a[rel]',otherPath);
+    const other = '.work-browse a[rel], .work-footer a[rel]';
+    const otherPath = new URL(await item(other).getAttribute('href'),base).pathname;
+    await click('Project → adjacent project',other,otherPath);
     await mark('Adjacent project → browser Back');
     await page.goBack();
     await page.waitForURL(url => url.pathname === project);

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Eye, Link2, Search } from 'lucide-react';
+import { ChevronDown, Eye, Link2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +40,7 @@ export function ResourcesIndex() {
   const [q, setQ] = useState('');
   const opener = useRef<HTMLButtonElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
+  const emptyCategories = useRef<HTMLDetailsElement>(null);
   const [selected, setSelected] = useState<Resource | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -70,15 +71,44 @@ export function ResourcesIndex() {
     <>
       <Suspense><RequestedFile onSelect={setSelected} /></Suspense>
       <div className="filter-toolbar">
-        <FilterTabs
-          value={type}
-          onChange={setType}
-          label={zh ? '资料类型' : 'Resource types'}
-          options={resourceTypes.map(({ value, en, zh, count }) => ({
-            value,
-            label: <Localized en={count ? en : `${en} (${count})`} zh={count ? zh : `${zh}（${count}）`} />,
-          }))}
-        />
+        <div className="resource-filters">
+          <FilterTabs
+            value={type}
+            onChange={setType}
+            label={zh ? '资料类型' : 'Resource types'}
+            options={resourceTypes.filter(category => category.count > 0).map(({ value, en, zh }) => ({
+              value,
+              label: <Localized en={en} zh={zh} />,
+            }))}
+          />
+          {resourceTypes.some(category => category.count === 0) && (
+            <details ref={emptyCategories} className="resource-category-disclosure">
+              <summary>
+                <Localized en="All categories" zh="全部类别" />
+                <ChevronDown size={14} aria-hidden="true" />
+              </summary>
+              <div className="resource-category-options">
+                {resourceTypes.map(category => (
+                  <button
+                    key={category.value}
+                    type="button"
+                    aria-pressed={category.value === type}
+                    onClick={() => {
+                      setType(category.value);
+                      const disclosure = emptyCategories.current;
+                      if (disclosure) {
+                        disclosure.open = false;
+                        disclosure.querySelector('summary')?.focus();
+                      }
+                    }}
+                  >
+                    <Localized en={`${category.en} (${category.count})`} zh={`${category.zh}（${category.count}）`} />
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
         <label className="search-field">
           <Search size={16} />
           <Input
@@ -97,6 +127,8 @@ export function ResourcesIndex() {
         <div className="resources-list">
           {found.map(r => {
             const title = zh ? r.titleZh ?? r.title : r.title;
+            const copied = copiedId === r.id;
+            const copyLabel = zh ? copied ? '已复制' : '复制链接' : copied ? 'Copied' : 'Copy link';
             return (
               <article key={r.id} className="resource-row">
                 <button
@@ -120,10 +152,10 @@ export function ResourcesIndex() {
                     variant="ghost"
                     size="sm"
                     onClick={() => copyLink(r)}
-                    aria-label={zh ? `复制 ${title} 链接` : `Copy link for ${title}`}
+                    aria-label={zh ? `${copyLabel}：${title}` : `${copyLabel} · ${title}`}
                   >
-                    {copiedId === r.id ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
-                    <Localized en={copiedId === r.id ? 'Copied' : 'Copy link'} zh={copiedId === r.id ? '已复制' : '复制链接'} />
+                    {copied ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
+                    {copyLabel}
                   </Button>
                   <Button asChild variant="ghost" size="sm" className="anim-icon-host">
                     <a href={asset(r.file)} download aria-label={zh ? `下载 ${title}` : `Download ${title}`}>

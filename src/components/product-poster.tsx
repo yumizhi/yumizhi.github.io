@@ -9,8 +9,8 @@ import type { Project } from '@/lib/content';
 export function ProductPoster({project}:{project:Project}){
  const ref=useRef<HTMLDivElement>(null),reduced=useReducedMotion();
  const {language}=useLanguage();
- const openLabel=language==='zh'?`打开 ${project.title}`:`Open ${project.title}`;
- const previewLabel=project.slug==='epub-toolkit'?(language==='zh'?' · 合并结果':' · Merged EPUB preview'):'';
+ const openLabel=language==='zh'?`合并结果 · 打开 ${project.title}`:`Merged EPUB · Open ${project.title}`;
+ const previewLabel='';
  const {scrollYProgress}=useScroll({target:ref,offset:['start 96%','end 88%']});
  const progress=useSpring(scrollYProgress,{stiffness:140,damping:32});
  const lift=useTransform(progress,[0,.7],[9,0]),scale=useTransform(progress,[0,.7],[.99,1]);

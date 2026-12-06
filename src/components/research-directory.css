@@ -133,3 +133,6 @@
 @media (pointer: coarse) { .publication-row-link { min-height: 2.75rem; } }
 
 @media (prefers-reduced-motion: no-preference) { .publication-row-link[aria-expanded] svg { transition: transform var(--motion-popup) var(--motion-ease); } }
+.research-card:has(.research-caption h2 a:focus-visible) { outline: 2px solid var(--nju); outline-offset: .4rem; border-radius: .25rem; }
+
+@media (max-width: 30rem) { .publication-row-actions { gap: .5rem .85rem; } }

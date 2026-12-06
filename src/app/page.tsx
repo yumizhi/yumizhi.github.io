@@ -44,6 +44,7 @@ function PaperFeature({ paper }: { paper: Paper }) {
           {tide ? <TideCover priority /> : <SasboCover />}
         </TransitionLink>
       </div>
+      {!tide && <p className="ph-preview-note"><Localized en="Published examples: original, attack and changed channels." zh="论文示例：原图、对抗图像与变化的通道。" /></p>}
       <PublicationActions paper={paper} fromHome showRead={false} />
     </article>
   );
@@ -129,7 +130,7 @@ export default function Home() {
                     <h3>{post.title}</h3>
                     <p>{post.description}</p>
                   </div>
-                  <span className="ph-note-meta">Notion · 中文 <ArrowUpRight size={14} aria-hidden="true" /></span>
+                  <span className="ph-note-meta"><Localized en="Chinese · Notion · New tab" zh="中文 · Notion · 新窗口" /> <ArrowUpRight size={14} aria-hidden="true" /></span>
                 </a>
               </li>
             ))}

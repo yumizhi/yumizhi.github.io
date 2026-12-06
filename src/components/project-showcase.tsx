@@ -8,6 +8,7 @@ export function ProjectShowcase({project}:{project:Project}) {
   return <article className="project-showcase product-story" data-project={project.slug} id={`project-${project.slug}`}>
     <div className="product-copy">
       <h2 lang="en"><TransitionLink href={`/projects/${project.slug}/`}>{project.title}</TransitionLink></h2>
+      <p className="project-availability"><Localized en="Browser tool · Local files" zh="在线工具 · 文件在本机处理" /></p>
       <p className="product-description"><Localized en={project.summary} zh={project.summaryZh??project.summary}/></p>
       <div className="product-actions">
         {project.demo&&<a className="product-launch" href={project.demo} target="_blank" rel="noreferrer"><Localized en="Open tool (new tab)" zh="打开工具（新窗口）"/><ArrowUpRight size={14}/></a>}

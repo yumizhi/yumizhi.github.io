@@ -18,17 +18,23 @@ test('paper expansion can reverse immediately and returns focus without moving t
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
 });
 
-test('a language change preserves a paragraph at reading height', async ({page})=>{
-  await page.setViewportSize({width:1440,height:900});
-  await page.goto('/projects/epub-toolkit/');
-  await page.evaluate(()=>document.fonts.ready);
-  const paragraph=page.locator('.case-prose p').nth(12);
-  await paragraph.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-220,behavior:'instant'}));
-  const before=(await paragraph.boundingBox())!.y;
-  await page.getByRole('button',{name:/Switch to Chinese/}).click();
-  await expect(page.locator('html')).toHaveAttribute('lang','zh');
-  await expect.poll(async()=>Math.abs((await paragraph.boundingBox())!.y-before)).toBeLessThan(5);
-});
+for (const motion of ['reduce', 'no-preference'] as const) {
+  test(`language changes preserve the current paragraph after font layout (${motion})`, async ({page})=>{
+    await page.emulateMedia({reducedMotion:motion});
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/projects/epub-toolkit/');
+    await page.evaluate(()=>document.fonts.ready);
+    const paragraph=page.locator('.case-prose p').nth(12);
+    await paragraph.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-220,behavior:'instant'}));
+    const before=(await paragraph.boundingBox())!.y;
+    for (const [button, lang] of [[/Switch to Chinese/,'zh-Hans'], [/切换至英文/,'en']] as const) {
+      await page.getByRole('button',{name:button}).click();
+      await expect(page.locator('html')).toHaveAttribute('lang',lang);
+      await page.evaluate(async()=>{await new Promise(requestAnimationFrame);await document.fonts.ready;await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);});
+      expect(Math.abs((await paragraph.boundingBox())!.y-before)).toBeLessThan(3);
+    }
+  });
+}
 
 test('citation text stays available when the system clipboard rejects a copy',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new DOMException('Permission denied','NotAllowedError')}}}));

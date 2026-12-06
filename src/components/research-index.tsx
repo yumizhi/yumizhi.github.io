@@ -206,9 +206,9 @@ export function ResearchIndex() {
                   onPointerEnter={event => { if (view === 'list' && event.pointerType === 'mouse') choosePreview(p.slug); }}
                   onFocusCapture={() => { if (view === 'list') choosePreview(p.slug, true); }}
                   className={featuredSpan ? 'research-grid-item--featured' : undefined}
-                  initial={{ opacity: 0 }}
+                  initial={reduced ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+                  exit={reduced ? undefined : { opacity: 0 }}
                   transition={{ duration: reduced ? 0 : motionTokens.exit, ease: motionTokens.ease }}
                 >
                   {view === 'grid' ? (

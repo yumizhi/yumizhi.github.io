@@ -78,6 +78,7 @@ export function SasboEvidence({ original }: { original: string }) {
 
   const position = (point.y * side + point.x) * 4;
   return <figure ref={figureRef} className="paper-evidence-figure sasbo-inspector" id="sasbo-pixel-inspector">
+    <p className="figure-instruction">{zh ? "选择源图并输入坐标，查看该位置的通道变化。" : "Choose a source image and enter coordinates to inspect its channel changes."}</p>
     <header className="sasbo-inspector-head">
       <h3>{zh ? '逐像素看论文图 1' : 'Figure 1, pixel by pixel'}</h3>
       <div role="group" aria-label={zh ? '查看图版' : 'Displayed plate'} className="sasbo-views">
@@ -104,7 +105,7 @@ export function SasboEvidence({ original }: { original: string }) {
         <div className="sasbo-location">
           <strong>{zh ? '取样位置' : 'Sample position'}</strong>
           <span className="sasbo-coordinates">{(['x', 'y'] as const).map(axis =>
-            <label key={axis}>{axis}<input aria-label={zh ? axis + ' 坐标' : axis + ' coordinate'}
+            <label key={axis}>{axis}<input aria-label={zh ? axis + ' 坐标（像素）' : axis + ' coordinate (pixels)'}
               type="number" min="0" max={side - 1} value={point[axis]}
               onChange={event => {
                 const value = event.currentTarget.valueAsNumber;

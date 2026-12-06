@@ -92,3 +92,4 @@
 @media (min-width: 39.01rem) and (max-width: 60rem) {
   .project-card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.project-card:has(:is(h2,h3) a:focus-visible) { outline: 2px solid var(--nju); outline-offset: .4rem; border-radius: .25rem; }

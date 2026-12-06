@@ -123,3 +123,6 @@
 .project-quick-index a { color: var(--editorial-link); font-size: .875rem; padding-block: .35rem; }
 .project-quick-index a:focus-visible { outline: 2px solid var(--nju); outline-offset: 3px; }
 .project-index [id^='project-'] { scroll-margin-top: 5rem; }
+.preview-device-note { min-height: 0; margin: .35rem 0; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.45; }
+.preview-device-note:empty { display: none; }
+.project-availability { margin-block: .5rem; color: var(--editorial-link); font-size: .8125rem; font-weight: 600; }

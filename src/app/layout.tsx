@@ -37,7 +37,7 @@ export const viewport:Viewport={
 };
 const initialLanguageScript = `try {
   if (localStorage.getItem('homepage-language') === 'zh') {
-    document.documentElement.lang = 'zh';
+    document.documentElement.lang = 'zh-Hans';
     document.documentElement.dataset.siteLanguage = 'zh';
   }
 } catch {}`;

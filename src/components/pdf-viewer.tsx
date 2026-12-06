@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef, useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight, Link2, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Ellipsis, Link2, ZoomIn, ZoomOut } from 'lucide-react';
 import { toast } from 'sonner';
+import { DropdownMenu } from 'radix-ui';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { Resource } from '@/lib/content';
@@ -32,6 +33,7 @@ export function PDFViewer({
   const copied = resource !== null && copiedId === resource.id;
   const title = useRef<HTMLHeadingElement>(null);
   const preview = useRef<HTMLDivElement>(null);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [zoomedId, setZoomedId] = useState<string | null>(null);
   const zoomed = resource !== null && zoomedId === resource.id;
 
@@ -61,6 +63,7 @@ export function PDFViewer({
     <Dialog open={!!resource} onOpenChange={open => {
       if (!open) {
         setZoomedId(null);
+        setActionsOpen(false);
         onClose();
       }
     }}>
@@ -80,7 +83,7 @@ export function PDFViewer({
           }
         }}
         onKeyDownCapture={event => {
-          if (canSwitch && !(zoomed && event.target === preview.current)) {
+          if (canSwitch && !actionsOpen && !(zoomed && event.target === preview.current)) {
             if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
               event.preventDefault();
               switchDocument(event.key === 'ArrowRight' ? 1 : -1);
@@ -104,7 +107,7 @@ export function PDFViewer({
             <div className="pdf-toolbar">
               <div>
                 <DialogTitle ref={title} tabIndex={-1}>{resource.title}</DialogTitle>
-                <DialogDescription>
+                <DialogDescription className="pdf-description">
                   <Localized en="First-page preview" zh="首页预览" />
                   {' · '}{zh ? resource.descriptionZh ?? resource.description : resource.description}
                 </DialogDescription>
@@ -137,37 +140,56 @@ export function PDFViewer({
                     <span className="sr-only"><Localized en=" (opens in a new tab)" zh="（新标签页）" /></span>
                   </a>
                 </Button>
-                <Button variant="ghost" size="sm" onClick={copyFileLink}>
-                  {copied ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
-                  <Localized en={copied ? 'Copied' : 'Copy link'} zh={copied ? '已复制' : '复制链接'} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-controls="pdf-page-preview"
+                  aria-pressed={zoomed}
+                  onClick={() => {
+                    setZoomedId(zoomed ? null : resource.id);
+                    if (zoomed) preview.current?.scrollTo(0, 0);
+                  }}
+                >
+                  {zoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
+                  <Localized en={zoomed ? 'Fit to width' : 'Zoom preview'} zh={zoomed ? '恢复适宽' : '放大预览'} />
                 </Button>
-                <Button asChild variant="outline" size="sm" className="anim-icon-host">
-                  <a href={asset(resource.file)} download>
-                    <Localized en="Download" zh="下载" /> <DownloadAnimatedIcon size={14} />
-                  </a>
-                </Button>
+                <DropdownMenu.Root modal={false} open={actionsOpen} onOpenChange={setActionsOpen}>
+                  <DropdownMenu.Trigger asChild>
+                    <Button type="button" variant="outline" size="icon" aria-label={zh ? '更多 PDF 操作' : 'More PDF actions'}>
+                      <Ellipsis size={17} aria-hidden="true" />
+                    </Button>
+                  </DropdownMenu.Trigger>
+                  <DropdownMenu.Content className="pdf-action-menu" sideOffset={5} align="end">
+                    <DropdownMenu.Item onSelect={() => { void copyFileLink(); }}>
+                      {copied ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
+                      <Localized en={copied ? 'Copied' : 'Copy link'} zh={copied ? '已复制' : '复制链接'} />
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Item asChild>
+                      <a href={asset(resource.file)} download>
+                        <DownloadAnimatedIcon size={14} />
+                        <Localized en="Download" zh="下载" />
+                      </a>
+                    </DropdownMenu.Item>
+                  </DropdownMenu.Content>
+                </DropdownMenu.Root>
               </div>
             </div>
-            <div className="pdf-preview-tools">
-              <Button
-                variant="outline"
-                size="sm"
-                aria-pressed={zoomed}
-                onClick={() => {
-                  setZoomedId(zoomed ? null : resource.id);
-                  if (zoomed) preview.current?.scrollTo(0, 0);
-                }}
-              >
-                {zoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
-                <Localized en="Zoom preview" zh="放大预览" />
-              </Button>
-            </div>
+            {zoomed && (
+              <p id="pdf-pan-hint" className="pdf-pan-hint">
+                <Localized
+                  en="Swipe to pan, or focus the preview and use the arrow keys."
+                  zh="滑动可查看各处，也可将焦点移到预览区后使用方向键。"
+                />
+              </p>
+            )}
             <div
+              id="pdf-page-preview"
               ref={preview}
               className="pdf-static-preview"
               data-zoomed={zoomed}
               tabIndex={0}
               role="region"
+              aria-describedby={zoomed ? "pdf-pan-hint" : undefined}
               aria-label={zh ? '首页预览' : 'First-page preview'}
             >
               <div className="pdf-page-plate paper-plate">

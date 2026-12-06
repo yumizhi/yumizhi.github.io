@@ -234,7 +234,9 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
     if (url.origin === location.origin) leavingFor(url.pathname);
     const slug = workSlug(url.pathname);
     if (url.origin === location.origin && slug && url.pathname !== location.pathname) {
-      depart(url, { slug, url: localUrl(), offset: scrollY, linkIndex: null, keyboard: true, focusId: 'site-search-trigger' }, null);
+      const readerMore = document.querySelector<HTMLElement>('#reader-more-trigger');
+      depart(url, { slug, url: localUrl(), offset: scrollY, linkIndex: null, keyboard: true,
+        focusId: readerMore?.offsetWidth ? 'reader-more-trigger' : 'site-search-trigger' }, null);
     }
   }
 

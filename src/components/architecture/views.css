@@ -137,3 +137,4 @@
 .atlas-record-example > code { font-weight: 650; }
 .atlas-record-example dl { margin-top: .4rem; }
 .atlas-record-example dd, .atlas-record-example code { overflow-wrap: anywhere; }
+.atlas-document header p, .atlas-document section > p { overflow-wrap: normal; }

@@ -108,4 +108,4 @@ body { font-family: var(--editorial-font); }
   .filter-controls .site-segments { flex-shrink:0; }
 }
 
-html[lang="zh"] :is(.portfolio-home, .directory-page, .editorial-paper, .project-detail) :is(p, figcaption):lang(zh) { line-height: 1.8; }
+html:lang(zh) :is(.portfolio-home, .directory-page, .editorial-paper, .project-detail) :is(p, figcaption):lang(zh) { line-height: 1.8; }

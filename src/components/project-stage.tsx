@@ -63,6 +63,9 @@ export function ProjectStage({ project }: { project: Project }) {
               <button type="button" className="preview-expand" aria-label={expand}><Maximize2 size={16} aria-hidden="true" /></button>
             </Dialog.Trigger>
           </div>
+          {views.some(item => item.mobile) && <p className="preview-device-note" role="status" aria-live="polite">
+            {!hasMobile && <Localized en="Only a desktop screenshot is available for this view." zh="此场景仅有桌面截图。" />}
+          </p>}
           <div className="project-stage">
             <PreviewMaterial surface="project" />
             <motion.div
