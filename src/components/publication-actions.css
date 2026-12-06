@@ -24,3 +24,13 @@
 .publication-actions .publication-action:hover { color: var(--nju); text-decoration: underline; text-underline-offset: .2em; }
 .ph-study-header .publication-actions { margin-block-start: auto; padding-block-start: .625rem; }
 @media (pointer: coarse) { .publication-actions .publication-action { min-height: 2.75rem; } }
+.publication-actions .publication-action:focus-visible { outline: 2px solid var(--nju); outline-offset: 3px; }
+
+.publication-action:active, .publication-row-link:active, .project-detail .preview-expand:active {
+  background-color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .publication-action, .publication-row-link, .project-detail .preview-expand {
+    transition: background-color var(--motion-exit) ease-out, color var(--motion-exit) ease-out;
+  }
+}

@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { usePathname } from 'next/navigation';
+import { useLinkStatus } from 'next/link';
 import { useTheme } from 'next-themes';
-import dynamic from 'next/dynamic';
-import { Languages, Menu, Monitor, X } from 'lucide-react';
+import SiteSearch from './site-search';
+import { Check, Languages, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
+import { DropdownMenu } from 'radix-ui';
 import { Button } from './ui/coss/button';
 import { Kbd } from './ui/coss/kbd';
 import { SegmentedControl } from './ui/coss/segmented-control';
@@ -19,23 +21,23 @@ import {
   NavResourcesIcon,
   NavWritingIcon,
 } from './icons/academic-icons';
-import { ExternalArrowIcon, SearchAnimatedIcon, ThemeToggleIcon } from './icons/animated-icons';
+import { ExternalArrowIcon, SearchAnimatedIcon } from './icons/animated-icons';
 import { CopyEmailAction } from './copy-email';
 import { TransitionLink } from './providers';
 import { Localized, useLanguage } from './language';
 import type { SearchItem } from '@/lib/search';
 
-const SiteSearch = dynamic(() => import('./site-search'));
+
 const drawerLanguages = [{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }] as const;
-const drawerThemes = [
-  { value: 'system', en: 'System', zh: '跟随系统' },
-  { value: 'light', en: 'Light', zh: '浅色' },
-  { value: 'dark', en: 'Dark', zh: '深色' },
+const themes = [
+  { value: 'system', en: 'System', zh: '跟随系统', icon: Monitor },
+  { value: 'light', en: 'Light', zh: '浅色', icon: Sun },
+  { value: 'dark', en: 'Dark', zh: '深色', icon: Moon },
 ] as const;
 const destinations = [
   { href: '/', en: 'Home', zh: '首页', icon: NavHomeIcon },
-  { href: '/research/', en: 'Research', zh: '研究', icon: NavResearchIcon },
-  { href: '/projects/', en: 'Projects', zh: '项目', icon: NavProjectsIcon },
+  { href: '/research/', en: 'Research', zh: '研究', icon: NavResearchIcon, primary: true },
+  { href: '/projects/', en: 'Projects', zh: '项目', icon: NavProjectsIcon, primary: true },
   { href: '/writing/', en: 'Writing', zh: '写作', icon: NavWritingIcon },
   { href: '/resources/', en: 'Resources', zh: '资源', icon: NavResourcesIcon },
   { href: '/cv/', en: 'CV', zh: '简历', icon: NavCvIcon },
@@ -45,6 +47,70 @@ function sectionOf(path: string, href: string) {
   return href === '/' ? path === '/' : path === href.slice(0, -1) || path.startsWith(href);
 }
 
+function NavigationFeedback({ href, setPending }: { href: string; setPending: Dispatch<SetStateAction<string | null>> }) {
+  const { pending } = useLinkStatus();
+  const wasPending = useRef(false);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (!pending) {
+      if (wasPending.current) setPending(target => target === href ? null : target);
+      wasPending.current = false;
+      setShow(false);
+      return;
+    }
+    wasPending.current = true;
+    const timer = window.setTimeout(() => setShow(true), 350);
+    return () => window.clearTimeout(timer);
+  }, [pending, href, setPending]);
+
+  return <span className="navigation-feedback" role="status">
+    {pending && show && <Localized en="Opening…" zh="正在打开…" />}
+  </span>;
+}
+
+function AppearanceMenu({ theme, setTheme }: { theme: string; setTheme: (value: string) => void }) {
+  const current = themes.find(option => option.value === theme) ?? themes[0];
+  return (
+    <DropdownMenu.Root>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenu.Trigger asChild>
+            <Button variant="ghost" size="icon" className="header-preference appearance-trigger"
+              aria-labelledby="header-appearance-label">
+              {themes.map(({ value, icon: Icon }) => <Icon key={value} data-theme-option={value} size={18} aria-hidden="true" />)}
+              <span className="sr-only" id="header-appearance-label">
+                {themes.map(({ value, en, zh }) => (
+                  <span key={value} data-theme-option={value}><Localized en={`Appearance: ${en}`} zh={`外观：${zh}`} /></span>
+                ))}
+              </span>
+            </Button>
+          </DropdownMenu.Trigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
+          <Localized en={`Appearance: ${current.en}`} zh={`外观：${current.zh}`} />
+        </TooltipContent>
+      </Tooltip>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content sideOffset={8} align="end" className="appearance-menu"
+          aria-labelledby="header-appearance-label">
+          <DropdownMenu.RadioGroup value={theme} onValueChange={setTheme}>
+            {themes.map(({ value, en, zh, icon: Icon }) => (
+              <DropdownMenu.RadioItem value={value} key={value} className="appearance-option">
+                <Icon size={16} aria-hidden="true" />
+                <Localized en={en} zh={zh} />
+                <DropdownMenu.ItemIndicator className="appearance-check">
+                  <Check size={15} aria-hidden="true" />
+                </DropdownMenu.ItemIndicator>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
 export function Header({ index }: { index: SearchItem[] }) {
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname();
@@ -52,13 +118,12 @@ export function Header({ index }: { index: SearchItem[] }) {
   const [open, setOpen] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [menu, setMenu] = useState(false);
-  const { theme, resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const { theme, setTheme } = useTheme();
   const searchTrigger = useRef<HTMLButtonElement>(null);
-  const dark = mounted && resolvedTheme === 'dark';
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setMounted(true);
     const key = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
@@ -75,51 +140,58 @@ export function Header({ index }: { index: SearchItem[] }) {
     setPending(null);
     setMenu(false);
     setOpen(false);
+    setNavHidden(false);
+
+    let reference = Math.max(0, window.scrollY);
+    const update = () => {
+      const top = Math.max(0, window.scrollY);
+      const height = header.current?.offsetHeight ?? 0;
+      if (top <= height || top < reference - 10) setNavHidden(false);
+      else if (top > Math.max(reference + 10, height * 2)) setNavHidden(true);
+      else return;
+      reference = top;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, [pathname]);
 
-  const toggleLanguage = () => {
-    const next = language === 'en' ? 'zh' : 'en';
-    setLanguage(next);
-  };
-  const toggleTheme = () => setTheme(dark ? 'light' : 'dark');
-  const languageLabel = language === 'en' ? '中文 (Switch to Chinese)' : 'EN (Switch to English)';
-  const themeLabel = language === 'zh' ? (dark ? '切换浅色主题' : '切换深色主题') : (dark ? 'Switch to light theme' : 'Switch to dark theme');
-  const themeTip = language === 'zh' ? (dark ? '切换浅色主题' : '切换深色主题') : (dark ? 'Light theme' : 'Dark theme');
-
   return <>
-    <header className="site-header">
+    <header ref={header} className="site-header" data-nav-hidden={navHidden && !open && !menu || undefined}>
+      <span className="sr-only" id="main-navigation-label"><Localized en="Main navigation" zh="主导航" /></span>
       <div className="header-inner">
-        <SegmentedControl render={<nav aria-label={language === 'zh' ? '主导航' : 'Main navigation'} data-glass-selection="" />} className="site-rail reader-glass">
-          {destinations.map(({ href, icon: Icon, ...name }) => (
-            <Tooltip key={href}>
-              <TooltipTrigger asChild>
-                <TransitionLink
-                  className="destination"
-                  href={href}
-                  onNavigate={() => setPending(href)}
-                  aria-label={name[language]}
-                  aria-current={sectionOf(pathname, href) ? 'page' : undefined}
-                  data-selected={sectionOf(pending ?? pathname, href) || undefined}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  <span>{name[language]}</span>
-                </TransitionLink>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10} className="nav-tooltip nav-rail-tooltip">
-                {name[language]}
-              </TooltipContent>
-            </Tooltip>
+        <SegmentedControl render={<nav aria-labelledby="main-navigation-label" data-glass-selection="" />} className="site-rail reader-glass">
+          {destinations.map(({ href, icon: Icon, en, zh, ...destination }, position) => (
+            <TransitionLink
+              key={href}
+              className="destination"
+              href={href}
+              onNavigate={() => {
+                if (href !== pathname && href.slice(0, -1) !== pathname) setPending(href);
+              }}
+              aria-labelledby={`destination-${position}`}
+              aria-current={sectionOf(pathname, href) ? 'page' : undefined}
+              data-selected={sectionOf(pending ?? pathname, href) || undefined}
+              data-primary={'primary' in destination || undefined}
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span className="destination-label" id={`destination-${position}`}><Localized en={en} zh={zh} /></span>
+              <NavigationFeedback href={href} setPending={setPending} />
+            </TransitionLink>
           ))}
         </SegmentedControl>
         <div className="header-actions reader-glass">
           <Tooltip>
             <TooltipTrigger asChild>
-              <button className="language-switch header-preference" onClick={toggleLanguage} aria-label={languageLabel}>
-                {language === 'en' ? '中文' : 'EN'}
+              <button className="language-switch header-preference" onClick={() => setLanguage(language === 'en' ? 'zh' : 'en')}
+                aria-labelledby="header-language-label">
+                <Localized en="中文" zh="EN" />
+                <span className="sr-only" id="header-language-label">
+                  <Localized en="中文 (Switch to Chinese)" zh="EN (切换至英文)" />
+                </span>
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
-              {language === 'en' ? 'Switch to 中文' : 'Switch to English'}
+              <Localized en="Switch to Chinese" zh="切换至英文" />
             </TooltipContent>
           </Tooltip>
           <Tooltip>
@@ -130,55 +202,50 @@ export function Header({ index }: { index: SearchItem[] }) {
                 variant="ghost"
                 size="icon"
                 className="anim-icon-host"
-                aria-label={language === 'en' ? 'Search site' : '站内搜索'}
+                aria-labelledby="header-search-label"
                 onClick={() => { setHasSearched(true); setOpen(true); }}
               >
                 <SearchAnimatedIcon size={18} />
+                <span className="compact-action-label"><Localized en="Search" zh="搜索" /></span>
+                <span className="sr-only" id="header-search-label"><Localized en="Search site" zh="搜索站内内容" /></span>
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
-              <span>{language === 'en' ? 'Search' : '站内搜索'}</span>
+              <Localized en="Search site" zh="站内搜索" />
               <Kbd className="nav-tooltip-kbd">⌘K</Kbd>
             </TooltipContent>
           </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="header-preference anim-icon-host"
-                onClick={toggleTheme}
-                aria-label={themeLabel}
-              >
-                <ThemeToggleIcon dark={dark} size={18} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={8} className="nav-tooltip">
-              {themeTip}
-            </TooltipContent>
-          </Tooltip>
+          <AppearanceMenu theme={theme ?? 'system'} setTheme={setTheme} />
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="mobile-menu" aria-label={language === 'en' ? 'Open navigation' : '打开导航'}>
-                <Menu size={20} strokeWidth={1.7} />
+              <Button variant="ghost" size="icon" className="mobile-menu" aria-labelledby="header-more-label">
+                <Menu size={18} aria-hidden="true" />
+                <Localized en="More" zh="更多" />
+                <span id="header-more-label" className="sr-only">
+                  <Localized en="More navigation options" zh="更多导航选项" />
+                </span>
               </Button>
             </SheetTrigger>
             <SheetContent className="site-drawer" showCloseButton={false} aria-describedby={undefined}>
               <div className="mobile-nav-heading">
-                <SheetTitle><Localized en="Explore" zh="浏览" /></SheetTitle>
-                <SheetClose className="drawer-close" aria-label={language === 'zh' ? '关闭' : 'Close'}><X size={18} /></SheetClose>
+                <SheetTitle id="drawer-navigation-label"><Localized en="Navigation" zh="导航" /></SheetTitle>
+                <SheetClose className="drawer-close">
+                  <X size={18} aria-hidden="true" />
+                  <span className="sr-only"><Localized en="Close" zh="关闭" /></span>
+                </SheetClose>
               </div>
-              <nav className="sheet-nav" aria-label={language === 'zh' ? '移动导航' : 'Mobile navigation'}>
-                {destinations.map(({ href, icon: Icon, ...name }) => (
-                  <TransitionLink key={href} href={href} onClick={() => setMenu(false)} aria-current={sectionOf(pathname, href) ? 'page' : undefined}>
-                    <Icon size={18} aria-hidden="true" />{name[language]}
+              <nav className="sheet-nav" aria-labelledby="drawer-navigation-label">
+                {destinations.filter(destination => !('primary' in destination)).map(({ href, icon: Icon, en, zh }) => (
+                  <TransitionLink key={href} href={href} onNavigate={() => setMenu(false)} aria-current={sectionOf(pathname, href) ? 'page' : undefined}>
+                    <Icon size={18} aria-hidden="true" /><Localized en={en} zh={zh} />
                   </TransitionLink>
                 ))}
               </nav>
-              <div className="drawer-preferences">
+              <section className="drawer-preferences" aria-labelledby="drawer-preferences-label">
+                <h3 id="drawer-preferences-label"><Localized en="Preferences" zh="偏好设置" /></h3>
                 <div className="drawer-setting">
-                  <Languages size={18} aria-hidden="true" /><span><Localized en="Language" zh="语言" /></span>
-                  <div className="drawer-segments" role="group" aria-label={language === 'zh' ? '语言' : 'Language'}>
+                  <Languages size={18} aria-hidden="true" /><span id="drawer-language-label"><Localized en="Language" zh="语言" /></span>
+                  <div className="drawer-segments" role="group" aria-labelledby="drawer-language-label">
                     {drawerLanguages.map(({ value, label }) => (
                       <button key={value} type="button" lang={value} aria-pressed={language === value} onClick={() => setLanguage(value)}>
                         {label}
@@ -187,16 +254,16 @@ export function Header({ index }: { index: SearchItem[] }) {
                   </div>
                 </div>
                 <div className="drawer-setting">
-                  <Monitor size={18} aria-hidden="true" /><span><Localized en="Appearance" zh="外观" /></span>
-                  <div className="drawer-segments" role="group" aria-label={language === 'zh' ? '外观' : 'Appearance'}>
-                    {drawerThemes.map(({ value, ...label }) => (
-                      <button key={value} type="button" aria-pressed={(mounted ? theme ?? 'system' : 'system') === value} onClick={() => setTheme(value)}>
-                        {label[language]}
+                  <Monitor size={18} aria-hidden="true" /><span id="drawer-theme-label"><Localized en="Appearance" zh="外观" /></span>
+                  <div className="drawer-segments" role="group" aria-labelledby="drawer-theme-label">
+                    {themes.map(({ value, en, zh }) => (
+                      <button key={value} type="button" aria-pressed={(theme ?? 'system') === value} onClick={() => setTheme(value)}>
+                        <Localized en={en} zh={zh} />
                       </button>
                     ))}
                   </div>
                 </div>
-              </div>
+              </section>
             </SheetContent>
           </Sheet>
         </div>

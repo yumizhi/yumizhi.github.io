@@ -169,10 +169,13 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   }
   .case-contents .glass-trigger { width: 100%; min-height: 2.75rem; }
   .case-contents .glass-trigger > svg:last-child { display: none; }
-  .project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure, .apple-visual)[id] { scroll-margin-top: var(--margin-top); }
 }
 @media screen and (51rem <= width < 73rem) and (min-height: 32rem) {
   .case-contents .glass-trigger > span { display: none; }
+}
+
+@media (min-width: 76rem) {
+  .project-detail :is(.case-section, #preview, .case-chapter, .architecture-figure, .apple-visual)[id] { scroll-margin-top: var(--margin-top); }
 }
 
 @media print {
@@ -251,4 +254,12 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 
 .technical-figure .architecture-reference {
   color: var(--portfolio-link); text-decoration: underline; text-underline-offset: .18em;
+}
+
+@media screen {
+  .stage-lightbox {display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100dvh - 1.5rem);row-gap:.35rem;}
+  .stage-lightbox .stage-lightbox-close.reader-glass {position:static;grid-row:1;justify-self:end;width:44px;height:44px;}
+  .stage-lightbox-media {grid-row:2;min-height:0;}
+  .stage-lightbox .stage-lightbox-pager {position:static;grid-row:3;justify-self:center;transform:none;}
+  .project-detail .preview-expand {min-width:44px;min-height:44px;}
 }

@@ -1,6 +1,8 @@
 .writing-essay { margin: 0 0 2rem; max-width: 66ch; }
 .writing-essay + .writing-essay { margin-top: 2rem; }
 .writing-essay h2 { font: 600 clamp(1.25rem, 2.2vw, 1.6rem)/1.4 var(--font-display); }
-.writing-essay p { margin: .7rem 0 1rem; color: var(--muted-foreground); line-height: 1.7; }
-.writing-essay a { display: inline-flex; align-items: center; gap: .25rem; min-height: 2rem; border-radius: .2rem; color: var(--nju); }
+.writing-essay p { margin: .6rem 0 0; color: var(--muted-foreground); line-height: 1.7; }
+.writing-essay-meta { margin-bottom: .55rem; color: var(--ink-secondary); font-size: .8125rem; }
+.writing-essay a { display: inline-flex; align-items: baseline; gap: .45rem; border-radius: .2rem; }
+.writing-essay a svg { flex: none; align-self: center; color: var(--nju); }
 .writing-essay a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }

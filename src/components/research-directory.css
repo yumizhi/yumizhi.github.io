@@ -125,3 +125,11 @@
 @media (prefers-reduced-motion: reduce) {
   .publication-margin figure, .publication-proof img, .publication-margin figcaption > span { transition: none; }
 }
+@media (max-width: 30rem) {
+  .filter-toolbar .filter-controls { flex-wrap: wrap; }
+  .filter-toolbar .filter-controls .search-field { max-width: none; flex-basis: 100%; }
+}
+.publication-row-link:focus-visible { outline: 2px solid var(--nju); outline-offset: 2px; }
+@media (pointer: coarse) { .publication-row-link { min-height: 2.75rem; } }
+
+@media (prefers-reduced-motion: no-preference) { .publication-row-link[aria-expanded] svg { transition: transform var(--motion-popup) var(--motion-ease); } }

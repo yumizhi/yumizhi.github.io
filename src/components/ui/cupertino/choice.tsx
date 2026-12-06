@@ -22,10 +22,10 @@ export function GlassChoice({ label, value, items, onChange, icon: Icon, scene }
         <LensRefraction scene={scene} />
         {Icon && <Icon size={16} aria-hidden="true" />}
         <Select.Value />
-        <Select.Icon><ChevronDown size={13} /></Select.Icon>
+        <Select.Icon className="glass-chevron"><ChevronDown size={13} /></Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Positioner className="glass-positioner" alignItemWithTrigger={false} side="top" sideOffset={6} align="start">
+        <Select.Positioner className="glass-positioner" alignItemWithTrigger={false} side="bottom" sideOffset={6} align="start">
           <Select.Popup className="reader-glass glass-menu" data-photo-glass={scene ? "" : undefined}>
             {scene && <LensRefraction scene={scene} />}
             <Select.List aria-label={label}>

@@ -27,7 +27,7 @@ test('filtered publication entries restore their view, title focus and relative 
   await page.getByRole('button', { name: 'Adversarial learning' }).click();
   const search = page.getByRole('textbox', { name: 'Search research' });
   await search.fill('SASBO');
-  await page.getByRole('button', { name: 'Grid view' }).click();
+  await page.getByRole('button', { name: 'Grid', exact: true }).click();
   const title = page.locator('[data-paper=sasbo] h2 a');
   await title.focus();
   await title.scrollIntoViewIfNeeded();

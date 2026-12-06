@@ -47,7 +47,7 @@
 @media print { .work-reader-sticky, .work-footer { display: none !important; } }
 @media (max-width: 40rem) {
   .work-reader-rail .toc-toggle { width: 44px; height: 44px; min-width: 44px; padding: 0; justify-content: center; }
-  .work-reader-rail .toc-toggle > span,
+  .work-reader-rail .toc-toggle > .toc-current,
   .work-reader-rail .toc-toggle > svg:last-child { display: none; }
 }
 
@@ -118,3 +118,5 @@
   .work-catalogue > span { display: none; }
   .work-current { white-space: normal; text-wrap: balance; line-height: 1.18; }
 }
+
+@media (max-width:40rem) { .work-reader-rail .toc-toggle { width: auto; min-width: 44px; padding-inline: .35rem; } .work-reader-rail .toc-toggle > .toc-label { display: inline; } }

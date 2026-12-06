@@ -22,7 +22,7 @@ import { matchesSearch, type SearchItem } from '@/lib/search';
 
 const categories = [
   ['Research', '研究'], ['Projects', '项目'], ['Writing', '写作'],
-  ['Resources', '资料'], ['About', '关于'],
+  ['Resources', '资料'], ['CV', '简历'],
 ] as const;
 
 type PaletteItem = SearchItem & {
@@ -201,7 +201,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
           filter={(item: PaletteItem, query) => matchesSearch(item.title, item.keywords, query)}>
           <CommandInput
             aria-label={en ? 'Search query' : '搜索关键词'}
-            placeholder={en ? 'Search papers, projects, BibTeX, or actions…' : '搜索论文、项目、文档或快捷操作…'}
+            placeholder={en ? 'Search this site…' : '搜索本站…'}
           />
           <CommandDialogPrimitive.Close render={
             <Button variant="ghost" size="icon-sm" className="site-command-close"

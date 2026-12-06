@@ -31,14 +31,14 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: { project: Pro
   const split = project.previews?.find(view => view.id === 'split');
 
   return (
-    <article className="project-card" data-project={project.slug}>
+    <article className="project-card" data-project={project.slug} id={`project-${project.slug}`}>
       {merge && split ? <EpubPreview views={[merge, split]} /> : (
         <div className="project-card-cover">
           <ProjectCover project={project} />
         </div>
       )}
       <div className="project-card-copy">
-        <p className="project-card-category"><Localized en={project.category} zh={project.categoryZh ?? project.category} /></p>
+        <p className="project-card-category"><Localized en={project.category} zh={project.categoryZh ?? project.category} />{!project.demo && <Localized en=" · Case study · No public demo" zh=" · 案例 · 无公开演示" />}</p>
         <Heading lang="en">
           <Link href={href}>{project.title}</Link>
         </Heading>

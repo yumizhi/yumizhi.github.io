@@ -81,15 +81,17 @@ for (const [project, first, second] of [
   });
 }
 
-test('a touch selects the same plate coordinates as the keyboard readout', async ({ page, hasTouch }) => {
-  test.skip(!hasTouch, 'Touch input requires a touch-enabled browser context.');
-  await page.goto('/research/sasbo/#sasbo-pixel-inspector');
-  const picker = page.locator('.sasbo-picker');
-  await picker.scrollIntoViewIfNeeded();
-  const box = (await picker.boundingBox())!;
-  const px = Math.floor(box.x + box.width / 3);
-  const py = Math.floor(box.y + box.height / 2);
-  await page.touchscreen.tap(px, py);
-  await expect(page.getByRole('spinbutton', { name: 'x coordinate' })).toHaveValue(String(Math.floor((px - box.x) * 468 / box.width)));
-  await expect(page.getByRole('spinbutton', { name: 'y coordinate' })).toHaveValue(String(Math.floor((py - box.y) * 468 / box.height)));
+test.describe('touch input', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('a touch selects the same plate coordinates as the keyboard readout', async ({ page }) => {
+    await page.goto('/research/sasbo/#sasbo-pixel-inspector');
+    const picker = page.locator('.sasbo-picker');
+    await picker.scrollIntoViewIfNeeded();
+    const box = (await picker.boundingBox())!;
+    const px = Math.floor(box.x + box.width / 3);
+    const py = Math.floor(box.y + box.height / 2);
+    await page.touchscreen.tap(px, py);
+    await expect(page.getByRole('spinbutton', { name: 'x coordinate' })).toHaveValue(String(Math.floor((px - box.x) * 468 / box.width)));
+    await expect(page.getByRole('spinbutton', { name: 'y coordinate' })).toHaveValue(String(Math.floor((py - box.y) * 468 / box.height)));
+  });
 });

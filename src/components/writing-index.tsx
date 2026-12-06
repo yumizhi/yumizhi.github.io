@@ -4,11 +4,25 @@ import { Localized } from './language';
 import './writing-garden.css';
 
 export function WritingIndex({ posts }: { posts: WritingEntry[] }) {
-  return posts.map(post => <article className="writing-essay" key={post.slug}>
-    <h2 lang={post.language}>{post.title}</h2>
-    <p lang={post.language}>{post.description}</p>
-    <a href={post.href} target="_blank" rel="noreferrer">
-      <Localized en="Read on Notion" zh="在 Notion 阅读" /><ArrowUpRight size={15} aria-hidden="true" />
-    </a>
-  </article>);
+  return posts.map(post => (
+    <article className="writing-essay" key={post.slug}>
+      <div className="writing-essay-meta">
+        <Localized
+          en={post.language === 'zh' ? 'Chinese · Notion · Opens in a new tab' : 'English · Notion · Opens in a new tab'}
+          zh={post.language === 'zh' ? '中文 · Notion · 新标签页' : '英文 · Notion · 新标签页'}
+        />
+      </div>
+      <h2>
+        <a href={post.href} target="_blank" rel="noreferrer">
+          <span lang={post.language}>{post.title}</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </h2>
+      {post.descriptionEn ? (
+        <p><Localized en={post.descriptionEn} zh={post.description} /></p>
+      ) : (
+        <p lang={post.language}>{post.description}</p>
+      )}
+    </article>
+  ));
 }

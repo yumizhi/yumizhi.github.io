@@ -310,3 +310,12 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
   body:has(:is(.project-detail, .editorial-paper)) :is(.site-header, .site-footer, .article-progress) { display: none !important; }
   body :is(.project-detail, .editorial-paper) { width: 100%; max-width: none; margin: 0; padding: 0; }
 }
+
+/* Prefer installed CJK faces on small devices. Both families retain a
+   downloadable fallback on platforms without a matching local font. */
+@media screen and (max-width: 48rem) {
+  :root {
+    --font-sans: 'Inter Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
+    --font-display: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC Variable', Georgia, serif;
+  }
+}

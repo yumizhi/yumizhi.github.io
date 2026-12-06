@@ -261,7 +261,7 @@
 }
 
 .reader-dock .reader-paper-icon { display: none; }
-.editorial-paper :is(section, div, h3, figure)[id] { scroll-margin-top: 4.25rem; }
+.editorial-paper :is(section, div, h3, figure)[id] { scroll-margin-top: calc(var(--masthead-space) + 4.25rem); }
 @media screen and (max-width: 40rem) {
   .paper-reader-toolbar :is(.reader-switch, .glass-trigger) { min-height: 2.75rem; }
   .reader-dock :is(.reader-switch-sheet) { flex-shrink: 0; }
@@ -284,7 +284,6 @@
   }
   .reader-dock .reader-disclosure-icon, .reader-dock .glass-trigger > svg:last-child { display: none; }
   .reader-dock .reader-paper-icon { display: block; }
-  .editorial-paper :is(section, div, h3, figure)[id] { scroll-margin-top: var(--margin-top); }
 }
 @media screen and (51rem <= width < 73rem) and (min-height: 32rem) {
   .reader-dock :is(.reader-switch-menu, .glass-trigger) { flex-direction: column; gap: 3px; min-height: 3.1rem; font-size: .625rem; line-height: 1.1; }
@@ -292,6 +291,10 @@
 @media screen and (min-width: 73rem) and (min-height: 32rem) {
   .reader-dock :is(.reader-switch-menu, .glass-trigger) { justify-content: start; padding-inline: .65rem; }
   .reader-dock :is(.reader-switch > span, .glass-trigger > span) { display: inline; }
+}
+
+@media (min-width: 76rem) {
+  .editorial-paper :is(section, div, h3, figure)[id] { scroll-margin-top: var(--margin-top); }
 }
 
 .editorial-paper .study-lead { max-inline-size: 62ch; margin: .85rem 0 1.15rem; font-size: clamp(1rem, 1.3vw, 1.18rem); line-height: 1.62; color: var(--paper-ink); text-wrap: pretty; }
@@ -399,3 +402,8 @@
 .token-projection figcaption { color: var(--paper-caption); line-height: 1.6; font-size: .92rem; }
 .token-projection a { color: var(--paper-link); }
 @media print { .token-projection { break-inside: avoid; } }
+@media (max-width: 40rem) {
+  .editorial-paper :is(.tide-abstract p, .tide-prose) { text-align: start; hyphens: manual; }
+}
+.copy-bibtex-button { min-height: 2.75rem; }
+.copy-bibtex-status { display: block; margin-block-start: .5rem; }

@@ -44,7 +44,7 @@ export function LanguageProvider({children}: {children: ReactNode}) {
   function setLanguage(next: Language) {
     if (language === next) return;
     anchor.current = currentParagraph();
-    localStorage.setItem('homepage-language',next);
+    try { localStorage.setItem('homepage-language', next); } catch {}
     setCurrent(next);
   }
   return <LanguageContext.Provider value={{language,setLanguage}}>{children}</LanguageContext.Provider>;

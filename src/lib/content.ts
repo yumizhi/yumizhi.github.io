@@ -132,13 +132,13 @@ export const projects:Project[] = [{
   technologyZh:'支持离线使用，也提供 Python 和 Node.js 命令行工具。',
 
 }];
-export type Resource = { id: string; title: string; type: 'Paper'|'CV'|'Slides'|'Poster'; year: number; file: string; preview: string; size: string; description: string };
+export type Resource = { id: string; title: string; type: 'Paper'|'CV'|'Slides'|'Poster'; year: number; file: string; preview: string; size: string; description: string; titleZh?: string; descriptionZh?: string };
 export const resources: Resource[] = [
-  {id:'tide',title:'TIDE — NeurIPS 2026',type:'Paper',year:2026,file:'/files/tide-neurips-2026.pdf',preview:'/images/tide-page.webp',size:'3.5 MB',description:'NeurIPS 2026 · 33 pages'},
-  {id:'sasbo',title:'SASBO — PAKDD 2024',type:'Paper',year:2024,file:'/files/sasbo-pakdd-2024.pdf',preview:'/images/sasbo-pakdd-2024-page.webp',size:'797 KB',description:'PAKDD 2024 · 13 pages'},
-  {id:'sparse-meta-learning',title:'Sparse Attack with Meta-Learning — IJCNN 2024',type:'Paper',year:2024,file:'/files/sparse-meta-learning-ijcnn-2024.pdf',preview:'/images/sparse-meta-learning-ijcnn-2024-page.webp',size:'1.1 MB',description:'IJCNN 2024 · 8 pages'},
-  {id:'tide-poster',title:'TIDE — NeurIPS 2026 Poster',type:'Poster',year:2026,file:'/files/tide-neurips-2026-poster.pdf',preview:'/images/tide-paper/poster.webp',size:'2.1 MB',description:'NeurIPS 2026 · Conference poster'},
-  {id:'cv',title:'Yihan Meng — Curriculum Vitae',type:'CV',year:2026,file:'/files/yihan-meng-cv.pdf',preview:'/images/cv-page.webp',size:'PDF',description:'Education, research, experience, and open-source software'},
+  {id:'tide',title:'TIDE — NeurIPS 2026',type:'Paper',year:2026,file:'/files/tide-neurips-2026.pdf',preview:'/images/tide-page.webp',size:'3.5 MB',description:'NeurIPS 2026 · 33 pages',descriptionZh:'NeurIPS 2026 · 33 页'},
+  {id:'sasbo',title:'SASBO — PAKDD 2024',type:'Paper',year:2024,file:'/files/sasbo-pakdd-2024.pdf',preview:'/images/sasbo-pakdd-2024-page.webp',size:'797 KB',description:'PAKDD 2024 · 13 pages',descriptionZh:'PAKDD 2024 · 13 页'},
+  {id:'sparse-meta-learning',title:'Sparse Attack with Meta-Learning — IJCNN 2024',type:'Paper',year:2024,file:'/files/sparse-meta-learning-ijcnn-2024.pdf',preview:'/images/sparse-meta-learning-ijcnn-2024-page.webp',size:'1.1 MB',description:'IJCNN 2024 · 8 pages',descriptionZh:'IJCNN 2024 · 8 页'},
+  {id:'tide-poster',title:'TIDE — NeurIPS 2026 Poster',type:'Poster',year:2026,file:'/files/tide-neurips-2026-poster.pdf',preview:'/images/tide-paper/poster.webp',size:'2.1 MB',description:'NeurIPS 2026 · Conference poster',titleZh:'TIDE — NeurIPS 2026 海报',descriptionZh:'NeurIPS 2026 · 会议海报'},
+  {id:'cv',title:'Yihan Meng — Curriculum Vitae',type:'CV',year:2026,file:'/files/yihan-meng-cv.pdf',preview:'/images/cv-page.webp',size:'PDF',description:'Education, research, experience, and open-source software',titleZh:'蒙一涵 — 英文简历',descriptionZh:'教育经历、研究、工作经历及开源项目'},
 ];
 export const education = [
   {period:'2023 — Present',dates:'Sep 2023 — Present',degree:'Ph.D. candidate',title:'Ph.D. candidate in Computer Science and Technology',institution:'Nanjing University',detail:'Advised by Associate Professor Lin Shang.'},

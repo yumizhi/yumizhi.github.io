@@ -89,3 +89,6 @@
 .project-card-list .project-card-cover { box-shadow: none; }
 .project-card-list .project-card-category { color: var(--muted-foreground); }
 .project-card-list .project-card-copy :is(h2,h3) { font-family: var(--font-display); font-weight: 550; }
+@media (min-width: 39.01rem) and (max-width: 60rem) {
+  .project-card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

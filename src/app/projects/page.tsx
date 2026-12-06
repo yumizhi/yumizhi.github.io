@@ -18,6 +18,11 @@ export default function Projects() {
       <h1><Localized en="Projects" zh="项目" /></h1>
 
     </header>
+    <nav className="project-quick-index" aria-label="Project index">
+      <a href="#project-epub-toolkit"><Localized en="Online tool · EPUB Toolkit" zh="在线工具 · EPUB Toolkit" /></a>
+      <a href="#project-originmark"><Localized en="Case · OriginMark" zh="案例 · OriginMark" /></a>
+      <a href="#project-personal-agent"><Localized en="Case · Personal Agent" zh="案例 · Personal Agent" /></a>
+    </nav>
     <div className="project-index portfolio-project-index">
       {projects.map(project => project.slug === 'epub-toolkit'
         ? <ProjectShowcase key={project.slug} project={project} />

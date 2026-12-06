@@ -28,8 +28,8 @@ const topicDefs = [
 const validTopics = new Set<string>(topicDefs.map(t => t.value));
 
 const displays = [
-  { value: 'grid', label: <><LayoutGrid size={16} aria-hidden="true" /><span className="sr-only"><Localized en="Grid view" zh="网格视图" /></span></> },
-  { value: 'list', label: <><List size={17} aria-hidden="true" /><span className="sr-only"><Localized en="List view" zh="列表视图" /></span></> },
+  { value: 'grid', label: <><LayoutGrid size={16} aria-hidden="true" /><span><Localized en="Grid" zh="网格" /></span></> },
+  { value: 'list', label: <><List size={17} aria-hidden="true" /><span><Localized en="List" zh="列表" /></span></> },
 ];
 
 function PublicationRow({ paper }: { paper: Paper }) {
@@ -64,7 +64,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
             <ChevronDown
               size={13}
               aria-hidden="true"
-              style={{ transform: showAbstract ? 'rotate(180deg)' : undefined, transition: 'transform 160ms ease' }}
+              style={{ transform: showAbstract ? 'rotate(180deg)' : undefined }}
             />
             <Localized en={showAbstract ? 'Hide abstract' : 'Abstract'} zh={showAbstract ? '收起摘要' : '展开摘要'} />
           </button>
@@ -72,6 +72,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
             <PdfIcon size={13} />
             <span>PDF</span>
           </a>
+          {paper.code && <a href={paper.code} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host">Code<ExternalArrowIcon size={11} /></a>}
           <CitationPopover paper={paper} compact />
           {paper.publisher && (
             <a href={paper.publisher} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host">
@@ -208,7 +209,7 @@ export function ResearchIndex() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.12, ease: motionTokens.ease }}
+                  transition={{ duration: reduced ? 0 : motionTokens.exit, ease: motionTokens.ease }}
                 >
                   {view === 'grid' ? (
                     <ResearchCard paper={p} sharedLayout />

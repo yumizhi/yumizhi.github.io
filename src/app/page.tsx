@@ -22,11 +22,6 @@ function PaperFeature({ paper }: { paper: Paper }) {
 
   return (
     <article className="ph-study" data-testid={`research-card-${paper.slug}`} aria-labelledby={titleId}>
-      <div className="ph-study-media">
-        <TransitionLink href={url} className="ph-preview"><span className="sr-only"><Localized en={`Read ${paper.shortTitle}`} zh={`阅读 ${paper.shortTitle}`} /> </span>
-          {tide ? <TideCover priority /> : <SasboCover />}
-        </TransitionLink>
-      </div>
       <header className="ph-study-header">
         <p className="ph-study-venue">
           <cite>{paper.venue}</cite> <time dateTime={String(paper.year)}>{paper.year}</time>
@@ -43,8 +38,13 @@ function PaperFeature({ paper }: { paper: Paper }) {
         <p className="ph-paper-description">
           <Localized en={paper.summary} zh={paper.summaryZh ?? paper.summary} />
         </p>
-        <PublicationActions paper={paper} fromHome />
       </header>
+      <div className="ph-study-media">
+        <TransitionLink href={url} className="ph-preview" tabIndex={-1} aria-hidden="true"><span className="sr-only"><Localized en={`Read ${paper.shortTitle}`} zh={`阅读 ${paper.shortTitle}`} /> </span>
+          {tide ? <TideCover priority /> : <SasboCover />}
+        </TransitionLink>
+      </div>
+      <PublicationActions paper={paper} fromHome showRead={false} />
     </article>
   );
 }

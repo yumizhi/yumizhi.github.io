@@ -313,3 +313,14 @@
   .ph-intro { padding-block-end: .75rem; }
   .ph-study { gap: 1.375rem; }
 }
+
+@media (max-width: 39rem) {
+  .ph-study-media { order: 0; }
+  .ph-study-venue { font-size: .8125rem; }
+  .ph-byline { font-size: .875rem; }
+  .ph-paper-description { font-size: .9375rem; line-height: 1.6; }
+}
+
+.ph-study-media { order: -1; }
+.ph-study > .publication-actions { margin-block-start: auto; padding-block-start: .625rem; }
+@media (max-width: 39rem) { .ph-study-media { order: 0; } .ph-study > .publication-actions { margin-block-start: 0; padding-block-start: 0; } }

@@ -168,7 +168,7 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
         keyboardOpen.current = !open && event.detail === 0;
         setOpen(!open);
       }}>
-      <List size={15} aria-hidden="true" /><Localized en="Contents" zh="目录" /><ChevronDown size={12} aria-hidden="true" />
+      <List size={15} aria-hidden="true" /><span className="toc-label"><Localized en="Contents" zh="目录" /></span>{current && <span className="toc-current" aria-hidden="true"> · {current[language]}</span>}<ChevronDown size={12} aria-hidden="true" />
     </button>
     <div className="toc-panel" ref={panel} id={panelId}>
       <ol className="toc-links" ref={list} onKeyDown={event => {

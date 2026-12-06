@@ -55,6 +55,7 @@
 /* On a lit image, the lens keeps its centre clear and gathers the image's
    colour at the shoulder. These previews use the same light paper in both themes. */
 .reader-glass.media-glass {
+  --glass-solid: #f8f5fa;
   --glass-wash: rgb(250 247 255 / .19);
   --light-arc: rgb(255 255 255 / .55);
   --shade-arc: rgb(63 32 75 / .16);
@@ -68,6 +69,7 @@
   background: rgb(96 61 108 / .085);
 }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .reader-glass.media-glass { --glass-solid:var(--background);color:var(--foreground); }
   .media-glass [data-slot="segmented-control-item"] { color: var(--foreground); }
   .media-glass [data-slot="segmented-control-item"][data-pressed] { color: var(--nju); }
 }
@@ -119,7 +121,7 @@ button.reader-glass:active, a.reader-glass:active { scale: .975; }
 }
 .glass-menu.reader-glass[data-photo-glass] {
   min-width: max(8.4rem, var(--anchor-width));
-  background: rgb(27 20 30 / .46);
+  background: rgb(27 20 30 / .96);
 }
 .glass-menu[data-photo-glass] .glass-option { color: white; text-shadow: inherit; }
 .glass-menu[data-photo-glass] .glass-option[data-highlighted] { background: rgb(255 255 255 / .14); }
@@ -138,12 +140,12 @@ button.reader-glass:active, a.reader-glass:active { scale: .975; }
 
 
 .glass-trigger > svg:not([width="0"]):not(.lens-scene) { color: var(--nju); }
-.glass-trigger[aria-expanded=true] svg:last-child { rotate: 180deg; }
+.glass-trigger[data-popup-side=top] .glass-chevron { rotate:180deg; }
 .glass-trigger:focus:not(:focus-visible) { outline: none; }
 .glass-trigger:focus-visible, .reader-glass a:focus-visible { outline: 2px solid var(--nju); outline-offset: 2px; }
 .glass-positioner { z-index: 54; }
 .glass-menu.reader-glass {
-  --glass-wash: color-mix(in srgb, var(--background) 72%, transparent);
+  --glass-wash: color-mix(in srgb, var(--background) 96%, transparent);
   min-width: max(10rem, var(--anchor-width));
   max-width: calc(100vw - 1rem);
   max-height: min(60dvh, var(--available-height));
@@ -179,10 +181,10 @@ button.reader-glass:active, a.reader-glass:active { scale: .975; }
 .glass-option:is([aria-selected=true], [aria-current], [data-selected]) { color: var(--nju); }
 .glass-option[data-highlighted] { background: color-mix(in srgb, var(--nju) 9%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
-  button.reader-glass, a.reader-glass { transition: scale 160ms cubic-bezier(.2,.8,.2,1); }
-  .glass-menu { transition: opacity .15s, transform .2s cubic-bezier(.22,1,.36,1); }
+  button.reader-glass, a.reader-glass { transition: scale var(--motion-popup) var(--motion-ease); }
+  .glass-menu { transition: opacity var(--motion-popup), transform var(--motion-panel) var(--motion-ease); }
   .glass-menu:is([data-starting-style], [data-ending-style]) { opacity: 0; transform: translateY(-3px) scale(.96); }
-  .glass-trigger svg { transition: rotate .18s ease-out; }
+  .glass-trigger .glass-chevron { transition: rotate var(--motion-popup) var(--motion-ease); }
 }
 @media (prefers-reduced-motion: reduce) {
   button.reader-glass:active, a.reader-glass:active { scale: 1; }
@@ -198,8 +200,12 @@ button.reader-glass:active, a.reader-glass:active { scale: .975; }
   .glass-trigger, .glass-option, .glass-menu a.glass-option { min-height: 2.75rem; }
 }
 .stage-lightbox .stage-lightbox-close.reader-glass {
-  position: absolute;
   --glass-solid: #423f47;
   --glass-wash: rgb(36 32 42 / .76);
   color: white;
+}
+
+@media (forced-colors:active) {
+  .reader-glass.media-glass, .reader-glass.media-glass [data-slot] {color:ButtonText;background:ButtonFace}
+  .reader-glass.media-glass [aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
 }

@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { motion, AnimatePresence } from 'motion/react';
 import { Eye, Link2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -14,6 +13,17 @@ import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
 import { Localized, useLanguage } from './language';
 import { PDFViewer } from './pdf-viewer';
 import './resources-shelf.css';
+
+const resourceTypes = [
+  { value: 'All', en: 'All', zh: '全部' },
+  { value: 'Paper', en: 'Papers', zh: '论文' },
+  { value: 'CV', en: 'CV', zh: '简历' },
+  { value: 'Slides', en: 'Slides', zh: '幻灯片' },
+  { value: 'Poster', en: 'Posters', zh: '海报' },
+].map(type => ({
+  ...type,
+  count: resources.filter(resource => type.value === 'All' || resource.type === type.value).length,
+}));
 
 function RequestedFile({ onSelect }: { onSelect: (resource: Resource | null) => void }) {
   const id = useSearchParams().get('file');
@@ -29,13 +39,14 @@ export function ResourcesIndex() {
   const [type, setType] = useState('All');
   const [q, setQ] = useState('');
   const opener = useRef<HTMLButtonElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<Resource | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const found = resources.filter(
     r =>
       (type === 'All' || r.type === type) &&
-      `${r.title} ${r.description} ${r.type}`.toLowerCase().includes(q.toLowerCase()),
+      `${r.title} ${r.description} ${r.type} ${r.titleZh ?? ''} ${r.descriptionZh ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()),
   );
 
   function openPreview(resource: Resource, button: HTMLButtonElement) {
@@ -44,10 +55,11 @@ export function ResourcesIndex() {
   }
 
   async function copyLink(r: Resource) {
+    const title = zh ? r.titleZh ?? r.title : r.title;
     try {
       await navigator.clipboard.writeText(absoluteURL(r.file));
       setCopiedId(r.id);
-      toast.success(zh ? `已复制 ${r.title} 链接` : `Copied link to ${r.title}`);
+      toast.success(zh ? `已复制 ${title} 链接` : `Copied link to ${r.title}`);
       window.setTimeout(() => setCopiedId(prev => (prev === r.id ? null : prev)), 1800);
     } catch {
       toast.error(zh ? '无法访问剪贴板' : 'Clipboard unavailable.');
@@ -62,19 +74,15 @@ export function ResourcesIndex() {
           value={type}
           onChange={setType}
           label={zh ? '资料类型' : 'Resource types'}
-          options={['All', 'Paper', 'CV', 'Slides', 'Poster'].map(t => ({
-            value: t,
-            label: (
-              <Localized
-                en={t === 'Paper' ? 'Papers' : t === 'Poster' ? 'Posters' : t}
-                zh={{ All: '全部', Paper: '论文', CV: '简历', Slides: '幻灯片', Poster: '海报' }[t] ?? t}
-              />
-            ),
+          options={resourceTypes.map(({ value, en, zh, count }) => ({
+            value,
+            label: <Localized en={count ? en : `${en} (${count})`} zh={count ? zh : `${zh}（${count}）`} />,
           }))}
         />
         <label className="search-field">
           <Search size={16} />
           <Input
+            ref={searchField}
             aria-label={zh ? '搜索资料' : 'Search resources'}
             placeholder={zh ? '搜索资料' : 'Search resources'}
             value={q}
@@ -85,55 +93,50 @@ export function ResourcesIndex() {
       <p className="result-count" role="status">
         <Localized en={`${found.length} ${found.length === 1 ? 'file' : 'files'} · PDF`} zh={`${found.length} 份文档 · PDF`} />
       </p>
-      <motion.div layout className="resources-list">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {found.map(r => (
-            <motion.article
-              layout
-              key={r.id}
-              className="resource-row"
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 0, transition: { duration: 0.16 } }}
-            >
-              <button
-                type="button"
-                className="resource-thumb-btn paper-plate"
-                onClick={event => openPreview(r, event.currentTarget)}
-                aria-label={zh ? `查看 ${r.title} 首页缩略图` : `Open first-page preview of ${r.title}`}
-              >
-                <img src={asset(r.preview)} width={52} height={68} alt="" loading="lazy" />
-              </button>
-              <div>
-                <h2>{r.title}</h2>
-                <p>{r.description}</p>
-              </div>
-              <span className="resource-type">{r.type} · {r.year}<br />{r.size}</span>
-              <div className="resource-actions">
-                <Button variant="outline" size="sm" onClick={event => openPreview(r, event.currentTarget)} aria-label={zh ? `预览 ${r.title}` : `Preview ${r.title}`}>
-                  <Eye size={15} /> <Localized en="Preview" zh="预览" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => copyLink(r)}
-                  aria-label={zh ? `复制 ${r.title} 链接` : `Copy link for ${r.title}`}
+      {found.length > 0 ? (
+        <div className="resources-list">
+          {found.map(r => {
+            const title = zh ? r.titleZh ?? r.title : r.title;
+            return (
+              <article key={r.id} className="resource-row">
+                <button
+                  type="button"
+                  className="resource-thumb-btn paper-plate"
+                  onClick={event => openPreview(r, event.currentTarget)}
+                  aria-label={zh ? `查看 ${title} 首页缩略图` : `Open first-page preview of ${title}`}
                 >
-                  {copiedId === r.id ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
-                  <Localized en={copiedId === r.id ? 'Copied' : 'Copy link'} zh={copiedId === r.id ? '已复制' : '复制链接'} />
-                </Button>
-                <Button asChild variant="ghost" size="sm" className="anim-icon-host">
-                  <a href={asset(r.file)} download aria-label={zh ? `下载 ${r.title}` : `Download ${r.title}`}>
-                    <DownloadAnimatedIcon size={15} />
-                    <span className="download-label"><Localized en="Download" zh="下载" /></span>
-                  </a>
-                </Button>
-              </div>
-            </motion.article>
-          ))}
-        </AnimatePresence>
-      </motion.div>
-      {!found.length && (
+                  <img src={asset(r.preview)} width={52} height={68} alt="" loading="lazy" />
+                </button>
+                <div>
+                  <h2>{title}</h2>
+                  <p>{zh ? r.descriptionZh ?? r.description : r.description}</p>
+                </div>
+                <span className="resource-type">{zh ? resourceTypes.find(type => type.value === r.type)?.zh : r.type} · {r.year}<br />{r.size}</span>
+                <div className="resource-actions">
+                  <Button variant="outline" size="sm" onClick={event => openPreview(r, event.currentTarget)} aria-label={zh ? `预览 ${title}` : `Preview ${title}`}>
+                    <Eye size={15} /> <Localized en="Preview" zh="预览" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => copyLink(r)}
+                    aria-label={zh ? `复制 ${title} 链接` : `Copy link for ${title}`}
+                  >
+                    {copiedId === r.id ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
+                    <Localized en={copiedId === r.id ? 'Copied' : 'Copy link'} zh={copiedId === r.id ? '已复制' : '复制链接'} />
+                  </Button>
+                  <Button asChild variant="ghost" size="sm" className="anim-icon-host">
+                    <a href={asset(r.file)} download aria-label={zh ? `下载 ${title}` : `Download ${title}`}>
+                      <DownloadAnimatedIcon size={15} />
+                      <span className="download-label"><Localized en="Download" zh="下载" /></span>
+                    </a>
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
         <div className="empty-state">
           <h2>
             <Localized
@@ -152,7 +155,14 @@ export function ResourcesIndex() {
           </Button>
         </div>
       )}
-      <PDFViewer opener={opener} resource={selected} items={found} onSelect={setSelected} onClose={() => setSelected(null)} />
+      <PDFViewer
+        opener={opener}
+        fallbackFocus={searchField}
+        resource={selected && zh ? { ...selected, title: selected.titleZh ?? selected.title } : selected}
+        items={found}
+        onSelect={setSelected}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

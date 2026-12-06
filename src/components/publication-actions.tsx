@@ -8,13 +8,13 @@ import { asset } from '@/lib/paths';
 import type { Paper } from '@/lib/content';
 import './publication-actions.css';
 
-export function PublicationActions({ paper, fromHome = false }: { paper: Paper; fromHome?: boolean }) {
+export function PublicationActions({ paper, fromHome = false, showRead = true }: { paper: Paper; fromHome?: boolean; showRead?: boolean }) {
   const href = `/research/${paper.slug}/${fromHome ? '?from=home' : ''}`;
   return <div className="publication-actions">
-    <Button variant="ghost" size="sm" className="publication-action"
+    {showRead && <Button variant="ghost" size="sm" className="publication-action"
       render={<TransitionLink href={href} />}>
       <Localized en="Read the study" zh="阅读研究" />
-    </Button>
+    </Button>}
     <Button variant="ghost" size="sm" className="publication-action publication-file"
       render={<a href={asset(paper.paper)} target="_blank" rel="noreferrer" />}>
       <PdfIcon size={14} />PDF

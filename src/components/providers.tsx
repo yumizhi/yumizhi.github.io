@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
@@ -8,6 +8,15 @@ import { PublicationNavigation } from './publication-navigation';
 import { LanguageProvider } from './language';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { motionTokens } from '@/lib/motion';
+import { syncBrowserThemeColor } from '@/lib/browser-theme-color';
+
+function BrowserThemeColor() {
+  const { theme } = useTheme();
+  useEffect(() => {
+    if (theme) syncBrowserThemeColor(theme);
+  }, [theme]);
+  return null;
+}
 
 function EditorialToaster() {
   const { resolvedTheme } = useTheme();
@@ -32,6 +41,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <LanguageProvider>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <BrowserThemeColor />
         <MotionConfig reducedMotion="user" transition={{ duration: motionTokens.layout, ease: motionTokens.ease }}>
           <TooltipProvider delayDuration={240}>
             <PublicationNavigation>{children}</PublicationNavigation>

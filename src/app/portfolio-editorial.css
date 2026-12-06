@@ -119,3 +119,7 @@
   background: var(--paper-plate-frame);
   border-color: var(--paper-plate-border);
 }
+.project-quick-index { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 0 1.5rem; }
+.project-quick-index a { color: var(--editorial-link); font-size: .875rem; padding-block: .35rem; }
+.project-quick-index a:focus-visible { outline: 2px solid var(--nju); outline-offset: 3px; }
+.project-index [id^='project-'] { scroll-margin-top: 5rem; }

@@ -2,7 +2,7 @@
    Only viewport dimensions choose their size. Both rails clear the artboard. Page headings and reading text share a leading edge. */
 .site-shell {
   --site-gutter: 24px;
-  /* Reserve the icon rail gradually before it replaces the horizontal masthead. */
+  /* Reserve the paper margin before it hosts the desktop rail. */
   --page-measure: min(49rem, calc(100vw - var(--page-reserve)));
   --directory-measure: var(--page-measure);
   --reading-measure: 45rem;
@@ -10,7 +10,8 @@
   --page-reserve: clamp(calc(2 * var(--site-gutter)), calc(75vw - 28rem), 10rem);
   --contents-measure: 10.75rem;
   --contents-gap: clamp(1rem, 1.7vw, 1.5rem);
-  --masthead-space: 3.25rem;
+  --masthead-space: 3.5rem;
+  --reader-masthead-offset: var(--masthead-space);
   --margin-gap: clamp(.875rem, 1.25vw, 1.25rem);
   --margin-top: clamp(1.5rem, 4vh, 3rem);
   --editorial-copy-width: 654px;
@@ -26,16 +27,16 @@
 @media (max-width: 370px) {
   .site-shell { --site-gutter: 20px; }
 }
-@media screen and (min-width: 51rem) and (min-height: 32rem) {
+@media (max-width: 42rem) {
+  .site-shell:has(.site-header[data-nav-hidden]:not(:focus-within)) { --reader-masthead-offset: 0px; }
+}
+@media screen and (min-width: 73rem) and (min-height: 30rem) {
   .site-shell {
     --masthead-space: 0px;
-    --margin-rail-width: 3.125rem;
+    --margin-rail-width: 8.75rem;
     --margin-offset: max(1rem, calc((100% - var(--figure-measure)) / 2 - var(--margin-gap) - var(--margin-rail-width)));
   }
   .site-shell .site-header .header-inner { height: auto; }
-}
-@media screen and (min-width: 73rem) and (min-height: 32rem) {
-  .site-shell { --margin-rail-width: 7.5rem; }
 }
 @media print {
   .site-shell {

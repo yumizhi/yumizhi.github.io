@@ -56,8 +56,8 @@ export function ProjectStage({ project }: { project: Project }) {
         <div className="project-demo" data-stage-project={project.slug} data-device={effectiveDevice} data-light-capture={project.slug === 'epub-toolkit' || undefined}>
           <div className="preview-dock">
             {views.length > 1 && <PillSwitch items={items} value={view} onChange={setView} label={language === 'zh' ? '切换预览' : 'Choose preview'} />}
-            {hasMobile && <PillSwitch<'desktop' | 'mobile'> label={language === 'zh' ? '预览设备' : 'Preview device frame'}
-              items={[{ value: 'desktop', label: language === 'zh' ? '桌面' : 'Desktop' }, { value: 'mobile', label: language === 'zh' ? '移动' : 'Mobile' }]}
+            {views.some(item => item.mobile) && <PillSwitch<'desktop' | 'mobile'> label={language === 'zh' ? '预览设备' : 'Preview device frame'}
+              items={[{ value: 'desktop', label: language === 'zh' ? '桌面' : 'Desktop' }, { value: 'mobile', label: language === 'zh' ? '移动' : 'Mobile', disabled: !hasMobile }]}
               value={effectiveDevice} onChange={setPreferredDevice} />}
             <Dialog.Trigger asChild>
               <button type="button" className="preview-expand" aria-label={expand}><Maximize2 size={16} aria-hidden="true" /></button>

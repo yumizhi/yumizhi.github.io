@@ -1,6 +1,6 @@
 .article-reading-layout { --reader-rail-width: var(--contents-measure); }
 .reading-layout-content { min-width: 0; }
-.work-reader-sticky { position: sticky; top: var(--masthead-space); z-index: 16; pointer-events: none; }
+.work-reader-sticky { position: sticky; top: var(--reader-masthead-offset); z-index: 16; pointer-events: none; }
 .reading-layout-tools { pointer-events: auto; background: var(--background); }
 @media (min-width: 76rem) {
   .work-reader-sticky { top: calc(var(--masthead-space) + var(--margin-top)); height: 0; }

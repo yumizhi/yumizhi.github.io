@@ -27,7 +27,7 @@ function neighbours(kind: WorkKind, slug: string) {
 const directories: Record<string, [string, string]> = {
   '': ['Home', '首页'], research: ['Research', '研究'], projects: ['Projects', '项目'],
   writing: ['Writing', '写作'], resources: ['Resources', '资料'], cv: ['CV', '简历'],
-  about: ['About', '关于'],
+  about: ['CV', '简历'],
 };
 
 function returnLabel(path: string, language: 'en' | 'zh') {
@@ -66,6 +66,7 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
   const title = kind === 'research' ? (en ? 'Papers' : '论文') : (en ? 'Projects' : '项目');
   const label = kind === 'research' ? (en ? 'Switch publication' : '切换论文') : (en ? 'Switch project' : '切换项目');
   const content = <><span className="work-current" lang="en">{current.shortTitle}</span><ChevronDown size={13} aria-hidden="true"/></>;
+  const sheetContent = <><Library size={15} aria-hidden="true"/><span>{label}</span></>;
   const row = (item: Work) => <><span className="work-option"><strong>{item.shortTitle}</strong><small>{en ? item.meta : item.metaZh}</small></span>
     {current.slug === item.slug && <Check size={15} aria-hidden="true"/>}</>;
   return <>
@@ -77,7 +78,7 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
       </MenuPopup>
     </Menu>
     <Sheet>
-      <SheetTrigger asChild><button className="work-picker work-picker-sheet" id="work-picker-sheet" type="button" aria-label={current.shortTitle + ' · ' + label}>{content}</button></SheetTrigger>
+      <SheetTrigger asChild><button className="work-picker work-picker-sheet" id="work-picker-sheet" type="button" aria-label={current.shortTitle + ' · ' + label}>{sheetContent}</button></SheetTrigger>
       <SheetContent className="work-sheet" side="bottom" showCloseButton={false} aria-describedby={undefined}>
         <div className="work-sheet-head"><SheetTitle>{title}</SheetTitle><SheetClose aria-label={en ? 'Close' : '关闭'}><X size={18}/></SheetClose></div>
         <ul>{works.map(item => <li key={item.slug}><SheetClose asChild><Link href={`/${kind}/${item.slug}/`} onNavigate={item.slug === current.slug ? event => event.preventDefault() : undefined} data-work-picker

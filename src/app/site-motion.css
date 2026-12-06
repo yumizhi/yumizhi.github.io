@@ -22,3 +22,9 @@
 @media (prefers-reduced-motion: reduce) {
   [data-slot="tooltip-content"][data-state="delayed-open"] { animation: none; }
 }
+
+@media (hover:none), (prefers-reduced-motion:reduce) {
+  .product-poster :is(.poster-workspace,.poster-result) {transform:none !important}
+}
+@media(pointer:coarse),(max-width:620px){.site-command-footer{display:none!important}}
+.project-card:has(:focus-visible),.project-showcase:has(:focus-visible) {outline:2px solid var(--editorial-link);outline-offset:4px;border-radius:.5rem;}

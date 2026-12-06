@@ -54,3 +54,6 @@
   .article-section-nav .toc-links a[aria-current] { font-weight: 625; }
   .article-section-nav .toc-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
 }
+
+.article-section-nav .toc-current { display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 41rem) and (max-width: 75.99rem) { .article-section-nav .toc-current { display: inline; max-width: 9rem; } }

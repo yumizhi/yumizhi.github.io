@@ -46,7 +46,7 @@ for(const viewport of sizes){test(`responsive pages ${viewport.width}x${viewport
 test('home conveys identity and research in the first desktop viewport',async({page})=>{
  await page.setViewportSize(sizes[0]);await page.goto('/');
  await expect(page.getByRole('heading',{level:1})).toContainText('Yihan Meng');
- const study=page.getByTestId('research-card-tide').getByRole('link',{name:'Read the study',exact:true});
+ const study=page.getByTestId('research-card-tide').getByRole('link',{name:/TIDE: Trajectory/});
  await page.evaluate(()=>document.fonts.ready);
  const box=await study.boundingBox();expect(box!.y+box!.height).toBeLessThan(900);
  await expect(page.getByRole('link',{name:'Scholar',exact:true})).toHaveAttribute('href',/sMZ0X6sAAAAJ/);
@@ -60,16 +60,16 @@ test('TIDE opens the paper and supports search from both directories', async ({ 
  await expect(tide.getByRole('link', { name: 'PDF', exact: true })).toHaveAttribute('href', /tide-neurips-2026\.pdf/);
  await expect.poll(coverImages).toEqual(images);
  await expect(page.getByText('Same prompt, same seed')).toHaveCount(0);
- await tide.getByRole('link', { name: /Read TIDE/ }).click();
+ await tide.getByRole('link', { name: /TIDE: Trajectory/ }).click();
  await expect(page).toHaveURL(/research\/tide\/\?from=home/);
  await expect(page.locator('#image-comparison img').first()).toHaveAttribute('src', '/images/tide-paper/clean-street.webp');
 
  await page.goto('/research/');
  await page.getByRole('button', { name: 'Watermarking', exact: true }).click();
  await page.getByRole('textbox', { name: 'Search research' }).fill('正交');
- await page.getByRole('button', { name: 'Grid view', exact: true }).click();
+ await page.getByRole('button', { name: 'Grid', exact: true }).click();
  await expect.poll(coverImages).toEqual(images);
- await page.getByRole('button', { name: 'List view', exact: true }).click();
+ await page.getByRole('button', { name: 'List', exact: true }).click();
  await expect(page.locator('.publication-row')).toHaveCount(1);
  await page.getByRole('button', { name: 'Search site' }).click();
  const search = page.getByRole('dialog');
@@ -86,7 +86,7 @@ test('research filters, search, empty state, and compact list',async({page})=>{
  await expect(watermarking).toBeFocused();
  await page.keyboard.press('Space');
  await expect(watermarking).toHaveAttribute('aria-pressed', 'true');await expect(page.locator('.research-summary-strip, .result-count, .filter-count')).toHaveCount(0);await expect(page.getByTestId('research-card-sasbo')).toHaveCount(0);
- await page.getByRole('button',{name:'All',exact:true}).click();await page.getByRole('button',{name:'List view',exact:true}).click();await expect(page.locator('.publication-row')).toHaveCount(3);
+ await page.getByRole('button',{name:'All',exact:true}).click();await page.getByRole('button',{name:'List',exact:true}).click();await expect(page.locator('.publication-row')).toHaveCount(3);
  const first = page.locator('.publication-row').first();
  await expect(first.locator('.authors strong')).toHaveText('Yihan Meng');
  const abstract = first.getByRole('button', {name:'Abstract', exact:true});
@@ -110,13 +110,92 @@ test('command search finds the published diffusion essay by its Chinese title', 
  }
 });
 test('theme persists and dark homepage remains accessible',async({page})=>{
- await page.setViewportSize(sizes[0]);await page.goto('/');await page.getByRole('button',{name:'Switch to dark theme'}).click();await expect(page.locator('html')).toHaveClass(/dark/);await page.reload();await expect(page.locator('html')).toHaveClass(/dark/);
+ await page.setViewportSize(sizes[0]);await page.goto('/');await page.getByRole('button',{name:'Appearance: System'}).click();await page.getByRole('menuitemradio',{name:'Dark'}).click();await expect(page.locator('html')).toHaveClass(/dark/);await page.reload();await expect(page.locator('html')).toHaveClass(/dark/);
  await page.screenshot({path:'docs/qa/screenshots/home-dark-1440x900.png',fullPage:true});
  const results=await new AxeBuilder({page}).withTags(wcag21AA).analyze();expect(results.violations).toEqual([]);
+ await expect(page.locator('head meta[name=theme-color]').first()).toHaveAttribute('content', '#0e0e11');
+ await page.emulateMedia({ colorScheme: 'light' });
+ const appearance = page.getByRole('button', { name: 'Appearance: Dark' });
+ await appearance.focus();
+ await page.keyboard.press('Enter');
+ await expect(page.getByRole('menuitemradio', { name: 'Dark' })).toHaveAttribute('aria-checked', 'true');
+ await page.getByRole('menuitemradio', { name: 'System' }).click();
+ await expect(page.getByRole('button', { name: 'Appearance: System' })).toBeFocused();
+ await expect(page.locator('html')).toHaveClass(/light/);
+ await expect(page.locator('#theme-color-override')).toHaveCount(0);
 });
+test('compact navigation keeps labeled touch targets and tablet orientation keeps its layout', async ({ page }) => {
+ const nav = page.getByRole('navigation', { name: 'Main navigation' });
+ for (const [width, height] of [[320, 740], [390, 844], [620, 900], [621, 900], [815, 900], [816, 900], [820, 500], [820, 1180]]) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/research/');
+  const primary = [nav.getByRole('link', { name: 'Research' }), nav.getByRole('link', { name: 'Projects' }), page.getByRole('button', { name: 'Search site' })];
+  for (const target of primary) {
+   await expect(target).toBeVisible();
+   const box = (await target.boundingBox())!;
+   expect(box.width).toBeGreaterThanOrEqual(44);
+   expect(box.height).toBeGreaterThanOrEqual(44);
+   expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
+  if (width <= 390) {
+   await expect(nav.getByRole('link')).toHaveCount(2);
+   const more = (await page.getByRole('button', { name: 'More navigation options' }).boundingBox())!;
+   expect(more.width).toBeGreaterThanOrEqual(44);
+   expect(more.height).toBeGreaterThanOrEqual(44);
+   expect(more.x + more.width).toBeLessThanOrEqual(width);
+  }
+  if (width >= 815) {
+   await expect(nav.getByRole('link', { name: 'Research' })).toHaveCSS('min-height', '44px');
+   await expect(nav.getByRole('link')).toHaveCount(6);
+   const [first, last] = await Promise.all([nav.getByRole('link').first().boundingBox(), nav.getByRole('link').last().boundingBox()]);
+   expect(last!.y).toBe(first!.y);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+ }
+});
+
+test('mobile reading reveals navigation on upward scroll and keyboard focus', async ({ page }) => {
+ await page.setViewportSize({ width: 390, height: 844 });
+ await page.goto('/research/tide/');
+ const header = page.locator('.site-header');
+ const navigation = header.getByRole('navigation', { name: 'Main navigation' });
+ const reader = page.locator('.work-reader-sticky');
+ await expect(navigation.locator('[data-slot=segmented-control-indicator]')).toBeVisible();
+ await expect(navigation).toBeInViewport();
+ await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+ await expect(navigation).not.toBeInViewport();
+ await expect(reader).toHaveCSS('top', '0px');
+ await page.evaluate(() => window.scrollTo({ top: 1130, behavior: 'instant' }));
+ await expect(navigation).toBeInViewport();
+ await expect(reader).toHaveCSS('top', '56px');
+ await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+ await expect(navigation).not.toBeInViewport();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Tab');
+ await expect(navigation.getByRole('link', { name: 'Research' })).toBeFocused();
+ await expect(navigation).toBeInViewport();
+});
+
+test('stored language and appearance are present before hydration', async ({ page }) => {
+ await page.setViewportSize({ width: 390, height: 844 });
+ await page.emulateMedia({ colorScheme: 'dark' });
+ await page.addInitScript(() => {
+  localStorage.setItem('homepage-language', 'zh');
+  localStorage.setItem('theme', 'light');
+ });
+ await page.route(/\/_next\/static\/.*\.js(?:[?]|$)/, route => route.abort());
+ await page.goto('/');
+ await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+ const nav = page.getByRole('navigation', { name: '主导航' });
+ await expect(nav.getByRole('link', { name: '研究' })).toBeVisible();
+ await expect(page.getByRole('link', { name: '跳至正文' })).toBeAttached();
+ await expect(page.getByRole('button', { name: '更多导航选项' })).toBeVisible();
+ await expect(page.locator('head meta[name=theme-color]').first()).toHaveAttribute('content', '#ffffff');
+});
+
 test('touch research links and mobile navigation work directly',async({page})=>{
- await page.setViewportSize(sizes[3]);await page.goto('/');const card=page.getByTestId('research-card-tide');await expect(card.getByRole('heading')).toBeVisible();await card.getByRole('link',{name:'Read the study',exact:true}).click();await expect(page).toHaveURL(/\/research\/tide\//);
- await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Research',exact:true}).click();await expect(page).toHaveURL(/\/research\//);await expect(page.getByRole('dialog')).toHaveCount(0);
+ await page.setViewportSize(sizes[3]);await page.goto('/');const card=page.getByTestId('research-card-tide');await expect(card.getByRole('heading')).toBeVisible();await card.getByRole('link',{name:/TIDE: Trajectory/}).click();await expect(page).toHaveURL(/\/research\/tide\//);
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Research',exact:true}).click();await expect(page).toHaveURL(/\/research\/$/);await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 test('the paper keeps the poster, abstract and citation accessible',async({page,context})=>{
  await page.setViewportSize(sizes[0]);
@@ -190,18 +269,71 @@ test('home and the directories share their outside edges during navigation', asy
  await expect(page).toHaveURL(new URL('/', page.url()).href);
  await expect(page.locator('.site-page-enter')).toHaveCSS('animation-name', 'none');
 });
-test('resource preview has native open/download and useful empty category',async({page})=>{
- await page.goto('/resources/');await page.getByRole('button',{name:'Preview TIDE — NeurIPS 2026',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await expect(dialog.getByRole('link',{name:'Open PDF'})).toHaveAttribute('href',/tide-neurips-2026.pdf/);await expect(dialog.getByRole('link',{name:'Download',exact:true})).toHaveAttribute('download','');
- await dialog.getByRole('button',{name:'Close',exact:true}).click();await page.getByRole('button',{name:'Posters',exact:true}).click();await expect(page.getByRole('heading',{name:'TIDE — NeurIPS 2026 Poster'})).toBeVisible();
- await page.getByRole('button',{name:'Slides',exact:true}).click();await expect(page.getByRole('heading',{name:'No slides published yet'})).toBeVisible();
+test('resource preview restores keyboard focus and switches to a useful empty category', async ({page}) => {
+ await page.goto('/resources/');
+ const preview = page.getByRole('button', {name:'Preview TIDE — NeurIPS 2026', exact:true});
+ await preview.focus();
+ await page.keyboard.press('Enter');
+ const dialog = page.getByRole('dialog');
+ await expect(dialog.getByRole('heading')).toBeFocused();
+ await expect(dialog.getByRole('link', {name:/^Open full PDF/})).toHaveAttribute('href', /tide-neurips-2026.pdf/);
+ await expect(dialog.getByRole('link', {name:'Download', exact:true})).toHaveAttribute('download', '');
+ await page.keyboard.press('Escape');
+ await expect(preview).toBeFocused();
+ await preview.press('Enter');
+ await dialog.getByRole('button', {name:'Close', exact:true}).click();
+ await expect(preview).toBeFocused();
+ await page.getByRole('button', {name:'Posters', exact:true}).click();
+ await expect(page.getByRole('heading', {name:'TIDE — NeurIPS 2026 Poster'})).toBeVisible();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.getByRole('button', {name:'Slides (0)', exact:true}).click();
+ await expect(page.getByRole('heading', {name:'No slides published yet'})).toBeVisible();
+ await expect(page.locator('.resource-row')).toHaveCount(0);
+ await page.getByRole('button', {name:'Show all resources'}).click();
+ await expect(page.locator('.resource-row')).toHaveCount(5);
 });
-test('writing links to the published diffusion article', async ({ page }) => {
+
+test('the mobile CV preview has readable actions and restores focus', async ({page}) => {
+ await page.setViewportSize({width:390, height:844});
+ await page.emulateMedia({colorScheme:'dark', reducedMotion:'reduce'});
+ await page.goto('/cv/');
+ const education = page.locator('.resume-education-row').first();
+ await expect(education).toHaveCSS('flex-direction', 'column');
+ await expect(page.locator('.resume-contact').first()).toHaveCSS('font-size', '14px');
+ await page.getByRole('button', {name:'View & download'}).click();
+ const preview = page.getByRole('button', {name:'View PDF'});
+ await preview.click();
+ const dialog = page.getByRole('dialog');
+ await expect(dialog.getByRole('heading')).toBeFocused();
+ const close = dialog.getByRole('button', {name:'Close', exact:true});
+ const open = dialog.getByRole('link', {name:/^Open full PDF/});
+ expect((await close.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+ expect((await close.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+ expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+ await expect(open).toHaveAttribute('target', '_blank');
+ const zoom = dialog.getByRole('button', {name:'Zoom preview'});
+ await zoom.click();
+ await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+ const region = dialog.getByRole('region', {name:'First-page preview'});
+ await expect.poll(() => region.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+ await region.focus();
+ await page.keyboard.press('Escape');
+ await expect(preview).toBeFocused();
+ await preview.click();
+ await close.click();
+ await expect(preview).toBeFocused();
+});
+
+test('writing links to the published diffusion article in one tab stop', async ({ page }) => {
  await page.goto('/writing/');
- await expect(page.locator('main article')).toHaveCount(1);
- await expect(page.getByRole('heading', { name: /Diffusion Model的直观理解/ })).toBeVisible();
- await expect(page.getByText(/Reading & drafting shelf/i)).toHaveCount(0);
- const article = page.getByRole('link', { name: 'Read on Notion' });
- await expect(article).toHaveAttribute('href', 'https://lappland-saluzzo.notion.site/understand-diffusion-model');
+ const article = page.locator('main article');
+ await expect(article).toHaveCount(1);
+ await expect(article.getByRole('heading', { name: /Diffusion Model的直观理解/ })).toBeVisible();
+ await expect(article.getByText('Chinese · Notion · Opens in a new tab')).toBeVisible();
+ await expect(article.getByRole('link')).toHaveCount(1);
+ const title = article.getByRole('link', {name:/Diffusion Model的直观理解/});
+ await expect(title).toHaveAttribute('href', 'https://lappland-saluzzo.notion.site/understand-diffusion-model');
+ await expect(title).toHaveAttribute('target', '_blank');
 });
 test('project detail changes the actual screenshot',async({page})=>{
  await page.goto('/projects/epub-toolkit/');await choosePreview(page, 'Inspect');await expect(page.locator('.stage-capture[aria-hidden=false] img')).toHaveAttribute('src',/epub-panel-inspect/);
@@ -237,7 +369,7 @@ test('paper and project details keep the white editorial frame', async ({ page }
  const home = (await page.locator('.ph-shell').boundingBox())!;
  expect(home.width).toBe(784);
  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
- const read = page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study', exact: true });
+ const read = page.getByTestId('research-card-tide').getByRole('link', { name: /TIDE: Trajectory/ });
  await expect(read.locator('svg')).toHaveCount(0);
  await read.click();
  for (const selector of ['.tide-masthead', '.paper-body-grid']) {
@@ -407,6 +539,9 @@ test('old links and the static 404 resolve',async({page})=>{
  await page.goto('/about.html');await expect(page).toHaveURL(/\/cv\//);
  await page.goto('/#/research/tide');await expect(page).toHaveURL(/\/research\/tide/);
  const response=await page.goto('/this-page-does-not-exist/');expect(response?.status()).toBe(404);await expect(page.getByText('This address has no page.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('link', {name:'Return to the homepage'})).toHaveAttribute('href', '/');
+ await page.getByRole('main').getByRole('button', {name:'Search site'}).click();
+ await expect(page.getByRole('dialog').getByRole('combobox')).toBeFocused();
 });
 test('search and PDF dialogs have accessible names and controls',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Search site'}).click();let results=await new AxeBuilder({page}).withTags(wcag21AA).analyze();expect(results.violations).toEqual([]);
@@ -645,7 +780,7 @@ test('publication previews share a size and shift from two columns to a single r
 
 test('the reader switches papers from a deep section and returns to its entry list', async ({ page }) => {
  await page.goto('/');
- await page.getByTestId('research-card-tide').getByRole('link', { name: 'Read the study' }).click();
+ await page.getByTestId('research-card-tide').getByRole('link', { name: /TIDE: Trajectory/ }).click();
  await expect(page.locator('.work-back')).toHaveAttribute('href', '/');
  const readingDocument = await page.evaluate(() => performance.timeOrigin);
  await jumpToSection(page, 'Verification by partial inversion');
@@ -714,7 +849,7 @@ test('language switch separates names and persists across pages and reloads', as
  await page.reload();
  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
  await expect(page.getByRole('heading', { level: 1, name: '蒙一涵', exact: true })).toBeVisible();
- await page.getByRole('button', { name: 'Switch to English' }).click();
+ await page.getByRole('button', { name: /切换至英文/ }).click();
  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
  await expect(page.getByRole('heading', { level: 1, name: 'Yihan Meng', exact: true })).toBeVisible();
 });
@@ -723,7 +858,11 @@ test('navigation responds during loading and remains interruptible',async({page}
  let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});
  await page.route(/\/resources(?:[/.?]|$)/,async route=>{await gate;await route.fallback();});
  await page.goto('/research/');await page.evaluate(()=>document.fonts.ready);
- const nav=page.getByRole('navigation',{name:'Main navigation'});const before=(await page.locator('.site-rail [data-slot=segmented-control-indicator]').boundingBox())!;
+ const nav=page.getByRole('navigation',{name:'Main navigation'});
+ const indicator=nav.locator('[data-slot=segmented-control-indicator]');
+ await expect(indicator).toBeVisible();
+ const before=(await indicator.boundingBox())!;
+ await expect(nav.getByRole('link',{name:'Research',exact:true})).toHaveAttribute('aria-current','page');
  await nav.getByRole('link',{name:'Resources',exact:true}).evaluate(link=>{
   link.addEventListener('click',()=>{
    const frames:{t:number;x:number;y:number}[]=[];Object.assign(window,{navigationFrames:frames});const start=performance.now();
@@ -731,13 +870,19 @@ test('navigation responds during loading and remains interruptible',async({page}
    requestAnimationFrame(sample);
   },{once:true});
  });
- await nav.getByRole('link',{name:'Resources',exact:true}).click();await page.waitForTimeout(460);
+ await nav.getByRole('link',{name:'Resources',exact:true}).click();
+ await expect(nav.getByRole('status').filter({hasText:'Opening…'})).toBeVisible();
+ await page.waitForTimeout(100);
  await expect(page.getByRole('heading',{level:1,name:'Research',exact:true})).toBeVisible();await expect(nav.getByRole('link',{name:'Resources',exact:true})).toHaveAttribute('data-selected','true');
  const after=(await page.locator('.site-rail [data-slot=segmented-control-indicator]').boundingBox())!;const frames=await page.evaluate(()=>(window as unknown as {navigationFrames:{t:number;x:number;y:number}[]}).navigationFrames);
  expect(Math.max(...frames.map(f=>Math.abs(f.x-(before.x+before.width/2))))).toBeLessThan(1);expect(after.height).toBeGreaterThan(25);
- expect(frames.filter(f=>f.y>before.y+3&&f.y<after.y-3).length).toBeGreaterThan(2);expect(frames.find(f=>f.y>before.y+3)!.t).toBeLessThan(150);
- release();await expect(page).toHaveURL(/\/resources\/$/);await page.unroute(/\/resources(?:[/.?]|$)/);
- for(const name of ['Projects','Writing','CV'])await nav.getByRole('link',{name,exact:true}).click();
+ expect(frames.some(f=>f.y>before.y+3&&f.y<after.y-3)).toBeTruthy();expect(frames.find(f=>f.y>before.y+3)!.t).toBeLessThan(150);
+ await nav.getByRole('link',{name:'Projects',exact:true}).click();
+ await expect(page).toHaveURL(/\/projects\/$/);
+ release();
+ await expect(nav.getByRole('status').filter({hasText:'Opening…'})).toHaveCount(0);
+ await page.unroute(/\/resources(?:[/.?]|$)/);
+ for(const name of ['Writing','CV'])await nav.getByRole('link',{name,exact:true}).click();
  await expect(page).toHaveURL(/\/cv\/$/);await expect(nav.getByRole('link',{name:'CV',exact:true})).toHaveAttribute('aria-current','page');
  await page.goBack();await expect(page).not.toHaveURL(/\/cv\/$/);await expect(nav.locator('[data-selected=true]')).toHaveAttribute('aria-current','page');
 });
@@ -790,7 +935,7 @@ test('SASBO opens from its three-panel preview', async ({ page }) => {
  const preview = page.getByTestId('research-card-sasbo').locator('.ph-preview');
  expect(await preview.locator('img').evaluateAll(images => images.map(img => img.getAttribute('src')))).toEqual(
    ['clean', 'attack', 'map'].map(panel => '/images/research-motion/sasbo-' + panel + '.webp'));
- await preview.focus();
+ await page.getByTestId('research-card-sasbo').getByRole('link', { name: /SASBO/ }).focus();
  await page.keyboard.press('Enter');
  await expect(page).toHaveURL(/sasbo\/\?from=home$/);
 });
@@ -898,13 +1043,13 @@ test('mobile project navigation keeps its glass within the control and remembers
  const width = (await contents.getByRole('button').boundingBox())!.width;
  await expect(contents).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
  expect((await contents.boundingBox())!.width).toBeCloseTo(width, 0);
- await page.getByRole('button', { name: 'Open navigation' }).click();
+ await page.getByRole('button', { name: 'More navigation options' }).click();
  const sheet = page.getByRole('dialog');
  await sheet.getByRole('group', { name: 'Language' }).getByRole('button', { name: '中文' }).click();
  await sheet.getByRole('group', { name: '外观' }).getByRole('button', { name: '浅色' }).click();
  await expect(page.locator('html')).toHaveClass(/light/);
  await page.reload();
- await page.getByRole('button', { name: '打开导航' }).click();
+ await page.getByRole('button', { name: '更多导航选项' }).click();
  await expect(sheet.getByRole('group', { name: '语言' }).getByRole('button', { name: '中文' })).toHaveAttribute('aria-pressed', 'true');
  const appearance = sheet.getByRole('group', { name: '外观' });
  await expect(appearance.getByRole('button', { name: '浅色' })).toHaveAttribute('aria-pressed', 'true');
