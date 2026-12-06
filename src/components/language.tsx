@@ -21,6 +21,27 @@ function currentParagraph(): ReadingAnchor | null {
   return closest;
 }
 
+function loadVisibleChinese() {
+  const samples = new Map<string, Set<string>>();
+  for (const block of document.querySelectorAll('main :is(h1, h2, h3, h4, p, figcaption, li)')) {
+    const box = block.getBoundingClientRect();
+    if (box.width === 0 || box.bottom <= 0 || box.top >= innerHeight) continue;
+    const style = getComputedStyle(block);
+    const family = style.fontFamily.match(/Noto (?:Sans|Serif) SC Variable/)?.[0];
+    if (!family) continue;
+    const font = `${style.fontWeight} 1rem "${family}"`;
+    const characters = samples.get(font) ?? new Set<string>();
+    const localized = block.querySelector('[data-language="zh"]');
+    for (const character of (localized ?? block).textContent ?? '') {
+      if (/[^\x00-\x7f]/.test(character)) characters.add(character);
+    }
+    samples.set(font, characters);
+  }
+  for (const [font, characters] of samples) {
+    if (characters.size) void document.fonts.load(font, [...characters].join('')).catch(() => {});
+  }
+}
+
 export function LanguageProvider({children}: {children: ReactNode}) {
   const [language,setCurrent] = useState<Language>('en');
   const anchor = useRef<ReadingAnchor | null>(null);
@@ -37,38 +58,53 @@ export function LanguageProvider({children}: {children: ReactNode}) {
     document.documentElement.dataset.siteLanguage = language;
     const saved = anchor.current;
     anchor.current = null;
-    if (!saved) return;
-    const controller = new AbortController();
-    let frame = 0;
-    const cancel = () => { controller.abort(); cancelAnimationFrame(frame); };
-    // A user gesture or another navigation always owns the scroll position.
-    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) {
-      window.addEventListener(event, cancel, { capture: true, passive: true, signal: controller.signal });
+    if (!saved) {
+      if (language === 'zh') loadVisibleChinese();
+      return;
     }
+    const root = document.documentElement;
+    const controller = new AbortController();
+    const signals = { capture: true, passive: true, signal: controller.signal };
+    let frame = 0;
+    let alignedScroll = scrollY;
+    const cancel = () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+      delete root.dataset.languageAligning;
+    };
     const align = () => {
       if (controller.signal.aborted || !saved.node.isConnected || saved.path !== location.pathname) return;
       const drift = saved.node.getBoundingClientRect().top - saved.top;
       if (Math.abs(drift) > .5) window.scrollBy({top:drift, behavior:'instant'});
+      alignedScroll = scrollY;
     };
+    const observer = new ResizeObserver(align);
+    const article = saved.node.closest('article') ?? saved.node.closest('main');
+    // Calibrate in layout before the new translation and after late font or
+    // image changes. User scrolling ends the correction immediately.
+    root.dataset.languageAligning = '';
+    if (article) observer.observe(article);
+    observer.observe(saved.node);
+    const untilSettled = window.setTimeout(cancel, 1500);
+    controller.signal.addEventListener('abort', () => {
+      observer.disconnect();
+      window.clearTimeout(untilSettled);
+    }, {once:true});
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'popstate']) {
+      window.addEventListener(event, cancel, signals);
+    }
+    window.addEventListener('keydown', event => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancel();
+    }, signals);
+    window.addEventListener('scroll', () => {
+      if (Math.abs(scrollY - alignedScroll) > 1) cancel();
+    }, signals);
+    document.addEventListener('load', align, signals);
+    document.fonts.addEventListener('loadingdone', align, { signal: controller.signal });
     align();
-    // The first layout discovers the new language's font subsets. Reconcile
-    // their final metrics with the same paragraph after the font swap paints.
     frame = requestAnimationFrame(() => {
-      void document.fonts.ready.then(() => {
-        // Bilingual figures can change intrinsic size after their localized
-        // SVG decodes. Listen briefly for layout changes above the paragraph.
-        if (controller.signal.aborted) return;
-        const article = saved.node.closest('article') ?? saved.node.closest('main');
-        const observer = new ResizeObserver(align);
-        if (article) observer.observe(article);
-        const untilSettled = window.setTimeout(cancel, 1500);
-        document.addEventListener('load', align, {capture:true, signal:controller.signal});
-        controller.signal.addEventListener('abort', () => {
-          observer.disconnect();
-          window.clearTimeout(untilSettled);
-        }, {once:true});
-        frame = requestAnimationFrame(align);
-      });
+      if (language === 'zh') loadVisibleChinese();
+      align();
     });
     return cancel;
   }, [language]);

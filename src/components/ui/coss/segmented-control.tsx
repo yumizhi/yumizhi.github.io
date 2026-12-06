@@ -180,10 +180,12 @@ function SegmentedControlIndicator(): React.ReactElement {
     const solid = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)');
     const glass = root.hasAttribute('data-glass-selection');
     const scrub = root.hasAttribute('data-glass-scrub');
-    const cx = springValue<number>(0, travel);
-    const cy = springValue<number>(0, travel);
-    const width = springValue<number>(1, travel);
-    const height = springValue<number>(1, travel);
+    const rail = root.classList.contains('site-rail');
+    const spring = rail ? {stiffness:860, damping:42, mass:.56} : travel;
+    const cx = springValue<number>(0, spring);
+    const cy = springValue<number>(0, spring);
+    const width = springValue<number>(1, spring);
+    const height = springValue<number>(1, spring);
     const optics = glass ? selectionOptics(ink) : undefined;
     let current: HTMLElement | null = null;
     let targetRect: ActiveItemRect | null = null;
@@ -237,14 +239,51 @@ function SegmentedControlIndicator(): React.ReactElement {
       clearTimeout(releaseTimer);
       releaseTimer = window.setTimeout(lower, 280);
     }
+    // A distant destination should never highlight the intervening links.
+    // Cut the old material back from its ends and open the new one in place.
+    let stopExchange = () => {};
+    function exchange(rect: ActiveItemRect) {
+      const face = thumb!;
+      const style = getComputedStyle(face);
+      const previous = document.createElement('span');
+      previous.setAttribute('aria-hidden', 'true');
+      previous.dataset.departingSelection = '';
+      Object.assign(previous.style, {
+        position:'absolute', inset:'0 auto auto 0', pointerEvents:'none', zIndex:'-1',
+        width:style.width, height:style.height, transform:style.transform, transformOrigin:'0 0',
+        borderRadius:style.borderRadius, background:style.backgroundColor,
+      });
+      const start = style.clipPath === 'none' ? 'inset(0 round 999px)' : style.clipPath;
+      stopExchange();
+      lower();
+      root!.append(previous);
+      target(rect, true);
+      const closed = 'inset(48% 50% round 999px)';
+      const exit = previous.animate([{clipPath:start},{clipPath:closed}],
+        {id:'selection-release',duration:114,easing:'cubic-bezier(.4,0,.7,.4)',fill:'both'});
+      const enter = face.animate([{clipPath:closed},{clipPath:'inset(0 round 999px)'}],
+        {id:'selection-settle',duration:172,easing:'cubic-bezier(.18,.82,.22,1)'});
+      const clear = () => {
+        exit.cancel(); enter.cancel(); previous.remove(); stopExchange = () => {};
+      };
+      enter.onfinish = clear;
+      stopExchange = () => { enter.onfinish = null; clear(); };
+    }
     function sync(snap = false) {
       const item = ink!.querySelector<HTMLElement>(':scope > [data-selected="true"]') ?? ink!.querySelector<HTMLElement>(activeItemSelector);
-      if (!item || !item.offsetWidth) { lower(); thumb!.hidden = true; targetRect = null; return; }
+      if (!item || !item.offsetWidth) { stopExchange(); lower(); thumb!.hidden = true; targetRect = null; return; }
       if (press?.dragging) return;
       const rect = measureItem(item, root!);
       if (snap || !isSameRect(rect, targetRect)) {
-        if (current && item !== current && !snap) { raise(); settle(); }
-        target(rect, snap || item === current);
+        const stops = rail ? children().filter(el => el.offsetWidth) : [];
+        const distant = current && stops.includes(current) && Math.abs(stops.indexOf(item) - stops.indexOf(current)) > 1;
+        if (distant && !snap && !reduced.matches && !solid.matches && !thumb!.hidden) {
+          exchange(rect);
+        } else {
+          stopExchange();
+          if (current && item !== current && !snap) { raise(); settle(); }
+          target(rect, snap || item === current);
+        }
       }
       current = item;
     }
@@ -337,7 +376,7 @@ function SegmentedControlIndicator(): React.ReactElement {
     window.addEventListener('pointerup', finish); window.addEventListener('pointercancel', finish);
     window.addEventListener('blur', blur);
     return () => {
-      resize.disconnect(); mutations.disconnect(); clearTimeout(releaseTimer);
+      stopExchange(); resize.disconnect(); mutations.disconnect(); clearTimeout(releaseTimer);
       unsubscribe.forEach(stop => stop()); values.forEach(value => value.destroy()); cancelFrame(paint);
       optics?.destroy();
       reduced.removeEventListener('change', preference); solid.removeEventListener('change', preference);

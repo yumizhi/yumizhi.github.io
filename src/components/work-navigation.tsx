@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, X } from 'lucide-react';
@@ -61,20 +61,64 @@ function WorkBack({ kind, fallback }: { kind: WorkKind; fallback?: { href: strin
   </Link>;
 }
 
-function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; current: Work }) {
-  const { language } = useLanguage();
-  const isArchitecture = usePathname().endsWith('/architecture/');
-  const isCurrent = (item: Work) => !isArchitecture && item.slug === current.slug;
-  const en = language === 'en';
-  const title = kind === 'research' ? (en ? 'Papers' : '论文') : (en ? 'Projects' : '项目');
-  const label = kind === 'research' ? (en ? 'Switch publication' : '切换论文') : (en ? 'Switch project' : '切换项目');
+// The trigger belongs to the reader, but the sheet outlives that route.
+const PresentSheet = createContext<(kind: WorkKind) => void>(() => {});
+
+export function WorkSheetHost({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const [sheet, setSheet] = useState<{ path: string; kind: WorkKind } | null>(null);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => { setOpen(false); }, [path]);
+  return <PresentSheet.Provider value={kind => setSheet({ path, kind })}>
+    <Sheet open={open} onOpenChange={setOpen}>
+      {children}
+      {sheet && <SheetContent className="work-sheet" side="bottom" showCloseButton={false}
+        aria-describedby={undefined} onCloseAutoFocus={event => {
+          if (path !== sheet.path) event.preventDefault();
+        }}><SheetOptions kind={sheet.kind} /></SheetContent>}
+    </Sheet>
+  </PresentSheet.Provider>;
+}
+
+function useWorkOptions(kind: WorkKind) {
+  const en = useLanguage().language === 'en';
+  const path = usePathname().replace(/\/$/, '');
+  const isCurrent = (item: Work) => path === '/' + kind + '/' + item.slug;
   const catalogueLabel = kind === 'research' ? (en ? 'All publications' : '全部论文') : (en ? 'All projects' : '全部项目');
   const catalogue = '/' + kind + '/';
+  const row = (item: Work) => <><span className="work-option"><strong>{item.shortTitle}</strong><small>{en ? item.meta : item.metaZh}</small></span>
+    {isCurrent(item) && <Check size={15} aria-hidden="true"/>}</>;
+  return { en, catalogue, catalogueLabel, isCurrent, row };
+}
+
+function SheetOptions({ kind }: { kind: WorkKind }) {
+  const { en, catalogue, catalogueLabel, isCurrent, row } = useWorkOptions(kind);
+  const works = catalogues[kind];
+  const title = kind === 'research' ? (en ? 'Papers' : '论文') : (en ? 'Projects' : '项目');
+  return <>
+    <div className="work-sheet-head"><SheetTitle>{title}</SheetTitle><SheetClose aria-label={en ? 'Close' : '关闭'}><X size={18}/></SheetClose></div>
+    <ul>
+      <li><Link className="work-catalogue" href={catalogue}>{catalogueLabel}</Link></li>
+      {works.map(item => {
+        const selected = isCurrent(item);
+        const link = <Link href={`/${kind}/${item.slug}/`} data-work-picker
+          aria-current={selected ? 'page' : undefined}
+          onNavigate={selected ? event => event.preventDefault() : undefined}>{row(item)}</Link>;
+        return <li key={item.slug}>{selected ? <SheetClose asChild>{link}</SheetClose> : link}</li>;
+      })}
+    </ul>
+  </>;
+}
+
+function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; current: Work }) {
+  const { language } = useLanguage();
+  const en = language === 'en';
+  const label = kind === 'research' ? (en ? 'Switch publication' : '切换论文') : (en ? 'Switch project' : '切换项目');
+  const { catalogue, catalogueLabel, isCurrent, row } = useWorkOptions(kind);
   const content = <><span className="work-current" lang="en">{current.shortTitle}</span><ChevronDown size={14} aria-hidden="true"/></>;
   const name = current.shortTitle + ' · ' + label;
   const sheetLabel = kind === 'research' ? (en ? 'Switch paper' : '切换论文') : label;
-  const row = (item: Work) => <><span className="work-option"><strong>{item.shortTitle}</strong><small>{en ? item.meta : item.metaZh}</small></span>
-    {isCurrent(item) && <Check size={15} aria-hidden="true"/>}</>;
+  const presentSheet = useContext(PresentSheet);
   return <>
     <Menu modal={false}>
       <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name}>{content}</MenuTrigger>
@@ -84,22 +128,7 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
           aria-current={isCurrent(item) ? 'page' : undefined} label={item.shortTitle}>{row(item)}</MenuLinkItem>)}
       </MenuPopup>
     </Menu>
-    <Sheet>
-      <SheetTrigger asChild><button className="work-picker work-picker-sheet" id="work-picker-sheet" type="button"><span>{sheetLabel}</span><ChevronDown size={14} aria-hidden="true"/></button></SheetTrigger>
-      <SheetContent className="work-sheet" side="bottom" showCloseButton={false} aria-describedby={undefined}>
-        <div className="work-sheet-head"><SheetTitle>{title}</SheetTitle><SheetClose aria-label={en ? 'Close' : '关闭'}><X size={18}/></SheetClose></div>
-        <ul>
-          <li><Link className="work-catalogue" href={catalogue}>{catalogueLabel}</Link></li>
-          {works.map(item => {
-            const selected = isCurrent(item);
-            const link = <Link href={`/${kind}/${item.slug}/`} data-work-picker
-              aria-current={selected ? 'page' : undefined}
-              onNavigate={selected ? event => event.preventDefault() : undefined}>{row(item)}</Link>;
-            return <li key={item.slug}>{selected ? <SheetClose asChild>{link}</SheetClose> : link}</li>;
-          })}
-        </ul>
-      </SheetContent>
-    </Sheet>
+    <SheetTrigger asChild><button className="work-picker work-picker-sheet" id="work-picker-sheet" type="button" onClick={() => presentSheet(kind)}><span>{sheetLabel}</span><ChevronDown size={14} aria-hidden="true"/></button></SheetTrigger>
   </>;
 }
 

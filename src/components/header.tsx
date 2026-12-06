@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLinkStatus } from 'next/link';
 import { useTheme } from 'next-themes';
@@ -47,23 +47,19 @@ function sectionOf(path: string, href: string) {
   return href === '/' ? path === '/' : path === href.slice(0, -1) || path.startsWith(href);
 }
 
-function NavigationFeedback({ href, setPending }: { href: string; setPending: Dispatch<SetStateAction<string | null>> }) {
+function NavigationFeedback() {
   const { pending } = useLinkStatus();
-  const wasPending = useRef(false);
   const [delay, setDelay] = useState<'waiting' | 'long' | null>(null);
 
   useEffect(() => {
     if (!pending) {
-      if (wasPending.current) setPending(target => target === href ? null : target);
-      wasPending.current = false;
       setDelay(null);
       return;
     }
-    wasPending.current = true;
     const show = window.setTimeout(() => setDelay('waiting'), 350);
     const extend = window.setTimeout(() => setDelay('long'), 4500);
     return () => { window.clearTimeout(show); window.clearTimeout(extend); };
-  }, [pending, href, setPending]);
+  }, [pending]);
 
   return <span className="navigation-feedback" role="status">
     {pending && delay === 'waiting' && <Localized en="Opening…" zh="正在打开…" />}
@@ -71,14 +67,25 @@ function NavigationFeedback({ href, setPending }: { href: string; setPending: Di
   </span>;
 }
 
+function animateThemeChoice(control: HTMLElement | null) {
+  if (!control || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  control.getAnimations().find(animation => animation.id === 'theme-choice')?.cancel();
+  const animation = control.animate([
+    { backgroundColor: 'color-mix(in srgb, var(--foreground) 16%, transparent)' },
+    { offset: 1 },
+  ], { duration: 120, easing: 'ease-out' });
+  animation.id = 'theme-choice';
+}
+
 function AppearanceMenu({ theme, setTheme }: { theme: string; setTheme: (value: string) => void }) {
   const current = themes.find(option => option.value === theme) ?? themes[0];
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <DropdownMenu.Root>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenu.Trigger asChild>
-            <Button variant="ghost" size="icon" className="header-preference appearance-trigger"
+            <Button ref={trigger} variant="ghost" size="icon" className="header-preference appearance-trigger"
               aria-labelledby="header-appearance-label">
               {themes.map(({ value, icon: Icon }) => <Icon key={value} data-theme-option={value} size={18} aria-hidden="true" />)}
               <span className="sr-only" id="header-appearance-label">
@@ -96,7 +103,11 @@ function AppearanceMenu({ theme, setTheme }: { theme: string; setTheme: (value: 
       <DropdownMenu.Portal>
         <DropdownMenu.Content sideOffset={8} align="end" className="appearance-menu"
           aria-labelledby="header-appearance-label">
-          <DropdownMenu.RadioGroup value={theme} onValueChange={setTheme}>
+          <DropdownMenu.RadioGroup value={theme} onValueChange={value => {
+            if (value === theme) return;
+            setTheme(value);
+            animateThemeChoice(trigger.current);
+          }}>
             {themes.map(({ value, en, zh, icon: Icon }) => (
               <DropdownMenu.RadioItem value={value} key={value} className="appearance-option">
                 <Icon size={16} aria-hidden="true" />
@@ -116,7 +127,6 @@ function AppearanceMenu({ theme, setTheme }: { theme: string; setTheme: (value: 
 export function Header({ index }: { index: SearchItem[] }) {
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname();
-  const [pending, setPending] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
@@ -152,22 +162,44 @@ export function Header({ index }: { index: SearchItem[] }) {
   }, []);
 
   useEffect(() => {
-    setPending(null);
     setMenu(false);
     setOpen(false);
     setNavHidden(false);
 
-    let reference = Math.max(0, window.scrollY);
-    const update = () => {
-      const top = Math.max(0, window.scrollY);
-      const height = header.current?.offsetHeight ?? 0;
-      if (top <= height || top < reference - 10) setNavHidden(false);
-      else if (top > Math.max(reference + 10, height * 2)) setNavHidden(true);
-      else return;
-      reference = top;
+    const ordinaryMobile = window.matchMedia('(max-width: 42rem)');
+    const readScroll = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - innerHeight));
+    let reference = readScroll();
+    let hidden = false;
+    const reveal = () => {
+      hidden = false;
+      reference = readScroll();
+      setNavHidden(false);
     };
+    const update = () => {
+      const top = readScroll();
+      if (!ordinaryMobile.matches || !header.current?.offsetHeight || header.current.querySelector(':focus-visible') || top === 0) {
+        reveal();
+        return;
+      }
+      reference = hidden ? Math.max(top, reference) : Math.min(top, reference);
+      if (hidden ? reference - top >= 10 : top - reference >= 28) {
+        hidden = !hidden;
+        reference = top;
+        setNavHidden(hidden);
+      }
+    };
+    const siteHeader = header.current;
+    const revealOnKeyboardFocus = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) reveal();
+    };
+    siteHeader?.addEventListener('focusin', revealOnKeyboardFocus);
+    ordinaryMobile.addEventListener('change', reveal);
     window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    return () => {
+      siteHeader?.removeEventListener('focusin', revealOnKeyboardFocus);
+      ordinaryMobile.removeEventListener('change', reveal);
+      window.removeEventListener('scroll', update);
+    };
   }, [pathname]);
 
   return <>
@@ -180,17 +212,14 @@ export function Header({ index }: { index: SearchItem[] }) {
               key={href}
               className="destination"
               href={href}
-              onNavigate={() => {
-                if (href !== pathname && href.slice(0, -1) !== pathname) setPending(href);
-              }}
               aria-labelledby={`destination-${position}`}
               aria-current={sectionOf(pathname, href) ? 'page' : undefined}
-              data-selected={sectionOf(pending ?? pathname, href) || undefined}
+              data-selected={sectionOf(pathname, href) || undefined}
               data-primary={'primary' in destination || undefined}
             >
               <Icon size={17} aria-hidden="true" />
               <span className="destination-label" id={`destination-${position}`}><Localized en={en} zh={zh} /></span>
-              <NavigationFeedback href={href} setPending={setPending} />
+              <NavigationFeedback />
             </TransitionLink>
           ))}
         </SegmentedControl>
@@ -287,7 +316,11 @@ export function Header({ index }: { index: SearchItem[] }) {
                   <Monitor size={18} aria-hidden="true" /><span id="drawer-theme-label"><Localized en="Appearance" zh="外观" /></span>
                   <div className="drawer-segments" role="group" aria-labelledby="drawer-theme-label">
                     {themes.map(({ value, en, zh }) => (
-                      <button key={value} type="button" aria-pressed={(theme ?? 'system') === value} onClick={() => setTheme(value)}>
+                      <button key={value} type="button" aria-pressed={(theme ?? 'system') === value} onClick={event => {
+                        if ((theme ?? 'system') === value) return;
+                        setTheme(value);
+                        animateThemeChoice(event.currentTarget);
+                      }}>
                         <Localized en={en} zh={zh} />
                       </button>
                     ))}

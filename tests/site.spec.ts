@@ -925,21 +925,17 @@ test('navigation responds during loading and remains interruptible',async({page}
  const indicator=nav.locator('[data-slot=segmented-control-indicator]');
  await expect(indicator).toBeVisible();
  const before=(await indicator.boundingBox())!;
- await expect(nav.getByRole('link',{name:'Research',exact:true})).toHaveAttribute('aria-current','page');
- await nav.getByRole('link',{name:'Resources',exact:true}).evaluate(link=>{
-  link.addEventListener('click',()=>{
-   const frames:{t:number;x:number;y:number}[]=[];Object.assign(window,{navigationFrames:frames});const start=performance.now();
-   function sample(){const {x,y,width}=document.querySelector('.site-rail [data-slot=segmented-control-indicator]')!.getBoundingClientRect();frames.push({t:performance.now()-start,x:x+width/2,y});if(performance.now()-start<450)requestAnimationFrame(sample);}
-   requestAnimationFrame(sample);
-  },{once:true});
- });
- await nav.getByRole('link',{name:'Resources',exact:true}).click();
+ const current=nav.getByRole('link',{name:'Research',exact:true});
+ const next=nav.getByRole('link',{name:'Resources',exact:true});
+ await expect(current).toHaveAttribute('aria-current','page');
+ await next.click();
  await expect(nav.getByRole('status').filter({hasText:'Opening…'})).toBeVisible();
- await page.waitForTimeout(100);
- await expect(page.getByRole('heading',{level:1,name:'Research',exact:true})).toBeVisible();await expect(nav.getByRole('link',{name:'Resources',exact:true})).toHaveAttribute('data-selected','true');
- const after=(await page.locator('.site-rail [data-slot=segmented-control-indicator]').boundingBox())!;const frames=await page.evaluate(()=>(window as unknown as {navigationFrames:{t:number;x:number;y:number}[]}).navigationFrames);
- expect(Math.max(...frames.map(f=>Math.abs(f.x-(before.x+before.width/2))))).toBeLessThan(1);expect(after.height).toBeGreaterThan(25);
- expect(frames.some(f=>f.y>before.y+3&&f.y<after.y-3)).toBeTruthy();expect(frames.find(f=>f.y>before.y+3)!.t).toBeLessThan(150);
+ await expect(page.getByRole('heading',{level:1,name:'Research',exact:true})).toBeVisible();
+ await expect(current).toHaveAttribute('data-selected','true');
+ await expect(next).not.toHaveAttribute('data-selected');
+ const after=(await indicator.boundingBox())!;
+ expect(Math.abs(before.x-after.x)).toBeLessThan(1);
+ expect(Math.abs(before.y-after.y)).toBeLessThan(1);
  await expect(nav.getByRole('status').filter({hasText:'Choose another page to cancel.'})).toBeVisible({ timeout: 6500 });
  await nav.getByRole('link',{name:'Projects',exact:true}).click();
  await expect(page).toHaveURL(/\/projects\/$/);

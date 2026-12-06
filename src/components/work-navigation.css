@@ -90,3 +90,20 @@
 .work-footer strong { font: 570 clamp(.93rem,1.5vw,1.17rem)/1.35 var(--font-display),serif; }
 .work-footer a:hover strong { text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 40rem) { .work-footer { gap: 1rem; } }
+
+.work-sheet[data-state=open],
+[data-slot=sheet-overlay][data-state=open]:has(+ .work-sheet) {
+  animation-duration: 170ms;
+  animation-timing-function: cubic-bezier(.2,.8,.2,1);
+}
+.work-sheet[data-state=closed],
+[data-slot=sheet-overlay][data-state=closed]:has(+ .work-sheet) {
+  animation-duration: 130ms;
+  animation-timing-function: cubic-bezier(.4,0,.8,.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-sheet[data-state], [data-slot=sheet-overlay][data-state]:has(+ .work-sheet) {
+    animation: none;
+    transition: none;
+  }
+}

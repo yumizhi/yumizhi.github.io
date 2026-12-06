@@ -5,8 +5,8 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 }
 @media (max-width: 42rem) {
   .site-header .header-inner { transition: transform var(--motion-popup) var(--motion-ease); }
-  .site-header[data-nav-hidden]:not(:focus-within) .header-inner { transform: translateY(-110%); }
-  .site-header:focus-within .header-inner { transition: none; }
+  .site-header[data-nav-hidden]:not(:has(:focus-visible)) .header-inner { transform: translateY(-110%); }
+  .site-header:has(:focus-visible) .header-inner { transition: none; }
 }
 .header-inner > * { pointer-events: auto; }
 .site-header .header-actions { display: flex; gap: .125rem; padding: 2px; }

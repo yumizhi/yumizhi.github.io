@@ -8,6 +8,13 @@ import './article-section-nav.css';
 type Section = { id: string; en: string; zh: string };
 type Copy = { en: string; zh: string };
 
+function sectionScrollTop(target: HTMLElement, rootInset: number, maxScroll: number) {
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  return Math.max(0, Math.min(maxScroll, target.getBoundingClientRect().top + scrollY - margin - rootInset));
+}
+
+const sectionJumpDuration = 150;
+
 function revealRow(row: HTMLElement, panel: HTMLElement) {
   const bottom = row.offsetTop + row.offsetHeight;
   if (row.offsetTop < panel.scrollTop) panel.scrollTop = row.offsetTop;
@@ -22,17 +29,20 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const jumping = useRef(false);
+  const jumpFrame = useRef(0);
+  const jumpHash = useRef('');
+  const landing = useRef<Animation | null>(null);
   const keyboardOpen = useRef(false);
-  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const panelId = useId();
   const current = sections.find(section => section.id === active);
   const toggleId = useId();
 
-  function finishJump() {
-    clearTimeout(settle.current);
-    jumping.current = false;
-    delete document.documentElement.dataset.sectionJump;
+  function cancelJump() {
+    cancelAnimationFrame(jumpFrame.current);
+    jumpFrame.current = 0;
+    jumpHash.current = '';
+    landing.current?.cancel();
+    landing.current = null;
   }
 
   useEffect(() => {
@@ -48,11 +58,7 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       const y = Math.max(0, Math.min(maxScroll, scrollY));
       const rootInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const stops = targets.map(target => {
-        if (!target) return Infinity;
-        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-        return Math.max(0, Math.min(maxScroll, target.getBoundingClientRect().top + scrollY - margin - rootInset));
-      });
+      const stops = targets.map(target => target ? sectionScrollTop(target, rootInset, maxScroll) : Infinity);
       const i = Math.max(0, stops.findLastIndex(stop => stop <= y + 2));
       const current = links[i];
       if (!current) return;
@@ -72,56 +78,51 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
     }
-    function scroll() {
-      schedule();
-      if (jumping.current) {
-        clearTimeout(settle.current);
-        settle.current = setTimeout(finishJump, 180);
-      }
-    }
-    function interrupt() {
-      if (!jumping.current) return;
-      finishJump();
-      window.scrollTo({ top: scrollY, behavior: 'instant' });
-    }
     function keyboard(event: KeyboardEvent) {
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Escape'].includes(event.key)) interrupt();
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Escape'].includes(event.key)) cancelJump();
       if (event.key === 'Escape' && nav.current?.dataset.open === 'true') {
         setOpen(false);
         toggle.current?.focus({ preventScroll: true });
       }
     }
     function outside(event: PointerEvent) {
-      interrupt();
+      cancelJump();
       if (!nav.current?.contains(event.target as Node)) setOpen(false);
     }
     function layoutChange() {
       setOpen(false);
       schedule();
     }
+    function traversal() {
+      if (location.hash !== jumpHash.current) cancelJump();
+    }
     const observer = new ResizeObserver(schedule);
     for (const node of [list.current, document.body, ...targets]) if (node) observer.observe(node);
-    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-    window.addEventListener('wheel', interrupt, { passive: true });
-    window.addEventListener('touchstart', interrupt, { passive: true });
+    window.addEventListener('wheel', cancelJump, { passive: true });
+    window.addEventListener('touchstart', cancelJump, { passive: true });
     window.addEventListener('pointerdown', outside, { passive: true });
     window.addEventListener('keydown', keyboard);
+    window.addEventListener('popstate', traversal);
     wide.addEventListener('change', layoutChange);
     reduced.addEventListener('change', schedule);
+    reduced.addEventListener('change', cancelJump);
     update();
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      finishJump();
-      window.removeEventListener('scroll', scroll);
+      cancelJump();
+      window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      window.removeEventListener('wheel', interrupt);
-      window.removeEventListener('touchstart', interrupt);
+      window.removeEventListener('wheel', cancelJump);
+      window.removeEventListener('touchstart', cancelJump);
       window.removeEventListener('pointerdown', outside);
       window.removeEventListener('keydown', keyboard);
+      window.removeEventListener('popstate', traversal);
       wide.removeEventListener('change', layoutChange);
       reduced.removeEventListener('change', schedule);
+      reduced.removeEventListener('change', cancelJump);
     };
   }, [sections]);
 
@@ -153,11 +154,50 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
     if (!target) return;
     if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
     setOpen(false);
-    // Keep native fragment navigation, including hashchange, focus and Back/Forward.
-    jumping.current = true;
-    document.documentElement.dataset.sectionJump = '';
-    clearTimeout(settle.current);
-    settle.current = setTimeout(finishJump, 350);
+    cancelJump();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const hash = event.currentTarget.hash;
+    jumpHash.current = hash;
+    const from = scrollY;
+    const root = document.documentElement;
+    const rootInset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const to = sectionScrollTop(target, rootInset, root.scrollHeight - innerHeight);
+    const masthead = document.querySelector('.work-reader-sticky .reading-layout-tools');
+    const siteHeader = document.querySelector('.site-header');
+    const visibleHeight = innerHeight - Math.max(
+      masthead && getComputedStyle(masthead).position !== 'absolute' ? masthead.getBoundingClientRect().height : 0,
+      siteHeader?.getBoundingClientRect().height ?? 0,
+    );
+    const distance = Math.abs(to - from);
+
+    // The anchor's default action sets the fragment, history and focus. Measure
+    // its actual landing before replaying a nearby jump ahead of the next paint.
+    jumpFrame.current = requestAnimationFrame(start => {
+      jumpFrame.current = 0;
+      if (location.hash !== hash) return;
+      const destination = scrollY;
+      if (distance <= 2 || distance > visibleHeight / 2 || Math.abs(destination - to) > 2) {
+        const heading = target.matches('h2, h3, h4, figcaption')
+          ? target : target.querySelector('h2, h3, h4, figcaption');
+        if (heading && distance > visibleHeight / 2) {
+          landing.current = heading.animate([
+            { boxShadow: '-3px 0 0 -1px var(--nju)', offset: 0 },
+            { boxShadow: '-3px 0 0 -1px var(--nju)', offset: .4 },
+            { boxShadow: '0 0 0 -1px transparent' },
+          ], { duration: 320, easing: 'ease-out' });
+        }
+        return;
+      }
+
+      function step(now: number) {
+        const progress = Math.min(1, (now - start) / sectionJumpDuration);
+        const eased = 1 - (1 - progress) ** 3;
+        window.scrollTo({ top: from + (destination - from) * eased, behavior: 'instant' });
+        jumpFrame.current = progress < 1 ? requestAnimationFrame(step) : 0;
+      }
+      step(start);
+    });
   }
 
   return <nav ref={nav} className="article-section-nav" aria-label={label[language]} data-open={open}

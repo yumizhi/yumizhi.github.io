@@ -182,6 +182,7 @@ html:root {
 }
 
 /* Bilingual typography refinements (EN vs ZH metrics & CJK italic rule). */
+html[data-language-aligning] { overflow-anchor: none; }
 html[data-site-language="zh"] body {
   line-height: 1.8;
 }
@@ -311,13 +312,10 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
   body :is(.project-detail, .editorial-paper) { width: 100%; max-width: none; margin: 0; padding: 0; }
 }
 
-/* Prefer installed CJK faces on small devices. Both families retain a
-   downloadable fallback on platforms without a matching local font. */
-@media screen and (max-width: 48rem) {
-  :root {
-    --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
-    --font-display: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC Variable', Georgia, serif;
-  }
+/* Prefer installed CJK faces when available and keep a web-font fallback. */
+html[data-site-language="zh"] {
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
+  --font-display: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC Variable', Georgia, serif;
 }
 
 /* Native Chinese punctuation metrics, including a full-width stop at line end. */

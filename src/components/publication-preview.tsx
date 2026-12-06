@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { asset } from '@/lib/paths';
 import { Localized } from './language';
 import { PreviewMaterial } from './preview-material';
@@ -17,22 +17,26 @@ export function PublicationPreview({ slug, hidden }: { slug: string; hidden: boo
   const [enabled, setEnabled] = useState(false);
   const [decoded, setDecoded] = useState<Slug | null>(null);
   const frame = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const media = window.matchMedia(previewMedia);
     const update = () => setEnabled(media.matches);
     update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enabled || !(slug in proofs)) return;
     let current = true;
     const image = frame.current?.querySelector<HTMLImageElement>(`[data-slug="${slug}"]`);
+    if (image?.complete && image.naturalWidth) {
+      setDecoded(slug as Slug);
+      return;
+    }
     image?.decode().then(() => { if (current) setDecoded(slug as Slug); }).catch(() => {});
     return () => { current = false; };
   }, [enabled, slug]);
   if (!enabled) return null;
-  const selected = Object.keys(proofs).indexOf(decoded ?? '');
+  const selected = Object.keys(proofs).indexOf(decoded ?? slug);
   const place = (index:number) => ({ transform: `translateX(${(index-selected)*100}%)` });
   return <aside className="publication-margin" aria-hidden="true" inert>
     <figure data-visible={Boolean(decoded && !hidden)}>

@@ -120,6 +120,11 @@ export function ResearchIndex() {
       setQuery(params.get('q') ?? '');
       const view = (params.get('view') ?? pref) === 'grid' ? 'grid' : 'list';
       setView(view);
+      // Restore the actual preview before focus returns to its row.
+      const entry = history.state?.publicationEntry;
+      if (entry?.url === location.pathname + location.search + location.hash && entry.linkIndex != null) {
+        setPreview(entry.slug);
+      }
       if (first && (view !== 'list' || topic !== 'All' || params.get('q'))) setComposition('restored-publications');
       first = false;
       setReady(true);

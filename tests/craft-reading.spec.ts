@@ -28,10 +28,33 @@ for (const motion of ['reduce', 'no-preference'] as const) {
     await paragraph.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-220,behavior:'instant'}));
     const before=(await paragraph.boundingBox())!.y;
     for (const [button, lang] of [[/Switch to Chinese/,'zh-Hans'], [/切换至英文/,'en']] as const) {
+      await paragraph.evaluate(node => {
+        const offsets = new Promise<number[]>(resolve => {
+          window.addEventListener('click', () => {
+            const positions: number[] = [];
+            const start = performance.now();
+            function sample() {
+              // The timer runs after this frame's layout and ResizeObserver correction.
+              setTimeout(() => {
+                positions.push(node.getBoundingClientRect().top);
+                if (performance.now() - start < 300) requestAnimationFrame(sample);
+                else resolve(positions);
+              });
+            }
+            requestAnimationFrame(sample);
+          }, {once:true, capture:true});
+        });
+        Object.assign(window, { languageOffsets: offsets });
+      });
       await page.getByRole('button',{name:button}).click();
       await expect(page.locator('html')).toHaveAttribute('lang',lang);
       await page.evaluate(async()=>{await new Promise(requestAnimationFrame);await document.fonts.ready;await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);});
       expect(Math.abs((await paragraph.boundingBox())!.y-before)).toBeLessThan(3);
+      const offsets = await page.evaluate(() =>
+        (window as Window & { languageOffsets?: Promise<number[]> }).languageOffsets ?? []
+      );
+      expect(offsets.length).toBeGreaterThan(1);
+      expect(Math.max(...offsets.map(top => Math.abs(top - before)))).toBeLessThan(12);
     }
   });
 }
@@ -80,4 +103,35 @@ test('reopening during a closing flight settles without a ghost or hidden image'
   await expect.poll(() => page.locator('.paper-image-flight').count()).toBe(0);
   await expect(opener.locator('img')).toBeVisible();
   await expect(page.locator('body > [inert]')).toHaveCount(0);
+});
+
+test('ordinary mobile navigation hides after 28px and returns after 10px or keyboard focus', async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.goto('/research/');
+  const header = page.locator('.site-header');
+  await expect(header.locator('[data-slot="segmented-control-indicator"]')).toBeVisible();
+  const move = (top: number) => page.evaluate(async y => {
+    scrollTo({top:y, behavior:'instant'});
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  }, top);
+
+  await move(27);
+  await expect(header).not.toHaveAttribute('data-nav-hidden');
+  await move(28);
+  await expect(header).toHaveAttribute('data-nav-hidden','true');
+  await move(19);
+  await expect(header).toHaveAttribute('data-nav-hidden','true');
+  await move(18);
+  await expect(header).not.toHaveAttribute('data-nav-hidden');
+  await move(60);
+  await expect(header).toHaveAttribute('data-nav-hidden','true');
+  await header.getByRole('link', {name:'Research', exact:true}).focus();
+  await expect(header).not.toHaveAttribute('data-nav-hidden');
+  await expect(header.locator('.header-inner')).toHaveCSS('transform','none');
+
+  await page.goto('/research/tide/');
+  await move(400);
+  await expect(page.locator('.work-reader-sticky')).toBeInViewport();
+  await expect(header).not.toHaveAttribute('data-nav-hidden');
 });

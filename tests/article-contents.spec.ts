@@ -46,21 +46,68 @@ test('the position marker moves inside a chapter and the final section remains r
   await expect(last).toBeInViewport();
 });
 
-test('a wheel gesture interrupts a long anchor jump', async ({page})=>{
+test('nearby anchors scroll over several frames and react to wheel input', async ({page}) => {
   await page.setViewportSize({width:1440,height:800});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/research/tide/');
-  const link=page.locator('.article-section-nav [href="#citation"]');
-  await link.click();
+  const link = page.locator('.article-section-nav [href="#method"]');
+  const target = page.locator('#method');
+  const destination = await target.evaluate(node => {
+    node.scrollIntoView({behavior:'instant'});
+    return scrollY;
+  });
+  const from = destination - 180;
+  await page.evaluate(top => scrollTo({top, behavior:'instant'}), from);
+  const frames = await link.evaluate(node => new Promise<number[]>(resolve => {
+    node.addEventListener('click', () => {
+      const positions: number[] = [];
+      const start = performance.now();
+      function sample() {
+        positions.push(scrollY);
+        if (performance.now() - start < 240) requestAnimationFrame(sample);
+        else resolve(positions);
+      }
+      requestAnimationFrame(sample);
+    }, {once:true});
+    (node as HTMLElement).click();
+  }));
+  expect(new Set(frames.filter(y => y > from + 5 && y < destination - 5)).size).toBeGreaterThan(1);
+  expect(Math.abs(frames.at(-1)! - destination)).toBeLessThan(2);
+  await expect(target).toBeFocused();
+  await expect(page).toHaveURL(/#method$/);
+
+  await page.evaluate(top => scrollTo({top, behavior:'instant'}), from);
+  await link.evaluate(node => {
+    (node as HTMLElement).click();
+    requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new WheelEvent('wheel'))));
+  });
+  await page.waitForTimeout(220);
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(destination - 10);
+});
+
+test('distant anchors land directly and preserve the native fragment and focus', async ({page}) => {
+  await page.setViewportSize({width:1440,height:800});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/research/tide/');
+  const link = page.locator('.article-section-nav [href="#citation"]');
+  const target = page.locator('#citation');
+  const frames = await link.evaluate(node => {
+    (node as HTMLElement).click();
+    return new Promise<number[]>(resolve => {
+      const positions: number[] = [];
+      function sample() {
+        positions.push(scrollY);
+        if (positions.length < 4) requestAnimationFrame(sample);
+        else resolve(positions);
+      }
+      requestAnimationFrame(sample);
+    });
+  });
+  expect(frames[0]).toBeGreaterThan(800);
+  expect(Math.max(...frames) - Math.min(...frames)).toBeLessThan(2);
   await expect(page).toHaveURL(/#citation$/);
-  await page.mouse.move(640,350);
-  await page.mouse.wheel(0,-240);
-  await expect(page.locator('html')).not.toHaveAttribute('data-section-jump');
-  const y=await page.evaluate(()=>scrollY);
-  await page.waitForTimeout(650);
-  const later=await page.evaluate(()=>scrollY);
-  expect(later).toBeLessThan(y+30);
-  expect(await page.locator('#citation').evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(800);
+  await expect(target).toBeFocused();
+  await expect(link).toHaveAttribute('aria-current','location');
 });
 
 test('compact contents supports keyboard, direct fragments and Back',async({page})=>{
