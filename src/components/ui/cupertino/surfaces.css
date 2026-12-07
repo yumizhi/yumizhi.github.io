@@ -43,6 +43,20 @@
     mask-composite:exclude;
   }
 }
+/* Let the moving selection transmit the rail underneath, including the
+   sampled page on narrow screens. Keep the solid tint for accessibility. */
+@media (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference) {
+  .site-header .site-rail > [data-slot=segmented-control-indicator] {
+    background:
+      radial-gradient(ellipse at var(--light-x) 0%, rgb(255 255 255 / .14), transparent 68%),
+      linear-gradient(var(--light-angle), rgb(255 255 255 / .07), transparent 52%, rgb(255 255 255 / .05));
+    box-shadow:inset 0 0 0 .8px var(--lens-line), inset 0 -1px 2px #29193609,
+      0 1px 2px #190d2412, 0 4px 12px -4px #190d2424;
+  }
+  .site-header .site-rail > [data-slot=segmented-control-indicator][data-lifted] {
+    box-shadow:var(--lens-shadow),inset 0 0 0 1px var(--lens-line);
+  }
+}
 @media (min-width:73rem) and (min-height:30rem) {
   /* No fictitious window edge around a rail resting on bare paper. */
   .site-header .site-rail::after { display:none; }
