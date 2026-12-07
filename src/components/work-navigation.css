@@ -12,7 +12,7 @@
 .work-reader-rail :is(.work-back,.work-picker,.reader-more,.toc-toggle) svg { flex: none; }
 .work-reader-rail :is(a,button):focus-visible { outline: 2px solid var(--nju); outline-offset: -2px; }
 .work-reader-rail :is(a,button):active { background-color: var(--accent); }
-@media (hover:hover) {
+@media (hover:hover) and (pointer:fine) {
   .work-reader-rail :is(.work-back,.work-picker,.reader-more,.toc-toggle):hover {
     color: var(--nju); background: var(--accent);
   }
@@ -22,7 +22,7 @@
   min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
 .work-reader-rail :is(.work-picker-sheet,.reader-more,.work-back-label) { display: none; }
-.work-reader-rail .work-picker-menu { border-bottom: 1px solid var(--border-subtle); }
+.work-reader-rail .work-picker-menu { font-weight:620; }
 .work-reader-rail .work-picker > svg { transition: rotate 180ms var(--motion-ease); }
 .work-reader-rail .work-picker[aria-expanded=true] > svg { rotate: 180deg; }
 .work-menu { min-width: min(17rem, calc(100vw - 2rem)); }
@@ -51,17 +51,19 @@
     align-items: center; width: min(var(--directory-measure), 100%); margin-inline: auto; padding-block: .2rem;
   }
   .work-reader-rail :is(.work-picker-sheet,.reader-more) { display: inline-flex; }
-  .work-reader-rail .work-picker-sheet { justify-content: center; background: var(--lens-tint); color:var(--nju); }
+  .work-reader-rail .work-picker-sheet { justify-content:center; font-weight:640; }
+  .work-browse { min-width:0; }
+  .work-picker-sheet .work-current { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .work-reader-rail .work-picker-sheet[aria-expanded=true] { color:var(--nju); }
   .work-reader-rail .work-picker-menu { display: none; }
   .work-reader-rail .work-source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .work-reader-rail .reader-more { justify-content: center; }
 }
 @media (max-width: 32rem) {
   .work-reader-rail { grid-template-columns: auto minmax(0,1fr) auto auto; gap: .125rem; }
-  .work-reader-rail .work-source, .work-reader-rail .reader-more svg { display: none; }
+  .work-reader-rail .work-source, .work-reader-rail .reader-more span { display:none; }
   .work-reader-rail .work-back-label { display: inline; }
-  html[data-site-language=zh] .work-reader-rail .work-picker-sheet { white-space: nowrap; }
-  html[data-site-language=zh] .work-reader-rail .work-picker-sheet svg { display: none; }
+  .work-reader-rail .toc-toggle > svg:last-child { display:none; }
   .work-reader-rail :is(.work-back,.work-picker,.reader-more,.toc-toggle) { padding-inline: .4rem; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -138,7 +138,7 @@ test('compact navigation keeps labeled touch targets and tablet orientation keep
    expect(box.x + box.width).toBeLessThanOrEqual(width);
   }
   if (width <= 390) {
-   await expect(nav.getByRole('link')).toHaveCount(2);
+   await expect(nav.getByRole('link',{name:'Home',exact:true})).toBeVisible();
    const more = (await page.getByRole('button', { name: 'More navigation options' }).boundingBox())!;
    expect(more.width).toBeGreaterThanOrEqual(44);
    expect(more.height).toBeGreaterThanOrEqual(44);
@@ -270,7 +270,7 @@ test('the paper keeps the poster, abstract and citation accessible',async({page,
  await jumpToSection(page, 'Abstract');
  await expect(page).toHaveURL(/#abstract$/);
  await expect(page.locator('#abstract')).toContainText('Watermarking text-to-image diffusion models');
- await page.getByRole('button',{name:'Copy BibTeX'}).first().click();await expect(page.getByRole('button',{name:'Copied',exact:true}).first()).toBeVisible();
+ await page.getByRole('button',{name:'Copy'}).first().click();await expect(page.getByRole('button',{name:'Copied',exact:true}).first()).toBeVisible();
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('meng2026tide');
 });
 test('TIDE editing examples present both sources under every transformation', async ({ page }) => {
@@ -470,7 +470,7 @@ test('citations switch formats with the keyboard and download BibTeX', async ({ 
  await expect(popover.getByRole('tab', { name: 'APA' })).toHaveAttribute('aria-selected', 'true');
  await expect(popover.getByRole('tabpanel')).toContainText('Meng, Y.');
  await popover.getByRole('tab', { name: 'GB/T 7714' }).click();
- await popover.getByRole('button', { name: 'Copy GB/T 7714', exact: true }).click();
+ await popover.getByRole('button', { name: 'Copy', exact: true }).click();
  await expect(popover.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('[C]');
  const download = page.waitForEvent('download');
@@ -874,7 +874,7 @@ test('the reader switches papers from a deep section and returns to its entry li
 test('the mobile paper chooser opens from the bottom and keeps the entry route', async ({ page }) => {
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/research/tide/?from=home#verification');
- const picker = page.getByRole('button', { name: 'Switch paper', exact: true });
+ const picker = page.getByRole('button', { name: 'TIDE · Switch paper', exact: true });
  await picker.click();
  const sheet = page.getByRole('dialog', { name: 'Papers' });
  await expect(sheet).toBeInViewport();

@@ -74,7 +74,7 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
   padding-block: 34px 48px;
 }
 .tide-abstract h2 { margin-bottom: 20px; }
-.tide-abstract h2, .tide-bib-heading h2 { font-size: clamp(23px, 2.3vw, 30px); }
+.tide-abstract h2 { font-size: clamp(23px, 2.3vw, 30px); }
 .tide-abstract p, .tide-prose { color: var(--paper-text); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.8; }
 .tide-abstract p + p { margin-top: .85em; }
 .tide-abstract p { font-size: 16px; }
@@ -125,7 +125,7 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
 .tide-scene-picker img { display: block; width: 2.2rem; height: 2.2rem; border-radius: .5rem; }
 .tide-scene-picker button { position: relative; }
 .tide-scene-picker [aria-pressed=true] img { outline: 2px solid var(--nju); outline-offset: 2px; }
-.tide-figure-note, .tide-bib-heading, .tide-paper-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tide-figure-note, .tide-paper-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tide-comparison figcaption { margin: 0; }
 .tide-comparison-toolbar { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; }
 .tide-versions .tide-reference { background: #18151bd9; border-radius: 5px; padding: .15rem .35rem; }
@@ -148,7 +148,6 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
 .tide-table-wrap tbody tr:last-child { background: var(--paper-gray); font-weight: 650; }
 .tide-table-wrap tbody tr:last-child th { font-weight: 650; }
 .tide-table-wrap > p { margin-top: 8px; color: var(--paper-caption); font-size: 12px; }
-.tide-bib-heading { margin-bottom: 14px; }
 .tide-citation .bibtex { background: var(--paper-frame); }
 .tide-paper-footer { padding: 25px 0 36px; font-size: 13px; }
 @media(max-width:620px) {

@@ -28,14 +28,20 @@ The local review bundle is in `../outputs/motion-polish/` relative to the reposi
 The site uses the [Liquid Glass UI renderer](../../../src/components/liquid-glass/README.md) on WebGL 2 devices. The initial render and accessibility alternatives keep the existing HTML controls usable without the renderer.
 
 - GlassLens tracks selection in the catalog, citation formats, and detail controls. The mobile language and appearance choices use GlassTabs with radio semantics. The desktop navigation keeps its vertical indicator and route handoff.
-- GlassPopup stretches from the work selector and morphs over the appearance and PDF action buttons. Escape plays the return. The host waits for the renderer to finish before removing the panel.
+- The work selector uses a plain menu. GlassPopup morphs over the appearance and PDF action buttons. Escape plays the return. The host waits for the renderer to finish before removing the panel.
 - GlassSearch opens at the invoking control and expands to the available width. On an idle field the category buttons separate from its edge. Typing merges them and grows the result list. The original command dialog remains available without WebGL. Directory inputs use GlassInput and its detachable clear button.
-- GlassButtonGroup shares a single surface across related actions in the citation panel, figure viewer and PDF pager. GlassSwap handles changing labels and zoom symbols. Full-resolution figures stay outside the optical effects.
-- Narrow navigation and reading bars sample the scrolling page. The mobile menu and work sheet use a radial profile with subdued edges. The citation uses GlassCard with a narrow bezel. This keeps background text from stretching across the card on wide displays. The labels on comparison photographs use smaller GlassCards and leave the source images unchanged. Applying button lighting to these larger surfaces produced a thick bright rim in the first phone review.
+- GlassButtonGroup shares a single surface across related actions in the figure viewer and PDF pager. GlassSwap handles changing labels and zoom symbols. Full-resolution figures stay outside the optical effects.
+- Persistent navigation uses a flat selection. Narrow reading bars use the page colour so opening a sheet cannot leave its dimming layer in the toolbar. The mobile menu and work sheet use a radial profile with subdued edges. The citation uses GlassCard with a narrow bezel. This keeps background text from stretching across the card on wide displays. The labels on comparison photographs use smaller GlassCards and leave the source images unchanged. Applying button lighting to these larger surfaces produced a thick bright rim in the first phone review.
 
 The renderer loads after hydration and shares its engine. The original controls cover unavailable WebGL, reduced motion, higher contrast, forced colours and reduced transparency. Local recordings are in `../outputs/glass-review/` and `../outputs/original-glass/` outside the published tree.
 
-### Browser observations
+### Persistent controls and scrolling
+
+A glass anchor continues sampling the page even when CSS hides its canvas. The appearance menu now mounts the anchor when opening and releases it after the return finishes. The mobile reader uses an opaque strip so neither the scrolling text nor the sheet backdrop changes its colour. The citation editor gives each format the same grid cell. Inactive formats contribute to layout but stay outside focus and the accessibility tree. A shorter citation leaves space below it.
+
+On the TIDE article, a three-second Chrome scroll sampled drawImage, fillRect, drawArrays and drawElements. At 1440 × 900 the count fell from 2,568 to zero. At 390 × 844 it fell from 1,430 to zero. These counts exclude browser compositing and do not measure hardware power use. The three citation formats occupied the same height at each width. Local captures are in `../outputs/flat-review/`.
+
+### Earlier browser observations
 
 Chrome recordings cover the desktop site at 1440 px, touch emulation at 390 px and the citation, document and image controls at 1280 px. A separate 320 px check used Chinese and dark mode. The short landscape check used a 740 × 320 viewport. These runs used software WebGL and do not measure phone GPU performance.
 

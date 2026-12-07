@@ -1,15 +1,15 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Ellipsis } from 'lucide-react';
-import { Localized } from './language';
+import { Localized, useLanguage } from './language';
 
 export function ReaderMore() {
-  const id = useId();
+  const { language } = useLanguage();
   return <button id="reader-more-trigger" className="reader-more" type="button" aria-haspopup="dialog"
-    aria-labelledby={id} onClick={event => document.dispatchEvent(new CustomEvent('site-menu-request', { detail: event.currentTarget }))}>
+    aria-label={language === 'zh' ? '更多' : 'More'} onClick={event => document.dispatchEvent(new CustomEvent('site-menu-request', { detail: event.currentTarget }))}>
     <Ellipsis size={17} aria-hidden="true" />
-    <span id={id}><Localized en="More" zh="更多" /></span>
+    <span><Localized en="More" zh="更多" /></span>
   </button>;
 }
 

@@ -64,7 +64,7 @@ test('citation text stays available when the system clipboard rejects a copy',as
   await page.goto('/');
   await page.getByRole('button',{name:'Cite TIDE'}).click();
   const dialog=page.getByRole('dialog',{name:'Cite TIDE'});
-  await dialog.getByRole('button',{name:'Copy BibTeX'}).click();
+  await dialog.getByRole('button',{name:'Copy'}).click();
   await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
   await expect(dialog.getByRole('tabpanel')).toContainText('@inproceedings');
 });

@@ -1,7 +1,6 @@
 // Red and green encode the local surface normal. A flat face has neutral
 // displacement. Each rounded corner joins the same shoulder as the straight sides.
-export function makeLensMap(width: number, height: number, radius: number, shoulder: number, profile: 'edge' | 'bar' | 'selection' = 'edge') {
-  const optical = profile === 'bar';
+export function makeLensMap(width: number, height: number, radius: number, shoulder: number, profile: 'edge' | 'selection' = 'edge') {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -19,19 +18,15 @@ export function makeLensMap(width: number, height: number, radius: number, shoul
       const depth = radius - corner - Math.min(Math.max(qx, qy), 0);
       const nx = Math.sign(px) * (corner ? cx / corner : Number(qx > qy));
       const ny = Math.sign(py) * (corner ? cy / corner : Number(qy >= qx));
-      // A rounded shoulder refracts toward the centre. Snell's law for
-      // air/glass gives the lateral ray offset through a unit thickness.
       const t = Math.max(0, Math.min(1, depth / shoulder));
-      const angle = optical ? Math.asin(1-t) : 0;
-      const bend = optical ? 116 * Math.tan(angle - Math.asin(Math.sin(angle)/1.48)) : depth >= 0 && depth < shoulder ? 126 * (1 - depth / shoulder) ** 1.55 : 0;
+      const bend = depth >= 0 && depth < shoulder ? 126 * (1 - depth / shoulder) ** 1.55 : 0;
       const i = (y * width + x) * 4;
       // Sample slightly nearer the centre under the travelling selection.
       // Taper magnification into the shoulder so the two fields join.
       const zoom = profile === 'selection' ? 78*t*t*(3-2*t) : 0;
       pixels.data[i] = 128 - nx * bend - zoom*px/halfW;
       pixels.data[i + 1] = 128 - ny * bend - zoom*py/halfW;
-      // Blue is independent of displacement and masks the frosted interior.
-      pixels.data[i + 2] = optical ? 255*t*t*(3-2*t) : 128;
+      pixels.data[i + 2] = 128;
       pixels.data[i + 3] = depth < 0 ? 0 : 255;
     }
   }

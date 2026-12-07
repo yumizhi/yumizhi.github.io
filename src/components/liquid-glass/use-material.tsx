@@ -1,7 +1,5 @@
 'use client';
 
-import { controlOptics } from '../reading-glass';
-
 import { useEffect, useMemo, useState } from 'react';
 
 type Kit = typeof import('./runtime');
@@ -39,21 +37,4 @@ export function useMaterialMenu(opening: 'stretch' | 'morph' = 'stretch') {
     anchor: kit && popup ? <kit.GlassPopupAnchor popup={popup}/> : null,
     surface: kit && popup ? <kit.GlassPopupSurface popup={popup}/> : null,
   };
-}
-
-// A bar samples the page under it on scroll. Keep its ink and the sticky
-// positioning outside the renderer so the hit targets never stretch.
-export function FloatingMaterial({query}: {query:string}) {
-  const [visible,setVisible] = useState(false);
-  useEffect(()=>{
-    const viewport=matchMedia(query);
-    const sync=()=>setVisible(viewport.matches);
-    sync();
-    viewport.addEventListener('change',sync);
-    return ()=>viewport.removeEventListener('change',sync);
-  },[query]);
-  const kit=useMaterial(visible);
-  return kit ? <span className="floating-material" data-glass-host="" aria-hidden="true">
-    <kit.GlassLayer tint={.38} blur={5} optics={controlOptics} swell={false} pull={false}/>
-  </span> : null;
 }

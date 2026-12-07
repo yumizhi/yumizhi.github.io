@@ -28,16 +28,23 @@ test('without WebGL, dragging across unequal filter labels selects the label und
 });
 
 for (const width of [320,390,768]) {
-  test('reading glass stays centred and leaves the chapter menu usable at '+width, async ({page})=>{
+  test('reading navigation stays centred and leaves the chapter menu usable at '+width, async ({page})=>{
     await page.setViewportSize({width,height:844});
     await page.goto('/research/sasbo/');
     const bar=page.locator('.work-reader-rail');
-    await expect.poll(()=>bar.evaluate(el=>Boolean(el.querySelector('.floating-material[data-glass-ready]')) || getComputedStyle(el,'::before').backdropFilter.includes('url('))).toBe(true);
     await page.evaluate(()=>scrollTo(0,400));
     const box=(await bar.boundingBox())!;
     const viewport=await page.evaluate(()=>document.documentElement.clientWidth);
     expect(Math.abs(box.x+box.width/2-viewport/2)).toBeLessThan(1);
     expect(box.x).toBeGreaterThanOrEqual(7);
+    const surface=()=>page.locator('.reading-layout-tools').evaluate(el=>getComputedStyle(el,'::before').backgroundColor);
+    const paper=await surface();
+    expect(paper).not.toBe('rgba(0, 0, 0, 0)');
+    await bar.locator('.work-picker-sheet').click();
+    await expect(page.locator('.work-sheet')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.work-sheet')).toBeHidden();
+    expect(await surface()).toBe(paper);
     await bar.locator('.toc-toggle').click();
     await expect(bar.locator('.toc-panel')).toBeInViewport();
     await page.keyboard.press('Escape');
@@ -48,7 +55,7 @@ for (const width of [320,390,768]) {
 test('live search resizes through intermediate heights and restores the trigger', async ({page})=>{
   await page.goto('/');
   const trigger=page.locator('#site-search-trigger');
-  await expect(trigger).toHaveAttribute('data-glass-ready','');
+  await expect(trigger).toBeVisible();
   await trigger.click();
   const input=page.getByRole('combobox').first();
   await expect(input).toBeFocused();
@@ -108,7 +115,7 @@ test('the moving lens paints, commits the filter and hands focus back after a me
 test('Escape returns the visible menu to its trigger over multiple frames', async ({page})=>{
   await page.goto('/');
   const trigger=page.locator('.appearance-trigger');
-  await expect(trigger).toHaveAttribute('data-glass-ready','');
+  await expect(trigger).toBeVisible();
   await trigger.click();
   const popup=page.locator('.appearance-menu');
   await expect.poll(()=>popup.evaluate(el=>Number(el.style.getPropertyValue('--glass-out')))).toBeGreaterThan(.95);
@@ -145,7 +152,7 @@ test('search grows from its invoking control and reverses without a stranded dia
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/research/');
   const trigger=page.locator('#site-search-trigger');
-  await expect(trigger).toHaveAttribute('data-glass-ready','');
+  await expect(trigger).toBeVisible();
   const start=(await trigger.boundingBox())!;
   const frames=page.evaluate(()=>new Promise<number[][]>(resolve=>{
     const samples:number[][]=[];
@@ -174,16 +181,14 @@ test('search grows from its invoking control and reverses without a stranded dia
   await expect(trigger).toBeFocused();
 });
 
-test('the citation card has one surface and one keyboard toolbar',async({page})=>{
+test('download and copy are separate keyboard actions',async({page})=>{
   await page.goto('/research/');
   await page.getByRole('button',{name:'Cite TIDE',exact:true}).click();
   const card=page.locator('.citation-card');
   await expect(card).toHaveAttribute('data-glass-ready','');
-  const actions=card.getByRole('toolbar',{name:'Citation actions'});
-  await expect(actions.locator(':scope > canvas')).toHaveCount(1);
-  await actions.getByRole('button',{name:'Download .bib for TIDE',exact:true}).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(actions.getByRole('button',{name:'Copy BibTeX'})).toBeFocused();
+  await card.getByRole('button',{name:'Download .bib for TIDE',exact:true}).focus();
+  await page.keyboard.press('Tab');
+  await expect(card.getByRole('button',{name:'Copy',exact:true})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(card).toHaveCount(0);
 });
@@ -217,3 +222,20 @@ test('the next preview stays outside the aperture and cover labels use the image
   await expect(cover.locator('.cover-legend[data-glass-ready]')).toHaveCount(3);
   await expect(cover.locator('img')).toHaveCount(3);
 });
+
+for (const width of [320, 1440]) {
+  test('switching citation format keeps the reading position at '+width, async ({page})=>{
+    await page.setViewportSize({width,height:844});
+    await page.goto('/research/tide/');
+    const block=page.locator('.citation-block');
+    await block.scrollIntoViewIfNeeded();
+    await page.evaluate(()=>document.fonts.ready);
+    const bounds=()=>block.evaluate(el=>[el.getBoundingClientRect().height,window.scrollY]);
+    const initial=await bounds();
+    for(const name of ['APA','GB/T 7714','BibTeX']){
+      await block.getByRole('tab',{name}).click();
+      await expect(block.getByRole('tabpanel')).toBeVisible();
+      expect(await bounds()).toEqual(initial);
+    }
+  });
+}

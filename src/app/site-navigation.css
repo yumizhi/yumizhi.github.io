@@ -16,10 +16,6 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 }
 .site-header .header-actions button::after { content: none; }
 .compact-action-label { display: none; }
-.site-header .reader-glass {
-  --glass-wash: color-mix(in srgb, var(--background) 40%, transparent);
-  --frost: .85px;
-}
 .site-rail[data-slot="segmented-control"], .site-segments[data-slot="segmented-control"] {
   position: relative;
   display: inline-flex;
@@ -52,8 +48,7 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 }
 .site-rail .destination { min-width: 2.75rem; min-height: 2.75rem; }
 .site-rail .destination[aria-current] .destination-label {
-  text-decoration: underline; text-underline-offset: .27em;
-  text-decoration-thickness: 1px;
+  font-weight:650;
 }
 .site-rail .destination:first-of-type { gap: .4rem; }
 .site-rail .destination:not(:first-of-type) svg { display: none; }
@@ -85,19 +80,29 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   outline: 2px solid var(--nju);
   outline-offset: -2px;
 }
+/* Keep Home, both catalogues, search and the complete menu one tap away. */
 @container navigation (max-width: 37rem) {
-  .site-header .destination:not([data-primary]), .site-header .header-preference { display: none; }
-  .site-header .site-rail { gap: .125rem; padding-inline: 2px; }
-  .site-header .header-actions .mobile-menu { display: inline-flex !important; }
-  .site-header .header-actions :is(.mobile-menu, #site-search-trigger) {
-    width: auto; padding-inline: clamp(.35rem, 2cqw, .75rem);
-    gap: .25rem; font-size: .8125rem;
+  .site-header .destination:not([data-primary]), .site-header .header-preference { display:none; }
+  .site-header .site-rail { gap:0; padding:0; }
+  .site-header .destination[data-primary] { padding-inline:clamp(.35rem,2cqw,.8rem); }
+  .site-header .destination:first-of-type .destination-label {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
   }
-  .compact-action-label { display: inline; }
+  .site-header .header-actions { gap:0; padding:0; }
+  .site-header .header-actions .mobile-menu { display:inline-flex !important; }
+  .site-header .mobile-menu[data-current] { color:var(--nju); background:var(--accent); }
 }
-@container navigation (max-width: 20rem) {
-  .site-header .destination[data-primary] { padding-inline: .55rem; }
-  .site-header .header-actions :is(.mobile-menu, #site-search-trigger) > svg { display: none; }
+@container navigation (min-width:26rem) and (max-width:37rem) {
+  .site-header .header-actions :is(.mobile-menu,#site-search-trigger) { width:auto; padding-inline:.65rem; gap:.35rem; }
+  .compact-action-label { display:inline; font-size:.8125rem; }
+}
+@media (width < 73rem) or (height < 30rem) {
+  .site-header .header-inner::before {
+    content:""; position:absolute; inset:0 calc(50% - 50vw);
+    background:var(--background); border-bottom:1px solid var(--border-subtle);
+    z-index:-1; pointer-events:none;
+  }
+  .site-header .header-inner { position:relative; isolation:isolate; }
 }
 @media (pointer: coarse) {
   .site-segments [data-slot="segmented-control-item"] { min-height: 2.75rem; }
@@ -223,12 +228,10 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   }
 }
 
-/* A rail occupies its own paper margin on desktop. */
-.site-header .reader-glass, .paper-reader-toolbar .reader-glass {
-  --glass-wash: color-mix(in srgb, var(--background) 46%, transparent);
-  --frost: 7px;
-  box-shadow: 0 0 0 .65px color-mix(in srgb, var(--foreground) 9%, transparent),
-    0 2px 9px -4px color-mix(in srgb, var(--foreground) 13%, transparent);
+.site-header .site-rail { background:transparent; box-shadow:none; border:0; }
+.site-header .site-rail > [data-slot=segmented-control-indicator] {
+  background:color-mix(in srgb,var(--foreground) 6%,transparent);
+  border-radius:.7rem; box-shadow:none;
 }
 @media screen and (min-width: 73rem) and (min-height: 30rem) {
   header.site-header { height: 0; overflow: visible; }
@@ -243,12 +246,9 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   }
   .site-header .site-rail .destination {
     width: 100%; justify-content: start; gap: .65rem;
-    padding-inline: .75rem; border-radius: 1.15rem;
+    padding-inline: .75rem; border-radius: .7rem;
   }
   .site-header .site-rail .destination svg { display: block; }
-  .site-rail[data-slot="segmented-control"] > [data-slot="segmented-control-indicator"] {
-    border-radius: 1.15rem;
-  }
   .site-header .header-actions { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
