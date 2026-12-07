@@ -1,5 +1,6 @@
 'use client';
 
+import { FloatingMaterial, useMaterial, useMaterialMenu } from './liquid-glass/use-material';
 import { BarLens } from './ui/cupertino/bar-lens';
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -67,16 +68,20 @@ const PresentSheet = createContext<(kind: WorkKind) => void>(() => {});
 
 export function WorkSheetHost({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const kit=useMaterial();
   const [sheet, setSheet] = useState<{ path: string; kind: WorkKind } | null>(null);
   const [open, setOpen] = useState(false);
   useLayoutEffect(() => { setOpen(false); }, [path]);
   return <PresentSheet.Provider value={kind => setSheet({ path, kind })}>
     <Sheet open={open} onOpenChange={setOpen}>
       {children}
-      {sheet && <SheetContent className="work-sheet" side="bottom" showCloseButton={false}
+      {sheet && <SheetContent data-glass-host={kit ? "" : undefined} className="work-sheet" side="bottom" showCloseButton={false}
         aria-describedby={undefined} onCloseAutoFocus={event => {
           if (path !== sheet.path) event.preventDefault();
-        }}><SheetOptions kind={sheet.kind} /></SheetContent>}
+        }}>
+        {kit && <kit.GlassLayer tint={.74} blur={14} optics={kit.panelOptics} swell={false} pull={false}/>}
+        <div className="work-sheet-scroll"><SheetOptions kind={sheet.kind} /></div>
+      </SheetContent>}
     </Sheet>
   </PresentSheet.Provider>;
 }
@@ -119,11 +124,12 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
   const content = <><span className="work-current" lang="en">{current.shortTitle}</span><ChevronDown size={14} aria-hidden="true"/></>;
   const name = current.shortTitle + ' · ' + label;
   const sheetLabel = kind === 'research' ? (en ? 'Switch paper' : '切换论文') : label;
+  const glass = useMaterialMenu();
   const presentSheet = useContext(PresentSheet);
   return <>
     <Menu modal={false}>
-      <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name}>{content}</MenuTrigger>
-      <MenuPopup className="work-menu" align="start" side="bottom" sideOffset={8}>
+      <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name} data-glass-host={glass.host}>{glass.anchor}<span className="picker-label">{content}</span></MenuTrigger>
+      <MenuPopup surface={glass.surface} className="work-menu" align="start" side="bottom" sideOffset={8}>
         <MenuLinkItem className="work-catalogue" closeOnClick={false} render={<Link href={catalogue} />} label={catalogueLabel}>{catalogueLabel}</MenuLinkItem>
         {works.map(item => <MenuLinkItem key={item.slug} closeOnClick={isCurrent(item)} render={<Link href={`/${kind}/${item.slug}/`} onNavigate={isCurrent(item) ? event => event.preventDefault() : undefined} data-work-picker/>}
           aria-current={isCurrent(item) ? 'page' : undefined} label={item.shortTitle}>{row(item)}</MenuLinkItem>)}
@@ -140,6 +146,7 @@ export function WorkNavigation({ kind, slug, children, fallback }: {
   return <div className="work-reader-rail" role="group" aria-labelledby="reading-nav-label">
     <span id="reading-nav-label" className="sr-only"><Localized en="Reading navigation" zh="阅读导航" /></span>
     <BarLens />
+    <FloatingMaterial query="(width < 76rem) or (height < 30rem)" />
     <WorkBack kind={kind} fallback={fallback} />
     <div className="work-browse"><Picker kind={kind} current={current} works={works} /></div>
     {children}

@@ -6,6 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Localized, useLanguage } from './language';
 import { moveFigure, stopFigureFlight } from './figure-flight';
 import { asset } from '@/lib/paths';
+import { useMaterial } from './liquid-glass/use-material';
 import './paper-feature.css';
 
 type Copy = { en: string; zh: string };
@@ -15,6 +16,7 @@ export function PaperFeature({ image, compact, width, height, alt, title, captio
   id?: string; illustration?: 'overview' | 'detail'; caption?: ReactNode; pdf?: string; primary?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const kit = useMaterial(open);
   const [dialogImage, setDialogImage] = useState<string>();
   const [zoomed, setZoomed] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -64,11 +66,12 @@ export function PaperFeature({ image, compact, width, height, alt, title, captio
       <Dialog.Content className="paper-lightbox" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
         <div className="paper-lightbox-bar">
           <Dialog.Title><Localized {...title} /></Dialog.Title>
-          <button type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
-            {zoomed ? <Minus size={17} /> : <Plus size={17} />}
+          <button data-glass-host={kit ? "" : undefined} type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
+            {kit && <kit.GlassLayer/>}
+            {kit ? <kit.GlassSwap>{zoomed ? <Minus size={17}/> : <Plus size={17}/>}</kit.GlassSwap> : zoomed ? <Minus size={17}/> : <Plus size={17}/>}
           </button>
           {pdf && <a href={asset(pdf)} target="_blank" rel="noreferrer"><Localized en="Open PDF" zh="打开 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
-          <Dialog.Close aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}><X size={19} /></Dialog.Close>
+          <Dialog.Close data-glass-host={kit ? "" : undefined} aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}>{kit && <kit.GlassLayer/>}<X size={19} /></Dialog.Close>
         </div>
         <div className="paper-lightbox-viewport" data-zoomed={zoomed} tabIndex={0} role="region" aria-label={title[language]}>
           <img ref={mountedImage} src={dialogImage || asset(image)} width={width} height={height} alt={imageDescription} />

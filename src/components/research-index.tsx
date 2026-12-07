@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { ChevronDown, LayoutGrid, List, Search } from 'lucide-react';
+import { ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { papers, site, type Paper } from '@/lib/content';
 import { matchesSearch, paperSearchKeywords } from '@/lib/search';
 import { motionTokens } from '@/lib/motion';
@@ -16,7 +16,7 @@ import { TransitionLink } from './providers';
 import { PublicationPreview, previewMedia } from './publication-preview';
 import { ResearchCard } from './research-card';
 import { Button } from './ui/button';
-import { Input } from './ui/input';
+import { DirectorySearch } from './directory-search';
 import './research-directory.css';
 
 const topicDefs = [
@@ -177,15 +177,7 @@ export function ResearchIndex() {
           options={topics}
         />
         <div className="filter-controls">
-          <label className="search-field">
-            <Search size={16} />
-            <Input
-              aria-label={searchLabel}
-              placeholder={searchLabel}
-              value={query}
-              onChange={e => update('q', e.target.value)}
-            />
-          </label>
+          <DirectorySearch label={searchLabel} value={query} onChange={value=>update('q',value)}/>
           <FilterTabs
             value={view}
             onChange={value => update('view', value)}

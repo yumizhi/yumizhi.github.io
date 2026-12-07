@@ -4,6 +4,7 @@ import { useRef, useState, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight, Ellipsis, Link2, ZoomIn, ZoomOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { DropdownMenu } from 'radix-ui';
+import { useMaterial, useMaterialMenu } from './liquid-glass/use-material';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { Resource } from '@/lib/content';
@@ -28,6 +29,8 @@ export function PDFViewer({
   fallbackFocus?: RefObject<HTMLElement | null>;
 }) {
   const { language } = useLanguage();
+  const kit = useMaterial(!!resource);
+  const menu = useMaterialMenu('morph');
   const zh = language === 'zh';
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copied = resource !== null && copiedId === resource.id;
@@ -114,7 +117,11 @@ export function PDFViewer({
               </div>
               <div className="pdf-toolbar-actions">
                 {canSwitch && items && (
-                  <div className="pdf-nav-group" role="group" aria-label={zh ? '切换文档' : 'Switch document'}>
+                  kit ? <kit.GlassButtonGroup size="lg" material="clear" className="pdf-glass-pager" aria-label={zh ? '切换文档' : 'Switch document'}>
+                    <kit.GlassButtonGroupItem aria-label={zh ? '上一份文档' : 'Previous document'} onClick={()=>switchDocument(-1)}><ChevronLeft aria-hidden="true"/></kit.GlassButtonGroupItem>
+                    <kit.GlassButtonGroupText><kit.GlassSwap>{currentIndex+1}</kit.GlassSwap> / {items.length}</kit.GlassButtonGroupText>
+                    <kit.GlassButtonGroupItem aria-label={zh ? '下一份文档' : 'Next document'} onClick={()=>switchDocument(1)}><ChevronRight aria-hidden="true"/></kit.GlassButtonGroupItem>
+                  </kit.GlassButtonGroup> : <div className="pdf-nav-group" role="group" aria-label={zh ? '切换文档' : 'Switch document'}>
                     <button
                       type="button"
                       className="pdf-nav-btn"
@@ -143,6 +150,7 @@ export function PDFViewer({
                 <Button
                   variant="outline"
                   size="sm"
+                  data-glass-host={kit ? "" : undefined}
                   aria-controls="pdf-page-preview"
                   aria-pressed={zoomed}
                   onClick={() => {
@@ -150,16 +158,22 @@ export function PDFViewer({
                     if (zoomed) preview.current?.scrollTo(0, 0);
                   }}
                 >
-                  {zoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
+                  {kit && <kit.GlassLayer/>}
+                  {kit ? <kit.GlassSwap>{zoomed ? <ZoomOut/> : <ZoomIn/>}</kit.GlassSwap> : zoomed ? <ZoomOut/> : <ZoomIn/>}
                   <Localized en={zoomed ? 'Fit to width' : 'Zoom preview'} zh={zoomed ? '恢复适宽' : '放大预览'} />
                 </Button>
                 <DropdownMenu.Root modal={false} open={actionsOpen} onOpenChange={setActionsOpen}>
                   <DropdownMenu.Trigger asChild>
-                    <Button type="button" variant="outline" size="icon" aria-label={zh ? '更多 PDF 操作' : 'More PDF actions'}>
+                    <Button data-glass-host={menu.host} type="button" variant="outline" size="icon" aria-label={zh ? '更多 PDF 操作' : 'More PDF actions'}>
+                      {menu.anchor}
                       <Ellipsis size={17} aria-hidden="true" />
                     </Button>
                   </DropdownMenu.Trigger>
-                  <DropdownMenu.Content className="pdf-action-menu" sideOffset={5} align="end">
+                  <DropdownMenu.Content className="pdf-action-menu" sideOffset={menu.surface ? -44 : 5} align="end"
+                    data-glass-popup={menu.host} data-glass-skip={menu.host}
+                    data-open={actionsOpen ? '' : undefined} data-ending-style={actionsOpen ? undefined : ''}>
+                    {menu.surface}
+                    <div data-glass-list={menu.host}>
                     <DropdownMenu.Item onSelect={() => { void copyFileLink(); }}>
                       {copied ? <CopyCheckIcon copied size={14} /> : <Link2 size={14} aria-hidden="true" />}
                       <Localized en={copied ? 'Copied' : 'Copy link'} zh={copied ? '已复制' : '复制链接'} />
@@ -170,6 +184,7 @@ export function PDFViewer({
                         <Localized en="Download" zh="下载" />
                       </a>
                     </DropdownMenu.Item>
+                    </div>
                   </DropdownMenu.Content>
                 </DropdownMenu.Root>
               </div>

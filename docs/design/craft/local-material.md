@@ -25,10 +25,20 @@ The local review bundle is in `../outputs/motion-polish/` relative to the reposi
 
 ## Glass controls
 
-The [Liquid Glass UI examples](https://liquidglass.onemorethink.dev/docs) informed four interactions. The implementation uses the site's existing semantic controls, Motion springs, CSS and local SVG filters. It does not require a second rendering engine or a copy of the article behind each control.
+The site uses the [Liquid Glass UI renderer](../../../src/components/liquid-glass/README.md) on WebGL 2 devices. The initial render and accessibility alternatives keep the existing HTML controls usable without the renderer.
 
-- [Tabs](https://liquidglass.onemorethink.dev/docs/tabs) and [buttons](https://liquidglass.onemorethink.dev/docs/button). A pressed selection grows, magnifies the ink underneath and stretches along the direction of travel. Release resolves the label under the pointer. Pulling an individual button gives at most four pixels of travel per axis.
-- [Menus](https://liquidglass.onemorethink.dev/docs/menu). The opening starts at the aligned edge with the trigger width. Its mouth widens before the far edge settles. Labels retain their typeset size. On phones the existing work sheet rises from the bottom.
-- [Search](https://liquidglass.onemorethink.dev/docs/search). The input stays at the top as the results change height. Typing again retargets the current height. Keyboard selection and focus return remain with the existing command dialog.
+- GlassLens tracks selection in the catalog, citation formats, detail controls and mobile preferences. The desktop navigation keeps its vertical indicator and route handoff.
+- GlassPopup stretches from the work selector and morphs over the appearance and PDF action buttons. Escape plays the return. The host waits for the renderer to finish before removing the panel.
+- GlassSearch opens at the invoking control and expands to the available width. On an idle field the category buttons separate from its edge. Typing merges them and grows the result list. The original command dialog remains available without WebGL. Directory inputs use GlassInput and its detachable clear button.
+- GlassButtonGroup handles PDF paging. GlassSwap handles changing labels and zoom symbols. Full-resolution figures stay outside the optical effects.
+- Narrow navigation and reading bars sample the scrolling page. The mobile menu, work sheet and citation panel use a radial profile with subdued edges. Applying button lighting to these larger surfaces produced a thick bright rim in the first phone review.
 
-The mobile bar samples the live backdrop. A rounded distance field supplies a refracting shoulder and a separate mask for the diffuse centre. Only changes in bar dimensions require a new map. The text remains outside the filter. Browsers without reliable SVG backdrop support use native blur. Increased contrast and reduced transparency use solid surfaces. The wide desktop navigation sits on blank paper, so only the selected item and utility group carry a material.
+The renderer loads after hydration and shares its engine. The original controls cover unavailable WebGL, reduced motion, higher contrast, forced colours and reduced transparency. Local recordings are in `../outputs/original-glass/` outside the published tree.
+
+### Browser observations
+
+Chrome recordings cover the desktop site at 1440 px, touch emulation at 390 px and the citation, document and image controls at 1280 px. A separate 320 px check used Chinese and dark mode. The short landscape check used a 740 × 320 viewport. These runs used software WebGL and do not measure phone GPU performance.
+
+Frame sampling exposed two integration errors. The search field initially grew in place because its origin was measured after the first style calculation. The revised opening began at the 44 px trigger and reached a width of 506 px in the desktop sample. Escape originally snapped the menu shut on the keyboard path. The revised return remained mounted for 34 sampled frames, about 540 ms in that run. The tests check intermediate states independently of frame rate.
+
+On the mobile Research page, the WebGL draw count stayed at 10 over a 1.1 second idle sample and reached 222 after opening search. Four rapid keyboard reversals left no dialog mounted. With reduced motion enabled, the Chinese query 正交 returned TIDE with no active glass surfaces.

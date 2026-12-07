@@ -33,17 +33,22 @@ const SegmentedControlContext: React.Context<SegmentedControlSize> =
 export function SegmentedControl({
   className,
   children,
+  lens,
+  material,
   render,
   size = "default",
   ...props
 }: useRender.ComponentProps<"div"> & {
+  lens?: React.ReactNode;
+  material?: React.ReactNode;
   size?: SegmentedControlSize;
 }): React.ReactElement {
   const defaultProps = {
     children: (
       <>
-        <div data-segment-items="">{children}</div>
-        <SegmentedControlIndicator />
+        {material}
+        <div data-segment-items="" data-glass-host={lens ? "" : undefined}>{lens}{children}</div>
+        {!lens && <SegmentedControlIndicator />}
       </>
     ),
     className: cn(

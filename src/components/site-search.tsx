@@ -1,11 +1,12 @@
 'use client';
 
+import { useMaterial } from './liquid-glass/use-material';
 import { followResults } from './ui/cupertino/search-size';
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useSearchNavigation } from './publication-navigation';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { BookOpen, FolderOpen, Languages, Mail, X } from 'lucide-react';
+import { BookOpen, FolderOpen, Languages, Mail, X, Files, Command as Actions } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/coss/button';
 import {
@@ -42,6 +43,11 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   const { language, setLanguage } = useLanguage();
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
+  const material = useMaterial();
+  // Keep a search that opened during chunk loading on its original input.
+  const [session,setSession] = useState({open,material});
+  if (session.open !== open) setSession({open,material:open ? material : session.material});
+  const glass = session.material;
   const searchNavigation = useSearchNavigation();
   const paperDestination = useRef<string | undefined>(undefined);
   useEffect(() => { if (open) paperDestination.current = undefined; }, [open]);
@@ -50,6 +56,20 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   // supplies their focus handlers as siblings of the popup.
   const labelFocusBoundaries = useCallback((popup: HTMLDivElement | null) => {
     if (!popup?.parentElement) return;
+    // Measure the real invocation site, including the reader More button.
+    // A keyboard shortcut can also open search with no visible anchor.
+    const source=trigger.current?.getBoundingClientRect();
+    if (source && source.width && source.height && popup.classList.contains('glass-command')) {
+      const target=popup.getBoundingClientRect();
+      popup.style.setProperty('--search-x', (source.left-target.left)+'px');
+      popup.style.setProperty('--search-y', (source.top-target.top+(source.height-48)/2)+'px');
+      popup.style.setProperty('--search-width',source.width+'px');
+      // Establish the measured geometry before Base UI releases its first
+      // frame. Otherwise the browser interpolates from the default origin.
+      popup.dataset.measuring = '';
+      void popup.offsetWidth;
+      delete popup.dataset.measuring;
+    }
     const viewport = popup.parentElement;
     const label = () => {
       const guards = viewport.querySelectorAll(':scope > [data-base-ui-focus-guard]');
@@ -62,7 +82,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
     const observer = new MutationObserver(() => { if (label()) observer.disconnect(); });
     observer.observe(viewport, {childList: true});
     return () => observer.disconnect();
-  }, [en]);
+  }, [en,trigger]);
   const dark = resolvedTheme === 'dark';
 
   const tidePaper = papers.find(p => p.slug === 'tide');
@@ -185,9 +205,22 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
     return <BookOpen size={16} strokeWidth={1.65} aria-hidden="true" />;
   }
 
+  const layers = glass ? [
+    {value:'research', label:groups[0].label, icon:<BookOpen/>, groups:[groups[0]]},
+    {value:'projects', label:groups[1].label, icon:<FolderOpen/>, groups:[groups[1]]},
+    {value:'library', label:en ? 'Library' : '资料与写作', icon:<Files/>, groups:groups.slice(2,5)},
+    {value:'actions', label:groups[5].label, icon:<Actions/>, groups:[groups[5]]},
+  ].map(({groups:sections,...layer}) => ({
+    ...layer, items:sections.flatMap(section=>section.items.map(item=>({
+      value:item.href, label:item.title, keywords:[item.keywords,section.label,item.kind], icon:renderIcon(item),
+    }))),
+  })) : [];
+
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandDialogPopup ref={labelFocusBoundaries} className="site-command" finalFocus={() => {
+      <CommandDialogPopup ref={labelFocusBoundaries} className={glass ? "site-command glass-command" : "site-command"}
+        initialFocus={glass ? () => document.querySelector<HTMLInputElement>('.glass-command input') ?? true : undefined}
+        finalFocus={() => {
         const slug = paperDestination.current;
         if (!slug) return trigger.current;
         return document.querySelector<HTMLElement>(`article[data-work="${slug}"] h1`) ?? false;
@@ -198,7 +231,19 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
         <CommandDialogPrimitive.Description className="sr-only">
           {en ? 'Find research, projects, writing, resources, and quick actions.' : '搜索研究、项目、文章、文档与快捷操作。'}
         </CommandDialogPrimitive.Description>
-        <Command items={groups} itemToStringValue={(item: PaletteItem) => item.title}
+        {glass ? <>
+          <glass.GlassSearch layers={layers} layersAfter={520} tint={.64} blur={12}
+            className="site-search-field" label={en ? 'Search query' : '搜索关键词'}
+            placeholder={en ? 'Search this site…' : '搜索本站…'}
+            empty={en ? 'No results. Try TIDE, BibTeX, email, or CV.' : '暂无结果。试试 TIDE、BibTeX、邮箱或简历。'}
+            onAction={result => {
+              const item = groups.flatMap(group=>group.items).find(item=>item.href===result.value);
+              if (item) select(item);
+            }}/>
+          <CommandDialogPrimitive.Close data-glass-host="" className="glass-search-dismiss" aria-label={en ? 'Close search' : '关闭搜索'}>
+            <glass.GlassLayer/><X size={18} aria-hidden="true"/>
+          </CommandDialogPrimitive.Close>
+        </> : <Command items={groups} itemToStringValue={(item: PaletteItem) => item.title}
           filter={(item: PaletteItem, query) => matchesSearch(item.title, item.keywords, query)}>
           <CommandInput
             aria-label={en ? 'Search query' : '搜索关键词'}
@@ -236,7 +281,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
             <span><Kbd>↵</Kbd> <Localized en="Run / Open" zh="打开 / 执行" /></span>
             <span><Kbd>Esc</Kbd> <Localized en="Close" zh="关闭" /></span>
           </CommandFooter>
-        </Command>
+        </Command>}
       </CommandDialogPopup>
     </CommandDialog>
   );

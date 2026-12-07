@@ -46,7 +46,7 @@ export function BarLens({ target }: { target?: string }) {
     let release = () => {};
     function press(e: PointerEvent) {
       const button = (e.target as Element).closest<HTMLElement>('.header-actions button,.work-back,.work-picker,.reader-more,.toc-toggle');
-      if (!button || !e.isPrimary || e.button || !motion.matches) return;
+      if (!button || button.hasAttribute('data-glass-host') || !e.isPrimary || e.button || !motion.matches) return;
       release();
       const events = new AbortController();
       const options = {signal:events.signal};

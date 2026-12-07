@@ -1,6 +1,14 @@
 import { test, expect } from './fixtures';
 
-test('dragging across unequal filter labels selects the label under the pointer', async ({ page }) => {
+test('without WebGL, dragging across unequal filter labels selects the label under the pointer', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = new Proxy(original, {
+      apply(target, self, args) {
+        return args[0] === 'webgl2' ? null : Reflect.apply(target, self, args);
+      },
+    });
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/research/');
   const group = page.getByRole('group', { name: 'Filter research' });
@@ -24,10 +32,11 @@ for (const width of [320,390,768]) {
     await page.setViewportSize({width,height:844});
     await page.goto('/research/sasbo/');
     const bar=page.locator('.work-reader-rail');
-    await expect.poll(()=>bar.evaluate(el=>getComputedStyle(el,'::before').backdropFilter)).toContain('url(');
+    await expect.poll(()=>bar.evaluate(el=>Boolean(el.querySelector('.floating-material[data-glass-ready]')) || getComputedStyle(el,'::before').backdropFilter.includes('url('))).toBe(true);
     await page.evaluate(()=>scrollTo(0,400));
     const box=(await bar.boundingBox())!;
-    expect(Math.abs(box.x+box.width/2-width/2)).toBeLessThan(1);
+    const viewport=await page.evaluate(()=>document.documentElement.clientWidth);
+    expect(Math.abs(box.x+box.width/2-viewport/2)).toBeLessThan(1);
     expect(box.x).toBeGreaterThanOrEqual(7);
     await bar.locator('.toc-toggle').click();
     await expect(bar.locator('.toc-panel')).toBeInViewport();
@@ -39,6 +48,7 @@ for (const width of [320,390,768]) {
 test('live search resizes through intermediate heights and restores the trigger', async ({page})=>{
   await page.goto('/');
   const trigger=page.locator('#site-search-trigger');
+  await expect(trigger).toHaveAttribute('data-glass-ready','');
   await trigger.click();
   const input=page.getByRole('combobox').first();
   await expect(input).toBeFocused();
@@ -47,7 +57,7 @@ test('live search resizes through intermediate heights and restores the trigger'
     const values:number[]=[];
     const start=performance.now();
     function sample(){
-      values.push(Math.round(document.querySelector('.site-command')!.getBoundingClientRect().height));
+      values.push(Math.round(document.querySelector('.site-search-field [data-glass-host]')!.getBoundingClientRect().height));
       if(performance.now()-start<650) requestAnimationFrame(sample);
       else resolve(values);
     }
@@ -56,7 +66,110 @@ test('live search resizes through intermediate heights and restores the trigger'
   await input.fill('EPUB Toolkit');
   const frames=await heights;
   expect(new Set(frames).size).toBeGreaterThan(3);
-  expect(frames.at(-1)!).toBeLessThan(frames[0]);
+  expect(frames.at(-1)!).toBeGreaterThan(frames[0]);
   await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test.use({ launchOptions: {
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  args: ['--enable-unsafe-swiftshader'],
+} });
+
+test('the moving lens paints, commits the filter and hands focus back after a menu closes', async ({page}) => {
+  await page.goto('/research/');
+  const group = page.getByRole('group', {name:'Filter research'});
+  const host = group.locator('[data-glass-host]');
+  await expect(host).toHaveCount(1);
+  const buttons = group.getByRole('button');
+  const a = (await buttons.first().boundingBox())!;
+  const b = (await buttons.last().boundingBox())!;
+  await page.mouse.move(a.x+16,a.y+16);
+  await page.mouse.down();
+  await page.mouse.move(b.x+14,b.y+16,{steps:12});
+  await expect(host).toHaveAttribute('data-glass-moving','');
+  await expect.poll(() => host.locator('canvas').first().evaluate((canvas:HTMLCanvasElement) => {
+    const ctx=canvas.getContext('2d');
+    return ctx?.getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3 && v>0);
+  })).toBe(true);
+  await page.mouse.up();
+  await expect(buttons.last()).toHaveAttribute('aria-pressed','true');
+  const trigger=page.locator('.appearance-trigger');
+  await trigger.click();
+  await expect(page.locator('[data-glass-popup] canvas').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-glass-popup]')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(host).toHaveCount(0);
+  await expect(group.locator('[data-slot=segmented-control-indicator]')).toBeVisible();
+});
+
+test('Escape returns the visible menu to its trigger over multiple frames', async ({page})=>{
+  await page.goto('/');
+  const trigger=page.locator('.appearance-trigger');
+  await expect(trigger).toHaveAttribute('data-glass-ready','');
+  await trigger.click();
+  const popup=page.locator('.appearance-menu');
+  await expect.poll(()=>popup.evaluate(el=>Number(el.style.getPropertyValue('--glass-out')))).toBeGreaterThan(.95);
+  const returnFrames=popup.evaluate(el=>new Promise<number[]>(resolve=>{
+    const values:number[]=[];
+    const start=performance.now();
+    function sample(){
+      if (!el.isConnected || performance.now()-start>2500) return resolve(values);
+      if(el.hasAttribute('data-ending-style')) values.push(Number(el.style.getPropertyValue('--glass-out')));
+      requestAnimationFrame(sample);
+    }
+    sample();
+  }));
+  await page.keyboard.press('Escape');
+  expect((await returnFrames).some(v=>v>0 && v<1)).toBe(true);
+  await expect(popup).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('the detached clear button restores directory results and input focus',async({page})=>{
+  await page.goto('/research/');
+  const field=page.getByRole('textbox',{name:'Search research'});
+  await expect(page.locator('.directory-search [data-glass-ready]')).toBeVisible();
+  const count=await page.locator('.publication-row').count();
+  await field.fill('TIDE');
+  await expect(page.locator('.publication-row')).toHaveCount(1);
+  await page.getByRole('button',{name:'Clear search'}).click();
+  await expect(field).toHaveValue('');
+  await expect(field).toBeFocused();
+  await expect(page.locator('.publication-row')).toHaveCount(count);
+});
+
+test('search grows from its invoking control and reverses without a stranded dialog',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/research/');
+  const trigger=page.locator('#site-search-trigger');
+  await expect(trigger).toHaveAttribute('data-glass-ready','');
+  const start=(await trigger.boundingBox())!;
+  const frames=page.evaluate(()=>new Promise<number[][]>(resolve=>{
+    const samples:number[][]=[];
+    const begin=performance.now();
+    function sample(){
+      const field=document.querySelector('.site-search-field');
+      if(field){
+        const r=field.getBoundingClientRect();
+        samples.push([r.x,r.width]);
+      }
+      if(performance.now()-begin<1100) requestAnimationFrame(sample);
+      else resolve(samples);
+    }
+    sample();
+  }));
+  await trigger.click();
+  const path=await frames;
+  expect(path.length).toBeGreaterThan(4);
+  expect(path[0][0]).toBeLessThan(start.x+100);
+  expect(path.at(-1)![1]-path[0][1]).toBeGreaterThan(200);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('combobox')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });

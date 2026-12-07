@@ -1,5 +1,6 @@
 'use client';
 
+import { useMaterial } from './liquid-glass/use-material';
 import type { ReactNode } from 'react';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
@@ -13,10 +14,12 @@ export function FilterTabs({ value, onChange, options, label, surface = 'inline'
   className?: string;
   surface?: 'inline' | 'overlay' | 'grouped';
 }) {
+  const kit = useMaterial(surface !== 'overlay');
   return (
     <SegmentedControl
       className={`site-segments ${surface === 'overlay' ? 'reader-glass media-glass' : surface + '-segments'} ${className}`}
-      data-glass-selection=""
+      lens={kit && <kit.GlassLens value={value}/>}
+      data-glass-selection={kit ? undefined : ""}
       data-glass-scrub=""
       data-media-lens={surface === 'overlay' ? '' : undefined}
       render={
@@ -32,7 +35,8 @@ export function FilterTabs({ value, onChange, options, label, surface = 'inline'
           key={option.value}
           render={<Toggle value={option.value} />}
         >
-          {option.label}
+          {kit && option.value === value && <span aria-hidden="true" data-glass-highlight="" />}
+          <span className="segment-label">{option.label}</span>
         </SegmentedControlItem>
       ))}
     </SegmentedControl>

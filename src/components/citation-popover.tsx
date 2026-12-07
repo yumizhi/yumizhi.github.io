@@ -11,6 +11,7 @@ import { BibtexIcon } from './icons/academic-icons';
 import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
 import { Localized, useLanguage } from './language';
 import { Button } from './ui/coss/button';
+import { useMaterial } from './liquid-glass/use-material';
 import './citation-popover.css';
 
 const formats: { id: CitationFormat; label: string }[] = [
@@ -20,14 +21,16 @@ const formats: { id: CitationFormat; label: string }[] = [
 ];
 
 function CitationFormats({ zh, format }: { zh: boolean; format: CitationFormat }) {
+  const kit=useMaterial();
   const pillId = useId();
   const reducedMotion = useReducedMotion();
 
   return (
-    <Tabs.List className="citation-format-tabs" aria-label={zh ? '引用格式' : 'Citation format'}>
+    <Tabs.List data-glass-host={kit ? "" : undefined} className="citation-format-tabs" aria-label={zh ? '引用格式' : 'Citation format'}>
+      {kit && <kit.GlassLens value={format}/>}
       {formats.map(item => (
         <Tabs.Trigger key={item.id} value={item.id} className="citation-format-tab">
-          {item.id === format && (
+          {item.id === format && (kit ? <span aria-hidden="true" data-glass-highlight="" className="citation-format-pill"/> :
             <motion.span
               aria-hidden="true"
               className="citation-format-pill"
@@ -84,6 +87,7 @@ export function CitationPopover({
   paper: Paper;
   compact?: boolean;
 }) {
+  const kit=useMaterial();
   const { language } = useLanguage();
   const zh = language === 'zh';
   const [format, setFormat] = useState<CitationFormat>('bibtex');
@@ -129,7 +133,8 @@ export function CitationPopover({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={12} className="citation-positioner">
-          <Popover.Popup className="citation-popup reader-glass">
+          <Popover.Popup className="citation-popup reader-glass" data-glass-host={kit ? "" : undefined}>
+            {kit && <kit.GlassLayer tint={.78} blur={16} optics={kit.panelOptics} swell={false} pull={false}/>}
             <Popover.Title className="sr-only">
               {zh ? `${paper.shortTitle} 引用格式` : `Cite ${paper.shortTitle}`}
             </Popover.Title>

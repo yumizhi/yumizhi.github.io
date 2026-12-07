@@ -485,7 +485,9 @@ test('command quick actions are below research and the TIDE citation copies', as
  await page.goto('/');
  await page.keyboard.press('Meta+k');
  const dialog = page.getByRole('dialog');
- await expect(dialog.getByText('Quick Actions', { exact: true })).toBeVisible();
+ if (await dialog.locator('.site-search-field').count()) {
+   await expect(dialog.getByRole('button',{name:'Quick Actions'})).toBeVisible();
+ } else await expect(dialog.getByText('Quick Actions', { exact: true })).toBeVisible();
  const search = dialog.getByRole('combobox');
  await search.fill('TIDE');
  await expect(dialog.getByRole('option').first()).toHaveText(/Trajectory-Aware Watermark/);

@@ -29,6 +29,7 @@ export function MenuTrigger({
 }
 
 export function MenuPopup({
+  surface,
   children,
   className,
   sideOffset = 4,
@@ -39,6 +40,7 @@ export function MenuPopup({
   portalProps,
   ...props
 }: MenuPrimitive.Popup.Props & {
+  surface?: React.ReactNode;
   align?: MenuPrimitive.Positioner.Props["align"];
   sideOffset?: MenuPrimitive.Positioner.Props["sideOffset"];
   alignOffset?: MenuPrimitive.Positioner.Props["alignOffset"];
@@ -62,10 +64,13 @@ export function MenuPopup({
             "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] focus:outline-none dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
             className,
           )}
+          data-glass-popup={surface ? "" : undefined}
+          data-glass-skip={surface ? "" : undefined}
           data-slot="menu-popup"
           {...props}
         >
-          <div className="max-h-(--available-height) w-full overflow-y-auto p-1">
+          {surface}
+          <div data-glass-list={surface ? "" : undefined} className="max-h-(--available-height) w-full overflow-y-auto p-1">
             {children}
           </div>
         </MenuPrimitive.Popup>

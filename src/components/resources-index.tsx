@@ -2,10 +2,10 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronDown, Eye, Link2, Search } from 'lucide-react';
+import { ChevronDown, Eye, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DirectorySearch } from './directory-search';
 import { resources, type Resource } from '@/lib/content';
 import { absoluteURL, asset } from '@/lib/paths';
 import { FilterTabs } from './filter-tabs';
@@ -109,16 +109,7 @@ export function ResourcesIndex() {
             </details>
           )}
         </div>
-        <label className="search-field">
-          <Search size={16} />
-          <Input
-            ref={searchField}
-            aria-label={zh ? '搜索资料' : 'Search resources'}
-            placeholder={zh ? '搜索资料' : 'Search resources'}
-            value={q}
-            onChange={e => setQ(e.target.value)}
-          />
-        </label>
+        <DirectorySearch ref={searchField} label={zh ? '搜索资料' : 'Search resources'} value={q} onChange={setQ}/>
       </div>
       <p className="result-count" role="status">
         <Localized en={`${found.length} ${found.length === 1 ? 'file' : 'files'} · PDF`} zh={`${found.length} 份文档 · PDF`} />

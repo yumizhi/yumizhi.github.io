@@ -1,0 +1,29 @@
+'use client';
+
+import { useState, type Ref } from 'react';
+import { Search } from 'lucide-react';
+import { useMaterial } from './liquid-glass/use-material';
+import { Input } from './ui/input';
+import { useLanguage } from './language';
+
+export function DirectorySearch({label,value,onChange,ref}:{
+  label:string; value:string; onChange:(value:string)=>void; ref?:Ref<HTMLInputElement>;
+}) {
+  const kit=useMaterial();
+  const {language}=useLanguage();
+  // Never replace a focused native input during composition or a slow import.
+  const [editingNative,setEditingNative]=useState(false);
+  return kit && !editingNative
+    ? <div className="search-field directory-search">
+        <kit.GlassInput ref={ref} className="w-full" start={<Search size={16}/>}
+          aria-label={label} placeholder={label} value={value} onValueChange={onChange}
+          clearLabel={language==='zh'?'清除搜索':'Clear search'}
+          optics={{shadow:.75,shadowSoftness:1.8,shadowOffset:.9}}/>
+      </div>
+    : <label className="search-field">
+        <Search size={16}/>
+        <Input ref={ref} aria-label={label} placeholder={label} value={value}
+          onFocus={()=>setEditingNative(true)} onBlur={()=>setEditingNative(false)}
+          onChange={event=>onChange(event.target.value)}/>
+      </label>;
+}

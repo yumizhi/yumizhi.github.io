@@ -46,7 +46,6 @@
 @media (min-width:73rem) and (min-height:30rem) {
   /* No fictitious window edge around a rail resting on bare paper. */
   .site-header .site-rail::after { display:none; }
-  .site-header .header-actions.reader-glass { background:color-mix(in srgb,var(--foreground) 3%,transparent); }
 }
 @media (width < 76rem) or (height < 30rem) {
   .work-reader-rail {
@@ -89,7 +88,7 @@
       mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
       mask-composite:exclude;
     }
-    :is(.site-command[data-slot=command-dialog-popup],.work-menu[data-slot=menu-popup],.appearance-menu[data-state],.work-sheet[data-slot],.site-drawer[data-slot]) {
+    :is(.site-command[data-slot=command-dialog-popup],.work-menu[data-slot=menu-popup],.appearance-menu[data-slot=menu-popup],.work-sheet[data-slot],.site-drawer[data-slot]) {
       background:var(--lens-panel);
       -webkit-backdrop-filter:blur(26px) saturate(145%);
       backdrop-filter:blur(26px) saturate(145%);
@@ -113,7 +112,7 @@
 .site-command [data-slot=command-item][data-highlighted], .work-menu [aria-current=page],
 .work-sheet a[aria-current=page], .appearance-menu [aria-checked=true] { background:var(--lens-tint); color:var(--nju); }
 .site-command .site-command-close,.work-sheet-head button { border-radius:50%; background:color-mix(in srgb,var(--foreground) 6%,transparent); }
-.work-menu[data-slot=menu-popup],.appearance-menu[data-state] { border-radius:1.2rem; padding:5px; }
+.work-menu[data-slot=menu-popup],.appearance-menu[data-slot=menu-popup] { border-radius:1.2rem; padding:5px; }
 .work-menu[data-slot=menu-popup] > div { padding:0; }
 .work-menu [data-slot=menu-link-item] { padding-block:.65rem; }
 .work-sheet[data-slot] { border-radius:1.8rem 1.8rem 0 0; padding-inline:.75rem; }
@@ -125,17 +124,17 @@
 /* Open from the actual aligned edge. The two axes settle independently:
    the mouth widens first, then the far edge catches up. Text stays full size. */
 @media (prefers-reduced-motion:no-preference) {
-  .work-menu[data-slot=menu-popup], .appearance-menu[data-state] {
+  .work-menu[data-slot=menu-popup], .appearance-menu[data-slot=menu-popup] {
     --mouth:min(100%,var(--anchor-width,var(--radix-dropdown-menu-trigger-width,44px)));
     --start:0px; --end:calc(100% - var(--mouth));
     --far:calc(100% - 36px); --near:0px; --lift:-48px;
     transform-origin:var(--transform-origin,var(--radix-dropdown-menu-content-transform-origin));
   }
-  .appearance-menu[data-state], .work-menu[data-align=end] { --start:calc(100% - var(--mouth)); --end:0px; }
+  .appearance-menu[data-slot=menu-popup], .work-menu[data-align=end] { --start:calc(100% - var(--mouth)); --end:0px; }
   :is(.appearance-menu,.work-menu)[data-side=top] { --near:calc(100% - 36px); --far:0px; --lift:48px; }
-  .work-menu[data-slot=menu-popup], .appearance-menu[data-state=open] { animation:glass-open 245ms cubic-bezier(.2,.84,.23,1); }
-  .appearance-menu[data-state=closed], .work-menu[data-slot=menu-popup][data-ending-style] { animation:glass-shut 135ms ease-in both; }
-  .work-menu[data-slot=menu-popup]:not([data-ending-style]) > div, .appearance-menu[data-state=open] > div {
+  .work-menu[data-slot=menu-popup], .appearance-menu[data-open] { animation:glass-open 245ms cubic-bezier(.2,.84,.23,1); }
+  .appearance-menu[data-ending-style], .work-menu[data-slot=menu-popup][data-ending-style] { animation:glass-shut 135ms ease-in both; }
+  .work-menu[data-slot=menu-popup]:not([data-ending-style]) > div, .appearance-menu[data-open] > div {
     animation:glass-ink 215ms ease-out;
   }
   @keyframes glass-ink { 0%,24% { opacity:0; } to { opacity:1; } }
@@ -159,7 +158,7 @@
   .site-command[data-slot=command-dialog-popup][data-ending-style] { transition-duration:145ms,145ms,120ms; }
   .work-sheet[data-slot][data-state=open] { animation:glass-sheet-up 310ms cubic-bezier(.21,.84,.23,1); }
   @keyframes glass-sheet-up {
-    from { transform:translateY(100%); border-radius:38px 38px 0 0; }
+    from { transform:translateY(105%); }
     72% { transform:translateY(-2px); }
     to { transform:none; }
   }
@@ -190,6 +189,246 @@
 /* The opening surface crosses the trigger. A pointer released there must
    finish the original press without choosing the first menu command. */
 @media (prefers-reduced-motion:no-preference) {
-  .appearance-menu[data-state=open] > div { animation:glass-ink 215ms ease-out, glass-hit 90ms step-end; }
+  .appearance-menu[data-open] > div { animation:glass-ink 215ms ease-out, glass-hit 90ms step-end; }
   @keyframes glass-hit { from { pointer-events:none; } to { pointer-events:auto; } }
+}
+
+/* The upstream renderer owns the outline, shadow, label reveal and exit
+   clock. Do not run the CSS fallback over its moving canvas. */
+.picker-label { display:flex; align-items:center; justify-content:space-between; gap:.35rem; width:100%; }
+.work-reader-rail .work-picker[aria-expanded=true] .picker-label > svg { rotate:180deg; }
+:is(.work-picker-menu,.appearance-trigger,#site-search-trigger)[data-glass-host] {
+  position:relative; isolation:isolate; overflow:visible; transform:none;
+}
+.work-reader-rail .work-picker-menu[data-glass-host] { border-radius:1.3rem; border:1px solid var(--lens-line); padding-inline:.85rem; }
+:is(.appearance-menu,.work-menu)[data-slot=menu-popup][data-glass-popup] {
+  animation:none; background:transparent; border:0; box-shadow:none;
+  backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:1.45rem;
+}
+:is(.appearance-menu,.work-menu)[data-slot=menu-popup][data-glass-popup]::before { display:none; }
+:is(.appearance-menu,.work-menu)[data-slot=menu-popup][data-glass-popup] > div { animation:none; padding:0; }
+[data-glass-list] :is([role=menuitem],[role=menuitemradio]):nth-child(2) { --glass-i:1; }
+[data-glass-list] :is([role=menuitem],[role=menuitemradio]):nth-child(3) { --glass-i:2; }
+[data-glass-list] :is([role=menuitem],[role=menuitemradio]):nth-child(4) { --glass-i:3; }
+.site-segments .segment-label { position:relative; display:inline-flex; align-items:center; gap:inherit; }
+.site-segments [data-glass-highlight] {
+  position:absolute; inset:0; border-radius:999px; background:var(--background);
+  box-shadow:0 1px 4px #170d241c,0 0 0 .5px var(--lens-line);
+}
+.dark .site-segments [data-glass-highlight] { background:#423d49; }
+.site-segments [data-glass-moving] [data-glass-highlight] { opacity:0; }
+.site-segments [data-glass-host] button[data-slot] { background:transparent; box-shadow:none; }
+.site-segments [data-glass-host] button[aria-pressed=true] { color:var(--nju); }
+/* The renderer samples the nearest painted ancestor as its substrate.
+   Resolve the track against the paper before the shader reads its RGB. */
+.site-segments:has([data-glass-host]) { background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
+
+.drawer-segments[data-glass-host] {
+  position:relative; isolation:isolate; border-radius:999px;
+  background:color-mix(in srgb,var(--foreground) 6%,var(--background));
+}
+.drawer-segments[data-glass-host] button {
+  position:relative; border-radius:999px; background:transparent;
+  text-decoration:none; font-weight:550;
+}
+.drawer-segments [data-glass-highlight] {
+  position:absolute; inset:0; border-radius:inherit; background:var(--background);
+  box-shadow:0 1px 4px #170d241c,0 0 0 .5px var(--lens-line);
+}
+.dark .drawer-segments [data-glass-highlight] { background:#423d49; }
+.drawer-segments[data-glass-moving] [data-glass-highlight] { opacity:0; }
+.drawer-choice { position:relative; }
+
+/* Individual buttons float directly over the page. There is no second lens. */
+.site-header .header-actions {
+  background:none; border:0; box-shadow:none; backdrop-filter:none; gap:.45rem;
+}
+.site-header .header-actions::before,.site-header .header-actions::after { display:none; }
+.site-header .header-actions button[data-glass-host] {
+  position:relative; isolation:isolate; border-radius:999px; overflow:visible;
+}
+.site-header .header-actions button:not([data-glass-host]) {
+  background:var(--lens-panel); border-radius:999px; box-shadow:var(--lens-shadow);
+}
+.site-command.glass-command[data-slot=command-dialog-popup] {
+  background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  width:min(35rem,100%); padding:0; overflow:visible; isolation:isolate;
+  display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:10px; align-items:start;
+}
+.site-command.glass-command::before,.site-command.glass-command::after { display:none; }
+.glass-command .site-search-field { width:100%; min-width:0; }
+.glass-command .glass-search-dismiss {
+  width:44px; height:44px; margin-top:2px; border-radius:50%; display:grid; place-items:center;
+  color:var(--foreground); background:var(--lens-panel); box-shadow:var(--lens-shadow); cursor:pointer;
+}
+.glass-command .glass-search-dismiss:active { scale:.95; }
+[data-slot=command-dialog-backdrop]:has(~ [data-slot=command-dialog-viewport] .glass-command) {
+  background:rgb(18 12 26 / .12); backdrop-filter:blur(1.5px);
+}
+:is(.appearance-menu,.work-menu)[data-glass-popup][data-slot] {
+  padding:6px; border-radius:24px; min-width:11rem; color:#202023;
+}
+:is(.appearance-menu,.work-menu)[data-glass-popup][data-glass-tone=dark] { color:white; }
+:is(.appearance-menu,.work-menu)[data-glass-popup] :is([role=menuitemradio],[role=menuitem]) {
+  min-height:40px; border-radius:16px; padding-inline:14px; gap:10px;
+  background:transparent; color:inherit; font-size:15px; font-weight:500;
+}
+:is(.appearance-menu,.work-menu)[data-glass-popup] :is([role=menuitemradio],[role=menuitem]):is([data-highlighted],:hover) {
+  background:color-mix(in srgb,currentColor 9%,transparent);
+}
+.work-menu[data-glass-popup] small { color:inherit; opacity:.76; }
+
+/* The search field owns its expanding aperture, including the detached scopes. */
+.site-command.glass-command[data-slot=command-dialog-popup]:is([data-ending-style],:not([data-ending-style])) {
+  clip-path:none; transform-origin:50% 24px;
+}
+.glass-command [role=option] .truncate { white-space:normal; overflow-wrap:anywhere; }
+.glass-command [role=option] { align-items:center; }
+.glass-command [role=option] > :last-child:not(.min-w-0) { max-width:28%; }
+.glass-command input + [aria-hidden] { color:inherit; opacity:.72; }
+@media (width < 36rem) {
+  .glass-command [role=option] > :last-child:not(.min-w-0) { display:none; }
+}
+.floating-material {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-2;
+}
+:is(.site-header .site-rail,.reading-layout-tools .work-reader-rail):has(> .floating-material[data-glass-ready]) {
+  background:transparent; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; border-color:transparent;
+}
+:is(.site-header .site-rail,.reading-layout-tools .work-reader-rail):has(> .floating-material[data-glass-ready])::before,
+:is(.site-header .site-rail,.reading-layout-tools .work-reader-rail):has(> .floating-material[data-glass-ready])::after { display:none; }
+.detail-pills [data-glass-highlight] {
+  position:absolute; inset:0; border-radius:inherit; background:var(--bg-elevated); box-shadow:0 1px 4px #170d2422;
+}
+.detail-pills [data-glass-moving] [data-glass-highlight] { opacity:0; }
+.paper-lightbox .paper-lightbox-bar { gap:.6rem; padding:.7rem 1rem; }
+.paper-lightbox .paper-lightbox-bar button,.pdf-dialog .pdf-toolbar-actions [data-glass-host] {
+  position:relative; isolation:isolate; border-radius:999px; overflow:visible; flex-shrink:0;
+}
+.paper-lightbox .paper-lightbox-bar button { width:44px; height:44px; }
+.paper-lightbox .paper-lightbox-bar button[aria-pressed=true] { color:var(--nju); }
+.pdf-glass-pager { font-variant-numeric:tabular-nums; }
+.pdf-glass-pager button { width:44px; padding:0; }
+.search-field.directory-search { width:13.125rem; max-width:100%; min-width:0; }
+.search-field.directory-search input {
+  min-width:0; width:100%; height:100%; padding:0; border:0; background:none;
+  font-size:.875rem; box-shadow:none;
+}
+.search-field.directory-search input::placeholder { color:var(--muted-foreground); opacity:1; }
+.directory-search [data-glass-host]:has(input:focus-visible) { outline:2px solid var(--nju); outline-offset:2px; }
+@media (max-width:42rem) {
+  .search-field.directory-search { width:100%; }
+  .search-field.directory-search input { font-size:1rem; }
+}
+.citation-popup.reader-glass[data-glass-host] { position:relative; isolation:isolate; border-radius:24px; padding:14px; }
+.citation-popup.reader-glass[data-glass-ready]::before,.citation-popup.reader-glass[data-glass-ready]::after { display:none; }
+.citation-format-tabs[data-glass-host] { position:relative; border-radius:999px; background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
+.citation-format-tabs[data-glass-host] :is(.citation-format-tab,.citation-format-pill) { border-radius:999px; }
+.citation-format-tabs[data-glass-host] .citation-format-tab { min-height:34px; padding-inline:.75rem; }
+.citation-format-tabs[data-glass-moving] .citation-format-pill { opacity:0; }
+
+/* Keep the lens fixed while a short viewport scrolls its contents. */
+.site-drawer[data-slot=sheet-content],.work-sheet[data-slot=sheet-content] {
+  isolation:isolate; overflow:visible; padding:0; border-radius:28px;
+}
+.site-drawer[data-slot=sheet-content] {
+  inset:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto auto;
+  width:min(22rem,calc(100% - 20px)); height:auto;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.site-drawer .drawer-scroll,.work-sheet-scroll {
+  overflow:auto; overscroll-behavior:contain; min-height:0; border-radius:inherit; padding:14px;
+}
+.site-drawer .mobile-nav-heading { padding-bottom:.15rem; }
+.site-drawer .mobile-nav-heading h2,.work-sheet .work-sheet-head h2 {
+  font:620 1.04rem/1.35 var(--font-sans); letter-spacing:-.015em;
+}
+.site-drawer .drawer-preferences { margin-top:.55rem; padding-top:.65rem; }
+.site-drawer .drawer-preferences h3 { font-size:.78rem; }
+.site-drawer .sheet-nav a { border-radius:16px; }
+.work-sheet[data-slot=sheet-content] {
+  inset:auto 10px max(10px,env(safe-area-inset-bottom)); width:auto;
+  max-width:32rem; margin-inline:auto; max-height:calc(92dvh - env(safe-area-inset-bottom));
+}
+.work-sheet .work-sheet-head { padding-inline:.65rem 0; }
+.work-sheet li a { padding:.65rem .75rem; border-radius:16px; }
+.work-sheet li a[aria-current=page] { background:color-mix(in srgb,currentColor 7%,transparent); }
+@media (prefers-reduced-motion:no-preference) {
+  .site-drawer[data-slot=sheet-content][data-state=open] { animation:drawer-unfold 390ms cubic-bezier(.18,.86,.22,1) both; }
+  .site-drawer[data-slot=sheet-content][data-state=closed] { animation:drawer-unfold 205ms cubic-bezier(.45,0,.8,.3) reverse both; }
+  @keyframes drawer-unfold {
+    0% { clip-path:inset(0 0 calc(100% - 44px) calc(100% - 66px) round 24px); }
+    55% { clip-path:inset(0 0 5% 0 round 31px); }
+    100% { clip-path:inset(-65px round 28px); }
+  }
+}
+.site-segments [data-glass-host] button[aria-pressed=false] {
+  color:color-mix(in srgb,var(--foreground) 76%,var(--background));
+}
+
+/* The input canvas includes transparent pixels outside the optical shadow. */
+.directory-search { overflow:clip; overflow-clip-margin:16px; }
+.pdf-dialog .pdf-toolbar-actions > :is(button,a) { border-radius:999px; }
+.pdf-dialog .pdf-action-menu[data-glass-popup] {
+  isolation:isolate; overflow:visible; background:transparent; box-shadow:none; border:0;
+  padding:6px; min-width:11rem; border-radius:24px; color:#202023;
+}
+.pdf-dialog .pdf-action-menu[data-glass-tone=dark] { color:white; }
+.pdf-dialog .pdf-action-menu[data-glass-popup] [role=menuitem] {
+  border-radius:16px; min-height:40px; padding-inline:14px; font-size:15px; color:inherit;
+}
+.pdf-dialog .pdf-action-menu[data-glass-popup] [data-highlighted] { background:color-mix(in srgb,currentColor 10%,transparent); }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes surface-return { from { visibility:visible; } to { visibility:visible; } }
+  /* The renderer finishes this animation on spring settlement. The duration
+     also bounds the exit if a device loses its WebGL context mid-gesture. */
+  :is(.appearance-menu,.work-menu,.pdf-action-menu)[data-glass-popup]:not([data-glass-off])[data-ending-style] {
+    animation:surface-return 1.6s linear both; pointer-events:none;
+  }
+}
+.site-header .header-actions .language-switch:has(.language-material) {
+  position:relative; isolation:isolate; background:transparent; box-shadow:none;
+  scale:1; translate:none; overflow:visible;
+}
+.language-material { position:absolute; inset:0; z-index:-1; border-radius:inherit; }
+:is(.site-drawer,.work-sheet,.citation-popup)[data-glass-ready]::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:0 16px 36px #16111f14,0 26px 56px #16111f14;
+}
+
+/* The query and its result list stay at their native type size. The field
+   changes its actual width so its rounded end refracts throughout the trip. */
+.glass-command .glass-search-dismiss { position:relative; isolation:isolate; }
+@media (prefers-reduced-motion:no-preference) {
+  .site-command.glass-command[data-slot=command-dialog-popup]:is([data-ending-style],:not([data-ending-style])) {
+    scale:1; opacity:1; transition:none;
+  }
+  .glass-command .site-search-field {
+    transition:width 370ms cubic-bezier(.19,.84,.2,1),translate 360ms cubic-bezier(.22,.84,.23,1);
+  }
+  .glass-command[data-measuring] .site-search-field { transition:none; }
+  .glass-command:is([data-measuring],[data-starting-style],[data-ending-style]) .site-search-field {
+    width:var(--search-width,48px); translate:var(--search-x,0px) var(--search-y,0px);
+  }
+  .glass-command[data-ending-style] .site-search-field {
+    transition-duration:245ms; transition-timing-function:cubic-bezier(.42,0,.25,1);
+    animation:fold-results 235ms ease-in both;
+  }
+  .glass-command[data-slot=command-dialog-popup][data-ending-style] { animation:surface-return 255ms linear; }
+  .glass-command .glass-search-dismiss { transition:scale 240ms var(--lens-spring) 135ms; }
+  .glass-command:is([data-starting-style],[data-ending-style]) .glass-search-dismiss { scale:0; transition-delay:0ms; }
+  @keyframes fold-results {
+    from { clip-path:inset(-64px -64px -95dvh round 24px); }
+    60%,to { clip-path:inset(0 0 0 round 24px); }
+  }
+}
+@media (min-width:23rem) and (max-width:30rem) {
+  .filter-toolbar .filter-controls { flex-wrap:nowrap; }
+  .filter-toolbar .filter-controls .search-field { flex:1 1 0; max-width:none; min-width:0; }
+}
+
+/* During a resize the old optical bleed can outlive the narrower button by
+   one frame. Bound only the full-width masthead, leaving vertical shadows. */
+@media (width < 73rem) or (height < 30rem) {
+  header.site-header { overflow-x:clip; overflow-y:visible; }
 }
