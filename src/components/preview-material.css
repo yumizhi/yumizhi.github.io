@@ -11,7 +11,7 @@
   .preview-material[data-lit] { opacity: 1; }
   .material-project { z-index: -1; mask-image: linear-gradient(to bottom, transparent, #000 17%, #000 83%, transparent); }
   .material-publication { z-index: 0; }
-  .publication-margin .publication-proof img { inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); }
+  .publication-margin .publication-proof img { box-sizing: border-box; padding: 7px; }
 }
 
 .stage-capture[aria-hidden="true"] { opacity: 0; }

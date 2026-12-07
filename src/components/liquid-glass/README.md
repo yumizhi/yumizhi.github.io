@@ -2,9 +2,11 @@
 
 The renderer comes from [Bilal Abdullah Gürşen’s component registry](https://liquidglass.onemorethink.dev/r/liquid-glass.json). The [upstream project](https://github.com/bilalgursen/liquid-glass) distributes it under MIT. The static export includes the notice at /liquid-glass-LICENSE.txt.
 
-The engine, DOM sampler, GlassLayer, GlassInput and GlassButtonGroup match the registry files byte for byte. GlassPopup exposes its morph controller, keeps the return visible on Escape and signals completion to the host menu. GlassLens recognises pressed buttons and resolves a drag against the actual translated button bounds at release.
+The engine, DOM sampler, GlassLayer, GlassInput, GlassCard, GlassTabs and GlassButtonGroup match the registry files byte for byte. GlassPopup exposes its morph controller, keeps the return visible on Escape and signals completion to the host menu. GlassLens recognises pressed buttons and resolves a drag against the actual translated button bounds at release.
 
-GlassSearch retains the upstream droplet physics, command controller, completion and result rendering. Local edits support multiword portfolio queries, dialog dismissal on Escape, shorter viewports, long titles and spring retargeting during typing. The panel optics in runtime.ts adapt the radial profile from the same registry’s GlassCard. The two UI SDK packages are pinned to the registry versions. Their Apache 2.0 license ships at /ui-sdk-LICENSE.txt.
+GlassSearch retains the upstream droplet physics, command controller, completion and result rendering. Local edits support multiword portfolio queries, dialog dismissal on Escape, shorter viewports, long titles and spring retargeting during typing. The mobile preferences use GlassTabs with radio semantics. Directory filters retain their toggle buttons, drag handling and GlassLens. Figure and citation actions share one GlassButtonGroup surface per toolbar.
+
+The comparison labels use GlassCard over the original image. The citation card uses the documented bezel mode to limit displacement over lines of text. The sheet optics in runtime.ts adapt the radial profile from GlassCard. The two UI SDK packages are pinned to the registry versions. Their Apache 2.0 license ships at /ui-sdk-LICENSE.txt.
 
 The local runtime entry and hooks load those modules together on demand. The existing controls own labels, keyboard behaviour and navigation. The track resolves its tint against the page colour because the renderer samples the nearest painted ancestor. An unresolved translucent ink colour produces a dark lens on white paper.
 
@@ -19,5 +21,6 @@ The local runtime entry and hooks load those modules together on demand. The exi
 0916056573e6857833f7a98a24b94fec05415ce051176f62d8fb8ba129c0e561  glass-input.tsx
 f99e019b723401232abedbfe4b38e68a14d97535a3dc7847fbda38ec632bab40  glass-button-group.tsx
 e430146734e680e55fa38eaae2b621b3d5ee2ba9b16271a0050f97d75c334c3d  glass-search.tsx
+7ba4a146011ac0da044b31cbe6da80366640d0376b788e57e22cc113d38a812d  glass-tabs.tsx
 83cd1eb12d5e887bcd04331e3adc87a2d1ad0526c87276af31f4fa17269a3259  glass-card.tsx
 ```

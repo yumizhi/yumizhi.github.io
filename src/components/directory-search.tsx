@@ -1,5 +1,7 @@
 'use client';
 
+import { controlOptics } from './reading-glass';
+
 import { useState, type Ref } from 'react';
 import { Search } from 'lucide-react';
 import { useMaterial } from './liquid-glass/use-material';
@@ -18,7 +20,7 @@ export function DirectorySearch({label,value,onChange,ref}:{
         <kit.GlassInput ref={ref} className="w-full" start={<Search size={16}/>}
           aria-label={label} placeholder={label} value={value} onValueChange={onChange}
           clearLabel={language==='zh'?'清除搜索':'Clear search'}
-          optics={{shadow:.75,shadowSoftness:1.8,shadowOffset:.9}}/>
+          tint={.35} blur={4} optics={controlOptics}/>
       </div>
     : <label className="search-field">
         <Search size={16}/>

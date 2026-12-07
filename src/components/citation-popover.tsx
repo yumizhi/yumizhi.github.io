@@ -1,5 +1,7 @@
 'use client';
 
+import { cardOptics } from './reading-glass';
+
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Popover } from '@base-ui/react/popover';
@@ -133,15 +135,23 @@ export function CitationPopover({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={12} className="citation-positioner">
-          <Popover.Popup className="citation-popup reader-glass" data-glass-host={kit ? "" : undefined}>
-            {kit && <kit.GlassLayer tint={.78} blur={16} optics={kit.panelOptics} swell={false} pull={false}/>}
+          <Popover.Popup className={kit ? 'citation-popup citation-card' : 'citation-popup reader-glass'}
+            render={kit ? <kit.GlassCard tint={.78} blur={5} optics={cardOptics} className="rounded-[28px]" /> : undefined}>
             <Popover.Title className="sr-only">
               {zh ? `${paper.shortTitle} 引用格式` : `Cite ${paper.shortTitle}`}
             </Popover.Title>
             <Tabs.Root value={format} onValueChange={selectFormat}>
             <div className="citation-popup-bar">
               <CitationFormats zh={zh} format={format} />
-              <div className="citation-popup-actions">
+              {kit ? <kit.GlassButtonGroup aria-label={zh ? '引用操作' : 'Citation actions'} size="sm" className="citation-tools bg-neutral-100 dark:bg-neutral-800">
+                <kit.GlassButtonGroupItem aria-label={zh ? `下载 ${paper.shortTitle} 的 .bib 文件` : `Download .bib for ${paper.shortTitle}`} onClick={handleDownload}>
+                  <DownloadAnimatedIcon size={14} /><span>.bib</span>
+                </kit.GlassButtonGroupItem>
+                <kit.GlassButtonGroupItem onClick={handleCopy}>
+                  <CopyCheckIcon copied={copied} size={14} />
+                  <kit.GlassSwap>{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制 ' : 'Copy ') + activeLabel}</kit.GlassSwap>
+                </kit.GlassButtonGroupItem>
+              </kit.GlassButtonGroup> : <div className="citation-popup-actions">
                 <button
                   type="button"
                   className="citation-mini-btn anim-icon-host"
@@ -160,7 +170,7 @@ export function CitationPopover({
                   <CopyCheckIcon copied={copied} size={13} />
                   <span>{copied ? (zh ? '已复制' : 'Copied') : (zh ? `复制 ${activeLabel}` : `Copy ${activeLabel}`)}</span>
                 </button>
-              </div>
+              </div>}
             </div>
             <CitationText paper={paper} format={format} className="citation-code" />
             </Tabs.Root>

@@ -173,3 +173,47 @@ test('search grows from its invoking control and reverses without a stranded dia
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
+
+test('the citation card has one surface and one keyboard toolbar',async({page})=>{
+  await page.goto('/research/');
+  await page.getByRole('button',{name:'Cite TIDE',exact:true}).click();
+  const card=page.locator('.citation-card');
+  await expect(card).toHaveAttribute('data-glass-ready','');
+  const actions=card.getByRole('toolbar',{name:'Citation actions'});
+  await expect(actions.locator(':scope > canvas')).toHaveCount(1);
+  await actions.getByRole('button',{name:'Download .bib for TIDE',exact:true}).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(actions.getByRole('button',{name:'Copy BibTeX'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+});
+
+test('reduced motion keeps the mobile preference buttons usable without a lens',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/research/');
+  await page.getByRole('button',{name:'More navigation options',exact:true}).click();
+  const themes=page.getByRole('group',{name:'Appearance'});
+  await themes.getByRole('button',{name:'Dark'}).click();
+  await expect(themes.getByRole('button',{name:'Dark'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});
+
+test('the next preview stays outside the aperture and cover labels use the image as their backdrop',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.goto('/research/');
+  const preview=page.locator('.publication-proof');
+  await expect(preview.locator('img[data-shown=true]')).toHaveCount(1);
+  await expect.poll(()=>preview.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return [...el.querySelectorAll('img[data-shown=false]')].every(img=>{
+      const r=img.getBoundingClientRect();
+      return r.left>=box.right-.5 || r.right<=box.left+.5;
+    });
+  })).toBe(true);
+  await page.getByRole('button',{name:'Grid',exact:true}).click();
+  const cover=page.getByTestId('research-card-tide').locator('.comparison-cover');
+  await expect(cover.locator('.cover-legend[data-glass-ready]')).toHaveCount(3);
+  await expect(cover.locator('img')).toHaveCount(3);
+});

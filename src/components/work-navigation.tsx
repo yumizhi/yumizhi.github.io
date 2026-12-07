@@ -79,7 +79,7 @@ export function WorkSheetHost({ children }: { children: ReactNode }) {
         aria-describedby={undefined} onCloseAutoFocus={event => {
           if (path !== sheet.path) event.preventDefault();
         }}>
-        {kit && <kit.GlassLayer tint={.74} blur={14} optics={kit.panelOptics} swell={false} pull={false}/>}
+        {kit && <kit.GlassLayer tint={.55} blur={8} optics={kit.panelOptics} swell={false} pull={false}/>}
         <div className="work-sheet-scroll"><SheetOptions kind={sheet.kind} /></div>
       </SheetContent>}
     </Sheet>

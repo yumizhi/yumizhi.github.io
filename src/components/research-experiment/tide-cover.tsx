@@ -1,3 +1,6 @@
+'use client';
+
+import { useMaterial } from '../liquid-glass/use-material';
 import { Localized } from '@/components/language';
 import { asset } from '@/lib/paths';
 import './tide-cover.css';
@@ -5,10 +8,14 @@ import './tide-cover.css';
 type Panel = { image: string; en: string; zh: string; alt: string };
 
 export function ComparisonCover({ panels, priority }: { panels: Panel[]; priority?: boolean }) {
+  const kit = useMaterial();
   return <figure className="comparison-cover">
     {panels.map(panel => <div key={panel.image}>
       <img src={asset(panel.image)} alt={panel.alt} loading={priority ? 'eager' : 'lazy'} />
-      <span><Localized en={panel.en} zh={panel.zh} /></span>
+      {kit ? <kit.GlassCard className="cover-legend rounded-full" tint={.65} blur={3}
+        optics={{tintColor:'#19171e',refraction:.18,borderAlpha:0,outlineAlpha:0}}>
+        <Localized en={panel.en} zh={panel.zh}/>
+      </kit.GlassCard> : <span><Localized en={panel.en} zh={panel.zh} /></span>}
     </div>)}
   </figure>;
 }

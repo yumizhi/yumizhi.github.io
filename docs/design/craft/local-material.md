@@ -27,13 +27,13 @@ The local review bundle is in `../outputs/motion-polish/` relative to the reposi
 
 The site uses the [Liquid Glass UI renderer](../../../src/components/liquid-glass/README.md) on WebGL 2 devices. The initial render and accessibility alternatives keep the existing HTML controls usable without the renderer.
 
-- GlassLens tracks selection in the catalog, citation formats, detail controls and mobile preferences. The desktop navigation keeps its vertical indicator and route handoff.
+- GlassLens tracks selection in the catalog, citation formats, and detail controls. The mobile language and appearance choices use GlassTabs with radio semantics. The desktop navigation keeps its vertical indicator and route handoff.
 - GlassPopup stretches from the work selector and morphs over the appearance and PDF action buttons. Escape plays the return. The host waits for the renderer to finish before removing the panel.
 - GlassSearch opens at the invoking control and expands to the available width. On an idle field the category buttons separate from its edge. Typing merges them and grows the result list. The original command dialog remains available without WebGL. Directory inputs use GlassInput and its detachable clear button.
-- GlassButtonGroup handles PDF paging. GlassSwap handles changing labels and zoom symbols. Full-resolution figures stay outside the optical effects.
-- Narrow navigation and reading bars sample the scrolling page. The mobile menu, work sheet and citation panel use a radial profile with subdued edges. Applying button lighting to these larger surfaces produced a thick bright rim in the first phone review.
+- GlassButtonGroup shares a single surface across related actions in the citation panel, figure viewer and PDF pager. GlassSwap handles changing labels and zoom symbols. Full-resolution figures stay outside the optical effects.
+- Narrow navigation and reading bars sample the scrolling page. The mobile menu and work sheet use a radial profile with subdued edges. The citation uses GlassCard with a narrow bezel. This keeps background text from stretching across the card on wide displays. The labels on comparison photographs use smaller GlassCards and leave the source images unchanged. Applying button lighting to these larger surfaces produced a thick bright rim in the first phone review.
 
-The renderer loads after hydration and shares its engine. The original controls cover unavailable WebGL, reduced motion, higher contrast, forced colours and reduced transparency. Local recordings are in `../outputs/original-glass/` outside the published tree.
+The renderer loads after hydration and shares its engine. The original controls cover unavailable WebGL, reduced motion, higher contrast, forced colours and reduced transparency. Local recordings are in `../outputs/glass-review/` and `../outputs/original-glass/` outside the published tree.
 
 ### Browser observations
 

@@ -226,36 +226,29 @@
 [data-glass-list] :is([role=menuitem],[role=menuitemradio]):nth-child(4) { --glass-i:3; }
 .site-segments .segment-label { position:relative; display:inline-flex; align-items:center; gap:inherit; }
 .site-segments [data-glass-highlight] {
-  position:absolute; inset:0; border-radius:999px; background:var(--background);
-  box-shadow:0 1px 4px #170d241c,0 0 0 .5px var(--lens-line);
+  position:absolute; inset:0; border-radius:999px; background:var(--background); pointer-events:none;
 }
-.dark .site-segments [data-glass-highlight] { background:#423d49; }
+.dark .site-segments [data-glass-highlight] { background:#404040; }
 .site-segments [data-glass-moving] [data-glass-highlight] { opacity:0; }
 .site-segments [data-glass-host] button[data-slot] { background:transparent; box-shadow:none; }
-.site-segments [data-glass-host] button[aria-pressed=true] { color:var(--nju); }
+.site-segments [data-glass-host] button[aria-pressed=true] { color:var(--foreground); font-weight:620; }
+.site-segments [data-glass-traveling] button[aria-pressed=true] { color:var(--muted-foreground); }
+.site-segments [data-glass-moving] button { transition:none; }
+.site-segments [data-glass-host] .segment-label { z-index:20; }
+.detail-pills:has([data-glass-host]) { border-color:transparent; }
 /* The renderer samples the nearest painted ancestor as its substrate.
    Resolve the track against the paper before the shader reads its RGB. */
 .site-segments:has([data-glass-host]) { background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
 
-.drawer-segments[data-glass-host] {
-  position:relative; isolation:isolate; border-radius:999px;
-  background:color-mix(in srgb,var(--foreground) 6%,var(--background));
+.drawer-setting .preference-tabs { gap:2px; }
+.drawer-setting .preference-tabs [role=radio] { min-height:40px; padding-inline:.65rem; }
+@media (max-width:24rem) {
+  .drawer-setting .preference-tabs [role=radio] { padding-inline:.44rem; font-size:.75rem; }
 }
-.drawer-segments[data-glass-host] button {
-  position:relative; border-radius:999px; background:transparent;
-  text-decoration:none; font-weight:550;
-}
-.drawer-segments [data-glass-highlight] {
-  position:absolute; inset:0; border-radius:inherit; background:var(--background);
-  box-shadow:0 1px 4px #170d241c,0 0 0 .5px var(--lens-line);
-}
-.dark .drawer-segments [data-glass-highlight] { background:#423d49; }
-.drawer-segments[data-glass-moving] [data-glass-highlight] { opacity:0; }
-.drawer-choice { position:relative; }
 
 /* Individual buttons float directly over the page. There is no second lens. */
 .site-header .header-actions {
-  background:none; border:0; box-shadow:none; backdrop-filter:none; gap:.45rem;
+  background:none; border:0; box-shadow:none; backdrop-filter:none; gap:8px;
 }
 .site-header .header-actions::before,.site-header .header-actions::after { display:none; }
 .site-header .header-actions button[data-glass-host] {
@@ -312,7 +305,7 @@
 :is(.site-header .site-rail,.reading-layout-tools .work-reader-rail):has(> .floating-material[data-glass-ready])::before,
 :is(.site-header .site-rail,.reading-layout-tools .work-reader-rail):has(> .floating-material[data-glass-ready])::after { display:none; }
 .detail-pills [data-glass-highlight] {
-  position:absolute; inset:0; border-radius:inherit; background:var(--bg-elevated); box-shadow:0 1px 4px #170d2422;
+  position:absolute; inset:0; border-radius:inherit; background:var(--bg-elevated); pointer-events:none;
 }
 .detail-pills [data-glass-moving] [data-glass-highlight] { opacity:0; }
 .paper-lightbox .paper-lightbox-bar { gap:.6rem; padding:.7rem 1rem; }
@@ -334,8 +327,6 @@
   .search-field.directory-search { width:100%; }
   .search-field.directory-search input { font-size:1rem; }
 }
-.citation-popup.reader-glass[data-glass-host] { position:relative; isolation:isolate; border-radius:24px; padding:14px; }
-.citation-popup.reader-glass[data-glass-ready]::before,.citation-popup.reader-glass[data-glass-ready]::after { display:none; }
 .citation-format-tabs[data-glass-host] { position:relative; border-radius:999px; background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
 .citation-format-tabs[data-glass-host] :is(.citation-format-tab,.citation-format-pill) { border-radius:999px; }
 .citation-format-tabs[data-glass-host] .citation-format-tab { min-height:34px; padding-inline:.75rem; }
@@ -405,7 +396,7 @@
   scale:1; translate:none; overflow:visible;
 }
 .language-material { position:absolute; inset:0; z-index:-1; border-radius:inherit; }
-:is(.site-drawer,.work-sheet,.citation-popup)[data-glass-ready]::after {
+:is(.site-drawer,.work-sheet)[data-glass-ready]::after {
   content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
   box-shadow:0 16px 36px #16111f14,0 26px 56px #16111f14;
 }
@@ -445,4 +436,29 @@
    one frame. Bound only the full-width masthead, leaving vertical shadows. */
 @media (width < 73rem) or (height < 30rem) {
   header.site-header { overflow-x:clip; overflow-y:visible; }
+}
+
+/* On plain paper the popup anchor has a much brighter rim than the adjacent
+   lenses. Let its full reflection return as it stretches into the menu. */
+@media (min-width:73rem) and (min-height:30rem) {
+  .appearance-trigger[data-glass-anchor] > canvas { transition:opacity 160ms ease-out; }
+  .appearance-trigger[data-glass-anchor]:not([data-glass-morphing],[aria-expanded=true]) > canvas { opacity:.34; }
+  .appearance-trigger[data-glass-anchor]:is(:hover,:focus-visible) > canvas { opacity:.65; }
+}
+
+/* Reduce the prominence of the toolbar surface independently of its labels
+   and keyboard outline. The shared lens strengthens under interaction. */
+:is(.figure-actions,.citation-tools)[data-glass-ready] > canvas {
+  opacity:.48;
+  transition:opacity 160ms ease-out;
+}
+:is(.figure-actions,.citation-tools)[data-glass-ready]:is(:hover,:focus-within) > canvas { opacity:.68; }
+
+/* A media query changes layout before React unmounts the narrow bar.
+   Retire the previous canvas in that same frame, at its own breakpoint. */
+@media (min-width:73rem) and (min-height:30rem) {
+  .site-rail > .floating-material { display:none; }
+}
+@media (min-width:76rem) and (min-height:30rem) {
+  .work-reader-rail > .floating-material { display:none; }
 }

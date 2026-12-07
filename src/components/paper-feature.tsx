@@ -66,12 +66,20 @@ export function PaperFeature({ image, compact, width, height, alt, title, captio
       <Dialog.Content className="paper-lightbox" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
         <div className="paper-lightbox-bar">
           <Dialog.Title><Localized {...title} /></Dialog.Title>
-          <button data-glass-host={kit ? "" : undefined} type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
-            {kit && <kit.GlassLayer/>}
-            {kit ? <kit.GlassSwap>{zoomed ? <Minus size={17}/> : <Plus size={17}/>}</kit.GlassSwap> : zoomed ? <Minus size={17}/> : <Plus size={17}/>}
-          </button>
           {pdf && <a href={asset(pdf)} target="_blank" rel="noreferrer"><Localized en="Open PDF" zh="打开 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
-          <Dialog.Close data-glass-host={kit ? "" : undefined} aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}>{kit && <kit.GlassLayer/>}<X size={19} /></Dialog.Close>
+          {kit ? <kit.GlassButtonGroup size="lg" className="bg-neutral-100 dark:bg-neutral-800 figure-actions"
+            aria-label={language === 'zh' ? '图片操作' : 'Figure controls'}>
+            <kit.GlassButtonGroupItem aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'}
+              onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
+              <kit.GlassSwap>{zoomed ? <Minus/> : <Plus/>}</kit.GlassSwap>
+            </kit.GlassButtonGroupItem>
+            <kit.GlassButtonGroupItem aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'} onClick={()=>changeOpen(false)}><X/></kit.GlassButtonGroupItem>
+          </kit.GlassButtonGroup> : <>
+            <button type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
+              {zoomed ? <Minus size={17}/> : <Plus size={17}/>}
+            </button>
+            <Dialog.Close aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}><X size={19}/></Dialog.Close>
+          </>}
         </div>
         <div className="paper-lightbox-viewport" data-zoomed={zoomed} tabIndex={0} role="region" aria-label={title[language]}>
           <img ref={mountedImage} src={dialogImage || asset(image)} width={width} height={height} alt={imageDescription} />

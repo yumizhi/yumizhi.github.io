@@ -1,5 +1,7 @@
 'use client';
 
+import { controlOptics } from './reading-glass';
+
 import { FloatingMaterial, useMaterial, useMaterialMenu } from './liquid-glass/use-material';
 import { MenuPopup } from './ui/coss/menu';
 import { BarLens } from './ui/cupertino/bar-lens';
@@ -231,7 +233,7 @@ export function Header({ index }: { index: SearchItem[] }) {
             <TooltipTrigger asChild>
               <button className="language-switch header-preference" onClick={() => setLanguage(language === 'en' ? 'zh' : 'en')}
                 aria-labelledby="header-language-label">
-                {kit && <span className="language-material" data-glass-host="" aria-hidden="true"><kit.GlassLayer/></span>}
+                {kit && <span className="language-material" data-glass-host="" aria-hidden="true"><kit.GlassLayer tint={.32} optics={controlOptics}/></span>}
                 {kit ? <kit.GlassSwap>{language === 'en' ? '中文' : 'EN'}</kit.GlassSwap> : <Localized en="中文" zh="EN" />}
                 <span className="sr-only" id="header-language-label">
                   <Localized en="中文 (Switch to Chinese)" zh="EN (切换至英文)" />
@@ -253,7 +255,7 @@ export function Header({ index }: { index: SearchItem[] }) {
                 aria-labelledby="header-search-label"
                 onClick={() => { searchReturn.current = searchTrigger.current; setOpen(true); }}
               >
-                {kit && <kit.GlassLayer tint={.34} />}
+                {kit && <kit.GlassLayer tint={.32} optics={controlOptics}/>}
                 <SearchAnimatedIcon size={18} />
                 <span className="compact-action-label"><Localized en="Search" zh="搜索" /></span>
                 <span className="sr-only" id="header-search-label"><Localized en="Search site" zh="搜索站内内容" /></span>
@@ -268,7 +270,7 @@ export function Header({ index }: { index: SearchItem[] }) {
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" data-glass-host={kit ? "" : undefined} className="mobile-menu" aria-labelledby="header-more-label" onClick={() => { drawerReturn.current = null; }}>
-                {kit && <kit.GlassLayer />}
+                {kit && <kit.GlassLayer tint={.36} blur={4} optics={controlOptics}/>}
                 <Menu size={18} aria-hidden="true" />
                 <Localized en="More" zh="更多" />
                 <span id="header-more-label" className="sr-only">
@@ -287,7 +289,7 @@ export function Header({ index }: { index: SearchItem[] }) {
                   drawerReturn.current.focus({ preventScroll: true });
                 }
               }}>
-              {kit && <kit.GlassLayer tint={.72} blur={14} optics={kit.panelOptics} swell={false} pull={false}/>}
+              {kit && <kit.GlassLayer tint={.55} blur={8} optics={kit.panelOptics} swell={false} pull={false}/>}
               <div className="drawer-scroll">
                 <div className="mobile-nav-heading">
                   <SheetTitle><span id="drawer-navigation-label"><Localized en="Navigation" zh="导航" /></span></SheetTitle>
@@ -312,31 +314,25 @@ export function Header({ index }: { index: SearchItem[] }) {
                   <h3 id="drawer-preferences-label"><Localized en="Preferences" zh="偏好设置" /></h3>
                   <div className="drawer-setting">
                     <Languages size={18} aria-hidden="true" /><span id="drawer-language-label"><Localized en="Language" zh="语言" /></span>
-                    <div className="drawer-segments" role="group" aria-labelledby="drawer-language-label" data-glass-host={kit ? "" : undefined}>
-                      {kit && <kit.GlassLens value={language} />}
-                      {drawerLanguages.map(({ value, label }) => (
-                        <button key={value} type="button" lang={value} aria-pressed={language === value} onClick={() => setLanguage(value)}>
-                          {kit && language === value && <span aria-hidden="true" data-glass-highlight="" />}
-                          <span className="drawer-choice">{label}</span>
-                        </button>
-                      ))}
-                    </div>
+                    {kit ? <kit.GlassTabs aria-label={language === 'zh' ? '语言' : 'Language'}
+                      className="preference-tabs" value={language} onValueChange={setLanguage}
+                      options={drawerLanguages.map(({value,label})=>({value,label:<span lang={value}>{label}</span>}))}/>
+                      : <div className="drawer-segments" role="group" aria-labelledby="drawer-language-label">
+                        {drawerLanguages.map(({value,label})=><button key={value} type="button" lang={value}
+                          aria-pressed={language===value} onClick={()=>setLanguage(value)}>{label}</button>)}
+                      </div>}
                   </div>
                   <div className="drawer-setting">
                     <Monitor size={18} aria-hidden="true" /><span id="drawer-theme-label"><Localized en="Appearance" zh="外观" /></span>
-                    <div className="drawer-segments" role="group" aria-labelledby="drawer-theme-label" data-glass-host={kit ? "" : undefined}>
-                      {kit && <kit.GlassLens value={(theme ?? 'system')} />}
-                      {themes.map(({ value, en, zh }) => (
-                        <button key={value} type="button" aria-pressed={(theme ?? 'system') === value} onClick={event => {
-                          if ((theme ?? 'system') === value) return;
-                          setTheme(value);
-                          animateThemeChoice(event.currentTarget);
-                        }}>
-                          {kit && (theme ?? 'system') === value && <span aria-hidden="true" data-glass-highlight="" />}
-                          <span className="drawer-choice"><Localized en={en} zh={zh} /></span>
-                        </button>
-                      ))}
-                    </div>
+                    {kit ? <kit.GlassTabs aria-label={language === 'zh' ? '外观' : 'Appearance'}
+                      className="preference-tabs" value={theme ?? 'system'} onValueChange={setTheme}
+                      options={themes.map(({value,en,zh})=>({value,label:language === 'zh' ? zh : en}))}/>
+                      : <div className="drawer-segments" role="group" aria-labelledby="drawer-theme-label">
+                        {themes.map(({value,en,zh})=><button key={value} type="button"
+                          aria-pressed={(theme ?? 'system')===value} onClick={()=>setTheme(value)}>
+                          <Localized en={en} zh={zh}/>
+                        </button>)}
+                      </div>}
                   </div>
                 </section>
               </div>

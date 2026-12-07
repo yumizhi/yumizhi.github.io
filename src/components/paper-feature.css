@@ -38,3 +38,4 @@
   .paper-lightbox-overlay[data-state="open"] { animation: paper-scrim 180ms ease-out; }
   @keyframes paper-scrim { from { opacity: 0; } to { opacity: 1; } }
 }
+.paper-lightbox .figure-actions button { background:transparent; padding:0; }

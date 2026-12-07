@@ -1,5 +1,7 @@
 'use client';
 
+import { controlOptics } from '../reading-glass';
+
 import { useEffect, useMemo, useState } from 'react';
 
 type Kit = typeof import('./runtime');
@@ -52,6 +54,6 @@ export function FloatingMaterial({query}: {query:string}) {
   },[query]);
   const kit=useMaterial(visible);
   return kit ? <span className="floating-material" data-glass-host="" aria-hidden="true">
-    <kit.GlassLayer tint={.68} blur={10} swell={false} pull={false}/>
+    <kit.GlassLayer tint={.38} blur={5} optics={controlOptics} swell={false} pull={false}/>
   </span> : null;
 }

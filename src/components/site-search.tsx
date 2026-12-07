@@ -1,5 +1,7 @@
 'use client';
 
+import { controlOptics } from './reading-glass';
+
 import { useMaterial } from './liquid-glass/use-material';
 import { followResults } from './ui/cupertino/search-size';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
@@ -232,7 +234,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
           {en ? 'Find research, projects, writing, resources, and quick actions.' : '搜索研究、项目、文章、文档与快捷操作。'}
         </CommandDialogPrimitive.Description>
         {glass ? <>
-          <glass.GlassSearch layers={layers} layersAfter={520} tint={.64} blur={12}
+          <glass.GlassSearch layers={layers} layersAfter={520} tint={.52} blur={5} optics={controlOptics}
             className="site-search-field" label={en ? 'Search query' : '搜索关键词'}
             placeholder={en ? 'Search this site…' : '搜索本站…'}
             empty={en ? 'No results. Try TIDE, BibTeX, email, or CV.' : '暂无结果。试试 TIDE、BibTeX、邮箱或简历。'}
@@ -241,7 +243,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
               if (item) select(item);
             }}/>
           <CommandDialogPrimitive.Close data-glass-host="" className="glass-search-dismiss" aria-label={en ? 'Close search' : '关闭搜索'}>
-            <glass.GlassLayer/><X size={18} aria-hidden="true"/>
+            <glass.GlassLayer tint={.35} optics={controlOptics}/><X size={18} aria-hidden="true"/>
           </CommandDialogPrimitive.Close>
         </> : <Command items={groups} itemToStringValue={(item: PaletteItem) => item.title}
           filter={(item: PaletteItem, query) => matchesSearch(item.title, item.keywords, query)}>

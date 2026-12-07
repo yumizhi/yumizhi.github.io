@@ -2,3 +2,9 @@
 .comparison-cover > div { position: relative; min-width: 0; }
 .comparison-cover img { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; display: block; }
 .comparison-cover > div > span { position: absolute; bottom: .32rem; left: .32rem; background: #18171be0; color: white; padding: .12rem .34rem; border-radius: .25rem; font: 550 clamp(.62rem,1vw,.75rem)/1.35 var(--font-sans); }
+/* Only the existing label samples the photograph. Keep the comparison itself untouched. */
+.comparison-cover .cover-legend {
+  position:absolute; left:.4rem; bottom:.4rem; pointer-events:none;
+  padding:.19rem .52rem; color:white; background:#19171ecc;
+  font:560 clamp(.62rem,1vw,.75rem)/1.35 var(--font-sans);
+}
