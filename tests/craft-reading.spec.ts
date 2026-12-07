@@ -105,7 +105,7 @@ test('reopening during a closing flight settles without a ghost or hidden image'
   await expect(page.locator('body > [inert]')).toHaveCount(0);
 });
 
-test('ordinary mobile navigation hides after 28px and returns after 10px or keyboard focus', async ({page}) => {
+test('mobile navigation stays actionable while reading and expands on reversal or keyboard focus', async ({page}) => {
   await page.setViewportSize({width:390, height:844});
   await page.goto('/research/');
   const header = page.locator('.site-header');
@@ -116,22 +116,23 @@ test('ordinary mobile navigation hides after 28px and returns after 10px or keyb
     await new Promise(requestAnimationFrame);
   }, top);
 
-  await move(27);
-  await expect(header).not.toHaveAttribute('data-nav-hidden');
-  await move(28);
-  await expect(header).toHaveAttribute('data-nav-hidden','true');
-  await move(19);
-  await expect(header).toHaveAttribute('data-nav-hidden','true');
-  await move(18);
-  await expect(header).not.toHaveAttribute('data-nav-hidden');
-  await move(60);
-  await expect(header).toHaveAttribute('data-nav-hidden','true');
+  const rail=header.locator('.header-inner');
+  const width=()=>rail.evaluate(el=>el.getBoundingClientRect().width);
+  const full=await width();
+  await move(180);
+  await expect.poll(width).toBeLessThan(full - 60);
+  await expect(header.getByRole('button',{name:'Search site',exact:true})).toBeInViewport();
+  await move(176);
+  await expect.poll(width).toBeLessThan(full - 60);
+  await move(125);
+  await expect.poll(width).toBeCloseTo(full,0);
+  await move(220);
+  await expect.poll(width).toBeLessThan(full - 60);
   await header.getByRole('link', {name:'Research', exact:true}).focus();
-  await expect(header).not.toHaveAttribute('data-nav-hidden');
-  await expect(header.locator('.header-inner')).toHaveCSS('transform','none');
+  await expect.poll(width).toBeCloseTo(full,0);
 
   await page.goto('/research/tide/');
   await move(400);
   await expect(page.locator('.work-reader-sticky')).toBeInViewport();
-  await expect(header).not.toHaveAttribute('data-nav-hidden');
+  await expect(header).toBeHidden();
 });

@@ -37,14 +37,16 @@ for (const width of [320,390,768]) {
     const viewport=await page.evaluate(()=>document.documentElement.clientWidth);
     expect(Math.abs(box.x+box.width/2-viewport/2)).toBeLessThan(1);
     expect(box.x).toBeGreaterThanOrEqual(7);
-    const surface=()=>page.locator('.reading-layout-tools').evaluate(el=>getComputedStyle(el,'::before').backgroundColor);
-    const paper=await surface();
-    expect(paper).not.toBe('rgba(0, 0, 0, 0)');
+    for (const action of await bar.locator('.work-back,.work-picker-sheet,.toc-toggle,.reader-more').all()) {
+      await expect(action).toBeInViewport();
+      const bounds=(await action.boundingBox())!;
+      expect(Math.min(bounds.width,bounds.height)).toBeGreaterThanOrEqual(44);
+    }
     await bar.locator('.work-picker-sheet').click();
     await expect(page.locator('.work-sheet')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('.work-sheet')).toBeHidden();
-    expect(await surface()).toBe(paper);
+    await expect(bar.locator('.work-picker-sheet')).toBeFocused();
     await bar.locator('.toc-toggle').click();
     await expect(bar.locator('.toc-panel')).toBeInViewport();
     await page.keyboard.press('Escape');

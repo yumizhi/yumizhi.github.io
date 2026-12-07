@@ -1,0 +1,112 @@
+/* The sticky slot keeps its height. Only the material and the spacing of
+   controls inside it change, so reading anchors and scroll restoration agree. */
+.rail-glass { display:none; }
+:is(.header-inner,.reading-layout-tools) > .rail-glass {
+  position:absolute; pointer-events:none; z-index:-1;
+  inset:2px -6px; border-radius:22px;
+}
+.rail-glass::before,.rail-glass > .rail-optics {
+  position:absolute; inset:0; border-radius:inherit;
+}
+/* Keep the compositor surface underneath while the first refracted frame resolves. */
+.rail-glass::before { content:""; background:var(--background); }
+.rail-glass > .rail-optics { opacity:0; }
+.rail-glass > .rail-optics[data-glass-ready] { opacity:1; }
+[data-scrolling] .rail-optics,
+body:has([data-slot=sheet-overlay]) .rail-optics { display:none; }
+.work-reader-sticky .reading-layout-tools > .rail-glass { inset:0; }
+@media (width < 73rem) or (height < 30rem) {
+  .header-inner > .rail-glass { display:block; }
+  .site-header[data-chrome]:not([data-chrome=top])::before,
+  .work-reader-sticky[data-chrome]:not([data-chrome=top])::before {
+    content:""; position:absolute; inset:0 calc(50% - 50vw) -8px; z-index:-2;
+    background:linear-gradient(var(--background),transparent 95%);
+    pointer-events:none;
+  }
+}
+@media (width < 76rem) or (height < 30rem) {
+  .reading-layout-tools > .rail-glass { display:block; }
+
+}
+[data-chrome]:not([data-chrome=top]) .rail-glass::after {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:0 1px 2px #2013280b,0 5px 18px -5px #20132836;
+}
+.dark [data-chrome]:not([data-chrome=top]) .rail-glass::after {
+  box-shadow:0 4px 20px #0006,inset 0 0 0 1px #ffffff13;
+}
+@media (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference) {
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+    [data-chrome]:not([data-chrome=top]) .rail-glass::before {
+      background:color-mix(in srgb,var(--background) 74%,transparent);
+      -webkit-backdrop-filter:blur(19px) saturate(155%);
+      backdrop-filter:blur(19px) saturate(155%);
+    }
+  }
+}
+@media (width < 76rem) or (height < 30rem) {
+  .work-reader-sticky[data-chrome] .reading-layout-tools { max-width:49rem; }
+  .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span {
+    overflow:hidden; white-space:nowrap; max-width:18rem;
+  }
+  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) .reading-layout-tools {
+    max-width:clamp(16.5rem,48vw,25rem);
+  }
+  .work-reader-sticky[data-chrome=compact] .rail-glass { border-radius:25px; inset-block:3px; }
+  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) :is(.work-back,.toc-toggle,.reader-more) {
+    justify-content:center; gap:0; padding-inline:0;
+  }
+  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) :is(.work-back,.reader-more,.toc-toggle) > span,
+  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) .toc-toggle > svg:last-child {
+    max-width:0; opacity:0;
+  }
+  .work-reader-rail .toc-toggle > svg:last-child { max-width:12px; }
+}
+@media (max-width:39rem) {
+  /* Keep each destination visible even halfway through a reversal. */
+  .site-header .header-inner {
+    width:calc(100vw - 24px); max-width:min(37rem,100vw - 24px); gap:0;
+  }
+  .site-header .site-rail .destination[data-primary]:not(:first-of-type) {
+    gap:.25rem; padding-inline:clamp(.15rem,calc(10vw - 30px),.7rem);
+  }
+  .site-header .site-rail .destination[data-primary] > svg { display:block; flex:none; }
+  .site-header .destination-label { max-width:6rem; overflow:hidden; }
+  .site-header[data-chrome=compact]:not(:has(:focus-visible)) .header-inner { max-width:14.25rem; }
+  .site-header[data-chrome=compact] .rail-glass { inset:6px -4px; border-radius:24px; }
+  .site-header[data-chrome=compact]:not(:has(:focus-visible)) .site-rail .destination[data-primary] {
+    padding-inline:0; gap:0; border-radius:50%;
+  }
+  .site-header[data-chrome=compact]:not(:has(:focus-visible)) .destination-label {
+    max-width:0; opacity:0; transform:scale(.85);
+  }
+  .site-header[data-chrome=compact] .site-rail > [data-slot=segmented-control-indicator] { border-radius:50%; }
+}
+@media (max-width:22rem) {
+  .site-header .site-rail .destination[data-primary] { font-size:.75rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.site-header,.work-reader-sticky)[data-chrome] { --rail-time:300ms cubic-bezier(.22,.8,.24,1); }
+  .site-header .header-inner,.work-reader-sticky[data-chrome] .reading-layout-tools {
+    transition:max-width var(--rail-time);
+  }
+  [data-chrome]:not([data-scrolling]) .rail-optics { transition:opacity 140ms ease 32ms; }
+  @starting-style {
+    [data-chrome] .rail-glass > .rail-optics[data-glass-ready] { opacity:0; }
+  }
+  .rail-glass { transition:inset var(--rail-time),border-radius var(--rail-time); }
+  .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span,
+  .work-reader-rail .toc-toggle > svg:last-child,
+  .site-header .site-rail .destination-label {
+    transition:max-width var(--rail-time),opacity 100ms ease var(--label-delay,110ms),transform 210ms ease;
+  }
+  [data-chrome=compact]:not(:has(:focus-visible)) { --label-delay:0ms; }
+  .site-header .site-rail .destination[data-primary] {
+    transition:padding-inline var(--rail-time),gap var(--rail-time),color 120ms ease;
+  }
+  @supports (interpolate-size:allow-keywords) {
+    .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span,.site-header .destination-label {
+      interpolate-size:allow-keywords; max-width:max-content;
+    }
+  }
+}

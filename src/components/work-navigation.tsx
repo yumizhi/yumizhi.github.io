@@ -1,6 +1,6 @@
 'use client';
 
-import { useMaterial } from './liquid-glass/use-material';
+import { useMaterial, useMaterialMenu } from './liquid-glass/use-material';
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -124,10 +124,13 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
   const name = current.shortTitle + ' · ' + label;
   const sheetLabel = kind === 'research' ? (en ? 'Switch paper' : '切换论文') : label;
   const presentSheet = useContext(PresentSheet);
+  const glass = useMaterialMenu('morph');
+  const [present, setPresent] = useState(false);
   return <>
-    <Menu modal={false}>
-      <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name}><span className="picker-label">{content}</span></MenuTrigger>
-      <MenuPopup className="work-menu" align="start" side="bottom" sideOffset={8}>
+    <Menu modal={false} onOpenChange={open => { if (open) setPresent(true); }}
+      onOpenChangeComplete={open => { if (!open) setPresent(false); }}>
+      <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name} data-glass-host={present ? glass.host : undefined}>{present && glass.anchor}<span className="picker-label">{content}</span></MenuTrigger>
+      <MenuPopup surface={glass.surface} className="work-menu" align="center" side="bottom" sideOffset={glass.surface ? -44 : 8}>
         <MenuLinkItem className="work-catalogue" closeOnClick={false} render={<Link href={catalogue} />} label={catalogueLabel}>{catalogueLabel}</MenuLinkItem>
         {works.map(item => <MenuLinkItem key={item.slug} closeOnClick={isCurrent(item)} render={<Link href={`/${kind}/${item.slug}/`} onNavigate={isCurrent(item) ? event => event.preventDefault() : undefined} data-work-picker/>}
           aria-current={isCurrent(item) ? 'page' : undefined} label={item.shortTitle}>{row(item)}</MenuLinkItem>)}

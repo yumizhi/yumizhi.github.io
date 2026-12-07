@@ -144,8 +144,14 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
       first?.focus({ preventScroll: true });
       if (first) revealRow(first, panel.current);
     }
+    // The floating rail can finish resizing while the menu is already open.
+    const resize = new ResizeObserver(place);
+    resize.observe(nav.current.closest('.reading-layout-tools') ?? nav.current);
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener('resize', place);
+    };
   }, [open]);
 
   function navigate(event: MouseEvent<HTMLAnchorElement>, id: string) {

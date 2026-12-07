@@ -1,6 +1,6 @@
 'use client';
 
-import { cardOptics } from './reading-glass';
+import { cardOptics, controlOptics } from './reading-glass';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -49,6 +49,7 @@ function CitationFormats({ zh, format }: { zh: boolean; format: CitationFormat }
 
 function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: boolean }) {
   const zh = useLanguage().language === 'zh';
+  const kit = useMaterial();
   const [format, setFormat] = useState<CitationFormat>('bibtex');
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -73,13 +74,13 @@ function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: bool
       {inline && <h2><Localized en="Citation" zh="引用" /></h2>}
       <CitationFormats zh={zh} format={format} />
       <div className="citation-actions">
-        <button type="button" className="citation-download anim-icon-host"
+        <button type="button" data-glass-host={kit ? '' : undefined} className="citation-download anim-icon-host"
           aria-label={zh ? `下载 ${paper.shortTitle} 的 .bib 文件` : `Download .bib for ${paper.shortTitle}`}
           onClick={() => downloadPaperBibtex(paper)}>
-          <DownloadAnimatedIcon size={15}/>.bib
+          {kit && <kit.GlassLayer material="tinted" optics={controlOptics}/>}<DownloadAnimatedIcon size={15}/>.bib
         </button>
-        <button type="button" className="citation-copy" onClick={copy}>
-          <CopyCheckIcon copied={copied} size={15}/>
+        <button type="button" data-glass-host={kit ? '' : undefined} className="citation-copy" onClick={copy}>
+          {kit && <kit.GlassLayer material="tinted" optics={controlOptics}/>}<CopyCheckIcon copied={copied} size={15}/>
           <span aria-live="polite">{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
         </button>
       </div>
@@ -116,7 +117,7 @@ export function CitationPopover({ paper, compact = false }: { paper: Paper; comp
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={12} className="citation-positioner">
           <Popover.Popup className={kit ? 'citation-popup citation-card' : 'citation-popup reader-glass'}
-            render={kit ? <kit.GlassCard tint={.78} blur={5} optics={cardOptics} className="rounded-[28px]" /> : undefined}>
+            render={kit ? <kit.GlassCard tint={.84} blur={10} optics={cardOptics} className="rounded-[28px]" /> : undefined}>
             <Popover.Title className="sr-only">
               {zh ? `${paper.shortTitle} 引用格式` : `Cite ${paper.shortTitle}`}
             </Popover.Title>

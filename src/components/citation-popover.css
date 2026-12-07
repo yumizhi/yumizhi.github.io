@@ -122,7 +122,7 @@
 .citation-actions { display:flex; align-items:center; gap:.5rem; margin-inline-start:auto; }
 .citation-actions button {
   display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
-  min-height:36px; padding:.3rem .75rem; border-radius:.75rem; white-space:nowrap;
+  min-height:40px; padding:.3rem .75rem; border-radius:999px; white-space:nowrap;
   font:560 .81rem/1.2 var(--font-sans); cursor:pointer;
 }
 .citation-download { background:color-mix(in srgb,var(--foreground) 6%,transparent); color:var(--foreground); }

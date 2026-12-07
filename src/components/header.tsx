@@ -1,6 +1,7 @@
 'use client';
 
 import { useMaterial, useMaterialMenu } from './liquid-glass/use-material';
+import { RailGlass, useScrollChrome } from './scroll-chrome';
 import { MenuPopup } from './ui/coss/menu';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -134,13 +135,14 @@ export function Header({ index }: { index: SearchItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const chrome = useScrollChrome(header);
   const { theme, setTheme } = useTheme();
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const searchReturn = useRef<HTMLButtonElement>(null);
   const drawerReturn = useRef<HTMLButtonElement>(null);
   const openingSearchFromDrawer = useRef(false);
-  const header = useRef<HTMLElement>(null);
+
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -169,49 +171,13 @@ export function Header({ index }: { index: SearchItem[] }) {
   useEffect(() => {
     setMenu(false);
     setOpen(false);
-    setNavHidden(false);
-
-    const ordinaryMobile = window.matchMedia('(max-width: 42rem)');
-    const readScroll = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - innerHeight));
-    let reference = readScroll();
-    let hidden = false;
-    const reveal = () => {
-      hidden = false;
-      reference = readScroll();
-      setNavHidden(false);
-    };
-    const update = () => {
-      if (!ordinaryMobile.matches || !header.current?.offsetHeight) return;
-      const top = readScroll();
-      if (header.current.querySelector(':focus-visible') || top === 0) {
-        reveal();
-        return;
-      }
-      reference = hidden ? Math.max(top, reference) : Math.min(top, reference);
-      if (hidden ? reference - top >= 10 : top - reference >= 28) {
-        hidden = !hidden;
-        reference = top;
-        setNavHidden(hidden);
-      }
-    };
-    const siteHeader = header.current;
-    const revealOnKeyboardFocus = (event: FocusEvent) => {
-      if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) reveal();
-    };
-    siteHeader?.addEventListener('focusin', revealOnKeyboardFocus);
-    ordinaryMobile.addEventListener('change', reveal);
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      siteHeader?.removeEventListener('focusin', revealOnKeyboardFocus);
-      ordinaryMobile.removeEventListener('change', reveal);
-      window.removeEventListener('scroll', update);
-    };
   }, [pathname]);
 
   return <>
-    <header ref={header} className="site-header" data-nav-hidden={navHidden && !open && !menu || undefined}>
+    <header ref={header} className="site-header" data-chrome={chrome}>
       <span className="sr-only" id="main-navigation-label"><Localized en="Main navigation" zh="主导航" /></span>
       <div className="header-inner">
+        <RailGlass floating={chrome !== 'top'}/>
         <SegmentedControl render={<nav aria-labelledby="main-navigation-label"/>} className="site-rail">
           {destinations.map(({ href, icon: Icon, en, zh, ...destination }, position) => (
             <TransitionLink

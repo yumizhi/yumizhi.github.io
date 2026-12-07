@@ -27,9 +27,6 @@
 @media (max-width: 370px) {
   .site-shell { --site-gutter: 20px; }
 }
-@media (max-width: 42rem) {
-  .site-shell:has(.site-header[data-nav-hidden]:not(:has(:focus-visible))) { --reader-masthead-offset: 0px; }
-}
 @media screen and (min-width: 73rem) and (min-height: 30rem) {
   .site-shell {
     --masthead-space: 0px;

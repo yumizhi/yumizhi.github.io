@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { RailGlass, useScrollChrome } from './scroll-chrome';
 import { Ellipsis } from 'lucide-react';
 import { Localized, useLanguage } from './language';
 
@@ -15,6 +16,7 @@ export function ReaderMore() {
 
 export function ReaderToolbar({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const chrome = useScrollChrome(ref);
   useLayoutEffect(() => {
     const toolbar = ref.current!;
     const documentRoot = document.documentElement;
@@ -52,5 +54,5 @@ export function ReaderToolbar({ children }: { children: ReactNode }) {
       documentRoot.style.removeProperty('--reader-toolbar-height');
     };
   }, []);
-  return <aside ref={ref} className="work-reader-sticky"><div className="reading-layout-tools">{children}</div></aside>;
+  return <aside ref={ref} className="work-reader-sticky" data-chrome={chrome}><div className="reading-layout-tools"><RailGlass floating={chrome !== 'top'}/>{children}</div></aside>;
 }
