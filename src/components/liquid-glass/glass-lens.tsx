@@ -159,10 +159,13 @@ function paintOptions(
 export type GlassLensProps = {
   /** The selected value (any change slides the lens). `null` = nothing selected. */
   value: string | number | null
+  /** Keep navigation text and icons above the moving surface. Links stay legible
+   * as the header changes width or hides labels during a route change. */
+  navigation?: boolean
   disabled?: boolean
 }
 
-export function GlassLens({ value, disabled = false }: GlassLensProps) {
+export function GlassLens({ value, navigation = false, disabled = false }: GlassLensProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const syncRef = useRef<((slide: boolean) => void) | null>(null)
 
@@ -357,15 +360,16 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
           // within the corner, and the bend keeps the depth it has on a pill.
           bevel: pill ? bevel : Math.min(bevel, (radius / unit) * 1.2),
           band: pill ? undefined : bevel * 0.35,
-          shadow: 0.12 * lerp(0.55, 1, pc),
+          shadow: (navigation ? 0.065 : 0.12) * lerp(0.55, 1, pc),
           shadowSoftness: 34 * OPTICS * lerp(0.6, 1, pc),
-          shadowOffset: 22 * OPTICS * lerp(0.5, 1, pc),
+          shadowOffset: (navigation ? 12 : 22) * OPTICS * lerp(0.5, 1, pc),
           strength: pc,
           color,
           surface,
           edgeClear: 0,
           refraction: {
             paint: (back, front) => {
+              if (navigation) return
               back.translate(padX, padTop)
               front.translate(padX, padTop)
               paintOptions(back, front, root, selectedColor, through, () => {
@@ -605,7 +609,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled])
+  }, [disabled, navigation])
 
   useEffect(() => {
     syncRef.current?.(true)
@@ -617,7 +621,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       <canvas
         ref={canvasRef}
         aria-hidden
-        style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
+        style={{ position: 'absolute', zIndex: navigation ? 0 : 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
       />
     </>
   )

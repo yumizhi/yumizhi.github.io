@@ -2,7 +2,7 @@
 
 The renderer comes from [Bilal Abdullah Gürşen’s component registry](https://liquidglass.onemorethink.dev/r/liquid-glass.json). The [upstream project](https://github.com/bilalgursen/liquid-glass) distributes it under MIT. The static export includes the notice at /liquid-glass-LICENSE.txt.
 
-The engine, DOM sampler, GlassLayer, GlassInput, GlassCard, GlassTabs and GlassButtonGroup match the registry files byte for byte. GlassPopup exposes its morph controller, keeps the return visible on Escape and signals completion to the host menu. GlassLens recognises pressed buttons and resolves a drag against the actual translated button bounds at release.
+The engine, DOM sampler, GlassLayer, GlassInput, GlassCard, GlassTabs and GlassButtonGroup match the registry files byte for byte. GlassPopup exposes its morph controller, keeps the return visible on Escape and signals completion to the host menu. GlassLens recognises pressed buttons and resolves a drag against the actual translated button bounds at release. Horizontal navigation uses its moving surface below native links, with a shorter shadow. The renderer skips the second copy of the labels while the header contracts or expands.
 
 GlassSearch retains the upstream droplet physics, command controller, completion and result rendering. Local edits support multiword portfolio queries, dialog dismissal on Escape, shorter viewports, long titles and spring retargeting during typing. The mobile preferences use GlassTabs with radio semantics. Directory filters retain their toggle buttons, drag handling and GlassLens. Figure actions share a GlassButtonGroup. Citation download and copy have separate buttons. The inline citation and popover share a grid sized by the longest format at the current width.
 

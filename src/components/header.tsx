@@ -137,6 +137,18 @@ export function Header({ index }: { index: SearchItem[] }) {
   const [menu, setMenu] = useState(false);
   const header = useRef<HTMLElement>(null);
   const chrome = useScrollChrome(header);
+  // Horizontal links share a travelling lens. The vertical rail keeps its
+  // separate departure and arrival for jumps across unrelated destinations.
+  const [horizontal, setHorizontal] = useState(false);
+  useEffect(() => {
+    const query = matchMedia('(width < 73rem), (height < 30rem)');
+    const update = () => setHorizontal(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const active = destinations.find(item => sectionOf(pathname, item.href))?.href ?? null;
+  const lens = horizontal && kit ? <kit.GlassLens navigation value={active}/> : null;
   const { theme, setTheme } = useTheme();
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const searchReturn = useRef<HTMLButtonElement>(null);
@@ -178,17 +190,18 @@ export function Header({ index }: { index: SearchItem[] }) {
       <span className="sr-only" id="main-navigation-label"><Localized en="Main navigation" zh="主导航" /></span>
       <div className="header-inner">
         <RailGlass floating={chrome !== 'top'}/>
-        <SegmentedControl render={<nav aria-labelledby="main-navigation-label"/>} className="site-rail">
+        <SegmentedControl render={<nav aria-labelledby="main-navigation-label"/>} className="site-rail" lens={lens} data-glass-selection={lens ? undefined : ""}>
           {destinations.map(({ href, icon: Icon, en, zh, ...destination }, position) => (
             <TransitionLink
               key={href}
               className="destination"
               href={href}
               aria-labelledby={`destination-${position}`}
-              aria-current={sectionOf(pathname, href) ? 'page' : undefined}
-              data-selected={sectionOf(pathname, href) || undefined}
+              aria-current={active === href ? 'page' : undefined}
+              data-selected={active === href || undefined}
               data-primary={'primary' in destination || undefined}
             >
+              {lens && active === href && <span aria-hidden="true" data-glass-highlight=""/>}
               <Icon size={17} aria-hidden="true" />
               <span className="destination-label" id={`destination-${position}`}><Localized en={en} zh={zh} /></span>
               <NavigationFeedback />

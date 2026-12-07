@@ -241,3 +241,39 @@ for (const width of [320, 1440]) {
     }
   });
 }
+
+test('the horizontal navigation paints a travelling lens and settles on the destination', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  await expect(nav.locator('canvas')).toBeAttached();
+  // Sample the visible ink, since the canvas itself spans the entire track.
+  const travel=page.evaluate(()=>new Promise<number[]>(resolve=>{
+    const positions:number[]=[];
+    const start=performance.now();
+    function sample(){
+      const canvas=document.querySelector<HTMLCanvasElement>('.site-rail [data-glass-moving] canvas');
+      if(canvas?.width && canvas.height){
+        const pixels=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data;
+        let left=canvas.width,right=-1;
+        for(let i=3;i<pixels.length;i+=4){
+          if(pixels[i]<32)continue;
+          const x=(i>>2)%canvas.width;
+          left=Math.min(left,x);
+          right=Math.max(right,x);
+        }
+        if(right>=left)positions.push((left+right)/2);
+      }
+      if(performance.now()-start>3500 || (positions.length && !canvas))resolve(positions);
+      else requestAnimationFrame(sample);
+    }
+    sample();
+  }));
+  const research=nav.getByRole('link',{name:'Research',exact:true});
+  await research.click();
+  const positions=await travel;
+  expect(new Set(positions).size).toBeGreaterThan(2);
+  expect(Math.max(...positions)-Math.min(...positions)).toBeGreaterThan(20);
+  await expect(research).toHaveAttribute('aria-current','page');
+  await expect(research.locator('[data-glass-highlight]')).toHaveCSS('opacity','1');
+});

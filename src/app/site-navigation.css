@@ -95,6 +95,13 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 }
 @media (width < 73rem) or (height < 30rem) {
   .site-header .header-inner { position:relative; isolation:isolate; }
+  .site-header .site-rail .destination { z-index:1; border-radius:999px; }
+  .site-rail [data-glass-highlight] {
+    position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+    background:color-mix(in srgb,var(--nju) 9%,var(--background));
+  }
+  .site-rail [data-glass-moving] [data-glass-highlight] { opacity:0; }
+  .site-rail [data-glass-moving] .destination { background:transparent; }
 }
 @media (pointer: coarse) {
   .site-segments [data-slot="segmented-control-item"] { min-height: 2.75rem; }
@@ -223,7 +230,7 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 .site-header .site-rail { background:transparent; box-shadow:none; border:0; }
 .site-header .site-rail > [data-slot=segmented-control-indicator] {
   background:color-mix(in srgb,var(--foreground) 6%,transparent);
-  border-radius:.7rem; box-shadow:none;
+  border-radius:999px; box-shadow:none;
 }
 @media screen and (min-width: 73rem) and (min-height: 30rem) {
   header.site-header { height: 0; overflow: visible; }
@@ -239,6 +246,11 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
   .site-header .site-rail .destination {
     width: 100%; justify-content: start; gap: .65rem;
     padding-inline: .75rem; border-radius: .7rem;
+  }
+  .site-header .site-rail > [data-slot=segmented-control-indicator] { border-radius:.7rem; }
+  .site-header .site-rail > [data-lifted] {
+    background:color-mix(in srgb,var(--nju) 8%,transparent);
+    box-shadow:0 3px 10px -4px #25133338;
   }
   .site-header .site-rail .destination svg { display: block; }
   .site-header .header-actions { width: 100%; justify-content: center; }
@@ -313,9 +325,9 @@ header.site-header { background: transparent; backdrop-filter: none; pointer-eve
 .site-drawer :is(.sheet-nav a, .drawer-segments button) {
   transition: background-color var(--motion-exit) ease-out, color var(--motion-exit) ease-out;
 }
-.site-header :is(.destination, .header-actions button):hover,
+.site-header .header-actions button:hover,
 .site-drawer .sheet-nav a:hover { background-color: color-mix(in srgb, var(--foreground) 5%, transparent); }
-.site-header :is(.destination, .header-actions button):active,
+.site-header .header-actions button:active,
 .site-drawer :is(.sheet-nav a, .drawer-segments button):active, .cv-options:active {
   background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
 }

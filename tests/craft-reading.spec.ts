@@ -109,7 +109,7 @@ test('mobile navigation stays actionable while reading and expands on reversal o
   await page.setViewportSize({width:390, height:844});
   await page.goto('/research/');
   const header = page.locator('.site-header');
-  await expect(header.locator('[data-slot="segmented-control-indicator"]')).toBeVisible();
+  await expect(header.getByRole('link',{name:'Research',exact:true})).toHaveAttribute('aria-current','page');
   const move = (top: number) => page.evaluate(async y => {
     scrollTo({top:y, behavior:'instant'});
     await new Promise(requestAnimationFrame);
