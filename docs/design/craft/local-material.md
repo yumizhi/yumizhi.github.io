@@ -22,3 +22,13 @@ The paper lightbox uses the displayed image as its starting surface. Pressing Es
 - In LeiBox's layout demonstration, switching between card and stack preserves the individual objects. In Paper's texture demonstration, the Creased preset varies the shading over the material. Both controls were exercised in a browser. [LeiBox collection layout](https://leibox.pantoria.cn/docs/animations/collection-layout-morph) · [Paper texture](https://shaders.paper.design/paper-texture)
 
 The local review bundle is in `../outputs/motion-polish/` relative to the repository. Under `compare/`, `ABC.webm` and `ABC.png` compare the three materials, `switch-0-0.png` records the rejected gallery frame, and `retest-interrupt.webm` records the revised rapid reversal. The `reader/production/` directory contains desktop and mobile navigation screenshots. The draw-call measurements in `compare/report.md` describe the sampled interaction on the test machine.
+
+## Glass controls
+
+The [Liquid Glass UI examples](https://liquidglass.onemorethink.dev/docs) informed four interactions. The implementation uses the site's existing semantic controls, Motion springs, CSS and local SVG filters. It does not require a second rendering engine or a copy of the article behind each control.
+
+- [Tabs](https://liquidglass.onemorethink.dev/docs/tabs) and [buttons](https://liquidglass.onemorethink.dev/docs/button). A pressed selection grows, magnifies the ink underneath and stretches along the direction of travel. Release resolves the label under the pointer. Pulling an individual button gives at most four pixels of travel per axis.
+- [Menus](https://liquidglass.onemorethink.dev/docs/menu). The opening starts at the aligned edge with the trigger width. Its mouth widens before the far edge settles. Labels retain their typeset size. On phones the existing work sheet rises from the bottom.
+- [Search](https://liquidglass.onemorethink.dev/docs/search). The input stays at the top as the results change height. Typing again retargets the current height. Keyboard selection and focus return remain with the existing command dialog.
+
+The mobile bar samples the live backdrop. A rounded distance field supplies a refracting shoulder and a separate mask for the diffuse centre. Only changes in bar dimensions require a new map. The text remains outside the filter. Browsers without reliable SVG backdrop support use native blur. Increased contrast and reduced transparency use solid surfaces. The wide desktop navigation sits on blank paper, so only the selected item and utility group carry a material.

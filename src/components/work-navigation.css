@@ -42,19 +42,6 @@
 .work-sheet li { list-style: none; }
 .work-sheet a { min-height: 48px; padding: .5rem .25rem; }
 .work-menu [aria-current=page], .work-sheet [aria-current=page] { color: var(--nju); }
-/* Keep the reveal on the positioner. Base UI synchronously commits popup
-   animation completion, which otherwise can interrupt an in-flight route. */
-[data-slot="menu-positioner"]:has(> .work-menu) {
-  transition: clip-path var(--motion-popup) var(--motion-ease), opacity var(--motion-exit) ease-out;
-  clip-path: inset(-1rem);
-}
-[data-slot="menu-positioner"]:has(> .work-menu[data-starting-style]) {
-  opacity: 0; clip-path: inset(0 0 38% 0 round .55rem);
-}
-[data-slot="menu-positioner"]:has(> .work-menu[data-side=top][data-starting-style]) {
-  clip-path: inset(38% 0 0 0 round .55rem);
-}
-
 @media (min-width: 76rem) and (min-height: 30rem) {
   .work-reader-rail .article-section-nav .toc-toggle { display: none; }
 }
@@ -64,7 +51,7 @@
     align-items: center; width: min(var(--directory-measure), 100%); margin-inline: auto; padding-block: .2rem;
   }
   .work-reader-rail :is(.work-picker-sheet,.reader-more) { display: inline-flex; }
-  .work-reader-rail .work-picker-sheet { justify-content: center; background: var(--accent); }
+  .work-reader-rail .work-picker-sheet { justify-content: center; background: var(--lens-tint); color:var(--nju); }
   .work-reader-rail .work-picker-menu { display: none; }
   .work-reader-rail .work-source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .work-reader-rail .reader-more { justify-content: center; }

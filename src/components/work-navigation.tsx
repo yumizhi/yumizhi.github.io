@@ -1,5 +1,6 @@
 'use client';
 
+import { BarLens } from './ui/cupertino/bar-lens';
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -138,6 +139,7 @@ export function WorkNavigation({ kind, slug, children, fallback }: {
   const { works, current } = neighbours(kind, slug);
   return <div className="work-reader-rail" role="group" aria-labelledby="reading-nav-label">
     <span id="reading-nav-label" className="sr-only"><Localized en="Reading navigation" zh="阅读导航" /></span>
+    <BarLens />
     <WorkBack kind={kind} fallback={fallback} />
     <div className="work-browse"><Picker kind={kind} current={current} works={works} /></div>
     {children}

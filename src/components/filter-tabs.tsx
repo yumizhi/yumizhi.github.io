@@ -16,8 +16,8 @@ export function FilterTabs({ value, onChange, options, label, surface = 'inline'
   return (
     <SegmentedControl
       className={`site-segments ${surface === 'overlay' ? 'reader-glass media-glass' : surface + '-segments'} ${className}`}
-      data-glass-selection={surface !== 'inline' ? '' : undefined}
-      data-glass-scrub={surface !== 'inline' ? '' : undefined}
+      data-glass-selection=""
+      data-glass-scrub=""
       data-media-lens={surface === 'overlay' ? '' : undefined}
       render={
         <ToggleGroup

@@ -10,13 +10,12 @@ function node(tag: string, attrs: Record<string, string>) {
   return element;
 }
 
-// Keep the labels in their native layout. A neutral field leaves all ink
-// untouched except the small shoulder travelling across the control itself.
+// Magnify only the ink underneath the moving lens. Native layout stays fixed.
 export function selectionOptics(ink: HTMLElement) {
   const id = 'selection-lens-' + ++nextLens;
   const filter = node('filter', { id, filterUnits: 'objectBoundingBox', primitiveUnits: 'objectBoundingBox',
     x: '-.05', y: '-.05', width: '1.1', height: '1.1', 'color-interpolation-filters': 'sRGB' });
-  shoulder ??= makeLensMap(96, 46, 23, 12);
+  shoulder ??= makeLensMap(96, 46, 23, 12, 'selection');
   const map = node('feImage', { href: shoulder, preserveAspectRatio: 'none', result: 'rim' });
   const normalize = node('feComponentTransfer', { result: 'normal' });
   const red = node('feFuncR', { type: 'linear' }), green = node('feFuncG', { type: 'linear' });

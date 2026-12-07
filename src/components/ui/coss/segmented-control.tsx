@@ -182,6 +182,7 @@ function SegmentedControlIndicator(): React.ReactElement {
     const scrub = root.hasAttribute('data-glass-scrub');
     const rail = root.classList.contains('site-rail');
     const spring = rail ? {stiffness:860, damping:42, mass:.56} : travel;
+    const lift = springValue<number>(0, { stiffness: 510, damping: 27, mass: .65 });
     const cx = springValue<number>(0, spring);
     const cy = springValue<number>(0, spring);
     const width = springValue<number>(1, spring);
@@ -205,7 +206,14 @@ function SegmentedControlIndicator(): React.ReactElement {
 
     function paint() {
       if (!targetRect) return;
-      const w = width.get(), h = height.get();
+      // Stretch along the instantaneous direction of travel. The centre
+      // remains under the pointer and the lens regains its resting footprint
+      // as the spring loses speed.
+      const moving = glass && thumb!.hasAttribute('data-lifted') && !reduced.matches;
+      const sx = moving ? Math.tanh(Math.abs(cx.getVelocity()) / 980) : 0;
+      const sy = moving ? Math.tanh(Math.abs(cy.getVelocity()) / 980) : 0;
+      const w = width.get() * (1 + .09*sx - .035*sy + .05*lift.get());
+      const h = height.get() * (1 + .12*sy - .045*sx + .18*lift.get());
       const x = cx.get() - w / 2, y = cy.get() - h / 2;
       // Pin the face and both dimensions in the same paint, including the
       // very first visible frame and a reflow from a horizontal to vertical rail.
@@ -213,7 +221,7 @@ function SegmentedControlIndicator(): React.ReactElement {
       if (thumb!.hasAttribute('data-lifted')) optics?.place(x, y, w, h);
     }
     const schedule = () => frame.render(paint);
-    const values = [cx, cy, width, height];
+    const values = [cx, cy, width, height, lift];
     const unsubscribe = values.map(value => value.on('change', schedule));
     function target(rect: ActiveItemRect, snap = false) {
       const method = snap || !targetRect || reduced.matches ? 'jump' : 'set';
@@ -226,12 +234,16 @@ function SegmentedControlIndicator(): React.ReactElement {
       thumb!.hidden = false;
     }
     function lower() {
+      if (reduced.matches || solid.matches) lift.jump(0);
+      else lift.set(0);
       delete thumb!.dataset.lifted;
       optics?.clear();
+      paint();
     }
     function raise() {
       if (!glass || reduced.matches || solid.matches) return;
       clearTimeout(releaseTimer);
+      if (scrub) lift.set(1);
       thumb!.dataset.lifted = '';
       paint();
     }
@@ -316,7 +328,10 @@ function SegmentedControlIndicator(): React.ReactElement {
       const nearest = stops.reduce((a, b) =>
         Math.abs(position - a.center) <= Math.abs(position - b.center) ? a : b
       );
-      press.candidate = nearest.item;
+      // Widths differ across translated labels. Select the item under the
+      // finger even when the lens centre is still nearer a narrower sibling.
+      const hit = document.elementFromPoint(e.clientX,e.clientY)?.closest('button');
+      press.candidate = stops.find(stop => stop.item === hit)?.item ?? nearest.item;
       // The original grip point stays under the finger; only release snaps to a stop.
       cx.jump(position);
       const rightIndex = stops.findIndex(stop => stop.center >= position);
@@ -344,6 +359,7 @@ function SegmentedControlIndicator(): React.ReactElement {
         }
         target(measureItem(destination, root!));
       }
+      lift.set(0);
       settle();
     }
     function click(e: MouseEvent) {

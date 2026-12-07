@@ -1,5 +1,6 @@
 'use client';
 
+import { followResults } from './ui/cupertino/search-size';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useSearchNavigation } from './publication-navigation';
 import { useRouter } from 'next/navigation';
@@ -209,7 +210,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
           }>
             <X aria-hidden="true" />
           </CommandDialogPrimitive.Close>
-          <CommandPanel className="site-command-results">
+          <CommandPanel ref={followResults} className="site-command-results">
             <CommandEmpty>
               <Localized en="No results. Try TIDE, BibTeX, email, or CV." zh="暂无结果。试试 TIDE、BibTeX、邮箱或简历。" />
             </CommandEmpty>

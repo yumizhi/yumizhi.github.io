@@ -13,6 +13,7 @@ import './site-navigation.css';
 import './site-shell.css';
 import './portfolio-detail-grid.css';
 import '@/components/ui/cupertino/glass.css';
+import '@/components/ui/cupertino/surfaces.css';
 import './home-composition.css';
 import { Localized } from '@/components/language';
 import { Providers } from '@/components/providers';

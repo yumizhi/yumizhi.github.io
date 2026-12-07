@@ -1,5 +1,6 @@
 'use client';
 
+import { BarLens } from './ui/cupertino/bar-lens';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLinkStatus } from 'next/link';
@@ -206,6 +207,7 @@ export function Header({ index }: { index: SearchItem[] }) {
     <header ref={header} className="site-header" data-nav-hidden={navHidden && !open && !menu || undefined}>
       <span className="sr-only" id="main-navigation-label"><Localized en="Main navigation" zh="主导航" /></span>
       <div className="header-inner">
+        <BarLens target=".site-rail" /><BarLens target=".header-actions" />
         <SegmentedControl render={<nav aria-labelledby="main-navigation-label" data-glass-selection="" />} className="site-rail reader-glass">
           {destinations.map(({ href, icon: Icon, en, zh, ...destination }, position) => (
             <TransitionLink

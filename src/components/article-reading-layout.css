@@ -19,12 +19,12 @@
     top: 0; z-index: 35; color: var(--foreground); pointer-events: auto;
   }
   article.article-reading-layout[data-work] .reading-layout-tools {
-    padding-block-start: env(safe-area-inset-top);
+    background: transparent; padding-block-start: calc(env(safe-area-inset-top) + 6px);
   }
   article.article-reading-layout[data-work] .reading-layout-tools::before {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: var(--background); border-bottom: 1px solid var(--border-subtle);
-    box-shadow: 0 0 0 100vmax var(--background); clip-path: inset(0 -100vmax);
+    content: ''; position: absolute; z-index: -1;
+    background: linear-gradient(var(--background), transparent 96%);
+    inset: 0 calc(50% - 50vw) -9px;
     pointer-events: none;
   }
   article.article-reading-layout[data-work] .reading-layout-content :is([id], a, button, input, select, [tabindex]) {
