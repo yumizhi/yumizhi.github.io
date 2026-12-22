@@ -1,4 +1,4 @@
-/* Resources publication shelf micro-thumbnails & matte soft-pill row actions */
+/* Resources publication shelf micro-thumbnails & architectural 6px/8px controls */
 .resource-row {
   grid-template-columns: 56px minmax(0, 1fr) 7.5rem auto !important;
   align-items: center;
@@ -60,7 +60,7 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Unified matte soft-pill row actions matching .pub-btn grammar */
+/* Unified 6px architectural row actions matching .pub-btn--sm grammar */
 .resource-actions {
   display: inline-flex;
   flex-wrap: wrap;
@@ -72,17 +72,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 11.5px;
-  border-radius: 9999px;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9.5px;
+  border-radius: 6px;
   border: 1px solid transparent;
   background-image: none;
   background-clip: padding-box;
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 520;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.006em;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -91,32 +91,34 @@
 }
 
 .resource-row .resource-actions :is(button, a):has(> :is(svg, .anim-copy-wrap):first-child) {
-  padding-inline-start: 9.5px;
+  padding-inline-start: 8px;
 }
 
 .resource-row .resource-actions :is(button, a) > svg {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  opacity: 0.78;
+  width: 13.5px;
+  height: 13.5px;
+  opacity: 0.8;
 }
 
-/* Primary row action: Preview (flat matte porcelain pill matching .pub-btn--surface) */
+/* Primary row action: Preview (Tier 2 crisp architectural hairline 6px control) */
 .resource-row .resource-actions button[data-variant="outline"] {
   background-color: #ffffff;
   color: var(--ink-primary);
-  border-color: oklch(0.208 0.014 315 / 0.12);
-  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.04);
+  border-color: oklch(0.208 0.014 315 / 0.14);
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.035);
 }
 
 .dark .resource-row .resource-actions button[data-variant="outline"] {
-  background-color: #1c1a23;
+  background-color: #18171e;
   color: var(--ink-primary);
-  border-color: oklch(1 0 0 / 0.11);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.28);
+  border-color: oklch(0.955 0.008 315 / 0.14);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.04),
+    0 1px 2px oklch(0 0 0 / 0.28);
 }
 
-/* Secondary row actions: Copy link & Download (quiet matte ghost pills) */
+/* Secondary row actions: Copy link & Download (crisp 6px ghost micro-controls) */
 .resource-row .resource-actions :is(button, a)[data-variant="ghost"] {
   background-color: transparent;
   color: var(--ink-secondary);
@@ -134,7 +136,6 @@
 .resource-row .resource-actions :is(button, a):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--bg-canvas);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -143,51 +144,48 @@
   }
 
   .resource-row .resource-actions button[data-variant="outline"]:hover {
-    background-color: #f4f2f7;
+    background-color: var(--bg-surface);
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.20);
-    box-shadow: 0 1.5px 4px -1px oklch(0.20 0.025 315 / 0.07);
+    border-color: oklch(0.208 0.014 315 / 0.24);
   }
 
   .dark .resource-row .resource-actions button[data-variant="outline"]:hover {
-    background-color: #25222d;
+    background-color: #22202a;
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.19);
-    box-shadow: 0 2px 5px -1px oklch(0 0 0 / 0.38);
+    border-color: oklch(0.955 0.008 315 / 0.24);
   }
 
   .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:hover {
-    background-color: #f3f1f6;
+    background-color: var(--bg-surface);
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.08);
+    border-color: var(--border-subtle);
     box-shadow: none;
   }
 
   .dark .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:hover {
-    background-color: #23212a;
+    background-color: var(--bg-surface);
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.08);
+    border-color: var(--border-subtle);
     box-shadow: none;
   }
 }
 
 .resource-row .resource-actions button[data-variant="outline"]:active {
-  background-color: #ece9f1;
-  box-shadow: inset 0 1px 2px oklch(0.20 0.025 315 / 0.10);
+  background-color: #ece8f0;
+  box-shadow: inset 0 1px 1.5px oklch(0.20 0.025 315 / 0.08);
 }
 
 .dark .resource-row .resource-actions button[data-variant="outline"]:active {
-  background-color: #18161e;
-  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.44);
+  background-color: #141319;
 }
 
 .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:active {
-  background-color: #eae6f0;
+  background-color: color-mix(in oklch, var(--bg-surface) 85%, var(--ink-primary) 6%);
   color: var(--ink-primary);
 }
 
 .dark .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:active {
-  background-color: #2c2935;
+  background-color: #22202a;
   color: var(--ink-primary);
 }
 
@@ -211,7 +209,7 @@
   .resource-row .resource-actions :is(button, a):active,
   .resource-category-disclosure summary:active,
   .resource-category-options button:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
 }
 
@@ -224,7 +222,7 @@
 
 @media (max-width: 800px) and (min-width: 621px) {
   .resource-row .resource-actions a[data-variant="ghost"] {
-    min-width: 30px;
+    min-width: 28px;
     padding: 0;
   }
 }
@@ -246,15 +244,15 @@
     grid-column: 2;
   }
   .resource-row .resource-actions :is(button, a) {
-    height: 32px;
+    height: 30px;
   }
 }
 
 @media (pointer: coarse) {
   .resource-row .resource-actions :is(button, a) {
     height: auto;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
+    min-height: max(44px, 2.75rem);
+    min-width: max(44px, 2.75rem);
   }
 }
 
@@ -266,25 +264,27 @@
   display: inline-flex;
   align-items: center;
   height: 32px;
-  padding-inline: 12px;
+  padding-inline: 11px;
   gap: 5px;
-  border-radius: 9999px;
-  border: 1px solid oklch(0.208 0.014 315 / 0.12);
+  border-radius: 8px;
+  border: 1px solid oklch(0.208 0.014 315 / 0.14);
   background-color: #ffffff;
   background-image: none;
-  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.04);
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.035);
   color: var(--ink-secondary);
   cursor: pointer;
   font-size: 12.5px;
-  font-weight: 520;
+  font-weight: 530;
   letter-spacing: -0.008em;
   list-style: none;
 }
 .dark .resource-category-disclosure summary {
-  border-color: oklch(1 0 0 / 0.11);
-  background-color: #1c1a23;
+  border-color: oklch(0.955 0.008 315 / 0.14);
+  background-color: #18171e;
   background-image: none;
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.28);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.04),
+    0 1px 2px oklch(0 0 0 / 0.28);
 }
 .resource-category-disclosure summary::-webkit-details-marker { display: none; }
 .resource-category-disclosure summary:focus-visible {
@@ -294,13 +294,13 @@
 @media (hover: hover) and (pointer: fine) {
   .resource-category-disclosure summary:hover {
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.20);
-    background-color: #f4f2f7;
+    border-color: oklch(0.208 0.014 315 / 0.24);
+    background-color: var(--bg-surface);
   }
   .dark .resource-category-disclosure summary:hover {
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.19);
-    background-color: #25222d;
+    border-color: oklch(0.955 0.008 315 / 0.24);
+    background-color: #22202a;
   }
 }
 @media (pointer: coarse) {
@@ -318,7 +318,7 @@
   min-width: max-content;
   padding: 4px;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow:
@@ -333,9 +333,9 @@
 .resource-category-options button {
   display: block;
   width: 100%;
-  min-height: 36px;
-  padding-inline: 11px;
-  border-radius: 9px;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 6px;
   text-align: start;
   font-size: 13px;
   font-weight: 500;

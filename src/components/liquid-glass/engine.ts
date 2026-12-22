@@ -486,7 +486,7 @@ export const LIGHT = {
   /** A press comes up in about `rise` seconds, overshooting a little (`riseBounce`: 0 = none), and sinks back in `fade` seconds, without bounce. */
   rise: 0.24,
   riseBounce: 0.2,
-  fade: 0.18,
+  fade: 0.42,
 }
 
 /** Every spring the kit uses. Hover width/height bounce out of phase: the glass wobbles like a drop. */
@@ -494,8 +494,8 @@ export const SPRINGS = {
   press: { omega: 16, zeta: 0.6 },
   hoverX: { omega: 17, zeta: 0.42 },
   hoverY: { omega: 12, zeta: 0.34 },
-  /** A droplet separating from the body: crisp, subtle settle. */
-  dropletOut: { omega: 16, zeta: 0.88 },
+  /** A droplet separating from the body: slow, one small overshoot. */
+  dropletOut: { omega: 5, zeta: 0.72 },
   /** The droplet melting back in (pointer leaves or presses). */
   dropletIn: { omega: 13, zeta: 0.7 },
   /** A row of droplets budding off (BUD): the body pulling back, a droplet on its way out, and all of it going back in. */
@@ -503,7 +503,7 @@ export const SPRINGS = {
   budOut: { omega: 10.8, zeta: 0.75 },
   budIn: { omega: 31.46, zeta: 1 },
   /** A lens sliding to the newly selected option. */
-  slide: { omega: 24, zeta: 0.9 },
+  slide: { omega: 14, zeta: 0.75 },
   /** A dragged lens following the finger. */
   drag: { omega: 40, zeta: 0.999 },
 } as const
@@ -538,9 +538,9 @@ export const PULL = {
   /** Following the pointer takes `follow + followPerPx × the longer side` seconds, without bounce (larger glass is heavier). */
   follow: 0.18,
   followPerPx: 5e-4,
-  /** Let go: back to rest in about `release` seconds, settling cleanly (`releaseBounce`: 0 = none, towards 1 = more). */
-  release: 0.22,
-  releaseBounce: 0.16,
+  /** Let go: back to rest in about `release` seconds, overshooting like gel (`releaseBounce`: 0 = none, towards 1 = more). */
+  release: 0.5,
+  releaseBounce: 0.42,
   /**
    * The stretch along one axis: `stretch × the pull ÷ the glass's size that way`, plus
    * `stretchPerSpeed ×` the pull's own speed and `stretchPerDrift ×` the speed the glass's place
@@ -677,8 +677,8 @@ export const tempoOf = (own?: GlassTempo) => own ?? tempoNow
  * Action Button's letters, a popup control's label). The nearest `data-glass-tempo` decides, so a
  * component's own `tempo` wins over the page's.
  */
-export const TEMPO_CSS = `[data-glass-tempo=quick]{--glass-swap-time:.16s;--glass-swap-ease:cubic-bezier(.2,.85,.28,1);--glass-letter-time:.15s;--glass-letter-ease:cubic-bezier(.2,.85,.28,1)}
-[data-glass-tempo=default]{--glass-swap-time:.16s;--glass-swap-ease:cubic-bezier(.2,.85,.28,1);--glass-letter-time:.15s;--glass-letter-ease:cubic-bezier(.2,.85,.28,1)}`
+export const TEMPO_CSS = `[data-glass-tempo=quick]{--glass-swap-time:.25s;--glass-swap-ease:cubic-bezier(0.23,1,0.32,1);--glass-letter-time:.25s;--glass-letter-ease:cubic-bezier(0.23,1,0.32,1)}
+[data-glass-tempo=default]{--glass-swap-time:.38s;--glass-swap-ease:cubic-bezier(.2,.8,.2,1);--glass-letter-time:.4s;--glass-letter-ease:ease-out}`
 
 /** A rubber band: a short pull follows almost one to one, a long one nears `limit` and never reaches it. */
 export function rubberBand(offset: number, limit: number, resistance = 0.55) {
@@ -762,7 +762,7 @@ export const MORPH = {
   contentFade: 0.75,
   /** How soft the label gets as it goes, and the content as it starts (a blur, CSS px). */
   labelBlur: 0,
-  contentBlur: 0,
+  contentBlur: 5.5,
   /** How much of the surface's growth the content takes: 1 = it is as small as the glass is, 0 = full size from the start, only cut to the glass. */
   zoom: 1,
   /**
@@ -862,7 +862,7 @@ export const MENU = {
   contentTo: 0.9,
   /** Closing, the content does not wait for the glass: it is gone this long (seconds) after the close begins. */
   closeFade: 0.12,
-  contentBlur: 0,
+  contentBlur: 6,
   /** The control's glass (clear, lit) gives way to the card's between these two points. Done by `labelTo`, so the label is gone before the menu's layer takes the glass over. */
   frostFrom: 0,
   frostTo: 0.3,

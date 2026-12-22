@@ -209,7 +209,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
 }
 
 .publication-list .publication-row-actions .citation-row-trigger {
@@ -217,7 +217,7 @@
 }
 
 .publication-list .publication-row-actions :is(a, button):focus-visible {
-  outline: 2px solid var(--nju);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -256,7 +256,7 @@
 
 /* Expandable Abstract Reading Block */
 .publication-list .publication-row-abstract {
-  margin: 0.9rem 0 0;
+  margin: 0.85rem 0 0;
   padding: 0.8rem 1rem 0.8rem 1.05rem;
   border-radius: 0 8px 8px 0;
   background: var(--bg-soft);
@@ -264,9 +264,22 @@
   border-left: 2px solid var(--nju-border);
   color: var(--ink-secondary);
   font-size: 0.8125rem;
-  line-height: 1.72;
+  line-height: 1.66;
+  letter-spacing: -0.008em;
   text-wrap: pretty;
   text-autospace: no-autospace;
+}
+
+@media (min-width: 40.01rem) {
+  .publication-list .publication-row-abstract {
+    text-align: justify;
+    text-align-last: start;
+    text-wrap: wrap;
+    text-justify: inter-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
 }
 
 /* Column 3 — Inline Scientific Plate */

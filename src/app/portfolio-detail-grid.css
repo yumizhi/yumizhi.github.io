@@ -122,7 +122,11 @@ main .project-detail :is(
 }
 main :is(.editorial-paper, .project-detail) figure > figcaption {
   max-inline-size: 100%; min-inline-size: 0;
-  font-size: .84375rem; line-height: 1.55; color: var(--ink-secondary); text-wrap: pretty;
+  font-size: .8125rem; line-height: 1.52; letter-spacing: -.004em;
+  color: var(--ink-secondary); text-wrap: pretty;
+}
+html[data-site-language="zh"] main :is(.editorial-paper, .project-detail) figure > figcaption:not([lang="en"]) {
+  line-height: 1.62; letter-spacing: 0;
 }
 main .editorial-paper .tide-overview > figcaption {
   width: 100%; max-width: none; margin-inline: 0;
@@ -134,28 +138,141 @@ main .project-detail .case-chapters { grid-template-columns: minmax(0,1fr); }
 main .editorial-paper :is(.tide-document, .tide-bound, section),
 main .project-detail :is(.case-chapters > *, .case-prose > *, .case-section) { min-inline-size: 0; }
 
-@media (max-width: 38rem) {
-  main :is(.editorial-paper, .project-detail) :is(.tide-prose, .tide-abstract p, .case-prose p) {
-    text-align: start; line-height: 1.65;
+main .editorial-paper :is(.paper-abstract p, .tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p),
+main .project-detail :is(.case-prose p, .case-decision p) {
+  color: color-mix(in oklch, var(--ink-primary) 94%, var(--ink-secondary));
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-size: 1rem;
+  font-weight: 410;
+  line-height: 1.64;
+  letter-spacing: -0.011em;
+  word-spacing: -0.004em;
+  text-align: start;
+  text-wrap: pretty;
+}
+.dark main .editorial-paper :is(.paper-abstract p, .tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p),
+.dark main .project-detail :is(.case-prose p, .case-decision p) {
+  font-weight: 400;
+}
+html[data-site-language="zh"] main .editorial-paper :is(.tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p):not([lang="en"]),
+html[data-site-language="zh"] main .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]),
+main .editorial-paper .paper-chinese-intro p {
+  font-weight: 400;
+  line-height: 1.74;
+  letter-spacing: 0.004em;
+  word-spacing: normal;
+}
+html[data-site-language="zh"] main .editorial-paper :is(.tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p):not([lang="en"]) [lang="en"],
+html[data-site-language="zh"] main .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]) [lang="en"] {
+  letter-spacing: -0.011em;
+}
+main .editorial-paper .tide-prose.tide-sources {
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.56;
+  letter-spacing: -0.006em;
+  word-spacing: normal;
+  text-align: start;
+  text-wrap: pretty;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+html[data-site-language="zh"] main .editorial-paper .tide-prose.tide-sources {
+  line-height: 1.65;
+  letter-spacing: 0.002em;
+}
+
+@media (min-width: 40.01rem) {
+  main .editorial-paper :is(.paper-abstract p, .tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p),
+  main .project-detail :is(.case-prose p, .case-decision p) {
+    text-align: justify;
+    text-align-last: start;
+    text-wrap: wrap;
+    text-justify: inter-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
+
+  html[data-site-language="zh"] main .editorial-paper :is(.tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p):not([lang="en"]),
+  html[data-site-language="zh"] main .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]),
+  main .editorial-paper .paper-chinese-intro p {
+    text-align: start;
+    text-wrap: wrap;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+
+  @supports (text-justify: inter-character) {
+    html[data-site-language="zh"] main .editorial-paper :is(.tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p):not([lang="en"]),
+    html[data-site-language="zh"] main .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]),
+    main .editorial-paper .paper-chinese-intro p {
+      text-align: justify;
+      text-align-last: start;
+      text-justify: inter-character;
+    }
+  }
+
+  main :is(.editorial-paper, .project-detail) :is(code, kbd, samp, var, .katex, a, abbr) {
+    -webkit-hyphens: none;
+    hyphens: none;
   }
 }
 
-main .editorial-paper :is(.tide-prose, .paper-abstract p, .tide-abstract p), main .project-detail .case-prose p {
-  line-height: 1.75; text-align: start; text-wrap: pretty;
+@media (max-width: 40rem) {
+  main .editorial-paper :is(.paper-abstract p, .tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p),
+  main .project-detail :is(.case-prose p, .case-decision p) {
+    font-size: 0.96875rem;
+    line-height: 1.6;
+    text-align: start;
+    text-wrap: pretty;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+
+  html[data-site-language="zh"] main .editorial-paper :is(.tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p):not([lang="en"]),
+  html[data-site-language="zh"] main .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]),
+  main .editorial-paper .paper-chinese-intro p {
+    line-height: 1.7;
+  }
+
+  main .editorial-paper .tide-prose.tide-sources {
+    font-size: 0.84375rem;
+    line-height: 1.54;
+  }
+}
+
+@media (max-width: 23rem) {
+  main .editorial-paper :is(.paper-abstract p, .tide-abstract p, .tide-prose:not(.tide-sources), .paper-chinese-intro p),
+  main .project-detail :is(.case-prose p, .case-decision p) {
+    font-size: 0.9375rem;
+  }
+}
+:root {
+  --detail-h2-weight: 550;
+  --detail-h2-leading: 1.2;
+  --detail-h2-tracking: -.02em;
+}
+html[data-site-language="zh"] {
+  --detail-h2-size: clamp(1.3rem, 2vw, 1.55rem);
+  --detail-h2-weight: 600;
+  --detail-h2-leading: 1.32;
+  --detail-h2-tracking: -.005em;
 }
 main .editorial-paper :is(.paper-abstract h2, .tide-abstract h2, .tide-chapter-head h2),
 main .project-detail .project-story-heading h2 {
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  font-weight: 550;
-  line-height: 1.2;
-  letter-spacing: -.02em;
+  font-weight: var(--detail-h2-weight);
+  line-height: var(--detail-h2-leading);
+  letter-spacing: var(--detail-h2-tracking);
   text-wrap: balance;
 }
 html[data-site-language="zh"] main .editorial-paper :is(.paper-abstract h2, .tide-abstract h2, .tide-chapter-head h2),
 html[data-site-language="zh"] main .project-detail .project-story-heading h2 {
-  font-size: clamp(1.3rem, 2vw, 1.55rem);
-  font-weight: 600;
-  letter-spacing: -.005em;
-  line-height: 1.32;
+  font-size: var(--detail-h2-size);
 }

@@ -27,7 +27,7 @@ html[data-site-language="zh"] .cv-anchor-nav{font-family:var(--font-sans)}
   margin: 0;
   scroll-margin-block: .5rem;
 }
-.resume-study-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:var(--bg-soft);border:1px solid var(--border-strong);color:var(--ink-primary)!important;font-family:var(--font-sans);font-size:11.5px;font-weight:520;line-height:1.45;text-decoration:none!important;transition:background-color 140ms var(--motion-ease,ease),border-color 140ms var(--motion-ease,ease),color 140ms var(--motion-ease,ease)}
+.resume-study-pill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:5px;background:var(--bg-soft);border:1px solid var(--border-strong);color:var(--ink-primary)!important;font-family:var(--font-sans);font-size:11.5px;font-weight:520;line-height:1.45;text-decoration:none!important;transition:background-color 140ms var(--motion-ease,ease),border-color 140ms var(--motion-ease,ease),color 140ms var(--motion-ease,ease)}
 .resume-study-pill:is(:hover,:focus-visible){background:var(--nju-soft);border-color:var(--nju-border);color:var(--nju-accent)!important}
 .cv-page[data-cv-mode="sheet"] .resume-study-pill{display:none}
 .cv-page[data-cv-mode="sheet"] .resume-project-links:not(:has(a:not(.resume-study-pill))){display:none}
@@ -180,6 +180,7 @@ html[data-site-language="zh"] .cv-anchor-nav{font-family:var(--font-sans)}
   .cv-page[data-cv-mode="web"] .resume-contact a { min-height: 44px; }
   .cv-page[data-cv-mode="web"] .resume-education-row { flex-direction: column; align-items: flex-start; gap: .15rem; }
   .cv-page[data-cv-mode="web"] .resume-education-row time { padding-inline-start: 22px; color: var(--ink-secondary); font-size: .75rem; }
-  .cv-page .cv-actions :is(a, button) { min-height: 44px; }
+  .cv-page .cv-actions :is(a, button) { height: auto; min-height: 44px; }
 }
+@media (pointer: coarse) { .cv-page .cv-actions :is(a, button) { height: auto; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .cv-options svg { transition: none; } }

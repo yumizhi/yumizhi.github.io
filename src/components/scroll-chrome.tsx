@@ -17,6 +17,7 @@ export function useScrollChrome(host: RefObject<HTMLElement | null>) {
     let pivot = 0;
     let last = '';
     let settle = 0;
+    let ignoreCollapseUntil = 0;
     // The browser can composite the moving page directly. Resume the more
     // expensive DOM sampling only when the background has stopped moving.
     function rest() {
@@ -29,23 +30,37 @@ export function useScrollChrome(host: RefObject<HTMLElement | null>) {
       settle = window.setTimeout(rest, 75);
       update();
     }
+    function historyJump() {
+      ignoreCollapseUntil = performance.now() + 180;
+      compact = false;
+      update();
+    }
     function update() {
       const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
-      pivot = compact ? Math.max(pivot, y) : Math.min(pivot, y);
-      if (y < 16 || (compact && pivot - y >= 14)) {
+      if (performance.now() < ignoreCollapseUntil) {
         compact = false;
         pivot = y;
-      } else if (!compact && y >= 56 && y - pivot >= 32) {
-        compact = true;
-        pivot = y;
+      } else {
+        pivot = compact ? Math.max(pivot, y) : Math.min(pivot, y);
+        if (y < 16 || (compact && pivot - y >= 14)) {
+          compact = false;
+          pivot = y;
+        } else if (!compact && y >= 56 && y - pivot >= 32) {
+          compact = true;
+          pivot = y;
+        }
       }
       const next = y < 6 ? 'top' : compact ? 'compact' : 'open';
       if (last !== next) { last = next; setMode(next); }
     }
     function listen() {
       window.removeEventListener('scroll', scroll);
+      window.removeEventListener('popstate', historyJump);
+      window.removeEventListener('hashchange', historyJump);
       if (bar?.offsetHeight) {
         window.addEventListener('scroll', scroll, { passive:true });
+        window.addEventListener('popstate', historyJump);
+        window.addEventListener('hashchange', historyJump);
         update();
       } else {
         last = '';
@@ -59,6 +74,8 @@ export function useScrollChrome(host: RefObject<HTMLElement | null>) {
       window.clearTimeout(settle);
       rest();
       window.removeEventListener('scroll', scroll);
+      window.removeEventListener('popstate', historyJump);
+      window.removeEventListener('hashchange', historyJump);
     };
   }, [path, host]);
   return mode;

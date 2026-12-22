@@ -1,40 +1,42 @@
 /* ============================================================================
-   Unified Soft-Pill Matte Publication Action System
-   Shared across Home cards, Research Grid/List, and Paper detail mastheads.
-   DNA: Apple Liquid Glass UI + serene matte warm-stone/porcelain editorial pills.
+   Architectural Editorial Button & Publication Action System
+   Shared across Paper Detail Mastheads (8px), Research List Rows (6px hairline),
+   and Home / Research Grid Cards (6px flush-left quiet micro-controls).
+   DNA: Accord / Quire + OpenAI Research / Anthropic / Linear / Apple HIG.
    ============================================================================ */
 
 .publication-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-block-start: .85rem;
+  gap: 4px;
+  margin-block-start: 0.75rem;
+  margin-inline-start: -7px;
 }
 
 .ph-study-header .publication-actions {
   margin-block-start: auto;
-  padding-block-start: .625rem;
+  padding-block-start: 0.625rem;
 }
 
-/* Base matte capsule primitive */
+/* Base architectural control primitive */
 .pub-btn,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   min-height: 0;
-  border-radius: 9999px;
+  border-radius: 6px;
   border: 1px solid transparent;
   background-image: none;
   background-clip: padding-box;
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 520;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.006em;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -44,153 +46,120 @@
   cursor: pointer;
 }
 
-/* Compact size: Home cards, Research Grid cards, Research List compact actions */
+/* Compact 28px size: Home cards, Research Grid cards, Research List row controls */
 .pub-btn--sm {
-  height: 30px;
-  padding: 0 11.5px;
-  border-radius: 9999px;
+  height: 28px;
+  padding: 0 9px;
+  gap: 5px;
+  border-radius: 6px;
   font-size: 12.5px;
   font-weight: 520;
+  letter-spacing: -0.006em;
 }
 
-.pub-btn--sm:has(> svg:first-child),
-.pub-btn--sm:has(> canvas:first-child + svg) {
-  padding-inline-start: 9.5px;
-}
-
-.pub-btn--sm:has(> :is(svg, .anim-ext-wrap):last-child) {
-  padding-inline-end: 9.5px;
-}
-
-/* Detail hero size: Paper detail .tide-paper-actions (matches GlassButton size="sm" 32px) */
+/* Masthead 32px size: Paper detail .tide-paper-actions */
 .pub-btn--md,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
   height: 32px;
-  padding: 0 13px;
-  border-radius: 9999px;
+  padding: 0 11.5px;
+  gap: 5.5px;
+  border-radius: 8px;
   font-size: 13px;
-  font-weight: 540;
+  font-weight: 530;
+  letter-spacing: -0.008em;
 }
 
 .pub-btn--md:has(> svg:first-child),
-.pub-btn--md:has(> canvas:first-child + svg),
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child),
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> canvas:first-child + svg) {
-  padding-inline-start: 10.5px;
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child) {
+  padding-inline-start: 9.5px;
 }
 
-.pub-btn--md:has(> :is(svg, .anim-ext-wrap):last-child),
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> :is(svg, .anim-ext-wrap):last-child) {
-  padding-inline-end: 10.5px;
+.pub-btn--md:has(> :is(.pub-btn-ext, .anim-ext-wrap):last-child),
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> :is(.pub-btn-ext, .anim-ext-wrap):last-child) {
+  padding-inline-end: 9.5px;
 }
 
-/* Icons inside matte pills */
+/* Icons inside architectural controls */
 .pub-btn > svg {
   flex-shrink: 0;
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 .pub-btn > .pub-btn-ext {
-  width: 13px;
-  height: 13px;
-  opacity: 0.56;
-  margin-inline-start: -1px;
+  width: 12.5px;
+  height: 12.5px;
+  opacity: 0.5;
+  margin-inline-start: -0.5px;
 }
 
 .pub-btn > .anim-ext-wrap {
-  opacity: 0.68;
+  opacity: 0.65;
   margin-inline-start: -1px;
 }
 
 .pub-btn--primary > svg {
-  opacity: 0.90;
+  opacity: 0.92;
 }
 
-.pub-btn--code > svg,
-.pub-btn--accent > svg {
-  opacity: 0.84;
+.pub-btn--primary > .pub-btn-ext {
+  opacity: 0.68;
 }
 
 /* ----------------------------------------------------------------------------
-   Tier 1: Primary (Matte Obsidian in Light / Matte Porcelain in Dark — Detail PDF CTA)
+   Tier 1: Primary Obsidian CTA (.pub-btn--primary — single primary CTA per masthead)
    ---------------------------------------------------------------------------- */
 .pub-btn--primary,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary {
-  background-color: #1a181e;
+  background-color: #18171c;
   color: #faf9fb;
-  border-color: oklch(0.15 0.02 315 / 0.18);
-  box-shadow: 0 1px 2px oklch(0.15 0.02 315 / 0.14);
+  border-color: #18171c;
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14),
+    0 1px 2px oklch(0.15 0.02 315 / 0.14);
 }
 
 .dark .pub-btn--primary,
 .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary {
-  background-color: #f2eff6;
-  color: #16141a;
-  border-color: oklch(1 0 0 / 0.16);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.30);
+  background-color: #f3f1f7;
+  color: #141318;
+  border-color: oklch(1 0 0 / 0.88);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px oklch(0 0 0 / 0.36);
 }
 
 /* ----------------------------------------------------------------------------
-   Tier 2: Code (Calm matte warm-stone pill — GitHub across Home, Research & Detail)
-   Alias .pub-btn--accent to identical warm-stone so zero pink/purple boxes appear.
+   Tier 2: Crisp Architectural Hairline Secondary
+   (.pub-btn--secondary, aliased by .pub-btn--surface, .pub-btn--code, .pub-btn--accent)
+   All secondary actions share ONE identical crisp surface.
    ---------------------------------------------------------------------------- */
+.pub-btn--secondary,
+.pub-btn--surface,
 .pub-btn--code,
 .pub-btn--accent,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--secondary,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent {
-  background-color: #f3f1f6;
-  color: var(--ink-primary);
-  border-color: oklch(0.208 0.014 315 / 0.10);
-  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.03);
-}
-
-.dark .pub-btn--code,
-.dark .pub-btn--accent,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent {
-  background-color: #23212a;
-  color: var(--ink-primary);
-  border-color: oklch(1 0 0 / 0.10);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.26);
-}
-
-/* ----------------------------------------------------------------------------
-   Tier 3: Surface (Matte porcelain pill — Card PDF, Cite, Read, Poster, Publisher)
-   ---------------------------------------------------------------------------- */
-.pub-btn--surface,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface {
   background-color: #ffffff;
   color: var(--ink-primary);
-  border-color: oklch(0.208 0.014 315 / 0.12);
-  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.04);
+  border-color: oklch(0.208 0.014 315 / 0.14);
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.035);
 }
 
-.dark .pub-btn--surface,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface {
-  background-color: #1c1a23;
+.dark :is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent),
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent) {
+  background-color: #18171e;
   color: var(--ink-primary);
-  border-color: oklch(1 0 0 / 0.11);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.28);
-}
-
-/* Open popover state on Cite trigger */
-.pub-btn--surface:is([aria-expanded="true"], [data-popup-open]) {
-  background-color: color-mix(in oklch, var(--bg-surface) 74%, var(--nju-soft));
-  color: var(--nju-accent);
-  border-color: oklch(0.361 0.161 333.9 / 0.22);
-  box-shadow: inset 0 1px 1.5px oklch(0.25 0.05 325 / 0.06);
-}
-
-.dark .pub-btn--surface:is([aria-expanded="true"], [data-popup-open]) {
-  background-color: color-mix(in oklch, var(--bg-surface) 70%, var(--nju-soft));
-  color: var(--nju-accent);
-  border-color: oklch(0.768 0.100 322 / 0.28);
-  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.30);
+  border-color: oklch(0.955 0.008 315 / 0.14);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.04),
+    0 1px 2px oklch(0 0 0 / 0.28);
 }
 
 /* ----------------------------------------------------------------------------
-   Paper detail masthead action strip & recessed read-only venue chip
-   8px gap keeps adjacent WebGL2 GlassButtons cleanly separated (never fusing).
+   Surface 1: Paper Detail Masthead & Quiet Typographic Venue Metadata
+   (NO grey pill box on non-clickable venue text!)
    ---------------------------------------------------------------------------- */
 .tide-paper.editorial-paper .tide-paper-actions {
   display: flex;
@@ -201,29 +170,142 @@
 }
 
 .tide-paper.editorial-paper .tide-paper-actions .tide-venue {
+  position: relative;
   display: inline-flex;
   align-items: center;
   flex: none;
-  height: 28px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 12px 0 0;
   margin-inline-end: 2px;
-  border-radius: 9999px;
-  border: 1px solid var(--border-subtle);
-  border-inline-end: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: color-mix(in oklch, var(--ink-primary) 78%, var(--ink-secondary));
-  box-shadow: inset 0 1px 1.5px oklch(0.20 0.025 315 / 0.06);
+  border: 0;
+  border-inline-end: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-primary);
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 560;
-  letter-spacing: 0.005em;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.dark .tide-paper.editorial-paper .tide-paper-actions .tide-venue {
-  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.35);
+.tide-paper.editorial-paper .tide-paper-actions .tide-venue::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 15px;
+  background: var(--border-strong);
+}
+
+/* ----------------------------------------------------------------------------
+   Surface 2: Home Cards & Research Grid Cards
+   Flush-left quiet inline micro-controls revealing a crisp 6px chip on hover.
+   ---------------------------------------------------------------------------- */
+.pub-btn--ghost,
+.publication-actions .pub-btn--sm,
+.dark .pub-btn--ghost,
+.dark .publication-actions .pub-btn--sm {
+  height: 28px;
+  padding: 0 7.5px;
+  gap: 5px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 520;
+  letter-spacing: -0.006em;
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--ink-secondary);
+}
+
+.pub-btn--ghost > svg,
+.publication-actions .pub-btn--sm > svg {
+  opacity: 0.82;
+  color: var(--ink-secondary);
+}
+
+.pub-btn--ghost > .anim-ext-wrap,
+.publication-actions .pub-btn--sm > .anim-ext-wrap {
+  opacity: 0.65;
+  color: var(--ink-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   Surface 3: Research List Ledger Rows
+   Uniform 6px architectural hairline micro-buttons (zero drop-shadow).
+   ---------------------------------------------------------------------------- */
+.publication-row-actions .pub-btn--sm {
+  height: 28px;
+  padding: 0 9px;
+  gap: 5px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 520;
+  letter-spacing: -0.006em;
+  background-color: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+
+.dark .publication-row-actions .pub-btn--sm {
+  background-color: oklch(0.19 0.008 315 / 0.55);
+  color: var(--ink-secondary);
+  border-color: var(--border-subtle);
+  box-shadow: none;
+}
+
+.publication-row-actions .pub-btn--sm > svg {
+  opacity: 0.82;
+  color: currentColor;
+}
+
+.publication-row-actions .pub-btn--sm > .anim-ext-wrap {
+  opacity: 0.65;
+  color: currentColor;
+}
+
+/* Expanded disclosure state on Research List Abstract button */
+.publication-row-actions .publication-abstract-toggle[aria-expanded="true"] {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.dark .publication-row-actions .publication-abstract-toggle[aria-expanded="true"] {
+  background-color: #22202a;
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.publication-row-actions .publication-abstract-toggle[aria-expanded="true"] > svg {
+  opacity: 1;
+}
+
+/* Open popover state on Cite trigger (Home, Research Grid, Research List) */
+.pub-btn:is([aria-expanded="true"], [data-popup-open]):not(.publication-abstract-toggle),
+.publication-actions .pub-btn--sm:is([aria-expanded="true"], [data-popup-open]),
+.publication-row-actions .citation-row-trigger:is([aria-expanded="true"], [data-popup-open]),
+.dark .pub-btn:is([aria-expanded="true"], [data-popup-open]):not(.publication-abstract-toggle),
+.dark .publication-actions .pub-btn--sm:is([aria-expanded="true"], [data-popup-open]),
+.dark .publication-row-actions .citation-row-trigger:is([aria-expanded="true"], [data-popup-open]) {
+  background-color: var(--nju-soft);
+  border-color: var(--nju-border);
+  color: var(--nju-accent);
+  box-shadow: none;
+}
+
+.pub-btn:is([aria-expanded="true"], [data-popup-open]):not(.publication-abstract-toggle) > svg,
+.publication-actions .pub-btn--sm:is([aria-expanded="true"], [data-popup-open]) > svg,
+.publication-row-actions .citation-row-trigger:is([aria-expanded="true"], [data-popup-open]) > svg {
+  opacity: 1;
+  color: var(--nju-accent);
 }
 
 /* ----------------------------------------------------------------------------
@@ -248,10 +330,14 @@
       transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  /* Leave press scale to Liquid Glass engine when [data-glass-ready] is active */
-  .pub-btn:not([data-glass-ready]):active,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:not([data-glass-ready]):active {
-    transform: scale(0.97);
+  .pub-btn:active,
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:active {
+    transform: scale(0.985);
+  }
+
+  .pub-btn--ghost:active,
+  .publication-actions .pub-btn--sm:active {
+    transform: scale(0.98);
   }
 
   .publication-row-link,
@@ -273,47 +359,6 @@
   background-color: var(--accent);
 }
 
-/* Active press matte inset depression (fallback CSS controls) */
-.pub-btn--primary:not([data-glass-ready]):active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:not([data-glass-ready]):active {
-  background-color: #141218;
-  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.32);
-}
-
-.dark .pub-btn--primary:not([data-glass-ready]):active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:not([data-glass-ready]):active {
-  background-color: #e6e2ec;
-  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.22);
-}
-
-.pub-btn--code:not([data-glass-ready]):active,
-.pub-btn--accent:not([data-glass-ready]):active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:not([data-glass-ready]):active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:not([data-glass-ready]):active {
-  background-color: #e4e0ec;
-  box-shadow: inset 0 1px 2px oklch(0.20 0.025 315 / 0.10);
-}
-
-.dark .pub-btn--code:not([data-glass-ready]):active,
-.dark .pub-btn--accent:not([data-glass-ready]):active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:not([data-glass-ready]):active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:not([data-glass-ready]):active {
-  background-color: #1f1d26;
-  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.42);
-}
-
-.pub-btn--surface:not([data-glass-ready]):active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:not([data-glass-ready]):active {
-  background-color: #ece9f1;
-  box-shadow: inset 0 1px 2px oklch(0.20 0.025 315 / 0.10);
-}
-
-.dark .pub-btn--surface:not([data-glass-ready]):active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:not([data-glass-ready]):active {
-  background-color: #18161e;
-  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.44);
-}
-
 /* Fine-pointer hover escalation (never stuck on touch) */
 @media (hover: hover) and (pointer: fine) {
   .pub-btn:hover,
@@ -327,77 +372,135 @@
   }
 
   .pub-btn:hover > .pub-btn-ext {
-    opacity: 1;
-    transform: translate(1.5px, -1.5px);
+    opacity: 0.9;
+    transform: translate(1px, -1px);
   }
 
+  .pub-btn--primary:hover > .pub-btn-ext {
+    opacity: 1;
+  }
+
+  /* Tier 1 Primary Hover */
   .pub-btn--primary:hover,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:hover {
-    background-color: #2c2833;
+    background-color: #28262e;
+    border-color: #28262e;
     color: #ffffff;
-    border-color: oklch(0.15 0.02 315 / 0.24);
-    box-shadow: 0 2px 6px -1px oklch(0.15 0.02 315 / 0.18);
   }
 
   .dark .pub-btn--primary:hover,
   .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:hover {
     background-color: #ffffff;
-    color: #121016;
-    border-color: oklch(1 0 0 / 0.26);
-    box-shadow: 0 2px 6px -1px oklch(0 0 0 / 0.38);
+    border-color: #ffffff;
+    color: #0e0d11;
   }
 
-  .pub-btn--code:hover,
-  .pub-btn--accent:hover,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:hover,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:hover {
-    background-color: #eae6f0;
+  /* Tier 2 Secondary Hover */
+  :is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):hover,
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):hover {
+    background-color: var(--bg-surface);
+    border-color: oklch(0.208 0.014 315 / 0.24);
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.18);
-    box-shadow: 0 1.5px 4px -1px oklch(0.20 0.025 315 / 0.07);
   }
 
-  .dark .pub-btn--code:hover,
-  .dark .pub-btn--accent:hover,
-  .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:hover,
-  .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:hover {
-    background-color: #2c2935;
+  .dark :is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):hover,
+  .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):hover {
+    background-color: #22202a;
+    border-color: oklch(0.955 0.008 315 / 0.24);
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.18);
-    box-shadow: 0 2px 5px -1px oklch(0 0 0 / 0.36);
   }
 
-  .pub-btn--code:hover > :is(.pub-btn-ext, .anim-ext-wrap),
-  .pub-btn--accent:hover > :is(.pub-btn-ext, .anim-ext-wrap),
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:hover > :is(.pub-btn-ext, .anim-ext-wrap),
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:hover > :is(.pub-btn-ext, .anim-ext-wrap) {
-    color: var(--nju-accent);
-  }
-
-  .pub-btn--surface:hover,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:hover {
-    background-color: #f4f2f7;
+  /* Surface 2: Home & Research Grid Ghost Micro-Controls Hover */
+  .pub-btn--ghost:hover,
+  .publication-actions .pub-btn--sm:hover,
+  .dark .pub-btn--ghost:hover,
+  .dark .publication-actions .pub-btn--sm:hover {
+    background-color: var(--bg-surface);
+    border-color: var(--border-subtle);
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.20);
-    box-shadow: 0 1.5px 4px -1px oklch(0.20 0.025 315 / 0.07);
+    box-shadow: none;
   }
 
-  .dark .pub-btn--surface:hover,
-  .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:hover {
-    background-color: #25222d;
+  .pub-btn--ghost:hover > svg,
+  .pub-btn--ghost:hover > .anim-ext-wrap,
+  .publication-actions .pub-btn--sm:hover > svg,
+  .publication-actions .pub-btn--sm:hover > .anim-ext-wrap {
+    opacity: 1;
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.19);
-    box-shadow: 0 2px 5px -1px oklch(0 0 0 / 0.38);
+  }
+
+  /* Surface 3: Research List Hairline Micro-Buttons Hover */
+  .publication-row-actions .pub-btn--sm:hover {
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+
+  .dark .publication-row-actions .pub-btn--sm:hover {
+    background-color: #22202a;
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+    box-shadow: none;
   }
 }
 
-/* Crisp keyboard focus outline following pill radius (preserves outline-style: solid) */
+/* Active press surfaces */
+.pub-btn--primary:active,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:active {
+  background-color: #111014;
+  border-color: #111014;
+  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.35);
+}
+
+.dark .pub-btn--primary:active,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:active {
+  background-color: #e5e1ec;
+  border-color: #e5e1ec;
+}
+
+:is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):active,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn:is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):active {
+  background-color: #ece8f0;
+  box-shadow: inset 0 1px 1.5px oklch(0.20 0.025 315 / 0.08);
+}
+
+.dark :is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):active,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:is(.pub-btn--secondary, .pub-btn--surface, .pub-btn--code, .pub-btn--accent):active {
+  background-color: #141319;
+}
+
+.pub-btn--ghost:active,
+.publication-actions .pub-btn--sm:active,
+.dark .pub-btn--ghost:active,
+.dark .publication-actions .pub-btn--sm:active {
+  background-color: color-mix(in oklch, var(--bg-surface) 85%, var(--ink-primary) 6%);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
+  box-shadow: none;
+}
+
+.publication-row-actions .pub-btn--sm:active {
+  background-color: color-mix(in oklch, var(--bg-surface) 85%, var(--ink-primary) 6%);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+  box-shadow: none;
+}
+
+.dark .publication-row-actions .pub-btn--sm:active {
+  background-color: #18171e;
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+  box-shadow: none;
+}
+
+/* Crisp keyboard focus outline following architectural radius (preserves outline-style: solid) */
 .pub-btn:focus-visible,
 .publication-actions .pub-btn:focus-visible,
+.publication-row-actions .pub-btn:focus-visible,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--bg-canvas);
 }
 
 /* Touch & narrow-mobile accessibility targets (>= 44x44px border-box) */
@@ -406,28 +509,28 @@
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
     height: auto;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
+    min-height: max(44px, 2.75rem);
+    min-width: max(44px, 2.75rem);
+    padding-block: 0.5rem;
   }
 }
 
 @media (max-width: 29rem) {
   .tide-paper.editorial-paper .tide-paper-actions {
-    gap: 8px;
+    gap: 6px;
   }
 
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
     font-size: 12.5px;
-    padding-inline: 12px;
+    padding-inline: 10.5px;
   }
 
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child),
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> canvas:first-child + svg) {
-    padding-inline-start: 10px;
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child) {
+    padding-inline-start: 9px;
   }
 
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> :is(svg, .anim-ext-wrap):last-child) {
-    padding-inline-end: 10px;
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> :is(.pub-btn-ext, .anim-ext-wrap):last-child) {
+    padding-inline-end: 9px;
   }
 }
 
@@ -435,8 +538,8 @@
   .publication-actions .pub-btn,
   .citation-row-trigger.pub-btn {
     height: auto;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
+    min-height: max(44px, 2.75rem);
+    min-width: max(44px, 2.75rem);
   }
 }
 

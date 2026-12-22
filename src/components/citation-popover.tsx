@@ -1,6 +1,6 @@
 'use client';
 
-import { cardOptics, controlOptics } from './reading-glass';
+import { cardOptics } from './reading-glass';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -49,7 +49,6 @@ function CitationFormats({ zh, format }: { zh: boolean; format: CitationFormat }
 
 function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: boolean }) {
   const zh = useLanguage().language === 'zh';
-  const kit = useMaterial();
   const [format, setFormat] = useState<CitationFormat>('bibtex');
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -74,13 +73,16 @@ function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: bool
       {inline && <h2><Localized en="Citation" zh="引用" /></h2>}
       <CitationFormats zh={zh} format={format} />
       <div className="citation-actions">
-        <button type="button" data-glass-host={kit ? '' : undefined} className="citation-download anim-icon-host"
+        <button
+          type="button"
+          className="citation-download anim-icon-host"
           aria-label={zh ? `下载 ${paper.shortTitle} 的 .bib 文件` : `Download .bib for ${paper.shortTitle}`}
-          onClick={() => downloadPaperBibtex(paper)}>
-          {kit && <kit.GlassLayer material="tinted" optics={controlOptics}/>}<DownloadAnimatedIcon size={15}/>.bib
+          onClick={() => downloadPaperBibtex(paper)}
+        >
+          <DownloadAnimatedIcon size={14} />.bib
         </button>
-        <button type="button" data-glass-host={kit ? '' : undefined} className="citation-copy" onClick={copy}>
-          {kit && <kit.GlassLayer material="tinted" optics={controlOptics}/>}<CopyCheckIcon copied={copied} size={15}/>
+        <button type="button" className="citation-copy" onClick={copy}>
+          <CopyCheckIcon copied={copied} size={14} />
           <span className="copy-label-stack">
             <span className="copy-label-sizer" aria-hidden="true">{zh ? '已复制' : 'Copied'}</span>
             <span className="copy-label-live" aria-live="polite">{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
@@ -107,8 +109,8 @@ export function CitationPopover({ paper, compact = false }: { paper: Paper; comp
       <Popover.Trigger
         className={
           compact
-            ? 'pub-btn pub-btn--sm pub-btn--surface citation-row-trigger'
-            : 'pub-btn pub-btn--sm pub-btn--surface publication-action publication-file citation-trigger'
+            ? 'pub-btn pub-btn--sm pub-btn--secondary citation-row-trigger'
+            : 'pub-btn pub-btn--sm pub-btn--ghost publication-action publication-file citation-trigger'
         }
         aria-label={zh ? `引用 ${paper.shortTitle}` : `Cite ${paper.shortTitle}`}
       >

@@ -60,10 +60,11 @@ export function LanguageProvider({children}: {children: ReactNode}) {
         return;
       }
     }
-    document.documentElement.lang = language === 'zh' ? 'zh-Hans' : 'en';
-    document.documentElement.dataset.siteLanguage = language;
     const saved = anchor.current;
     anchor.current = null;
+    if (saved) document.documentElement.dataset.languageAligning = '';
+    document.documentElement.lang = language === 'zh' ? 'zh-Hans' : 'en';
+    document.documentElement.dataset.siteLanguage = language;
     if (!saved) {
       if (language === 'zh') loadVisibleChinese();
       return;

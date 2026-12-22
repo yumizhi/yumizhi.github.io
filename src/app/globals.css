@@ -30,7 +30,7 @@
   --font-display-en: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-display: var(--font-display-en);
   --font-serif: var(--font-display-en);
-  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC Variable', 'Microsoft YaHei', monospace;
 }
 
@@ -76,7 +76,7 @@ html:root {
   /* 7. Three-Tier Typography Stack */
   --font-display-en: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-display: var(--font-display-en);
-  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC Variable', 'Microsoft YaHei', monospace;
   --editorial-font: var(--font-sans);
 
@@ -196,6 +196,10 @@ html:root {
 
 /* Bilingual typography refinements (EN vs ZH metrics & CJK italic rule). */
 html[data-language-aligning] { overflow-anchor: none; }
+html[data-language-aligning] main :is(h1, h2, h3, h4, p, span, figcaption, header, section, div, li) {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+}
 html[data-site-language="zh"] body {
   line-height: 1.8;
 }
@@ -327,7 +331,7 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
 
 /* Modern Heiti display & body stack for Chinese mode; preserve Newsreader for English titles. */
 html[data-site-language="zh"] {
-  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, sans-serif;
   --font-display: var(--font-sans);
   text-autospace: normal;
   text-autospace: ideograph-alpha ideograph-numeric;

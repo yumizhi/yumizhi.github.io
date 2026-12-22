@@ -158,6 +158,7 @@
 .site-segments [data-glass-moving] [data-glass-highlight] { opacity:0; }
 .site-segments [data-glass-host] button[data-slot] { z-index:1; background:transparent; box-shadow:none; }
 .site-segments [data-glass-host] button[aria-pressed=true] { color:var(--foreground); font-weight:620; }
+.site-segments [data-glass-traveling] button[aria-pressed=true] { color:var(--muted-foreground); }
 .site-segments [data-glass-moving] button { transition:none; }
 .site-segments [data-glass-host] .segment-label { z-index:20; }
 .detail-pills:has([data-glass-host]) { border-color:transparent; }
@@ -206,10 +207,23 @@
 .glass-command [role=option] { align-items:center; }
 .glass-command [role=option] > :last-child:not(.min-w-0) { max-width:28%; }
 .glass-command input + [aria-hidden] { color:inherit; opacity:.72; }
+.glass-command input + [aria-hidden]:has([data-glass-marquee]) {
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent) !important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent) !important;
+}
+.glass-command [data-glass-marquee] {
+  animation:none !important;
+  transform:none !important;
+}
+.glass-command [data-glass-marquee] > :nth-child(2) {
+  display:none;
+}
 @media (width < 36rem) {
   .glass-command [role=option] > :last-child:not(.min-w-0) { display:none; }
 }
 .detail-pills [data-glass-host] [data-slot=segmented-control-item] { z-index:1; }
+.detail-pills [data-glass-traveling] [data-slot=segmented-control-item][aria-pressed=true] { color:var(--ink-secondary); }
+.detail-pills [data-glass-moving] [data-slot=segmented-control-item] { transition:none; }
 .detail-pills [data-glass-highlight] {
   position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--bg-elevated); pointer-events:none;
 }
@@ -236,6 +250,8 @@
 .citation-format-tabs[data-glass-host] { position:relative; border-radius:999px; background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
 .citation-format-tabs[data-glass-host] :is(.citation-format-tab,.citation-format-pill) { border-radius:999px; }
 .citation-format-tabs[data-glass-host] .citation-format-tab { z-index:1; min-height:34px; padding-inline:.75rem; }
+.citation-format-tabs[data-glass-traveling] .citation-format-tab[aria-selected=true] { color:var(--ink-secondary); }
+.citation-format-tabs[data-glass-moving] .citation-format-tab { transition:none; }
 .citation-format-tabs[data-glass-host] .citation-format-pill { z-index:-1; }
 .citation-format-tabs[data-glass-moving] .citation-format-pill { opacity:0; }
 
@@ -295,7 +311,7 @@
   /* The renderer finishes this animation on spring settlement. The duration
      also bounds the exit if a device loses its WebGL context mid-gesture. */
   :is(.appearance-menu,.work-menu,.pdf-action-menu)[data-glass-popup]:not([data-glass-off])[data-ending-style] {
-    animation:surface-return .8s linear both; pointer-events:none;
+    animation:surface-return 1.2s linear both; pointer-events:none;
   }
 }
 :is(.site-drawer,.work-sheet)[data-glass-ready]::after {
@@ -311,7 +327,7 @@
     scale:1; opacity:1; transition:none;
   }
   .glass-command .site-search-field {
-    transition:width 210ms cubic-bezier(.2,.85,.28,1),translate 195ms cubic-bezier(.2,.85,.28,1),opacity 130ms ease-out;
+    transition:width 320ms cubic-bezier(.19,.84,.2,1),translate 310ms cubic-bezier(.22,.84,.23,1),opacity 140ms ease-out;
   }
   .glass-command[data-measuring] .site-search-field { transition:none; }
   .glass-command:is([data-measuring],[data-starting-style],[data-ending-style]) .site-search-field {
@@ -319,11 +335,11 @@
   }
   .glass-command[data-ending-style] .site-search-field {
     opacity:0;
-    transition-duration:160ms,160ms,125ms; transition-timing-function:cubic-bezier(.4,0,.25,1);
-    animation:fold-results 155ms ease-in both;
+    transition-duration:210ms,210ms,150ms; transition-timing-function:cubic-bezier(.4,0,.25,1);
+    animation:fold-results 200ms ease-in both;
   }
-  .glass-command[data-slot=command-dialog-popup][data-ending-style] { animation:surface-return 165ms linear; }
-  .glass-command .glass-search-dismiss { transition:scale 175ms var(--lens-spring) 75ms,opacity 120ms ease-out 75ms; }
+  .glass-command[data-slot=command-dialog-popup][data-ending-style] { animation:surface-return 215ms linear; }
+  .glass-command .glass-search-dismiss { transition:scale 210ms var(--lens-spring) 105ms,opacity 140ms ease-out 105ms; }
   .glass-command:is([data-starting-style],[data-ending-style]) .glass-search-dismiss { scale:0; opacity:0; transition-delay:0ms; }
   @keyframes fold-results {
     from { clip-path:inset(-64px -64px -95dvh round 24px); }

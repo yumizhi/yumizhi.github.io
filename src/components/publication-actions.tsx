@@ -12,7 +12,7 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
   return (
     <div className="publication-actions">
       {showRead && (
-        <TransitionLink href={href} className="pub-btn pub-btn--sm pub-btn--surface publication-action">
+        <TransitionLink href={href} className="pub-btn pub-btn--sm pub-btn--ghost publication-action">
           <Localized en="Read the study" zh="阅读研究" />
         </TransitionLink>
       )}
@@ -20,7 +20,7 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
         href={asset(paper.paper)}
         target="_blank"
         rel="noreferrer"
-        className="pub-btn pub-btn--sm pub-btn--surface publication-action publication-file"
+        className="pub-btn pub-btn--sm pub-btn--ghost publication-action publication-file"
       >
         <PdfIcon size={13.5} aria-hidden="true" />PDF
       </a>
@@ -30,7 +30,7 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
           href={paper.code}
           target="_blank"
           rel="noreferrer"
-          className="pub-btn pub-btn--sm pub-btn--code publication-action publication-file anim-icon-host"
+          className="pub-btn pub-btn--sm pub-btn--ghost publication-action publication-file anim-icon-host"
         >
           <GitHubIcon size={13.5} aria-hidden="true" />
           <Localized en="Code" zh="代码" />

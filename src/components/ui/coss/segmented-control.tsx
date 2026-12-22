@@ -253,7 +253,7 @@ function SegmentedControlIndicator(): React.ReactElement {
     }
     function settle() {
       clearTimeout(releaseTimer);
-      releaseTimer = window.setTimeout(lower, 115);
+      releaseTimer = window.setTimeout(lower, 260);
     }
     // A distant destination should never highlight the intervening links.
     // Cut the old material back from its ends and open the new one in place.

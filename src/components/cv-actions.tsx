@@ -31,16 +31,16 @@ export function CVActions() {
           ref={opener}
           variant="outline"
           size="sm"
-          shape="pill"
-          className="h-[34px] px-3.5"
+          shape="soft"
+          className="h-8 px-3 text-[13px]"
           onClick={() => setOpen(true)}
         >
-          <Eye size={15} aria-hidden="true" />
+          <Eye size={14} className="size-3.5" aria-hidden="true" />
           <Localized en="View PDF" zh="预览 PDF" />
         </Button>
-        <Button asChild size="sm" shape="pill" className="h-[34px] px-3.5">
+        <Button asChild size="sm" shape="soft" className="h-8 px-3 text-[13px]">
           <a href={asset(r.file)} download>
-            <Download size={15} aria-hidden="true" />
+            <Download size={14} className="size-3.5" aria-hidden="true" />
             <Localized en="Download PDF" zh="下载 PDF" />
           </a>
         </Button>

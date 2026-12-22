@@ -86,7 +86,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
         <div className="publication-row-actions">
           <button
             type="button"
-            className="pub-btn pub-btn--sm pub-btn--surface publication-abstract-toggle"
+            className="pub-btn pub-btn--sm pub-btn--secondary publication-abstract-toggle"
             aria-expanded={showAbstract}
             aria-controls={`abstract-${paper.slug}`}
             onClick={() => setShowAbstract(prev => !prev)}
@@ -108,7 +108,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
             href={asset(paper.paper)}
             target="_blank"
             rel="noreferrer"
-            className="pub-btn pub-btn--sm pub-btn--surface"
+            className="pub-btn pub-btn--sm pub-btn--secondary"
           >
             <PdfIcon size={13.5} aria-hidden="true" />
             <span>PDF</span>
@@ -118,7 +118,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
               href={paper.code}
               target="_blank"
               rel="noreferrer"
-              className="pub-btn pub-btn--sm pub-btn--code anim-icon-host"
+              className="pub-btn pub-btn--sm pub-btn--secondary anim-icon-host"
             >
               <GitHubIcon size={13.5} aria-hidden="true" />
               <span><Localized en="Code" zh="代码" /></span>
@@ -131,7 +131,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
               href={paper.publisher}
               target="_blank"
               rel="noreferrer"
-              className="pub-btn pub-btn--sm pub-btn--surface anim-icon-host"
+              className="pub-btn pub-btn--sm pub-btn--secondary anim-icon-host"
             >
               <DoiIcon size={13} aria-hidden="true" />
               <span>DOI</span>
@@ -292,7 +292,7 @@ export function ResearchIndex() {
               zh="试试按会议（NeurIPS、PAKDD、IJCNN）、年份搜索，或清除筛选。"
             />
           </p>
-          <Button variant="outline" onClick={() => { update('q', ''); update('topic', 'All'); }}>
+          <Button variant="outline" shape="soft" size="sm" onClick={() => { update('q', ''); update('topic', 'All'); }}>
             <Localized en="Clear filters" zh="清除筛选" />
           </Button>
         </div>

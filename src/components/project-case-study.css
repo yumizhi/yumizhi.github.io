@@ -39,16 +39,92 @@ html:has(.project-detail) { scroll-padding-top: 0; }
   font-weight: 650;
   text-wrap: pretty;
 }
-.case-prose p {
+.case-prose p,
+.case-decision p {
   margin: 0;
-  color: color-mix(in srgb, var(--foreground) 65%, var(--portfolio-secondary));
-  font-size: clamp(.9875rem, .91rem + .22vw, 1.0625rem);
-  line-height: 1.67;
+  color: color-mix(in oklch, var(--ink-primary) 94%, var(--ink-secondary));
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-size: 1rem;
+  font-weight: 410;
+  line-height: 1.64;
+  letter-spacing: -0.011em;
+  word-spacing: -0.004em;
+  text-align: start;
   text-wrap: pretty;
 }
-.case-prose p { text-align: start; }
-.case-prose p > [lang="en"] { hyphens: manual; overflow-wrap: break-word; }
-.case-prose p + p { margin-block-start: .9rem; }
+.dark :is(.case-prose p, .case-decision p) {
+  font-weight: 400;
+}
+:is(.case-prose, .case-decision) strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+html[data-site-language="zh"] :is(.case-prose p, .case-decision p):not([lang="en"]) {
+  font-weight: 400;
+  line-height: 1.74;
+  letter-spacing: 0.004em;
+  word-spacing: normal;
+}
+html[data-site-language="zh"] :is(.case-prose p, .case-decision p):not([lang="en"]) [lang="en"] {
+  letter-spacing: -0.011em;
+}
+:is(.case-prose p, .case-decision p) > [lang="en"] {
+  overflow-wrap: break-word;
+}
+.case-prose p + p,
+.case-decision p + p {
+  margin-block-start: .95em;
+}
+html[data-site-language="zh"] :is(.case-prose p + p, .case-decision p + p) {
+  margin-block-start: 1em;
+}
+@media (min-width: 40.01rem) {
+  .project-detail :is(.case-prose p, .case-decision p) {
+    text-align: justify;
+    text-align-last: start;
+    text-wrap: wrap;
+    text-justify: inter-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
+  html[data-site-language="zh"] .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]) {
+    text-align: start;
+    text-wrap: wrap;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+  @supports (text-justify: inter-character) {
+    html[data-site-language="zh"] .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]) {
+      text-align: justify;
+      text-align-last: start;
+      text-justify: inter-character;
+    }
+  }
+  .project-detail :is(code, kbd, samp, var, .katex, a, abbr) {
+    -webkit-hyphens: none;
+    hyphens: none;
+  }
+}
+@media (max-width: 40rem) {
+  .project-detail :is(.case-prose p, .case-decision p) {
+    font-size: .96875rem;
+    line-height: 1.6;
+    text-align: start;
+    text-wrap: pretty;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+  html[data-site-language="zh"] .project-detail :is(.case-prose p, .case-decision p):not([lang="en"]) {
+    line-height: 1.7;
+  }
+}
+@media (max-width: 23rem) {
+  .project-detail :is(.case-prose p, .case-decision p) {
+    font-size: .9375rem;
+  }
+}
 .case-project-reference, .case-other-projects { max-inline-size: var(--editorial-copy-width); margin: 1.5rem auto 0; }
 .case-project-reference { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
 .case-project-reference a, .case-other-projects a {
@@ -98,8 +174,27 @@ html:has(.project-detail) { scroll-padding-top: 0; }
 
 .project-detail.portfolio-editorial .detail-heading { padding-block: clamp(.9rem, 2.7vw, 1.7rem) 1.25rem; }
 .project-detail.portfolio-editorial .portfolio-heading > .hero-description {
-  max-width: 67ch; margin-top: .65rem; color: color-mix(in srgb, var(--foreground) 65%, var(--portfolio-secondary));
-  font-size: clamp(.98rem, 2vw, 1.13rem); line-height: 1.55;
+  max-width: var(--detail-copy);
+  margin-top: .65rem;
+  color: var(--ink-secondary);
+  font-size: 1.0625rem;
+  line-height: 1.58;
+  letter-spacing: -0.008em;
+  text-align: start;
+  text-wrap: pretty;
+}
+html[data-site-language="zh"] .project-detail.portfolio-editorial .portfolio-heading > .hero-description:not([lang="en"]) {
+  line-height: 1.68;
+  letter-spacing: 0.002em;
+}
+@media (max-width: 40rem) {
+  .project-detail.portfolio-editorial .portfolio-heading > .hero-description {
+    font-size: 1rem;
+    line-height: 1.56;
+  }
+  html[data-site-language="zh"] .project-detail.portfolio-editorial .portfolio-heading > .hero-description:not([lang="en"]) {
+    line-height: 1.66;
+  }
 }
 .project-detail.portfolio-editorial .detail-actions { margin-top: .8rem; }
 .project-spec-strip {
@@ -124,7 +219,6 @@ html[data-site-language="zh"] :is(.project-spec-strip dt, .case-decision-tag) {
 .case-decision { padding: 0; border: 0; border-radius: 0; background: transparent; }
 .case-decision[data-decision="verification"] .case-decision-tag { color: var(--portfolio-secondary); }
 .case-decision h3 { font-size: 1.04rem; font-weight: 650; line-height: 1.33; margin-block: .35rem; }
-.case-decision p { font-size: .93rem; color: var(--portfolio-secondary); line-height: 1.55; }
 .case-other-projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; max-width: none; }
 .case-other-projects a:not(:last-child) { display: grid; gap: .15rem; padding: .85rem 0; background: transparent; border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0; }
 .case-other-projects a small { font-size: .72rem; color: var(--portfolio-secondary); }
@@ -151,8 +245,11 @@ html[data-site-language="zh"] :is(.project-spec-strip dt, .case-decision-tag) {
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-capture { inset: 0; }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .stage-capture img { border-radius: 0; object-fit: contain; }
 .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .preview-caption {
-  height: auto; min-height: 0; margin: .7rem 0 0; padding: 0; border-top: 0;
-  font-size: .84375rem; line-height: 1.55; color: var(--ink-secondary);
+  height: auto; min-height: 0; margin: .65rem 0 0; padding: 0; border-top: 0;
+  font-size: .8125rem; line-height: 1.52; letter-spacing: -.004em; color: var(--ink-secondary);
+}
+html[data-site-language="zh"] .project-detail.portfolio-editorial .workflow-preview [data-stage-project] .preview-caption:not([lang="en"]) {
+  line-height: 1.62; letter-spacing: 0;
 }
 @media (max-width: 36rem) {
   .project-spec-strip { flex-direction: column; }
@@ -207,7 +304,8 @@ html[data-site-language="zh"] :is(.project-spec-strip dt, .case-decision-tag) {
 .record-study { width: min(100%, var(--detail-copy, 51rem)); margin: .4rem auto; }
 .record-study :is(h3,h4,p,dl,dt,dd) { margin: 0; }
 .record-study :is(h3,h4,strong) { font-size: 1rem; font-weight: 650; }
-.record-study figcaption { color: var(--ink-secondary); font-size: .84375rem; line-height: 1.55; margin-block-start: .7rem; }
+.record-study figcaption { color: var(--ink-secondary); font-size: .8125rem; line-height: 1.52; letter-spacing: -.004em; margin-block-start: .65rem; }
+html[data-site-language="zh"] .record-study figcaption:not([lang="en"]) { line-height: 1.62; letter-spacing: 0; }
 .record-study dl { display: grid; gap: .55rem; }
 .record-study dt, .context-host p, .merged-package span { color: var(--ink-secondary); font-size: .84rem; }
 .record-study code { font-size: .86em; overflow-wrap: anywhere; }
@@ -229,7 +327,10 @@ html[data-site-language="zh"] :is(.project-spec-strip dt, .case-decision-tag) {
   overflow: visible; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
 .project-detail .technical-figure .paper-feature-caption {
-  margin-block-start: .7rem; padding: 0; color: var(--ink-secondary); font-size: .84375rem; line-height: 1.55;
+  margin-block-start: .65rem; padding: 0; color: var(--ink-secondary); font-size: .8125rem; line-height: 1.52; letter-spacing: -.004em;
+}
+html[data-site-language="zh"] .project-detail .technical-figure .paper-feature-caption:not([lang="en"]) {
+  line-height: 1.62; letter-spacing: 0;
 }
 .dark :is(.technical-figure, .om-plate, .atlas-vector) img { color-scheme: dark; }
 @media print { :is(.technical-figure, .om-plate, .atlas-vector) img { color-scheme: light; } }

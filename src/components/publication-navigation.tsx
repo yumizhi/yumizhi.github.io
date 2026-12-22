@@ -221,8 +221,14 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         pendingScroll.current = {path:location.pathname, y};
       } else {
         pendingScroll.current = null;
-        if (y !== undefined) window.scrollTo({top:y, behavior:'instant'});
-        else target?.scrollIntoView({behavior:'instant'});
+        const targetTop = target
+          ? target.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+          : null;
+        if (y !== undefined && (targetTop === null || y >= targetTop - 2)) {
+          window.scrollTo({top:y, behavior:'instant'});
+        } else {
+          target?.scrollIntoView({behavior:'instant'});
+        }
       }
     }
     function savePositions() {

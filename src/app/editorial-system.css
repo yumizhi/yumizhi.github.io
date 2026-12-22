@@ -48,7 +48,7 @@ body { font-family: var(--editorial-font); }
 .project-detail .detail-heading { max-width: 800px; padding: 46px 0 40px; }
 .project-detail .detail-heading h1 { font: 570 clamp(40px,5vw,60px)/1.1 var(--font-display); }
 .project-detail .hero-description { font-size: 19px; line-height: 1.75; max-width: 690px; }
-.project-detail .detail-actions a { border-radius: 999px; }
+.project-detail .detail-actions a { border-radius: 8px; }
 .project-detail .detail-actions a:first-child { background: var(--foreground); color: var(--background); }
 .project-detail .project-workflow { margin-top: 10px; }
 .project-capabilities { gap: 38px; padding-block: 48px; }
@@ -108,7 +108,7 @@ body { font-family: var(--editorial-font); }
   .filter-controls .site-segments { flex-shrink:0; }
 }
 
-html:lang(zh) :is(.portfolio-home, .directory-page, .editorial-paper, .project-detail) :is(p, figcaption):lang(zh) { line-height: 1.8; }
+html:lang(zh) :is(.portfolio-home, .directory-page) :is(p, figcaption):lang(zh) { line-height: 1.72; }
 
 html[data-site-language="zh"] .page-heading h1,
 html[data-site-language="zh"] .directory-page .page-heading h1 {
