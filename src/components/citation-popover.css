@@ -11,7 +11,7 @@
   border-radius: 1rem;
   box-shadow:
     0 0 0 1px var(--border-subtle),
-    0 18px 46px -16px oklch(0.16 0.02 295 / 0.28);
+    0 18px 46px -16px oklch(0.20 0.025 315 / 0.24);
   transform-origin: var(--transform-origin);
   outline: none;
 }
@@ -20,7 +20,7 @@
   --glass-wash: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
   box-shadow:
     0 0 0 1px var(--border-strong),
-    0 22px 54px -16px oklch(0 0 0 / 0.62);
+    0 22px 54px -16px oklch(0.05 0.02 315 / 0.62);
 }
 
 .citation-format-tabs {
@@ -75,9 +75,11 @@
   margin-top: .5rem;
   border-radius: .45rem;
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: .72rem;
-  font-weight: 530;
+  font-family: var(--font-sans);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .citation-row-trigger:hover {
@@ -126,8 +128,7 @@
   font:560 .81rem/1.2 var(--font-sans); cursor:pointer;
 }
 .citation-download { background:color-mix(in srgb,var(--foreground) 6%,transparent); color:var(--foreground); }
-.citation-copy { min-width:5.6rem; background:#733469; color:white; }
-.dark .citation-copy { background:#e4b5e0; color:#30162d; }
+.citation-copy { min-width:5.6rem; background:var(--nju-accent); color:var(--primary-foreground); }
 .citation-actions button:focus-visible { outline:2px solid var(--nju); outline-offset:2px; }
 @media (hover:hover) {
   .citation-download:hover { background:color-mix(in srgb,var(--foreground) 11%,transparent); }

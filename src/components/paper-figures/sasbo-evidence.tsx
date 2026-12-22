@@ -77,10 +77,23 @@ export function SasboEvidence({ original }: { original: string }) {
   }
 
   const position = (point.y * side + point.x) * 4;
+  const cleanData = rasters.clean?.data;
+  const attackData = rasters.attack?.data;
+  const deltas = cleanData && attackData
+    ? [0, 1, 2].map(channel => attackData[position + channel] - cleanData[position + channel])
+    : null;
+  const deltaChanged = deltas ? deltas.some(delta => delta !== 0) : false;
+  const deltaText = deltas ? deltas.map(delta => (delta > 0 ? `+${delta}` : String(delta))).join(' · ') : '—';
+
   return <figure ref={figureRef} className="paper-evidence-figure sasbo-inspector" id="sasbo-pixel-inspector">
-    <p className="figure-instruction">{zh ? "选择源图并输入坐标，查看该位置的通道变化。" : "Choose a source image and enter coordinates to inspect its channel changes."}</p>
+    <p className="figure-instruction">{zh ? "切换原图、SASBO 与支撑图，点选、拖动或输入坐标查看对应像素的 RGB 读数。" : "Switch between the original, attacked, and support-map plates, then click, drag, or enter coordinates to read RGB values."}</p>
     <header className="sasbo-inspector-head">
-      <h3>{zh ? '逐像素看论文图 1' : 'Figure 1, pixel by pixel'}</h3>
+      <p
+        className="sasbo-inspector-title"
+        style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, fontFamily: 'var(--font-display)', lineHeight: 1.25 }}
+      >
+        {zh ? '逐像素看论文图 1' : 'Figure 1, pixel by pixel'}
+      </p>
       <div role="group" aria-label={zh ? '查看图版' : 'Displayed plate'} className="sasbo-views">
         {plates.map((plate, i) => <button key={plate.file} type="button" aria-pressed={view === i}
           onClick={() => setView(i)}>{plate[language]}</button>)}
@@ -129,6 +142,34 @@ export function SasboEvidence({ original }: { original: string }) {
             <div><strong>{plate[language]}</strong><small>RGB</small><output aria-label={plate[language] + ' RGB'} aria-live="off">{rgb ?? '—'}</output></div>
           </div>;
         })}
+        <div
+          className="sasbo-delta"
+          style={{
+            gridColumn: '1 / -1',
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: '0.6rem',
+            paddingTop: '0.55rem',
+            borderTop: '1px solid var(--figure-edge)',
+            fontSize: '0.79rem',
+          }}
+        >
+          <span style={{ color: 'var(--figure-muted)', fontWeight: 550 }}>
+            {zh ? '通道差值 ΔR · ΔG · ΔB' : 'Channel delta ΔR · ΔG · ΔB'}
+          </span>
+          <span
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              fontVariantNumeric: 'tabular-nums',
+              fontWeight: deltaChanged ? 650 : 500,
+              color: deltaChanged ? 'var(--figure-accent)' : 'var(--figure-muted)',
+            }}
+            aria-label={zh ? '原图与 SASBO 通道差值' : 'RGB delta between Original and SASBO'}
+          >
+            {deltaText}
+          </span>
+        </div>
       </div>
     </div>
     <p className="sasbo-instructions" id={instructions}>{zh ? '点选或拖动取样框，也可用方向键逐像素移动。三个窗口均显示同一位置周围的 13 × 13 像素。' : 'Click or drag to sample. Arrow keys move one pixel. Each window shows the same 13 × 13 neighborhood.'}</p>

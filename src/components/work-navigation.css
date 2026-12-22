@@ -75,14 +75,14 @@
 .work-footer a[rel=next] { grid-column: 2; text-align: end; }
 .work-footer small { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted-foreground); font: 500 .76rem/1.35 var(--font-sans),sans-serif; }
 .work-footer a[rel=next] small { justify-content: end; }
-.work-footer strong { font: 570 clamp(.93rem,1.5vw,1.17rem)/1.35 var(--font-display),serif; }
+.work-footer strong { font: 560 clamp(.93rem,1.5vw,1.17rem)/1.35 var(--font-display),serif; letter-spacing: -.016em; text-wrap: balance; }
 .work-footer a:hover strong { text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 40rem) { .work-footer { gap: 1rem; } }
 
 .work-sheet[data-state=open],
 [data-slot=sheet-overlay][data-state=open]:has(+ .work-sheet) {
   animation-duration: 170ms;
-  animation-timing-function: cubic-bezier(.2,.8,.2,1);
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 .work-sheet[data-state=closed],
 [data-slot=sheet-overlay][data-state=closed]:has(+ .work-sheet) {

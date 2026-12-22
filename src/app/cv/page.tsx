@@ -24,7 +24,7 @@ function ResearchEntry({item}:{item:CVResearchEntry}){
   <p className="resume-stack"><Localized {...item.keywords}/></p>
   <div className="resume-paper-links">
    <a className="resume-paper-title" href={absoluteURL(item.paper.paper)}>{item.paper.title}</a>
-   <Link className="resume-study-pill" href={`/research/${item.paper.slug}/`}><Localized en="Interactive study" zh="交互解读"/></Link>
+   <Link className="resume-study-pill" href={`/research/${item.paper.slug}/`}><Localized en="Study page" zh="论文解读"/></Link>
   </div>
   <p className="resume-intro"><Localized {...item.intro}/></p>
   <Bullets items={item.bullets}/>

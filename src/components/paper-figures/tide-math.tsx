@@ -12,12 +12,8 @@ export function TideInjectionMath() {
       \widetilde z_\tau &= \mathcal F^{-1}\!\big((1-M)\odot Z_\tau + M\odot W\big)
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="M selects a band in the Fourier transform of the intermediate latent. Inside the band the sampler writes the learned coefficients W. Outside it the latent keeps its original coefficients. The inverse transform returns the modified latent to the sampler."
-      zh="M 在中间潜变量的傅里叶频谱上选出一条环带。带内写入学到的模板系数 W，带外保留原系数。最后做逆变换，将修改后的潜变量交回采样器。"
-    /></p>
-    <p className="tide-prose"><Localized
-      en="Each Fourier coefficient contributes across spatial locations. The ring describes where the write occurs in frequency space. A ring-shaped object does not appear in the generated image."
-      zh="一个傅里叶系数会影响多个空间位置。这里的环带描述频率坐标上的写入范围，生成图像上没有对应的环形图案。"
+      en="In Equation 1, the binary mask M selects an annular band in the Fourier spectrum of the intermediate latent, replacing coefficients inside the band with the learned template W while leaving outside frequencies intact before transforming back to latent space. Because each frequency coefficient contributes globally across spatial locations, the band confines the edit in frequency space rather than localizing it to a fixed region of the image."
+      zh="在式 1 中，二值掩码 M 在中间潜变量的傅里叶频谱上选定一条环带，将带内系数替换为学到的模板 W、带外保持原值，再经逆变换返回潜变量空间。由于单个频域系数会全局作用于整幅画面的空间位置，该环带限定的是频域写入范围，而非图像上的某一局部区域。"
     /></p>
   </>;
 }
@@ -33,8 +29,8 @@ export function TideTrainingMath() {
         &=\operatorname{Dec}(\widehat z_{0,\tau}^{\mathrm{wm}})
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="The noise predictor at the write step gives a one-step estimate of the clean latent. Subtract its scaled noise prediction and divide by the remaining signal scale, then decode the estimate into image space. Apply this calculation to both sides of the write. Their difference gives training an immediate measure of visual change without differentiating through the rest of the sampler."
-      zh="在写入步，利用噪声预测就可以估计干净潜变量：减去按噪声尺度加权的预测，再除以剩余信号的尺度，最后解码到图像空间。分别对写入前后的状态做一次估计，就能比较这次写入造成的可见变化，训练时无需沿剩余采样步逐层反传。"
+      en="From the noise prediction at the write step, Equations 3–4 form a one-step estimate of the clean latent and decode it to image space. Evaluating this estimate immediately before and after injection gives training a differentiable signal of visual change without backpropagating through the remaining denoising trajectory."
+      zh="利用写入步的噪声预测，式 3–4 可一步估计出干净潜变量并解码至图像空间。分别在写入前后执行这一估计，就能在不沿剩余去噪轨迹反传的前提下，为训练提供可微的视觉偏差信号。"
     /></p>
     <PaperEquation number="5–7" math={tex`\begin{gathered}
       \begin{aligned}
@@ -47,8 +43,8 @@ export function TideTrainingMath() {
       \end{aligned}
     \end{gathered}`} />
     <p className="tide-prose"><Localized
-      en="Both losses compare the same decoded one-step prediction against a reference. The clean prediction at the write step isolates the immediate effect of insertion. The finished clean image gives the prediction a second reference for composition and detail. Pixel error and structural similarity enter both comparisons."
-      zh="两个损失共用同一张单步预测图，参照图各有用途。写入前的单步预测隔离了写入当下引入的偏差；同种子、同提示词的无水印终图，则为构图和细节提供了第二个参照。每次比较都同时计算像素误差和结构相似性。"
+      en="Equations 5–7 pair pixel error with structural similarity against two references: the clean one-step prediction isolates the immediate distortion of insertion, while the finished unwatermarked image anchors long-horizon composition and detail."
+      zh="式 5–7 以像素误差与结构相似性将同一单步预测图分别对照两类参照：写入前的无水印单步预测用于隔离当下的瞬时畸变，同配置生成的无水印终图则用于锚定长期构图与细节。"
     /></p>
     <PaperEquation number="9" math={tex`\begin{aligned}
       D^+ &= D_{\mathrm{wm}}(\widehat z^{\mathrm{wm}}_{0,\tau}; W,M) \\
@@ -56,8 +52,8 @@ export function TideTrainingMath() {
       \mathcal L_{\mathrm{det}} &= \max(0, m + D^+ - D^-)
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Fidelity alone gives no incentive to produce a detectable signal. The hinge loss penalizes a marked prediction unless its distance to the template is smaller than the clean prediction’s by a margin m. These terms train both W and the auxiliary condition. An additional energy penalty on W keeps the learned template near its initial strength."
-      zh="只优化保真度，没有动力留下能读取的信号。若带水印预测到模板的距离没有比无水印预测小出间隔 m，合页损失便会产生惩罚。模板与辅助条件共同学习这些目标。模板还多一项能量约束，以初始强度为参照。"
+      en="Because fidelity losses alone provide no incentive for detectability, the hinge objective penalizes the marked estimate unless its template distance stays below the clean estimate’s by at least margin m. Jointly optimizing these objectives updates both W and the auxiliary condition, while an energy regularizer keeps the learned template close to its initial magnitude."
+      zh="仅优化保真损失无法促使模型留下可检测信号，因此合页损失要求带水印估计到模板的距离比无水印估计至少低出间隔 m。上述目标联合更新模板 W 与辅助条件，并辅以能量正则项将模板强度约束在初始规模附近。"
     /></p>
   </>;
 }
@@ -71,12 +67,12 @@ export function TideGuidanceMath() {
       \Delta_t^{\mathrm{wm}}-\Pi_{B_t}\!\left(\Delta_t^{\mathrm{wm}}\right)
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Subtracting the unconditional prediction gives a text residual and a watermark residual at the same latent. Recent text residuals span a subspace Bₜ. Projecting the watermark residual onto it measures the part that would change an already active text direction. Subtraction leaves the orthogonal component. This is a local statement about the recorded directions, not a guarantee about the finished image."
-      zh="在同一潜变量上，两路条件预测分别减去无条件预测，便得到文本残差与水印残差。近期文本残差张成局部子空间 Bₜ。水印残差在其中的投影表示它沿既有文本方向走出的部分。减去这部分后，余量与这段历史正交。这个性质只涉及当前记录的方向，最终画面还受后续采样影响。"
+      en="Subtracting the unconditional prediction yields separate text and watermark residuals at the current latent. Recent text residuals span a local subspace Bₜ; projecting the watermark residual onto Bₜ isolates the component aligned with active semantic directions, and subtracting it leaves only the orthogonal residual."
+      zh="在同一潜变量上分别减去无条件预测，即可分离出文本残差与水印残差。近期文本残差张成局部子空间 Bₜ，将水印残差向其投影可分离出与当前语义更新冲突的分量，相减后仅保留与该历史子空间正交的余量。"
     /></p>
     <p className="tide-prose" id="tide-guidance-projection"><Localized
-      en="In a two-dimensional example, two watermark predictions can have the same length and leave different amounts of usable signal. One lying entirely in the text span leaves no perpendicular component. With no overlap, the full residual survives this step. In the sampler the text history can span several dimensions. The projection applies the same construction to their joint span."
-      zh="以二维平面为例，两个等长的水印残差也可能留下不同大小的可用信号。一个完全落在文本子空间里的残差，在减去投影后余量为零。若两者正交，则整个残差都能保留。实际采样中，文本历史可以张成多个维度，投影针对的是这些方向共同张成的空间。" /></p>
+      en="Two equal-norm watermark residuals can therefore survive with very different strength: one lying inside the text span is fully canceled, whereas an orthogonal residual passes untouched. In sampling, Bₜ spans multiple recent steps and applies the same orthogonal projection across their joint subspace."
+      zh="两个等长的水印残差因此会留下截然不同的可用强度：完全落入文本子空间的分量会被尽数抵消，而与之正交的残差则可完整保留。实际采样中，Bₜ 由多步近期文本历史共同张成，投影即在该联合子空间上完成。" /></p>
     <PaperEquation number="16–18" math={tex`\begin{aligned}
       c_t &= \frac{\operatorname{RMS}(\Pi_{B_t}\Delta_t^{\mathrm{wm}})}
         {\operatorname{RMS}(\Delta_t^{\mathrm{wm}})+\varepsilon} \\
@@ -90,12 +86,12 @@ export function TideGuidanceMath() {
       g_t^{\mathrm{txt}} &= s-g_t^{\mathrm{wm}}
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Direction and strength are separate decisions. A large overlap cₜ reduces the watermark weight. So does a sharp turn between consecutive text directions, measured by κₜ. The ratio rₜ compares the remaining watermark residual with the text residual and scales down a disproportionately large update."
-      zh="方向确定后，还要决定强度。重叠比例 cₜ 大，分给水印的权重就小。相邻两步的文本方向转折越大，κₜ 也会进一步压低权重。最后，rₜ 比较正交残差与文本残差的均方根幅度，避免一次过大的水印更新。"
+      en="Direction and magnitude are controlled independently: the adaptive gate ηₜ downweights the watermark when its overlap cₜ with the text subspace is high, when consecutive text directions turn sharply (large κₜ), or when the remaining orthogonal residual outweighs the text residual (large rₜ)."
+      zh="方向筛选之后再行调控幅度：当水印残差与文本子空间的重叠比例 cₜ 偏高、相邻步文本方向急剧转折（κₜ 增大），或正交水印残差相对文本残差过大（rₜ 偏高）时，自适应系数 ηₜ 会相应压低水印权重。"
     /></p>
     <p className="tide-prose"><Localized
-      en="The two weights sum to s. Giving less weight to the watermark therefore returns weight to the text branch. The minimum text allocation is set by ŝ. These weights govern the mixture at this step rather than the length of the whole sampling trajectory."
-      zh="两路权重之和保持为 s。水印少用的份额归回文本分支，ŝ 给文本预留最低份额。这个预算控制的是当前步两路残差的配比。"
+      en="Because the two guidance weights sum to the fixed total scale s with a floor ŝ reserved for text, any budget withheld from the watermark automatically returns to semantic conditioning at that step."
+      zh="由于两路引导权重之和固定为总尺度 s，且 ŝ 为文本分支保留最低份额，水印少用的预算会在当前步自动归还给文本引导。"
     /></p>
   </>;
 }
@@ -108,8 +104,8 @@ export function TideVerificationMath() {
         \frac{\left\Vert M\odot(\mathcal F(\widehat z_\tau)-W)\right\Vert_1}{|M|}
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="The verifier uses the empty prompt to invert the received image back to the write step. It transforms the recovered latent, compares only the coefficients selected by M, and divides their total mismatch by the number selected. A smaller distance is stronger evidence for the template. The decision threshold is calibrated on unmarked images."
-      zh="核验者使用空提示词，将收到的图像部分反演至写入时刻。在恢复潜变量的频谱中，只比较 M 选中的系数，并用系数个数归一化距离。距离越小，观测与模板越接近。检测阈值用无水印图像标定。"
+      en="Using an empty prompt, the verifier partially inverts the received image to step τ, transforms the recovered latent, and averages the ℓ₁ mismatch against W over the masked entries in M. Smaller distances indicate stronger template evidence against a decision threshold calibrated on unmarked images."
+      zh="核验端以空提示词将待查图像部分反演至写入步 τ，对恢复潜变量作傅里叶变换，并在掩码 M 选中的系数上计算与模板 W 的平均 ℓ₁ 距离。距离越小说明水印证据越强，检测阈值则由无水印样本标定。"
     /></p>
   </>;
 }

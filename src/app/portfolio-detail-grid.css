@@ -31,7 +31,7 @@ main .editorial-paper .tide-affiliations li:has(sup) {
 main .editorial-paper .tide-affiliations sup {
   align-self: start; top: 0; padding: 0; line-height: 1.35;
 }
-main .editorial-paper :is(.tide-abstract, .tide-chapter-head, .tide-prose, .paper-subsection, .paper-equation, .tide-paper-footer, .tide-reading),
+main .editorial-paper :is(.paper-abstract, .tide-abstract, .tide-chapter-head, .tide-prose, .paper-subsection, .paper-equation, .paper-equation-block, .tide-paper-footer, .tide-reading),
 main .project-detail.portfolio-editorial :is(.detail-heading, .breadcrumb, .project-availability) {
   width: min(100%, var(--detail-copy)); max-width: var(--detail-copy);
   margin-inline: 0 auto; min-width: 0;
@@ -76,7 +76,7 @@ main .project-detail.portfolio-editorial :is(#agent-handoff-comparison, #agent-c
 }
 main :is(.editorial-paper, .project-detail) figure > figcaption {
   max-inline-size: 100%; min-inline-size: 0;
-  line-height: 1.55; text-wrap: pretty;
+  font-size: .84375rem; line-height: 1.55; color: var(--ink-secondary); text-wrap: pretty;
 }
 main .editorial-paper .tide-overview > figcaption {
   width: 100%; max-width: none; margin-inline: 0;
@@ -94,8 +94,28 @@ main .project-detail :is(.case-chapters > *, .case-prose > *, .case-section) { m
   }
 }
 
-main .editorial-paper :is(.tide-prose, .tide-abstract p), main .project-detail .case-prose p {
+main .editorial-paper :is(.tide-prose, .paper-abstract p, .tide-abstract p), main .project-detail .case-prose p {
   line-height: 1.75; text-align: start; text-wrap: pretty;
 }
-main .editorial-paper .tide-masthead h1 { font-family: var(--font-display); font-weight: 540; }
-main .editorial-paper :is(.tide-abstract h2, .tide-chapter-head h2), main .project-detail .project-story-heading h2 { font-family: var(--font-display); font-weight: 550; }
+main .editorial-paper .tide-masthead h1 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 540;
+  line-height: 1.12;
+  letter-spacing: -.028em;
+  text-wrap: balance;
+}
+main .editorial-paper :is(.paper-abstract h2, .tide-abstract h2, .tide-chapter-head h2),
+main .project-detail .project-story-heading h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+html[data-site-language="zh"] main .editorial-paper :is(.paper-abstract h2, .tide-abstract h2, .tide-chapter-head h2),
+html[data-site-language="zh"] main .project-detail .project-story-heading h2 {
+  letter-spacing: normal;
+  line-height: 1.3;
+}

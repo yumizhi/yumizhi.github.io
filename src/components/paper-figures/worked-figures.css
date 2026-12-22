@@ -104,13 +104,24 @@
   .budget-rows > div > span { width: auto; }
 }
 
-.mask-product { margin: 1.25rem auto; width: 100%; }
-.mask-product table { border-collapse: collapse; width: 100%; table-layout: fixed; font: .92rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--paper-ink); }
-.mask-product th,.mask-product td { padding: .45rem .1rem; text-align: center; }
-.mask-product th:first-child { text-align: start; width: 33%; font-weight: 530; }
-.mask-product thead,.mask-product tbody tr:last-child { border-block-end: 1px solid var(--border-subtle); }
-.mask-product tbody tr:last-child { background: color-mix(in srgb,var(--paper-link) 4%,transparent); }
+.mask-product { margin-block: clamp(1.75rem, 3.8vw, 2.5rem); margin-inline: auto; width: 100%; }
+.mask-product table {
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--border-strong);
+  border-bottom: 1.5px solid var(--border-strong);
+  width: 100%;
+  table-layout: fixed;
+  font: .9rem/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink);
+}
+.mask-product th, .mask-product td { padding: .6rem .35rem; text-align: center; }
+.mask-product th:first-child { padding-inline-start: 0; text-align: start; width: 33%; font-weight: 540; }
+.mask-product thead th { color: var(--ink-secondary); font-weight: 560; border-block-end: 1px solid var(--border-strong); }
+.mask-product tbody :is(th, td) { border-block-end: 1px solid var(--border-subtle); }
+.mask-product tbody tr:last-child :is(th, td) { border-block-end: 0; }
+.mask-product tbody tr:last-child { background: color-mix(in oklch, var(--nju) 5%, transparent); }
 .mask-product td[data-changed=true] { color: var(--paper-link); font-weight: 650; }
 .mask-product .gate-symbol { display: inline-block; width: .48rem; height: .48rem; border: 1px solid currentColor; border-radius: 50%; margin-inline-end: .3rem; vertical-align: .07em; }
 .mask-product .gate-symbol[data-open=true] { background: currentColor; color: var(--paper-link); }
-.mask-product figcaption { margin: .65rem 0 0; color: var(--paper-caption); font-size: .85rem; line-height: 1.6; }
+.mask-product figcaption { margin-block-start: .7rem; color: var(--ink-secondary); font-size: .84375rem; line-height: 1.55; }

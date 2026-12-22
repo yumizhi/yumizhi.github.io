@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-const ease = [.22, 1, .36, 1] as const;
+const ease = [.23, 1, .32, 1] as const;
 const exitEase = [.4, 0, 1, 1] as const;
 
 export const motionTokens = {

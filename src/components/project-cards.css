@@ -13,6 +13,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  inline-size: 100%;
   aspect-ratio: 1.61;
   border-radius: .875rem;
   --studio-bg: var(--bg-surface);
@@ -36,6 +37,11 @@
   background: var(--studio-bg);
   box-shadow: var(--elevated-shadow);
 }
+.project-card-cover,
+.project-card-media {
+  outline: 1px solid var(--border-subtle);
+  outline-offset: -1px;
+}
 .project-card-cover--epub img, .project-studio-shot img {
   position: absolute;
   inset: 8% 6% auto;
@@ -43,6 +49,8 @@
   block-size: auto;
   box-shadow: none;
   border-radius: .42rem;
+  outline: 1px solid var(--border-subtle);
+  outline-offset: -1px;
 }
 .project-card-switcher.site-segments[data-slot="segmented-control"] {
   position: absolute;
@@ -56,14 +64,14 @@
 }
 
 .project-card-copy { padding-block-start: .7rem; }
-.project-card-category { margin: 0 0 .3rem; color: var(--editorial-link); font-size: .75rem; font-weight: 620; }
-.project-card-copy :is(h2, h3) { margin: 0; font: 660 1.0625rem/1.3 var(--editorial-font); text-wrap: balance; }
+.project-card-category { margin: 0 0 .3rem; color: var(--ink-secondary); font-size: .75rem; font-weight: 550; line-height: 1.4; }
+.project-card-copy :is(h2, h3) { margin: 0; font: 560 1.125rem/1.28 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
 .project-card-copy :is(h2, h3) a,
 .project-card-copy .project-card-launch { display: inline-flex; align-items: center; gap: .35rem; }
 .project-card-copy :is(h2, h3) svg { color: var(--editorial-link); flex-shrink: 0; }
-.project-card-copy a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.project-card-copy a:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: max(1px, 0.075em); }
 .project-card-summary { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; text-wrap: pretty; }
-.project-card-copy .project-card-launch { margin-block-start: .45rem; min-block-size: 1.875rem; color: var(--editorial-link); font-size: .8125rem; font-weight: 610; }
+.project-card-copy .project-card-launch { margin-block-start: .45rem; min-block-size: 1.875rem; color: var(--editorial-link); font-size: .8125rem; font-weight: 600; }
 
 .project-directory .project-card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
 
@@ -84,11 +92,32 @@
 .project-product-spread,
 .project-studio-shot { position:absolute; inset:0; container-type:inline-size; }
 .project-product-spread { overflow:hidden; }
-.project-product-spread .project-member-screen { position:absolute; left:5%; top:12%; width:109%; height:auto; border-radius:.35rem; box-shadow: none; }
-.project-product-spread .project-report-screen { position:absolute; right:5%; top:19%; width:38%; height:auto; border-radius:.45rem; box-shadow: none; }
+.project-product-spread .project-member-screen { position:absolute; left:5%; top:12%; width:109%; height:auto; border-radius:.35rem; box-shadow: none; outline: 1px solid var(--border-subtle); outline-offset: -1px; }
+.project-product-spread .project-report-screen { position:absolute; right:5%; top:19%; width:38%; height:auto; border-radius:.45rem; box-shadow: none; outline: 1px solid var(--border-subtle); outline-offset: -1px; }
 .project-card-list .project-card-cover { box-shadow: none; }
-.project-card-list .project-card-category { color: var(--muted-foreground); }
-.project-card-list .project-card-copy :is(h2,h3) { font-family: var(--font-display); font-weight: 550; }
+.project-card-list .project-card-category { color: var(--ink-secondary); }
+.project-card-list .project-card-copy :is(h2,h3) { font-family: var(--font-display); font-weight: 560; }
+@media (min-width: 60.01rem) {
+  .project-card-list { row-gap: 0; }
+  .project-card-list .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    align-content: start;
+  }
+  .project-card-list .project-card-copy { display: contents; }
+  .project-card-list .project-card-cover { grid-row: 1; }
+  .project-card-list .project-card-category {
+    grid-row: 2;
+    align-self: end;
+    margin: 0;
+    padding-block: .75rem .28rem;
+  }
+  .project-card-list :is(h2, h3) { grid-row: 3; margin: 0; }
+  .project-card-list .project-card-summary { grid-row: 4; margin: .38rem 0 0; }
+  .project-card-list .project-card-launch { grid-row: 5; margin-block-start: .45rem; align-self: start; justify-self: start; }
+}
 @media (min-width: 39.01rem) and (max-width: 60rem) {
   .project-card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -45,11 +45,38 @@ export function TideComparison({ original, caption }: { original: string; captio
     <PillSwitch label={language === 'zh' ? '选择场景' : 'Image prompt'}
       items={scenes.map(item => ({ value: item.id, label: item[language] }))}
       value={sceneId} onChange={selectScene} />
-    <div className="comparison-methods" aria-busy={loading}>
-      {methods.map(({value, label}) => <div key={value}>
-        <img width={226} height={226} src={sample(value, sceneId)} alt={label + ' · ' + scene[language]} loading="lazy" />
-        <span>{value === 'clean' ? <Localized en="Unmarked" zh="无水印" /> : label}</span>
-      </div>)}
+    <div
+      className="comparison-methods"
+      aria-busy={loading}
+      style={{
+        opacity: loading ? 0.68 : 1,
+        transition: 'opacity 160ms var(--ease-out)',
+      }}
+    >
+      {methods.map(({value, label}) => {
+        const isTide = value === 'tide';
+        return <div key={value} data-method={value}>
+          <img
+            width={226}
+            height={226}
+            src={sample(value, sceneId)}
+            alt={label + ' · ' + scene[language]}
+            loading="lazy"
+            style={isTide ? { outline: '1.5px solid var(--nju-border)', outlineOffset: '1px' } : undefined}
+          />
+          <span
+            style={isTide ? {
+              display: 'inline-block',
+              color: 'var(--nju)',
+              fontWeight: 650,
+              borderBottom: '1.5px solid var(--nju)',
+              paddingBottom: '1px',
+            } : undefined}
+          >
+            {value === 'clean' ? <Localized en="Unmarked" zh="无水印" /> : label}
+          </span>
+        </div>;
+      })}
     </div>
     {failedScene && <p role="status">
       <Localized en="This image set could not be loaded." zh="该组图像尚未加载。" />{' '}

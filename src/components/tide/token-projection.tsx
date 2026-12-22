@@ -10,8 +10,8 @@ const readings = [
 export function TokenProjection() {
   return <div id="trajectory-figure" className="token-projection">
     <h4 id="token-projection"><T en="Reading the learned condition through the vocabulary" zh="把学到的辅助条件投影到词表"/></h4>
-    <p className="tide-prose"><T en="The text encoder supplies a reference point even when the prompt is empty. TIDE learns a second condition by adjusting its coordinates during training. To see whether those coordinates resemble words, the authors looked up the closest vocabulary tokens separately for each backbone."
-      zh="即使提示词为空，文本编码器也会给出一个条件向量。TIDE 在训练中直接调整另一组坐标，得到辅助水印条件。为了看这些坐标是否接近某些词，作者为每个模型使用它自己配套的编码器和词表，找出与学到的表示最接近的词元。"/></p>
+    <p className="tide-prose"><T en="Even for an empty prompt, the text encoder produces a baseline conditioning vector; TIDE learns its auxiliary watermark condition by optimizing a separate set of continuous coordinates. Projecting each learned embedding to its nearest vocabulary tokens under that backbone’s own tokenizer inspects whether the learned signal corresponds to natural-language concepts."
+      zh="即使提示词为空，文本编码器也会输出一组基准条件向量，而 TIDE 在训练中直接优化另一组连续坐标作为辅助水印条件。将学到的条件向量投影至各模型词表的最近词元，可以检验这一连续表示是否对应任何自然语言概念。"/></p>
     <figure>
     <table aria-labelledby="token-projection"><thead><tr>
       <th scope="col"><T en="Model" zh="模型"/></th>
@@ -22,7 +22,7 @@ export function TokenProjection() {
       <a href={asset('/files/tide-neurips-2026.pdf') + '#page=17'}><T en="Appendix D.1, Table 4" zh="附录 D.1，表 4"/></a>
     </figcaption>
     </figure>
-    <p className="tide-prose"><T en="The learned condition remains close to the empty-prompt representation as a whole. Looking up individual positions yields fragments such as “parent” and “roses”, with only weak matches to the vocabulary. The fragments give a reader a way to inspect the condition. During generation the model receives the learned vectors directly."
-      zh="从整体上看，学到的辅助条件仍靠近空提示词的表示。逐位置查找时能得到 parent、roses 等片段，但这些位置与最近词元的匹配也很弱。读者可以借词表观察这个条件，大致了解它与自然语言的关系。生成时，模型直接使用训练得到的连续向量。"/></p>
+    <p className="tide-prose"><T en="Across all three backbones, the learned condition stays close to the empty-prompt representation and maps only loosely to scattered fragments such as “parent” and “roses.” The projection provides a qualitative diagnostic; during generation, the diffusion model consumes the continuous learned vectors directly."
+      zh="在三个骨干模型上，学到的辅助条件整体仍贴近空提示词表示，逐位置检索仅弱匹配到 “parent”、“roses” 等零散词元片段。词表投影仅作定性诊断之用；实际生成时，扩散模型直接输入训练得到的连续向量。"/></p>
   </div>;
 }

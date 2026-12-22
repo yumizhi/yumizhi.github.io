@@ -26,7 +26,7 @@ import { matchesSearch, type SearchItem } from '@/lib/search';
 
 const categories = [
   ['Research', '研究'], ['Projects', '项目'], ['Writing', '写作'],
-  ['Resources', '资料'], ['CV', '简历'],
+  ['Resources', '资源'], ['CV', '简历'],
 ] as const;
 
 type PaletteItem = SearchItem & {
@@ -89,6 +89,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
 
   const tidePaper = papers.find(p => p.slug === 'tide');
   const sasboPaper = papers.find(p => p.slug === 'sasbo');
+  const samPaper = papers.find(p => p.slug === 'sparse-meta-learning');
 
   async function copyText(text: string, okEn: string, okZh: string) {
     try {
@@ -123,6 +124,14 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
       keywords: 'bibtex cite citation pakdd sparse adversarial 引用 复制',
       actionKind: 'bibtex' as const,
       action: () => { void copyText(sasboPaper.bibtex, 'Copied SASBO BibTeX citation', '已复制 SASBO 的 BibTeX 引用'); },
+    }] : []),
+    ...(samPaper ? [{
+      title: en ? 'Copy SAM (IJCNN 2024) BibTeX' : '复制 SAM (IJCNN 2024) BibTeX',
+      kind: 'Quick Actions',
+      href: '#action-copy-sam-bib',
+      keywords: 'bibtex cite citation ijcnn sam sparse meta learning adversarial 引用 复制',
+      actionKind: 'bibtex' as const,
+      action: () => { void copyText(samPaper.bibtex, 'Copied SAM BibTeX citation', '已复制 SAM 的 BibTeX 引用'); },
     }] : []),
     {
       title: en ? 'Switch language to 中文' : '切换语言为 English',
@@ -210,7 +219,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   const layers = glass ? [
     {value:'research', label:groups[0].label, icon:<BookOpen/>, groups:[groups[0]]},
     {value:'projects', label:groups[1].label, icon:<FolderOpen/>, groups:[groups[1]]},
-    {value:'library', label:en ? 'Library' : '资料与写作', icon:<Files/>, groups:groups.slice(2,5)},
+    {value:'library', label:en ? 'Library' : '资源与写作', icon:<Files/>, groups:groups.slice(2,5)},
     {value:'actions', label:groups[5].label, icon:<Actions/>, groups:[groups[5]]},
   ].map(({groups:sections,...layer}) => ({
     ...layer, items:sections.flatMap(section=>section.items.map(item=>({

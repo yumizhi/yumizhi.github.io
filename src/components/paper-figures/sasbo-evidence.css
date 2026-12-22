@@ -16,15 +16,15 @@
 .sasbo-location { padding: .1rem 0 .5rem; border-bottom: 1px solid var(--figure-edge); font-size: .8rem; }
 .sasbo-coordinates { display: flex; gap: .55rem; }
 .sasbo-coordinates label { display: flex; align-items: center; gap: .2rem; color: var(--figure-muted); }
-.sasbo-coordinates input { appearance: textfield; -moz-appearance: textfield; width: 3.55ch; min-height: 28px; border: 0; border-bottom: 1px solid var(--figure-edge); border-radius: 0; color: var(--figure-ink); font: .83rem ui-monospace, monospace; background: transparent; }
+.sasbo-coordinates input { appearance: textfield; -moz-appearance: textfield; width: 3.55ch; min-height: 28px; border: 0; border-bottom: 1px solid var(--figure-edge); border-radius: 0; color: var(--figure-ink); font: .83rem var(--font-mono); background: transparent; }
 .sasbo-coordinates input::-webkit-inner-spin-button { -webkit-appearance: none; }
 .sasbo-sample { display: flex; align-items: center; gap: .85rem; }
 .sasbo-sample svg { width: clamp(45px, 9vw, 83px); aspect-ratio: 1; border-radius: 4px; background: var(--bg-surface); outline: 1px solid var(--figure-edge); outline-offset: -1px; }
 .sasbo-sample strong, .sasbo-sample small, .sasbo-sample output { display: block; }
 .sasbo-sample strong { font-size: .88rem; }
 .sasbo-sample small { font-size: .62rem; color: var(--figure-muted); margin-top: .2rem; }
-.sasbo-sample output { font: .79rem/1.4 ui-monospace, monospace; }
-.sasbo-instructions { font-size: .8rem; line-height: 1.5; color: var(--figure-muted); margin: .7rem 0; }
+.sasbo-sample output { font: .79rem/1.4 var(--font-mono); }
+.sasbo-instructions { font-size: .84375rem; line-height: 1.55; color: var(--ink-secondary); margin: .7rem 0; }
 @container paper-figure (max-width: 35rem) {
   .sasbo-inspector-body { grid-template-columns: 1fr; }
   .sasbo-samples { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }

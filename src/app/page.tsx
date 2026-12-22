@@ -43,8 +43,8 @@ function PaperFeature({ paper }: { paper: Paper }) {
         <TransitionLink href={url} className="ph-preview" tabIndex={-1} aria-hidden="true"><span className="sr-only"><Localized en={`Read ${paper.shortTitle}`} zh={`阅读 ${paper.shortTitle}`} /> </span>
           {tide ? <TideCover priority /> : <SasboCover />}
         </TransitionLink>
+        {!tide && <p className="ph-preview-note"><Localized en="Published examples: original, attack and changed channels." zh="论文示例：原图、对抗图像与变化的通道。" /></p>}
       </div>
-      {!tide && <p className="ph-preview-note"><Localized en="Published examples: original, attack and changed channels." zh="论文示例：原图、对抗图像与变化的通道。" /></p>}
       <PublicationActions paper={paper} fromHome showRead={false} />
     </article>
   );
@@ -126,9 +126,13 @@ export default function Home() {
             {writing.map(post => (
               <li key={post.slug}>
                 <a href={post.href} target="_blank" rel="noreferrer">
-                  <div lang={post.language}>
-                    <h3>{post.title}</h3>
-                    <p>{post.description}</p>
+                  <div>
+                    <h3 lang={post.language}>{post.title}</h3>
+                    {post.descriptionEn ? (
+                      <p><Localized en={post.descriptionEn} zh={post.description} /></p>
+                    ) : (
+                      <p lang={post.language}>{post.description}</p>
+                    )}
                   </div>
                   <span className="ph-note-meta"><Localized en="Chinese · Notion · New tab" zh="中文 · Notion · 新窗口" /> <ArrowUpRight size={14} aria-hidden="true" /></span>
                 </a>

@@ -28,7 +28,7 @@ function neighbours(kind: WorkKind, slug: string) {
 
 const directories: Record<string, [string, string]> = {
   '': ['Home', '首页'], research: ['Research', '研究'], projects: ['Projects', '项目'],
-  writing: ['Writing', '写作'], resources: ['Resources', '资料'], cv: ['CV', '简历'],
+  writing: ['Writing', '写作'], resources: ['Resources', '资源'], cv: ['CV', '简历'],
   about: ['CV', '简历'],
 };
 

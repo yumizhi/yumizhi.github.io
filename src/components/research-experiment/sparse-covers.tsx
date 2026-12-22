@@ -11,6 +11,9 @@ const steps = [
 
 export function SparseStudyCover({ study }: { study: 'sasbo' | 'sam' }) {
   if (study === 'sasbo') return <SasboCover />;
-  return <ol className="sam-cover">{steps.map(([en, zh]) =>
-    <li key={en}><Localized en={en} zh={zh} /></li>)}</ol>;
+  return <ol className="sam-cover">{steps.map(([en, zh], index) =>
+    <li key={en}>
+      <span className="sam-step-index" aria-hidden="true">{index + 1}</span>
+      <span className="sam-step-label"><Localized en={en} zh={zh} /></span>
+    </li>)}</ol>;
 }

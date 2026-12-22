@@ -21,7 +21,7 @@
   text-decoration: none;
 }
 .publication-actions .publication-file { color: var(--muted-foreground); font-weight: 540; }
-.publication-actions .publication-action:hover { color: var(--nju); text-decoration: underline; text-underline-offset: .2em; }
+.publication-actions .publication-action:hover { color: var(--nju); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: max(1px, 0.075em); }
 .ph-study-header .publication-actions { margin-block-start: auto; padding-block-start: .625rem; }
 @media (pointer: coarse) { .publication-actions .publication-action { min-height: 2.75rem; } }
 .publication-actions .publication-action:focus-visible { outline: 2px solid var(--nju); outline-offset: 3px; }
@@ -31,6 +31,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .publication-action, .publication-row-link, .project-detail .preview-expand {
-    transition: background-color var(--motion-exit) ease-out, color var(--motion-exit) ease-out;
+    transition: background-color var(--motion-exit) ease-out, color var(--motion-exit) ease-out, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .publication-action:active, .publication-row-link:active, .project-detail .preview-expand:active {
+    transform: scale(0.975);
   }
 }

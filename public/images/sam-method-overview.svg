@@ -1,24 +1,176 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
-<title id="title">Sparse Attack with Meta-Learning</title>
-<desc id="desc">During training, surrogate classifiers take support and query roles. Transfer is measured on a separate model pool. The spatial budget counts changed pixel locations.</desc>
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#202e3f}.small{font-size:25px;fill:#4b5c70}.name{font-size:34px;font-weight:600}.role{font-size:27px;font-weight:550}.big{font-size:66px;font-weight:560;letter-spacing:-2px}</style>
-<rect width="1280" height="720" fill="#f6f7fa"/>
-<text x="58" y="65" class="small">IJCNN 2024   /   Research overview</text>
-<text x="55" y="158" class="big">Sparse Attack with Meta-Learning</text>
-<rect x="56" y="215" width="706" height="267" rx="14" fill="#e1e9f7"/>
-<text x="81" y="264" class="name">Training classifiers</text>
-<rect x="79" y="294" width="348" height="156" rx="9" fill="#f3f6fc"/>
-<text x="101" y="337" class="role">Support group</text>
-<text x="101" y="390" class="small">Proposes a candidate</text>
-<rect x="439" y="294" width="300" height="156" rx="9" fill="#f3f6fc"/>
-<text x="461" y="337" class="role">Query model</text>
-<text x="461" y="390" class="small">Assesses the proposal</text>
-<rect x="778" y="215" width="445" height="267" rx="14" fill="#deede6"/>
-<text x="802" y="264" class="name">Transfer evaluation</text>
-<text x="802" y="339" class="role">Unseen classifiers</text>
-<text x="802" y="391" class="small">Reserved for evaluation</text>
-<rect x="56" y="503" width="1167" height="125" rx="11" fill="#e9e6f0"/>
-<text x="80" y="552" class="role">Spatial budget</text>
-<text x="80" y="595" class="small">All changed channels at one pixel occupy a single spatial location.</text>
-<text x="58" y="685" class="small">Model roles and evaluation scope</text>
+  <title id="title">Sparse Attack with Meta-Learning</title>
+  <desc id="desc">During training, surrogate classifiers take support and query roles in rotating splits to optimize a sparse perturbation. Transfer is measured on a separate pool of six unseen classifiers. The spatial budget counts changed pixel locations.</desc>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf9fc;
+      --surface: #ffffff;
+      --group-train: #f3eff8;
+      --group-eval: #f6eef3;
+      --band-budget: #f1eef5;
+      --chip-bg: #ebe5f3;
+      --chip-eval: #ffffff;
+      --accent-soft: #eadbef;
+      --accent: #6a005f;
+      --accent-mid: #532778;
+      --ink: #1c1822;
+      --muted: #4b4357;
+      --border: #d8d0e2;
+      --border-accent: #b794cb;
+      --border-eval: #d4b8c9;
+      --arrow: #5a4c68;
+      --grid-empty: #e4dfec;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16151b;
+        --surface: #1e1c24;
+        --group-train: #231f2d;
+        --group-eval: #261e26;
+        --band-budget: #1e1c24;
+        --chip-bg: #312940;
+        --chip-eval: #1c1821;
+        --accent-soft: #3a2442;
+        --accent: #dba3ee;
+        --accent-mid: #d7b4f5;
+        --ink: #f4f2f7;
+        --muted: #c2bace;
+        --border: #3a3446;
+        --border-accent: #7a5894;
+        --border-eval: #634658;
+        --arrow: #b9adc8;
+        --grid-empty: #2c2836;
+      }
+    }
+    text {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      font-variant-numeric: tabular-nums;
+      fill: var(--ink, #1c1822);
+    }
+    .kicker { font-size: 18px; font-weight: 650; letter-spacing: 0.08em; fill: var(--accent, #6a005f); }
+    .title { font-size: 50px; font-weight: 620; letter-spacing: -0.03em; }
+    .zone-title { font-size: 24px; font-weight: 640; letter-spacing: -0.015em; }
+    .zone-sub { font-size: 17px; font-weight: 450; fill: var(--muted, #4b4357); }
+    .step-tag { font-size: 15px; font-weight: 680; letter-spacing: 0.04em; fill: var(--accent, #6a005f); }
+    .card-title { font-size: 23px; font-weight: 620; letter-spacing: -0.01em; }
+    .card-body { font-size: 17px; font-weight: 430; fill: var(--muted, #4b4357); }
+    .chip { font-size: 16px; font-weight: 600; fill: var(--ink, #1c1822); }
+    .chip-accent { font-size: 16px; font-weight: 650; fill: var(--accent, #6a005f); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; font-weight: 550; }
+    .note { font-size: 16px; font-weight: 500; fill: var(--muted, #4b4357); }
+  </style>
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5 L8.8 5 L1 8.5 Z" fill="var(--arrow, #5a4c68)"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M1 1.5 L8.8 5 L1 8.5 Z" fill="var(--accent, #6a005f)"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="720" fill="var(--bg, #faf9fc)"/>
+
+  <!-- Masthead -->
+  <text x="56" y="64" class="kicker">IJCNN 2024  ·  METHOD OVERVIEW</text>
+  <text x="56" y="128" class="title">Sparse Attack with Meta-Learning</text>
+  <line x1="56" y1="154" x2="1224" y2="154" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+
+  <!-- Left Zone: Training Surrogate Pool -->
+  <rect x="56" y="182" width="676" height="330" rx="14" fill="var(--group-train, #f3eff8)" stroke="var(--border, #d8d0e2)" stroke-width="1.5"/>
+  <text x="84" y="222" class="zone-title">Training pool</text>
+  <text x="242" y="222" class="zone-sub">5 surrogate classifiers · rotating (4, 1) splits</text>
+
+  <!-- Step 01: Support group -->
+  <rect x="84" y="248" width="292" height="176" rx="10" fill="var(--surface, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.5"/>
+  <text x="106" y="280" class="step-tag">01 · SUPPORT GROUP</text>
+  <text x="106" y="314" class="card-title">4 surrogate models</text>
+  <text x="106" y="344" class="card-body">Inner step proposes a</text>
+  <text x="106" y="366" class="card-body">candidate sparse update</text>
+  <!-- Mini 4-model chips -->
+  <rect x="106" y="382" width="54" height="28" rx="6" fill="var(--chip-bg, #ebe5f3)"/>
+  <text x="133" y="401" text-anchor="middle" class="chip">M₁</text>
+  <rect x="168" y="382" width="54" height="28" rx="6" fill="var(--chip-bg, #ebe5f3)"/>
+  <text x="195" y="401" text-anchor="middle" class="chip">M₂</text>
+  <rect x="230" y="382" width="54" height="28" rx="6" fill="var(--chip-bg, #ebe5f3)"/>
+  <text x="257" y="401" text-anchor="middle" class="chip">M₃</text>
+  <rect x="292" y="382" width="54" height="28" rx="6" fill="var(--chip-bg, #ebe5f3)"/>
+  <text x="319" y="401" text-anchor="middle" class="chip">M₄</text>
+
+  <!-- Arrow 01 -> 02 -->
+  <path d="M376 336 H414" fill="none" stroke="var(--arrow, #5a4c68)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr-ink)"/>
+
+  <!-- Step 02: Query model -->
+  <rect x="422" y="248" width="282" height="176" rx="10" fill="var(--surface, #ffffff)" stroke="var(--border-accent, #b794cb)" stroke-width="2"/>
+  <text x="444" y="280" class="step-tag">02 · HELD-OUT QUERY</text>
+  <text x="444" y="314" class="card-title">1 unseen surrogate</text>
+  <text x="444" y="344" class="card-body">Outer loss scores transfer</text>
+  <text x="444" y="366" class="card-body">beyond the support set</text>
+  <rect x="444" y="382" width="118" height="28" rx="6" fill="var(--accent-soft, #eadbef)" stroke="var(--border-accent, #b794cb)" stroke-width="1"/>
+  <text x="503" y="401" text-anchor="middle" class="chip-accent">Query · M₅</text>
+
+  <!-- Meta-update return arc -->
+  <path d="M563 424 V468 C563 478 555 484 545 484 H248 C238 484 230 478 230 468 V432" fill="none" stroke="var(--accent, #6a005f)" stroke-width="2" stroke-linecap="round" marker-end="url(#arr-accent)"/>
+  <rect x="284" y="467" width="226" height="30" rx="15" fill="var(--group-train, #f3eff8)"/>
+  <text x="397" y="488" text-anchor="middle" class="step-tag">META-GRADIENT UPDATE</text>
+
+  <!-- Transfer connector between Training and Evaluation -->
+  <path d="M732 346 H786" fill="none" stroke="var(--accent, #6a005f)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arr-accent)"/>
+  <text x="761" y="330" text-anchor="middle" class="step-tag">EVAL</text>
+
+  <!-- Right Zone: Transfer Evaluation -->
+  <rect x="796" y="182" width="428" height="330" rx="14" fill="var(--group-eval, #f6eef3)" stroke="var(--border-eval, #d4b8c9)" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="824" y="222" class="zone-title">Transfer evaluation</text>
+  <text x="824" y="250" class="zone-sub">6 independent ImageNet targets (held out)</text>
+
+  <!-- 2x3 Grid of 6 unseen target classifiers -->
+  <rect x="824" y="274" width="178" height="52" rx="8" fill="var(--chip-eval, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+  <text x="913" y="306" text-anchor="middle" class="mono">InceptionV3</text>
+
+  <rect x="1018" y="274" width="178" height="52" rx="8" fill="var(--chip-eval, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+  <text x="1107" y="306" text-anchor="middle" class="mono">ResNet50</text>
+
+  <rect x="824" y="340" width="178" height="52" rx="8" fill="var(--chip-eval, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+  <text x="913" y="372" text-anchor="middle" class="mono">DenseNet161</text>
+
+  <rect x="1018" y="340" width="178" height="52" rx="8" fill="var(--chip-eval, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+  <text x="1107" y="372" text-anchor="middle" class="mono">GoogLeNet</text>
+
+  <rect x="824" y="406" width="178" height="52" rx="8" fill="var(--chip-eval, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+  <text x="913" y="438" text-anchor="middle" class="mono">MobileNetV2</text>
+
+  <rect x="1018" y="406" width="178" height="52" rx="8" fill="var(--chip-eval, #ffffff)" stroke="var(--border, #d8d0e2)" stroke-width="1.25"/>
+  <text x="1107" y="438" text-anchor="middle" class="mono">MnasNet1_0</text>
+
+  <text x="1010" y="492" text-anchor="middle" class="note" style="font-size:15px">ε = 255 (ℓ₀ = 400)  ·  ε = 16 (ℓ₀ = 3000)</text>
+
+  <!-- Bottom Band: Spatial Budget Projection -->
+  <rect x="56" y="538" width="1168" height="114" rx="12" fill="var(--band-budget, #f1eef5)" stroke="var(--border, #d8d0e2)" stroke-width="1.5"/>
+  <text x="84" y="575" class="step-tag">03 · SPATIAL BUDGET PROJECTION</text>
+  <text x="84" y="608" class="card-title">ℓ₀ / ℓ∞ constrained perturbation</text>
+  <text x="458" y="607" class="card-body">All modified RGB channels at one pixel share a single spatial location.</text>
+
+  <!-- Schematic 4x4 sparse pixel grid anchor on right -->
+  <g transform="translate(1096 558)">
+    <rect x="0" y="0" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="20" y="0" width="15" height="15" rx="3" fill="var(--accent, #6a005f)"/>
+    <rect x="40" y="0" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="60" y="0" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="0" y="20" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="20" y="20" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="40" y="20" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="60" y="20" width="15" height="15" rx="3" fill="var(--accent, #6a005f)"/>
+    <rect x="0" y="40" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="20" y="40" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="40" y="40" width="15" height="15" rx="3" fill="var(--accent-mid, #532778)"/>
+    <rect x="60" y="40" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="0" y="60" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="20" y="60" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="40" y="60" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+    <rect x="60" y="60" width="15" height="15" rx="3" fill="var(--grid-empty, #e4dfec)"/>
+  </g>
+
+  <!-- Subtle footer -->
+  <text x="56" y="688" class="note">Model roles, rotating meta-splits, and held-out transfer evaluation scope</text>
 </svg>

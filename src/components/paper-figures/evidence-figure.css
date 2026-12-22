@@ -7,7 +7,8 @@
   --figure-backing: var(--bg-surface);
   container: paper-figure / inline-size;
   color: var(--figure-ink);
-  margin: 29px auto 34px;
+  margin-block: clamp(1.75rem, 3.8vw, 2.5rem);
+  margin-inline: auto;
   max-width: var(--paper-column);
   scroll-margin-top: 158px;
 }
@@ -21,10 +22,11 @@
 
 .paper-evidence-figure > figcaption {
   max-width: var(--paper-column);
-  margin: 12px auto 0;
-  color: var(--paper-caption);
-  font-size: 13px;
-  line-height: 1.5;
+  margin-block-start: .7rem;
+  margin-inline: 0 auto;
+  color: var(--ink-secondary);
+  font-size: .84375rem;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 

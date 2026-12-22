@@ -39,7 +39,8 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
       <header className="paper-masthead-band">
         <div className="tide-masthead">
           <h1 lang="en">{title ?? paper.title}</h1>
-          <ul className="tide-byline" aria-label="Authors" lang="en">
+          <span className="sr-only" id="paper-authors-label"><Localized en="Authors" zh="作者" /></span>
+          <ul className="tide-byline" aria-labelledby="paper-authors-label" lang="en">
             {paper.authors.map((author, i) => <li key={author}>{author === 'Yihan Meng' ? <strong>{author}</strong> : author}<sup>{authorNotes[i]}</sup></li>)}
           </ul>
           <Collapsible className="paper-affiliation-details">
@@ -49,7 +50,8 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
               {authorNotes.some(note => note.includes('*')) && <Localized en=" · * Corresponding" zh=" · * 通讯作者" />}
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <ol className="tide-affiliations" aria-label="Affiliations" lang="en">
+              <span className="sr-only" id="paper-affiliations-label"><Localized en="Affiliations" zh="机构" /></span>
+              <ol className="tide-affiliations" aria-labelledby="paper-affiliations-label" lang="en">
                 {affiliations.map((name, i) => <li key={name}><sup>{i + 1}</sup>{name}</li>)}
               </ol>
             </CollapsibleContent>

@@ -129,5 +129,5 @@ function watch({w,narrow,t}) {
   });
   return [268,art];
 }
-drawEditions(dir,{readback,projection,gates,roles});
-drawEditions(dir,{coefficient,watch},projectPalette);
+drawEditions(dir,{readback,projection});
+drawEditions(dir,{gates,roles,coefficient,watch},projectPalette);

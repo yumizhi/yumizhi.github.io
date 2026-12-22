@@ -12,12 +12,12 @@ export function SamTaskMath() {
       x_{i,j+1}&=x_{i,j}+\alpha\,\operatorname{sign}(G_{i,j})
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Each support model supplies a gradient with respect to the same current image. At an entry where two models disagree, their weighted sum reduces the contribution of the conflicting directions. The sign is taken after that sum. When all the gradients at an entry share a sign, the weighted sum retains that sign. The calculation updates the image while keeping the classifiers fixed."
-      zh="每个支持模型都对同一张当前图像求输入梯度。在某个位置上，如果两种模型的梯度方向相反，加权和会抵消一部分，再对这个和取符号。在方向一致的位置，更新就沿共同方向走。这一步始终在改图像，分类器及其训练得到的参数保持冻结。"
+      en="Each support classifier evaluates its input gradient at the current image while all model weights stay frozen. Taking the sign only after forming the weighted sum suppresses coordinates where support models disagree and reinforces directions where they align."
+      zh="各支持分类器在参数冻结的情况下分别对当前图像求输入梯度。先作加权求和再取符号，能够抵消模型间方向冲突的坐标，并沿共识方向推进更新。"
     /></p>
     <p className="tide-prose"><Localized
-      en="After K support updates the query model evaluates the proposal xᵢ,ₖ. Its gradient is applied at the saved task input xᵢ. The resulting candidate vᵢ is projected to the pixel budget before the next task begins."
-          zh="经过 K 次支持组更新，查询模型在提案 xᵢ,ₖ 处计算梯度。该梯度作用于保留的本轮初始图像 xᵢ，所得候选图 vᵢ 经稀疏投影后进入下一轮。"
+      en="After K inner support steps, the query classifier differentiates its loss at the proposal xᵢ,ₖ; applying that sign step back at the saved input xᵢ produces a dense candidate vᵢ, which is projected onto the pixel budget before the next episode."
+      zh="经过 K 次内层支持更新后，查询模型在提案 xᵢ,ₖ 处求损失梯度；将该符号步长施加回本轮保留起点 xᵢ 得到稠密候选 vᵢ，再经稀疏投影满足像素预算后进入下一轮任务。"
     /></p>
     <PaperEquation number="5, Alg. 1" math={tex`\begin{aligned}
       q_i &= \nabla_x\mathcal L_{q}(x_{i,K}) \\
@@ -31,8 +31,8 @@ export function SamTaskMath() {
 export function SamProjectionMath() {
   return <>
     <p className="tide-prose"><Localized
-      en="The outer update can affect pixels outside the previous support. Projection bounds each channel’s change and retains at most k spatial positions. A location counts once toward the budget whether one, two or all three colour channels change."
-          zh="外层更新可以作用于上一轮掩码以外的像素。投影限制每个通道的改动幅度，并最多保留 k 个空间位置。一个位置无论改动了一个、两个还是三个颜色通道，都只占一个像素名额。"
+      en="Because the outer update can alter pixels outside the previous support, projection clips every channel to ±ε and retains at most k spatial locations, counting each pixel once whether one, two, or all three color channels change."
+      zh="由于外层更新可能波及上一轮支撑集以外的像素，投影会将各通道改动截断至 ±ε，并最多保留 k 个空间位置；无论同一位置改动了一个、两个还是全部三个颜色通道，均仅占一个像素名额。"
     /></p>
     <PaperEquation number="7" math={tex`\begin{aligned}
       \min_z\;&\Vert v-z\Vert_F^2 \\
@@ -40,8 +40,8 @@ export function SamProjectionMath() {
       &\#\{i:z_{i,:}\ne x_{i,:}\}\le k
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="The objective measures squared distance to the dense proposal v. The bounds are measured relative to the original image x. At a retained pixel, a channel within its permitted interval keeps its proposed value. A channel outside the interval is clipped to the nearest endpoint."
-          zh="目标函数衡量稀疏解与稠密提案 v 的平方距离，两项约束以原图 x 为基准。在保留的位置上，位于允许区间内的通道沿用候选值；超出区间的通道裁剪到最近的端点。"
+      en="Equation 7 minimizes squared distance to the dense proposal v subject to bounds measured from the clean image x: at every retained pixel, each channel keeps its proposed value if it lies within [−ε, ε] and otherwise clips to the nearest endpoint."
+      zh="式 7 在以原图 x 为基准的约束下最小化到稠密提案 v 的平方距离：对于保留的像素，位于 [−ε, ε] 区间内的通道沿用提案值，超出范围的通道则截断至最近端点。"
     /></p>
     <PaperEquation number="9–10" math={tex`\begin{aligned}
       d_{ij} &= v_{ij}-x_{ij} \\
@@ -50,12 +50,12 @@ export function SamProjectionMath() {
         \left[d_{ij}^{\,2}-(d_{ij}-\bar d_{ij})^2\right]
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="At one pixel, compare two costs. Dropping it discards the whole proposed RGB change. Keeping it incurs only the error from clipping its channels. Their difference is the saving Sᵢ. Squared distance adds over pixels, so keeping the k largest savings minimizes the projection error under the budget."
-      zh="在一个像素上可以计算两笔代价。舍弃它，整组三通道候选改动都计入误差。保留它，只需承担通道截断的残差。两者之差就是收益 Sᵢ。总平方距离等于各像素误差之和，因此保留收益最大的 k 项，就能在预算内使投影误差最小。"
+      en="For any pixel, dropping it forfeits its entire proposed RGB change whereas keeping it incurs only the clipping residual; the difference Sᵢ is the exact squared-error saving from selecting that pixel. Because squared Frobenius distance decomposes additively across pixels, retaining the top k values of Sᵢ solves the constrained projection in closed form."
+      zh="对单个像素而言，舍弃它会损失整组三通道提案改动，而保留它仅产生截断残差，两者之差 Sᵢ 即选入该像素挽回的平方误差。由于平方 Frobenius 距离按像素线性可加，直接保留 Sᵢ 最大的 k 个像素即可求得约束投影的闭式最优解。"
     /></p>
     <p id="sam-pixel-paradox" className="tide-prose"><Localized
-      en="For example, a candidate (a, 0, 0) with a above ε saves 2aε − ε². A candidate (ε, ε, −ε) saves 3ε². The two tie at a = 2ε. Ranking by raw perturbation size alone would place the crossover elsewhere because it ignores how much of a proposed change can actually be retained."
-      zh="例如，单通道候选 (a, 0, 0) 在 a 大于 ε 时可挽回 2aε − ε² 的误差，三通道候选 (ε, ε, −ε) 的收益是 3ε²。两者在 a = 2ε 时持平。若只按原始候选大小排序，交点会不同，因为超出幅度上限的部分无法全部保留。"
+      en="For example, a single-channel proposal (a, 0, 0) with a > ε saves 2aε − ε², whereas a three-channel proposal (ε, ε, −ε) saves 3ε²—breaking even at a = 2ε. Ranking by raw unclipped magnitude would put the crossover elsewhere because it ignores how much of each proposed change survives clipping."
+      zh="例如，当 a > ε 时，单通道提案 (a, 0, 0) 挽回的误差为 2aε − ε²，而三通道提案 (ε, ε, −ε) 的收益为 3ε²，两者在 a = 2ε 处持平。若仅按截断前的原始扰动大小排序，交点位置将会偏移，因为那忽略了超出上限后实际可保留的改变量。"
     /></p>
   </>;
 }

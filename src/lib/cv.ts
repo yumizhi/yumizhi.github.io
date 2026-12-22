@@ -19,9 +19,9 @@ export const cvResearch:CVResearchEntry[] = [
  {
   paper:papers[1],
   keywords:{zh:'随机二值优化 · ARM 梯度估计 · ℓ₀ 约束 · 二分剪枝',en:'Stochastic binary optimization · ARM gradient estimation · ℓ₀ constraints · Binary-search pruning'},
-  topic:{zh:'离散像素选择与连续扰动的联合优化',en:'Joint optimization of discrete selection and continuous perturbation'},
+  topic:{zh:'离散坐标选择与连续扰动的联合优化',en:'Joint optimization of discrete coordinate selection and continuous perturbation'},
   role:{zh:'第一作者 · Oral',en:'First author · Oral'},
-  intro:{zh:'针对稀疏攻击中位置搜索不可直接求导、且与扰动幅度相互耦合的问题，将 ℓ₀ 优化转化为随机二值优化，直接学习像素选择概率。',en:'Reformulated the ℓ₀ objective as stochastic binary optimization to address non-differentiable pixel selection and its coupling with perturbation magnitude.'},
+  intro:{zh:'针对稀疏攻击中坐标搜索不可直接求导、且与扰动幅度相互耦合的问题，将 ℓ₀ 优化转化为随机二值优化，直接学习坐标选择概率。',en:'Reformulated the ℓ₀ objective as stochastic binary optimization to address non-differentiable coordinate selection and its coupling with perturbation magnitude.'},
   bullets:[
    {label:{zh:'随机优化',en:'Stochastic optimization'},text:{zh:'将扰动分解为伯努利二值掩码与连续幅度，以 ARM 无偏梯度估计更新选择概率，与幅度梯度下降交替求解；使离散位置搜索与连续更新共同优化攻击目标。',en:'Factorized perturbations into Bernoulli masks and continuous magnitudes. Alternated unbiased ARM gradient estimates for selection probabilities with gradient descent on magnitudes, jointly optimizing location and strength.'}},
    {label:{zh:'稀疏约束与求解',en:'Sparsity-constrained solver'},text:{zh:'基于第 k 大选择概率构造动态阈值，再通过二分搜索剪除冗余修改；在扰动幅度约束下保持攻击成功，并在 CIFAR-10、ImageNet 上验证定向与非定向攻击。',en:'Used the k-th largest selection probability as a dynamic threshold and binary search to prune redundant changes. Evaluated targeted and untargeted attacks on CIFAR-10 and ImageNet under magnitude constraints.'}},
@@ -46,11 +46,11 @@ export const cvCollaboration:CVResearchEntry = {
 export const cvIndustry = {
  title:{zh:'变电巡检视觉分析系统关键技术自主化研究与应用',en:'IS-6000/VAS · Visual analysis for substation inspection'},
  scope:{zh:'视觉算法开发 · 国产化视觉分析系统',en:'Visual algorithm development · Domestic hardware and software'},
- intro:{zh:'面向变电站复杂设备场景中弱隐缺陷特征不显著、环境变化引发误检以及不同站点模型泛化能力不足等问题，开展工业视觉算法研究与系统研发，支撑 IS-6000/VAS 在国产软硬件环境下的训练、评测与现场应用。',en:'Researched industrial vision algorithms and developed the IS-6000/VAS system to address inconspicuous defects in complex substation equipment, false alarms under environmental changes, and limited cross-site generalization, supporting training, evaluation, and field use on domestic hardware and software.'},
+ intro:{zh:'围绕变电站巡检中的细微缺陷漏检、光照与环境干扰误报及跨站点泛化难题，负责 IS-6000/VAS 工业视觉算法与系统研发，支撑模型在国产软硬件平台上的训练、评测与现场部署。',en:'Developed industrial vision algorithms and the IS-6000/VAS system for substation inspection, targeting subtle equipment defects, weather- and lighting-induced false alarms, and cross-site deployment on domestic hardware and software.'},
  bullets:[
-  {label:{zh:'领域先验驱动的视觉特征增强',en:'Domain-prior-driven visual feature enhancement'},text:{zh:'针对弱隐缺陷样本稀缺、局部异常容易被设备纹理与背景信息淹没的问题，将站点场景、设备结构和缺陷语义组织为动态文本条件，经文本编码与领域适配形成先验表示，并与视觉特征融合；结合多帧上下文对候选缺陷证据进行补充与校正，提高复杂成像条件下的识别稳定性。',en:'Addressed scarce subtle-defect samples and local anomalies obscured by equipment textures and backgrounds. Organized site context, equipment structure, and defect semantics into dynamic text conditions; used text encoding and domain adaptation to form priors for visual-feature fusion. Added multi-frame context to supplement and correct candidate-defect evidence, improving recognition stability under complex imaging conditions.'}},
-  {label:{zh:'多专家表征解耦与联合判识',en:'Multi-expert representation disentanglement & joint inference'},text:{zh:'围绕设备部件语义、缺陷判别和运行状态构建差异化特征表示，减少设备固有结构、背景纹理与光照变化对缺陷判断的干扰；结合跨层级特征校验、多任务协同推理和置信度融合，对候选缺陷进行联合判识，抑制复杂背景造成的误检漏检。',en:'Built distinct representations for component semantics, defect discrimination, and operating states to reduce interference from equipment structure, background textures, and lighting changes. Combined cross-level feature checks, multi-task inference, and confidence fusion to assess candidate defects and reduce false alarms and missed detections in complex backgrounds.'}},
-  {label:{zh:'跨场景适配与工程应用',en:'Cross-site adaptation & engineering application'},text:{zh:'将场景特征与模型能力画像关联，衔接模型评测、灰度发布、现场推理及问题样本回流，支持不同站点的模型选择与持续迭代。系统已在新疆、山东、辽宁等地区试点应用；2026 年 6 月通过中国电机工程学会鉴定，项目技术成果获评**“国际领先水平”**。',en:'Linked scene features to model capability profiles, connecting evaluation, staged deployment, field inference, and difficult-sample feedback to support model selection and iteration across sites. Piloted in Xinjiang, Shandong, and Liaoning; appraised by the Chinese Society for Electrical Engineering in June 2026, with the project’s technical achievements rated **“internationally leading.”**'}},
+  {label:{zh:'先验引导与多帧缺陷识别',en:'Prior-guided & multi-frame defect detection'},text:{zh:'针对细微缺陷样本稀缺且易被设备纹理掩盖的问题，将站点环境、设备结构与缺陷语义编码为动态文本先验并与视觉特征融合；结合多帧时序上下文交叉校验候选区域，提升复杂成像条件下的检测稳定性。',en:'Encoded site context, equipment structure, and defect descriptions as dynamic text priors fused into visual features to surface scarce, subtle defects against dense equipment textures, then verified candidates across consecutive frames to stabilize detection under variable imaging conditions.'}},
+  {label:{zh:'解耦表征与联合判别',en:'Disentangled representation & joint scoring'},text:{zh:'将设备部件、缺陷判别与运行状态拆分建模，隔离固有结构纹理和光照变化对缺陷判断的干扰；通过跨尺度特征核验与多任务置信度融合，压低复杂背景下的误报与漏检。',en:'Separated component, defect, and operating-state representations to isolate defect cues from structural textures and lighting shifts, combining cross-scale checks with multi-task confidence fusion to cut false alarms and missed detections.'}},
+  {label:{zh:'跨站点适配与现场试点',en:'Cross-site adaptation & field rollout'},text:{zh:'打通站点场景匹配、离线评测、灰度发布、现场推理与难例回流闭环，支撑不同变电站的模型选型与持续迭代。系统已在新疆、山东、辽宁多地试点部署，于 2026 年 6 月通过中国电机工程学会鉴定，项目技术成果获评**“国际领先水平”**。',en:'Connected site-scene matching, offline evaluation, staged rollout, field inference, and hard-case feedback into an iterative deployment loop across substations. Piloted in Xinjiang, Shandong, and Liaoning; appraised by the Chinese Society for Electrical Engineering in June 2026, with the project’s technical achievements rated **“internationally leading.”**'}},
  ],
 };
 
@@ -61,14 +61,14 @@ export const cvProjects:CVProjectEntry[] = [
   project:projects.find(project=>project.slug==="personal-agent")!,
   contributions:[
    {en:"Implemented versioned workflow releases and deployment-specific resource permissions so each run retains the version and grants used at execution.", zh:"实现工作流版本发布与按部署授权，将每次运行关联到当时使用的流程版本和资源权限。"},
-   {en:"Added persistent source watches with cited reports, delivery records and replay of corrected runs.", zh:"开发可持续运行的信源关注任务，保存报告引文和投递记录，支持回查更正前后的运行。"},
+   {en:"Added persistent source watches with cited reports, delivery records, and replay of corrected runs.", zh:"开发可持续运行的信源关注任务，保存报告引文与投递记录，支持回查更正前后的运行。"},
   ],
  },
  {
   project:projects.find(project=>project.slug==="originmark")!,
   contributions:[
    {en:"Integrated Rust watermark kernels with Python through PyO3 and packaged the classical worker independently of PyTorch.", zh:"通过 PyO3 将 Rust 水印算子接入 Python，独立打包经典运算进程，使其可在没有 PyTorch 的环境中部署。"},
-   {en:"Recorded engine and build identities for provenance jobs and added readback checks on the signed files delivered to recipients.", zh:"为溯源任务记录引擎与构建标识，并在签发后重新读取交付文件，核对其中的水印与内容凭据。"},
+   {en:"Recorded engine and build identities for provenance jobs and added readback checks on the signed files delivered to recipients.", zh:"为溯源任务记录引擎与构建标识，并在签发后重新读取交付文件，核对其中的水印与内容凭证。"},
   ],
  },
  {

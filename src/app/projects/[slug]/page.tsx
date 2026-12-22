@@ -49,7 +49,8 @@ export default async function Project({params}:{params:Promise<{slug:string}>}) 
    </div>}
    {!p.repo && p.technology && <p className="project-source-note"><Localized en={p.technology} zh={p.technologyZh??p.technology} /></p>}
   </header>
-  <dl className="project-spec-strip" aria-label="Project specifications">
+  <span className="sr-only" id="project-specs-label"><Localized en="Project specifications" zh="项目信息" /></span>
+  <dl className="project-spec-strip" aria-labelledby="project-specs-label">
    {specs.map((label, index) => <div key={label.en}>
     <dt><Localized {...label} /></dt><dd>{index === 0 ? p.year : <Localized {...header.specs[index-1]} />}</dd>
    </div>)}
