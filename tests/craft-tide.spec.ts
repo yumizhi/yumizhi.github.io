@@ -18,3 +18,18 @@ test('TIDE presents only the selected paper evidence across all public entry poi
   await expect(figure.getByRole('link', {name:'Full figure'})).toHaveAttribute('href', '/images/tide-results-original.webp');
   await expect(page.locator('#trajectory-figure table tbody tr')).toHaveCount(3);
 });
+
+test('TIDE links to its GitHub code repository from the study page and listings', async ({ page }) => {
+  const repo = 'https://github.com/yumizhi/TIDE';
+  await page.goto('/research/tide/?from=home');
+  const detailCode = page.locator('.tide-paper-actions').getByRole('link', { name: 'Code' });
+  await expect(detailCode).toBeVisible();
+  await expect(detailCode).toHaveAttribute('href', repo);
+  await expect(detailCode).toHaveAttribute('target', '_blank');
+
+  await page.goto('/');
+  await expect(page.getByTestId('research-card-tide').locator('.publication-actions').getByRole('link', { name: 'Code' })).toHaveAttribute('href', repo);
+
+  await page.goto('/research/');
+  await expect(page.getByTestId('research-row-tide').getByRole('link', { name: 'Code' })).toHaveAttribute('href', repo);
+});

@@ -21,6 +21,6 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
     </Button>
     <CitationPopover paper={paper} />
     {paper.code && <Button variant="ghost" size="sm" className="publication-action publication-file anim-icon-host"
-      render={<a href={paper.code} target="_blank" rel="noreferrer" />}>Code<ExternalArrowIcon size={13} /></Button>}
+      render={<a href={paper.code} target="_blank" rel="noreferrer" />}><Localized en="Code" zh="代码" /><ExternalArrowIcon size={13} /></Button>}
   </div>;
 }

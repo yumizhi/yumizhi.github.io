@@ -24,6 +24,7 @@ export const papers: Paper[] = [
     image: '/images/tide-paper/tide-street.webp', imageWidth: 226, imageHeight: 226, imageAlt: 'TIDE street scene from Figure 2.',
     imageCaption: { en: 'Generations from the same prompt. The unwatermarked image is the reference.', zh: '同一提示词下的生成结果。无水印图像作为参考。' },
     paper: '/files/tide-neurips-2026.pdf',
+    code: 'https://github.com/yumizhi/TIDE',
     bibtex: '@inproceedings{meng2026tide,\n  title={TIDE: Trajectory-Aware Watermark Propagation for Text-to-Image Diffusion Models},\n  author={Meng, Yihan and Xu, Suping and Wu, Yanfeng and Wang, Chongjun and Shang, Lin},\n  booktitle={Advances in Neural Information Processing Systems},\n  year={2026}\n}',
   },
   {

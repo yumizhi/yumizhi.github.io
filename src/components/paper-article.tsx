@@ -62,6 +62,7 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
             <span className="tide-venue">{paper.venue} {paper.year}{paper.slug === 'sasbo' && <> · <Localized en="Oral" zh="口头报告" /></>}</span>
             <a target="_blank" rel="noreferrer" href={asset(paper.paper)}>PDF<ArrowUpRight size={13} aria-hidden="true" /></a>
             {poster && <a target="_blank" rel="noreferrer" href={asset(poster.pdf)}><Localized en="Poster PDF" zh="海报 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
+            {paper.code && <a target="_blank" rel="noreferrer" href={paper.code}><Localized en="Code" zh="代码" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
             <a href="#citation"><Localized en="Cite" zh="引用" /></a>
             {paper.publisher && <a href={paper.publisher} target="_blank" rel="noreferrer"><Localized en="Publisher" zh="出版页面" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
           </div>

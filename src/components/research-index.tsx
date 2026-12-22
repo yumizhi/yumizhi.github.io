@@ -72,7 +72,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
             <PdfIcon size={13} />
             <span>PDF</span>
           </a>
-          {paper.code && <a href={paper.code} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host">Code<ExternalArrowIcon size={11} /></a>}
+          {paper.code && <a href={paper.code} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host"><Localized en="Code" zh="代码" /><ExternalArrowIcon size={11} /></a>}
           <CitationPopover paper={paper} compact />
           {paper.publisher && (
             <a href={paper.publisher} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host">
