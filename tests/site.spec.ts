@@ -389,10 +389,10 @@ test('writing links to the published diffusion article in one tab stop', async (
  await page.goto('/writing/');
  const article = page.locator('main article');
  await expect(article).toHaveCount(1);
- await expect(article.getByRole('heading', { name: /Diffusion Model的直观理解/ })).toBeVisible();
+ await expect(article.getByRole('heading', { name: /Diffusion Model\s*的直观理解/ })).toBeVisible();
  await expect(article.getByText('Chinese · Notion · Opens in a new tab')).toBeVisible();
  await expect(article.getByRole('link')).toHaveCount(1);
- const title = article.getByRole('link', {name:/Diffusion Model的直观理解/});
+ const title = article.getByRole('link', {name:/Diffusion Model\s*的直观理解/});
  await expect(title).toHaveAttribute('href', 'https://lappland-saluzzo.notion.site/understand-diffusion-model');
  await expect(title).toHaveAttribute('target', '_blank');
 });

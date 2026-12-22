@@ -30,7 +30,7 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
           href={paper.code}
           target="_blank"
           rel="noreferrer"
-          className="pub-btn pub-btn--sm pub-btn--accent publication-action publication-file anim-icon-host"
+          className="pub-btn pub-btn--sm pub-btn--code publication-action publication-file anim-icon-host"
         >
           <GitHubIcon size={13.5} aria-hidden="true" />
           <Localized en="Code" zh="代码" />

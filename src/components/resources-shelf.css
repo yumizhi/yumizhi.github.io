@@ -1,4 +1,4 @@
-/* Resources publication shelf micro-thumbnails & sculpted tactile row actions */
+/* Resources publication shelf micro-thumbnails & matte soft-pill row actions */
 .resource-row {
   grid-template-columns: 56px minmax(0, 1fr) 7.5rem auto !important;
   align-items: center;
@@ -60,7 +60,7 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Sculpted 2-layer hairline row actions matching .pub-btn grammar */
+/* Unified matte soft-pill row actions matching .pub-btn grammar */
 .resource-actions {
   display: inline-flex;
   flex-wrap: wrap;
@@ -74,9 +74,10 @@
   justify-content: center;
   gap: 6px;
   height: 30px;
-  padding: 0 10px;
-  border-radius: 7px;
+  padding: 0 11.5px;
+  border-radius: 9999px;
   border: 1px solid transparent;
+  background-image: none;
   background-clip: padding-box;
   font-family: var(--font-sans);
   font-size: 12.5px;
@@ -89,8 +90,8 @@
   touch-action: manipulation;
 }
 
-.resource-row .resource-actions :is(button, a):has(> svg:first-child) {
-  padding-inline-start: 8.5px;
+.resource-row .resource-actions :is(button, a):has(> :is(svg, .anim-copy-wrap):first-child) {
+  padding-inline-start: 9.5px;
 }
 
 .resource-row .resource-actions :is(button, a) > svg {
@@ -100,47 +101,34 @@
   opacity: 0.78;
 }
 
-/* Primary row action: Preview (full 2-layer hairline sculpted surface) */
+/* Primary row action: Preview (flat matte porcelain pill matching .pub-btn--surface) */
 .resource-row .resource-actions button[data-variant="outline"] {
-  background-color: #fbfafc;
-  background-image: linear-gradient(180deg, #ffffff 0%, #f6f4f7 100%);
+  background-color: #ffffff;
   color: var(--ink-primary);
-  border-color: oklch(0.208 0.014 315 / 0.14);
-  box-shadow:
-    0 1px 1.5px -0.5px oklch(0.20 0.025 315 / 0.06),
-    0 2px 4px 0 oklch(0.20 0.025 315 / 0.03),
-    inset 0 1px 0 oklch(1 0 0 / 0.92);
+  border-color: oklch(0.208 0.014 315 / 0.12);
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.04);
 }
 
 .dark .resource-row .resource-actions button[data-variant="outline"] {
-  background-color: #1e1c24;
-  background-image: linear-gradient(180deg, oklch(0.24 0.012 315) 0%, oklch(0.195 0.011 315) 100%);
+  background-color: #1c1a23;
   color: var(--ink-primary);
-  border-color: oklch(1 0 0 / 0.12);
-  box-shadow:
-    0 1px 2px oklch(0 0 0 / 0.35),
-    inset 0 1px 0 oklch(1 0 0 / 0.08);
+  border-color: oklch(1 0 0 / 0.11);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.28);
 }
 
-/* Secondary row actions: Copy link & Download (quiet sculpted hairline chips) */
+/* Secondary row actions: Copy link & Download (quiet matte ghost pills) */
 .resource-row .resource-actions :is(button, a)[data-variant="ghost"] {
-  background-color: #fcfbfd;
-  background-image: linear-gradient(180deg, #ffffff 0%, #f8f6f9 100%);
+  background-color: transparent;
   color: var(--ink-secondary);
-  border-color: oklch(0.208 0.014 315 / 0.10);
-  box-shadow:
-    0 1px 1px oklch(0.20 0.025 315 / 0.04),
-    inset 0 1px 0 oklch(1 0 0 / 0.88);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .dark .resource-row .resource-actions :is(button, a)[data-variant="ghost"] {
-  background-color: #1a1820;
-  background-image: linear-gradient(180deg, oklch(0.22 0.011 315) 0%, oklch(0.18 0.010 315) 100%);
+  background-color: transparent;
   color: var(--ink-secondary);
-  border-color: oklch(1 0 0 / 0.09);
-  box-shadow:
-    0 1px 1.5px oklch(0 0 0 / 0.30),
-    inset 0 1px 0 oklch(1 0 0 / 0.06);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .resource-row .resource-actions :is(button, a):focus-visible {
@@ -155,53 +143,52 @@
   }
 
   .resource-row .resource-actions button[data-variant="outline"]:hover {
-    background-color: #f7f5f9;
-    background-image: linear-gradient(180deg, #ffffff 0%, #f1eef4 100%);
+    background-color: #f4f2f7;
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.22);
-    box-shadow:
-      0 1.5px 3px -0.5px oklch(0.20 0.025 315 / 0.10),
-      0 3px 8px -2px oklch(0.20 0.025 315 / 0.06),
-      inset 0 1px 0 oklch(1 0 0 / 0.96);
+    border-color: oklch(0.208 0.014 315 / 0.20);
+    box-shadow: 0 1.5px 4px -1px oklch(0.20 0.025 315 / 0.07);
   }
 
   .dark .resource-row .resource-actions button[data-variant="outline"]:hover {
-    background-color: #25222c;
-    background-image: linear-gradient(180deg, oklch(0.275 0.014 315) 0%, oklch(0.22 0.012 315) 100%);
+    background-color: #25222d;
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.20);
-    box-shadow:
-      0 2px 6px -1px oklch(0 0 0 / 0.45),
-      inset 0 1px 0 oklch(1 0 0 / 0.12);
+    border-color: oklch(1 0 0 / 0.19);
+    box-shadow: 0 2px 5px -1px oklch(0 0 0 / 0.38);
   }
 
   .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:hover {
-    background-color: #f7f5f9;
-    background-image: linear-gradient(180deg, #ffffff 0%, #f1eef4 100%);
+    background-color: #f3f1f6;
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.18);
-    box-shadow:
-      0 1.5px 3px -0.5px oklch(0.20 0.025 315 / 0.08),
-      inset 0 1px 0 oklch(1 0 0 / 0.94);
+    border-color: oklch(0.208 0.014 315 / 0.08);
+    box-shadow: none;
   }
 
   .dark .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:hover {
-    background-color: #23202a;
-    background-image: linear-gradient(180deg, oklch(0.26 0.013 315) 0%, oklch(0.21 0.011 315) 100%);
+    background-color: #23212a;
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.17);
-    box-shadow:
-      0 2px 5px -1px oklch(0 0 0 / 0.42),
-      inset 0 1px 0 oklch(1 0 0 / 0.10);
+    border-color: oklch(1 0 0 / 0.08);
+    box-shadow: none;
   }
 }
 
-.resource-row .resource-actions :is(button, a):active {
-  box-shadow: inset 0 1.5px 2.5px oklch(0.20 0.025 315 / 0.11);
+.resource-row .resource-actions button[data-variant="outline"]:active {
+  background-color: #ece9f1;
+  box-shadow: inset 0 1px 2px oklch(0.20 0.025 315 / 0.10);
 }
 
-.dark .resource-row .resource-actions :is(button, a):active {
-  box-shadow: inset 0 1.5px 3px oklch(0 0 0 / 0.45);
+.dark .resource-row .resource-actions button[data-variant="outline"]:active {
+  background-color: #18161e;
+  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.44);
+}
+
+.resource-row .resource-actions :is(button, a)[data-variant="ghost"]:active {
+  background-color: #eae6f0;
+  color: var(--ink-primary);
+}
+
+.dark .resource-row .resource-actions :is(button, a)[data-variant="ghost"]:active {
+  background-color: #2c2935;
+  color: var(--ink-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -278,16 +265,14 @@
 .resource-category-disclosure summary {
   display: inline-flex;
   align-items: center;
-  height: 34px;
-  padding-inline: 11px;
+  height: 32px;
+  padding-inline: 12px;
   gap: 5px;
-  border-radius: 8px;
+  border-radius: 9999px;
   border: 1px solid oklch(0.208 0.014 315 / 0.12);
-  background-color: #fbfafc;
-  background-image: linear-gradient(180deg, #ffffff 0%, #f6f4f7 100%);
-  box-shadow:
-    0 1px 1.5px -0.5px oklch(0.20 0.025 315 / 0.06),
-    inset 0 1px 0 oklch(1 0 0 / 0.90);
+  background-color: #ffffff;
+  background-image: none;
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.04);
   color: var(--ink-secondary);
   cursor: pointer;
   font-size: 12.5px;
@@ -297,11 +282,9 @@
 }
 .dark .resource-category-disclosure summary {
   border-color: oklch(1 0 0 / 0.11);
-  background-color: #1e1c24;
-  background-image: linear-gradient(180deg, oklch(0.24 0.012 315) 0%, oklch(0.195 0.011 315) 100%);
-  box-shadow:
-    0 1px 2px oklch(0 0 0 / 0.34),
-    inset 0 1px 0 oklch(1 0 0 / 0.07);
+  background-color: #1c1a23;
+  background-image: none;
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.28);
 }
 .resource-category-disclosure summary::-webkit-details-marker { display: none; }
 .resource-category-disclosure summary:focus-visible {
@@ -311,13 +294,13 @@
 @media (hover: hover) and (pointer: fine) {
   .resource-category-disclosure summary:hover {
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.22);
-    background-image: linear-gradient(180deg, #ffffff 0%, #f1eef4 100%);
+    border-color: oklch(0.208 0.014 315 / 0.20);
+    background-color: #f4f2f7;
   }
   .dark .resource-category-disclosure summary:hover {
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.20);
-    background-image: linear-gradient(180deg, oklch(0.27 0.014 315) 0%, oklch(0.22 0.012 315) 100%);
+    border-color: oklch(1 0 0 / 0.19);
+    background-color: #25222d;
   }
 }
 @media (pointer: coarse) {
@@ -329,13 +312,13 @@
 
 .resource-category-options {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 6px);
   inset-inline-start: 0;
   z-index: 5;
   min-width: max-content;
   padding: 4px;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow:
@@ -351,8 +334,8 @@
   display: block;
   width: 100%;
   min-height: 36px;
-  padding-inline: 10px;
-  border-radius: 6px;
+  padding-inline: 11px;
+  border-radius: 9px;
   text-align: start;
   font-size: 13px;
   font-weight: 500;

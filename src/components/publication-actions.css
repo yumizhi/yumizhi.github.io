@@ -1,14 +1,14 @@
 /* ============================================================================
-   Sculpted Tactile Publication Action System
+   Unified Soft-Pill Matte Publication Action System
    Shared across Home cards, Research Grid/List, and Paper detail mastheads.
-   DNA: shadcn v4 + Vercel Geist + Linear + Jakub Krehel 2-layer hairline craft.
+   DNA: Apple Liquid Glass UI + serene matte warm-stone/porcelain editorial pills.
    ============================================================================ */
 
 .publication-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   margin-block-start: .85rem;
 }
 
@@ -17,7 +17,7 @@
   padding-block-start: .625rem;
 }
 
-/* Base sculpted button primitive */
+/* Base matte capsule primitive */
 .pub-btn,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn {
   position: relative;
@@ -27,8 +27,9 @@
   gap: 6px;
   min-width: 0;
   min-height: 0;
-  border-radius: 7px;
+  border-radius: 9999px;
   border: 1px solid transparent;
+  background-image: none;
   background-clip: padding-box;
   font-family: var(--font-sans);
   font-size: 12.5px;
@@ -46,28 +47,35 @@
 /* Compact size: Home cards, Research Grid cards, Research List compact actions */
 .pub-btn--sm {
   height: 30px;
-  padding: 0 10px;
+  padding: 0 11.5px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 520;
 }
 
-.pub-btn--sm:has(> svg:first-child) {
-  padding-inline-start: 8.5px;
+.pub-btn--sm:has(> svg:first-child),
+.pub-btn--sm:has(> canvas:first-child + svg) {
+  padding-inline-start: 9.5px;
 }
 
 .pub-btn--sm:has(> :is(svg, .anim-ext-wrap):last-child) {
-  padding-inline-end: 8.5px;
+  padding-inline-end: 9.5px;
 }
 
-/* Detail hero size: Paper detail .tide-paper-actions */
+/* Detail hero size: Paper detail .tide-paper-actions (matches GlassButton size="sm" 32px) */
 .pub-btn--md,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 8px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9999px;
   font-size: 13px;
+  font-weight: 540;
 }
 
 .pub-btn--md:has(> svg:first-child),
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child) {
+.pub-btn--md:has(> canvas:first-child + svg),
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child),
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> canvas:first-child + svg) {
   padding-inline-start: 10.5px;
 }
 
@@ -76,127 +84,113 @@
   padding-inline-end: 10.5px;
 }
 
-/* Icons inside sculpted buttons */
+/* Icons inside matte pills */
 .pub-btn > svg {
   flex-shrink: 0;
   opacity: 0.78;
 }
 
 .pub-btn > .pub-btn-ext {
-  opacity: 0.62;
+  width: 13px;
+  height: 13px;
+  opacity: 0.56;
   margin-inline-start: -1px;
 }
 
 .pub-btn > .anim-ext-wrap {
-  opacity: 0.74;
+  opacity: 0.68;
   margin-inline-start: -1px;
 }
 
-.pub-btn--primary > svg,
+.pub-btn--primary > svg {
+  opacity: 0.90;
+}
+
+.pub-btn--code > svg,
 .pub-btn--accent > svg {
-  opacity: 0.88;
+  opacity: 0.84;
 }
 
 /* ----------------------------------------------------------------------------
-   Tier 1: Primary (Obsidian in Light / Porcelain in Dark — Detail PDF hero CTA)
+   Tier 1: Primary (Matte Obsidian in Light / Matte Porcelain in Dark — Detail PDF CTA)
    ---------------------------------------------------------------------------- */
 .pub-btn--primary,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary {
-  background-color: #1f1c23;
-  background-image: linear-gradient(180deg, #27242c 0%, #17151a 100%);
+  background-color: #1a181e;
   color: #faf9fb;
-  border-color: oklch(0.15 0.02 315 / 0.25);
-  box-shadow:
-    0 1px 2px oklch(0.15 0.02 315 / 0.18),
-    0 2px 6px -2px oklch(0.15 0.02 315 / 0.14),
-    inset 0 1px 0 oklch(1 0 0 / 0.16);
+  border-color: oklch(0.15 0.02 315 / 0.18);
+  box-shadow: 0 1px 2px oklch(0.15 0.02 315 / 0.14);
 }
 
 .dark .pub-btn--primary,
 .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary {
-  background-color: #efecf3;
-  background-image: linear-gradient(180deg, #f6f4f9 0%, #e7e3ec 100%);
+  background-color: #f2eff6;
   color: #16141a;
-  border-color: oklch(1 0 0 / 0.2);
-  box-shadow:
-    0 1px 2px oklch(0 0 0 / 0.35),
-    inset 0 1px 0 oklch(1 0 0 / 0.9);
+  border-color: oklch(1 0 0 / 0.16);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.30);
 }
 
 /* ----------------------------------------------------------------------------
-   Tier 2: Accent (Plum-tinted tactile chip — Code / GitHub across Home & Detail)
+   Tier 2: Code (Calm matte warm-stone pill — GitHub across Home, Research & Detail)
+   Alias .pub-btn--accent to identical warm-stone so zero pink/purple boxes appear.
    ---------------------------------------------------------------------------- */
+.pub-btn--code,
 .pub-btn--accent,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent {
-  background-color: #f8eff7;
-  background-image: linear-gradient(180deg, oklch(0.985 0.012 325) 0%, oklch(0.955 0.020 325) 100%);
-  color: var(--nju-accent);
-  border-color: oklch(0.361 0.161 333.9 / 0.22);
-  box-shadow:
-    0 1px 2px oklch(0.25 0.05 325 / 0.06),
-    inset 0 1px 0 oklch(1 0 0 / 0.85);
+  background-color: #f3f1f6;
+  color: var(--ink-primary);
+  border-color: oklch(0.208 0.014 315 / 0.10);
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.03);
 }
 
+.dark .pub-btn--code,
 .dark .pub-btn--accent,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code,
 .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent {
-  background-color: #211924;
-  background-image: linear-gradient(180deg, oklch(0.24 0.032 322) 0%, oklch(0.20 0.028 322) 100%);
-  color: var(--nju-accent);
-  border-color: oklch(0.768 0.100 322 / 0.30);
-  box-shadow:
-    0 1px 2px oklch(0 0 0 / 0.32),
-    inset 0 1px 0 oklch(1 0 0 / 0.08);
+  background-color: #23212a;
+  color: var(--ink-primary);
+  border-color: oklch(1 0 0 / 0.10);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.26);
 }
 
 /* ----------------------------------------------------------------------------
-   Tier 3: Surface (2-layer hairline button — Card PDF, Cite, Poster, Publisher)
+   Tier 3: Surface (Matte porcelain pill — Card PDF, Cite, Read, Poster, Publisher)
    ---------------------------------------------------------------------------- */
 .pub-btn--surface,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface {
-  background-color: #fbfafc;
-  background-image: linear-gradient(180deg, #ffffff 0%, #f6f4f7 100%);
+  background-color: #ffffff;
   color: var(--ink-primary);
-  border-color: oklch(0.208 0.014 315 / 0.13);
-  box-shadow:
-    0 1px 1.5px -0.5px oklch(0.20 0.025 315 / 0.06),
-    0 2px 4px 0 oklch(0.20 0.025 315 / 0.03),
-    inset 0 1px 0 oklch(1 0 0 / 0.92);
+  border-color: oklch(0.208 0.014 315 / 0.12);
+  box-shadow: 0 1px 1.5px oklch(0.20 0.025 315 / 0.04);
 }
 
 .dark .pub-btn--surface,
 .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface {
-  background-color: #1e1c24;
-  background-image: linear-gradient(180deg, oklch(0.24 0.012 315) 0%, oklch(0.195 0.011 315) 100%);
+  background-color: #1c1a23;
   color: var(--ink-primary);
-  border-color: oklch(1 0 0 / 0.12);
-  box-shadow:
-    0 1px 2px oklch(0 0 0 / 0.35),
-    inset 0 1px 0 oklch(1 0 0 / 0.08);
+  border-color: oklch(1 0 0 / 0.11);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.28);
 }
 
 /* Open popover state on Cite trigger */
 .pub-btn--surface:is([aria-expanded="true"], [data-popup-open]) {
-  background-color: #f8eff7;
-  background-image: linear-gradient(180deg, oklch(0.985 0.012 325) 0%, oklch(0.955 0.018 325) 100%);
+  background-color: color-mix(in oklch, var(--bg-surface) 74%, var(--nju-soft));
   color: var(--nju-accent);
-  border-color: oklch(0.361 0.161 333.9 / 0.28);
-  box-shadow:
-    0 1px 2px oklch(0.25 0.05 325 / 0.08),
-    inset 0 1px 0 oklch(1 0 0 / 0.88);
+  border-color: oklch(0.361 0.161 333.9 / 0.22);
+  box-shadow: inset 0 1px 1.5px oklch(0.25 0.05 325 / 0.06);
 }
 
 .dark .pub-btn--surface:is([aria-expanded="true"], [data-popup-open]) {
-  background-color: #231a27;
-  background-image: linear-gradient(180deg, oklch(0.25 0.030 322) 0%, oklch(0.205 0.026 322) 100%);
+  background-color: color-mix(in oklch, var(--bg-surface) 70%, var(--nju-soft));
   color: var(--nju-accent);
-  border-color: oklch(0.768 0.100 322 / 0.36);
-  box-shadow:
-    0 1px 2px oklch(0 0 0 / 0.36),
-    inset 0 1px 0 oklch(1 0 0 / 0.10);
+  border-color: oklch(0.768 0.100 322 / 0.28);
+  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.30);
 }
 
 /* ----------------------------------------------------------------------------
-   Paper detail masthead action strip & neutral venue metadata badge
+   Paper detail masthead action strip & recessed read-only venue chip
+   8px gap keeps adjacent WebGL2 GlassButtons cleanly separated (never fusing).
    ---------------------------------------------------------------------------- */
 .tide-paper.editorial-paper .tide-paper-actions {
   display: flex;
@@ -211,20 +205,25 @@
   align-items: center;
   flex: none;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 11px;
   margin-inline-end: 2px;
-  border-radius: 6px;
+  border-radius: 9999px;
   border: 1px solid var(--border-subtle);
   border-inline-end: 1px solid var(--border-subtle);
   background: var(--bg-surface);
-  color: var(--ink-primary);
+  color: color-mix(in oklch, var(--ink-primary) 78%, var(--ink-secondary));
+  box-shadow: inset 0 1px 1.5px oklch(0.20 0.025 315 / 0.06);
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-weight: 560;
+  letter-spacing: 0.005em;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dark .tide-paper.editorial-paper .tide-paper-actions .tide-venue {
+  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.35);
 }
 
 /* ----------------------------------------------------------------------------
@@ -245,11 +244,13 @@
   .pub-btn > .anim-ext-wrap {
     transition:
       opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 150ms cubic-bezier(0.23, 1, 0.32, 1),
       transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .pub-btn:active,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:active {
+  /* Leave press scale to Liquid Glass engine when [data-glass-ready] is active */
+  .pub-btn:not([data-glass-ready]):active,
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:not([data-glass-ready]):active {
     transform: scale(0.97);
   }
 
@@ -272,43 +273,45 @@
   background-color: var(--accent);
 }
 
-/* Active press inset depression */
-.pub-btn--primary:active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:active {
-  box-shadow:
-    inset 0 1.5px 3px oklch(0 0 0 / 0.36),
-    0 0.5px 1px oklch(0.15 0.02 315 / 0.16);
+/* Active press matte inset depression (fallback CSS controls) */
+.pub-btn--primary:not([data-glass-ready]):active,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:not([data-glass-ready]):active {
+  background-color: #141218;
+  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.32);
 }
 
-.dark .pub-btn--primary:active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:active {
-  box-shadow:
-    inset 0 1.5px 3px oklch(0 0 0 / 0.24),
-    0 0.5px 1px oklch(0 0 0 / 0.30);
+.dark .pub-btn--primary:not([data-glass-ready]):active,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:not([data-glass-ready]):active {
+  background-color: #e6e2ec;
+  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.22);
 }
 
-.pub-btn--accent:active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:active {
-  box-shadow: inset 0 1.5px 2.5px oklch(0.30 0.08 330 / 0.16);
+.pub-btn--code:not([data-glass-ready]):active,
+.pub-btn--accent:not([data-glass-ready]):active,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:not([data-glass-ready]):active,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:not([data-glass-ready]):active {
+  background-color: #e4e0ec;
+  box-shadow: inset 0 1px 2px oklch(0.20 0.025 315 / 0.10);
 }
 
-.dark .pub-btn--accent:active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:active {
-  box-shadow: inset 0 1.5px 3px oklch(0 0 0 / 0.42);
+.dark .pub-btn--code:not([data-glass-ready]):active,
+.dark .pub-btn--accent:not([data-glass-ready]):active,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:not([data-glass-ready]):active,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:not([data-glass-ready]):active {
+  background-color: #1f1d26;
+  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.42);
 }
 
-.pub-btn--surface:active,
-.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:active {
-  background-color: #f1eef4;
-  background-image: linear-gradient(180deg, #f3f0f6 0%, #ede9f1 100%);
-  box-shadow: inset 0 1.5px 2.5px oklch(0.20 0.025 315 / 0.11);
+.pub-btn--surface:not([data-glass-ready]):active,
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:not([data-glass-ready]):active {
+  background-color: #ece9f1;
+  box-shadow: inset 0 1px 2px oklch(0.20 0.025 315 / 0.10);
 }
 
-.dark .pub-btn--surface:active,
-.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:active {
-  background-color: #1a1820;
-  background-image: linear-gradient(180deg, oklch(0.21 0.011 315) 0%, oklch(0.18 0.010 315) 100%);
-  box-shadow: inset 0 1.5px 3px oklch(0 0 0 / 0.48);
+.dark .pub-btn--surface:not([data-glass-ready]):active,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:not([data-glass-ready]):active {
+  background-color: #18161e;
+  box-shadow: inset 0 1px 2.5px oklch(0 0 0 / 0.44);
 }
 
 /* Fine-pointer hover escalation (never stuck on touch) */
@@ -330,75 +333,65 @@
 
   .pub-btn--primary:hover,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:hover {
-    background-color: #292530;
-    background-image: linear-gradient(180deg, #322e39 0%, #1d1a21 100%);
+    background-color: #2c2833;
     color: #ffffff;
-    border-color: oklch(0.15 0.02 315 / 0.34);
-    box-shadow:
-      0 2px 4px oklch(0.15 0.02 315 / 0.22),
-      0 4px 10px -3px oklch(0.15 0.02 315 / 0.18),
-      inset 0 1px 0 oklch(1 0 0 / 0.22);
+    border-color: oklch(0.15 0.02 315 / 0.24);
+    box-shadow: 0 2px 6px -1px oklch(0.15 0.02 315 / 0.18);
   }
 
   .dark .pub-btn--primary:hover,
   .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--primary:hover {
-    background-color: #f7f4fb;
-    background-image: linear-gradient(180deg, #ffffff 0%, #eee9f4 100%);
+    background-color: #ffffff;
     color: #121016;
-    border-color: oklch(1 0 0 / 0.32);
-    box-shadow:
-      0 2px 6px oklch(0 0 0 / 0.42),
-      inset 0 1px 0 oklch(1 0 0 / 0.96);
+    border-color: oklch(1 0 0 / 0.26);
+    box-shadow: 0 2px 6px -1px oklch(0 0 0 / 0.38);
   }
 
+  .pub-btn--code:hover,
   .pub-btn--accent:hover,
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:hover,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:hover {
-    background-color: #f3e4f2;
-    background-image: linear-gradient(180deg, oklch(0.975 0.018 325) 0%, oklch(0.935 0.028 325) 100%);
-    color: var(--nju-accent);
-    border-color: oklch(0.361 0.161 333.9 / 0.36);
-    box-shadow:
-      0 1.5px 3px -0.5px oklch(0.30 0.08 330 / 0.12),
-      0 3px 8px -2px oklch(0.30 0.08 330 / 0.08),
-      inset 0 1px 0 oklch(1 0 0 / 0.92);
+    background-color: #eae6f0;
+    color: var(--ink-primary);
+    border-color: oklch(0.208 0.014 315 / 0.18);
+    box-shadow: 0 1.5px 4px -1px oklch(0.20 0.025 315 / 0.07);
   }
 
+  .dark .pub-btn--code:hover,
   .dark .pub-btn--accent:hover,
+  .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:hover,
   .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:hover {
-    background-color: #291f2d;
-    background-image: linear-gradient(180deg, oklch(0.275 0.038 322) 0%, oklch(0.225 0.032 322) 100%);
+    background-color: #2c2935;
+    color: var(--ink-primary);
+    border-color: oklch(1 0 0 / 0.18);
+    box-shadow: 0 2px 5px -1px oklch(0 0 0 / 0.36);
+  }
+
+  .pub-btn--code:hover > :is(.pub-btn-ext, .anim-ext-wrap),
+  .pub-btn--accent:hover > :is(.pub-btn-ext, .anim-ext-wrap),
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--code:hover > :is(.pub-btn-ext, .anim-ext-wrap),
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--accent:hover > :is(.pub-btn-ext, .anim-ext-wrap) {
     color: var(--nju-accent);
-    border-color: oklch(0.768 0.100 322 / 0.46);
-    box-shadow:
-      0 2px 6px -1px oklch(0 0 0 / 0.44),
-      inset 0 1px 0 oklch(1 0 0 / 0.13);
   }
 
   .pub-btn--surface:hover,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:hover {
-    background-color: #f7f5f9;
-    background-image: linear-gradient(180deg, #ffffff 0%, #f1eef4 100%);
+    background-color: #f4f2f7;
     color: var(--ink-primary);
-    border-color: oklch(0.208 0.014 315 / 0.22);
-    box-shadow:
-      0 1.5px 3px -0.5px oklch(0.20 0.025 315 / 0.10),
-      0 3px 8px -2px oklch(0.20 0.025 315 / 0.06),
-      inset 0 1px 0 oklch(1 0 0 / 0.96);
+    border-color: oklch(0.208 0.014 315 / 0.20);
+    box-shadow: 0 1.5px 4px -1px oklch(0.20 0.025 315 / 0.07);
   }
 
   .dark .pub-btn--surface:hover,
   .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--surface:hover {
-    background-color: #25222c;
-    background-image: linear-gradient(180deg, oklch(0.275 0.014 315) 0%, oklch(0.22 0.012 315) 100%);
+    background-color: #25222d;
     color: var(--ink-primary);
-    border-color: oklch(1 0 0 / 0.20);
-    box-shadow:
-      0 2px 6px -1px oklch(0 0 0 / 0.45),
-      inset 0 1px 0 oklch(1 0 0 / 0.12);
+    border-color: oklch(1 0 0 / 0.19);
+    box-shadow: 0 2px 5px -1px oklch(0 0 0 / 0.38);
   }
 }
 
-/* Crisp keyboard focus ring following border-radius (preserves outline-style: solid) */
+/* Crisp keyboard focus outline following pill radius (preserves outline-style: solid) */
 .pub-btn:focus-visible,
 .publication-actions .pub-btn:focus-visible,
 .tide-paper.editorial-paper .tide-paper-actions a.pub-btn:focus-visible {
@@ -409,6 +402,7 @@
 
 /* Touch & narrow-mobile accessibility targets (>= 44x44px border-box) */
 @media (max-width: 40rem), (pointer: coarse) {
+  .tide-paper.editorial-paper .tide-paper-actions a,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn,
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
     height: auto;
@@ -419,20 +413,21 @@
 
 @media (max-width: 29rem) {
   .tide-paper.editorial-paper .tide-paper-actions {
-    gap: 7px;
+    gap: 8px;
   }
 
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
     font-size: 12.5px;
-    padding-inline: 11px;
+    padding-inline: 12px;
   }
 
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child) {
-    padding-inline-start: 9.5px;
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child),
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> canvas:first-child + svg) {
+    padding-inline-start: 10px;
   }
 
   .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> :is(svg, .anim-ext-wrap):last-child) {
-    padding-inline-end: 9.5px;
+    padding-inline-end: 10px;
   }
 }
 

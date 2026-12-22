@@ -57,10 +57,10 @@
 }
 
 html[data-site-language="zh"] .ph-identity h1 {
-  font-size: clamp(2.25rem, 4vw, 3.35rem);
-  font-weight: 580;
-  letter-spacing: .025em;
-  line-height: 1.12;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: .015em;
+  line-height: 1.15;
 }
 
 .ph-affiliation {
@@ -179,6 +179,13 @@ html[data-site-language="zh"] .ph-identity h1 {
 .ph-section-heading h2 {
   font: 520 clamp(1.7rem, 3vw, 2.25rem)/1.16 var(--font-display);
   letter-spacing: -.028em;
+}
+
+html[data-site-language="zh"] .ph-section-heading h2 {
+  font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -.005em;
+  line-height: 1.28;
 }
 
 .ph-section-heading > a { flex-shrink: 0; }
@@ -350,6 +357,10 @@ html[data-site-language="zh"] .ph-identity h1 {
   font-weight: 590;
   letter-spacing: -.01em;
 }
+html[data-site-language="zh"] .ph-record-group strong {
+  letter-spacing: 0;
+  font-weight: 600;
+}
 .ph-record-group p {
   margin-block-start: .15rem;
   color: var(--ph-muted);
@@ -376,10 +387,11 @@ html[data-site-language="zh"] .ph-identity h1 {
 .ph-notes a:hover h3 { color: var(--ph-accent); }
 
 .ph-notes h3 {
+  font-family: var(--font-sans);
   font-size: .9375rem;
-  font-weight: 600;
+  font-weight: 560;
   line-height: 1.45;
-  letter-spacing: -.012em;
+  letter-spacing: 0;
 }
 
 .ph-notes p {
@@ -443,7 +455,7 @@ html[data-site-language="zh"] .ph-identity h1 {
   .ph-intro .ph-portrait { width: 3.3rem; grid-row: span 2; }
   .ph-identity { display: contents; }
   .ph-identity h1 { align-self: end; margin: 0; font-size: clamp(2.1rem, 8vw, 2.75rem); }
-  html[data-site-language="zh"] .ph-identity h1 { font-size: clamp(1.95rem, 7vw, 2.5rem); }
+  html[data-site-language="zh"] .ph-identity h1 { font-size: clamp(1.75rem, 6.4vw, 2.25rem); }
   .ph-affiliation { grid-column: 2; font-size: .875rem; text-wrap: pretty; }
   .ph-bio, .ph-contact { grid-column: 1 / -1; }
   .ph-bio { margin-top: .65rem; }

@@ -8,7 +8,19 @@
   fill-opacity: 0.22;
 }
 
-/* 1. Copy -> Check smooth path morph */
+/* 1. Copy -> Check smooth path morph (subtle 1.5px optical blur bridge) */
+@keyframes anim-copy-confirm {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .anim-copy-wrap {
   position: relative;
   display: inline-flex;
@@ -16,24 +28,48 @@
   justify-content: center;
   flex: none;
 }
+.anim-copy-wrap[data-copied] {
+  animation: anim-copy-confirm 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.anim-copy-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .anim-copy-glyph,
 .anim-check-glyph {
   position: absolute;
   inset: 0;
-  transition: opacity 160ms ease, transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  filter: blur(0px);
+  transition:
+    opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    filter 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+span.anim-copy-glyph,
+span.anim-check-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .anim-copy-glyph[data-copied] {
   opacity: 0;
   transform: scale(0.72);
+  filter: blur(1.5px);
 }
 .anim-check-glyph {
   opacity: 0;
   transform: scale(0.72);
+  filter: blur(1.5px);
   color: var(--sci-reference);
 }
 .anim-check-glyph[data-copied] {
   opacity: 1;
   transform: scale(1);
+  filter: blur(0px);
+}
+.anim-check-glyph[data-copied] svg {
+  opacity: 1;
 }
 .anim-check-path {
   stroke-dasharray: 26;
@@ -42,6 +78,30 @@
 }
 .anim-check-glyph[data-copied] .anim-check-path {
   stroke-dashoffset: 0;
+}
+
+/* Zero-shift width-locked label stack (Email <-> Copied, Copy link <-> Copied) */
+[data-language]:has(> .copy-label-stack),
+.copy-label-stack {
+  text-decoration: inherit;
+}
+.copy-label-stack {
+  display: inline-grid;
+  align-items: center;
+  justify-items: start;
+}
+.copy-label-stack > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.copy-label-stack > :not(.copy-label-sizer) {
+  text-decoration: inherit;
+}
+.copy-label-sizer {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  text-decoration: none;
 }
 
 /* 2. Sun <-> Moon rotational morph */
@@ -137,6 +197,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .icon-duotone-fill,
+  .anim-copy-wrap,
   .anim-copy-glyph,
   .anim-check-glyph,
   .anim-check-path,
@@ -148,5 +209,9 @@
   .anim-dl-shaft {
     transition: none !important;
     animation: none !important;
+  }
+  .anim-copy-glyph,
+  .anim-check-glyph {
+    filter: none;
   }
 }

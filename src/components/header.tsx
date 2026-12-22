@@ -28,6 +28,8 @@ import { ExternalArrowIcon, SearchAnimatedIcon } from './icons/animated-icons';
 import { CopyEmailAction } from './copy-email';
 import { TransitionLink } from './providers';
 import { Localized, useLanguage } from './language';
+import { papers, projects, resources } from '@/lib/content';
+import { getWritingEntries } from '@/lib/posts';
 import type { SearchItem } from '@/lib/search';
 
 
@@ -37,12 +39,19 @@ const themes = [
   { value: 'light', en: 'Light', zh: '浅色', icon: Sun },
   { value: 'dark', en: 'Dark', zh: '深色', icon: Moon },
 ] as const;
-const destinations = [
+const destinations: ReadonlyArray<{
+  href: string;
+  en: string;
+  zh: string;
+  icon: typeof NavHomeIcon;
+  primary?: boolean;
+  count?: number;
+}> = [
   { href: '/', en: 'Home', zh: '首页', icon: NavHomeIcon, primary: true },
-  { href: '/research/', en: 'Research', zh: '研究', icon: NavResearchIcon, primary: true },
-  { href: '/projects/', en: 'Projects', zh: '项目', icon: NavProjectsIcon, primary: true },
-  { href: '/writing/', en: 'Writing', zh: '写作', icon: NavWritingIcon },
-  { href: '/resources/', en: 'Resources', zh: '资源', icon: NavResourcesIcon },
+  { href: '/research/', en: 'Research', zh: '研究', icon: NavResearchIcon, primary: true, count: papers.length },
+  { href: '/projects/', en: 'Projects', zh: '项目', icon: NavProjectsIcon, primary: true, count: projects.length },
+  { href: '/writing/', en: 'Writing', zh: '写作', icon: NavWritingIcon, count: getWritingEntries().length },
+  { href: '/resources/', en: 'Resources', zh: '资源', icon: NavResourcesIcon, count: resources.length },
   { href: '/cv/', en: 'CV', zh: '简历', icon: NavCvIcon },
 ];
 
@@ -191,7 +200,7 @@ export function Header({ index }: { index: SearchItem[] }) {
       <div className="header-inner">
         <RailGlass floating={chrome !== 'top'}/>
         <SegmentedControl render={<nav aria-labelledby="main-navigation-label"/>} className="site-rail" lens={lens} data-glass-selection={lens ? undefined : ""}>
-          {destinations.map(({ href, icon: Icon, en, zh, ...destination }, position) => (
+          {destinations.map(({ href, icon: Icon, en, zh, primary, count }, position) => (
             <TransitionLink
               key={href}
               className="destination"
@@ -199,7 +208,8 @@ export function Header({ index }: { index: SearchItem[] }) {
               aria-labelledby={`destination-${position}`}
               aria-current={active === href ? 'page' : undefined}
               data-selected={active === href || undefined}
-              data-primary={'primary' in destination || undefined}
+              data-primary={primary || undefined}
+              data-count={count}
             >
               {lens && active === href && <span aria-hidden="true" data-glass-highlight=""/>}
               <Icon size={17} aria-hidden="true" />
@@ -247,7 +257,7 @@ export function Header({ index }: { index: SearchItem[] }) {
           <AppearanceMenu theme={theme ?? 'system'} setTheme={setTheme} />
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" data-current={destinations.some(d => !("primary" in d) && sectionOf(pathname,d.href)) || undefined} className="mobile-menu" aria-labelledby="header-more-label" onClick={() => { drawerReturn.current = null; }}>
+              <Button variant="ghost" size="icon" data-current={destinations.some(d => !d.primary && sectionOf(pathname, d.href)) || undefined} className="mobile-menu" aria-labelledby="header-more-label" onClick={() => { drawerReturn.current = null; }}>
                 <Menu size={18} aria-hidden="true" />
                 <span className="compact-action-label"><Localized en="More" zh="更多" /></span>
                 <span id="header-more-label" className="sr-only">

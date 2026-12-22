@@ -33,6 +33,10 @@ main .editorial-paper .tide-masthead h1 {
   letter-spacing: -.024em;
   text-wrap: pretty;
 }
+main .editorial-paper .tide-masthead h1[lang="en"] {
+  font-family: var(--font-display-en);
+  font-optical-sizing: auto;
+}
 @media (max-width: 660px) {
   main .editorial-paper .tide-masthead {
     padding-block: 1.35rem 1.15rem;
@@ -150,6 +154,8 @@ main .project-detail .project-story-heading h2 {
 }
 html[data-site-language="zh"] main .editorial-paper :is(.paper-abstract h2, .tide-abstract h2, .tide-chapter-head h2),
 html[data-site-language="zh"] main .project-detail .project-story-heading h2 {
-  letter-spacing: normal;
-  line-height: 1.3;
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -.005em;
+  line-height: 1.32;
 }

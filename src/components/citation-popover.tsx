@@ -81,7 +81,10 @@ function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: bool
         </button>
         <button type="button" data-glass-host={kit ? '' : undefined} className="citation-copy" onClick={copy}>
           {kit && <kit.GlassLayer material="tinted" optics={controlOptics}/>}<CopyCheckIcon copied={copied} size={15}/>
-          <span aria-live="polite">{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
+          <span className="copy-label-stack">
+            <span className="copy-label-sizer" aria-hidden="true">{zh ? '已复制' : 'Copied'}</span>
+            <span className="copy-label-live" aria-live="polite">{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
+          </span>
         </button>
       </div>
     </div>

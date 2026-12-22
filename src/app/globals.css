@@ -27,10 +27,11 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
-  --font-display: 'Newsreader Variable', 'Noto Serif SC Variable', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
-  --font-serif: var(--font-display);
-  --font-sans: 'Inter Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC Variable', monospace;
+  --font-display-en: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-display-en);
+  --font-serif: var(--font-display-en);
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC Variable', 'Microsoft YaHei', monospace;
 }
 
 /* Single unified OKLCH design token layer (Academic Editorial + Liquid Optics). */
@@ -73,9 +74,10 @@ html:root {
   --paper-plate-shadow: 0 1px 2px oklch(0.20 0.025 315 / 0.06), 0 6px 18px -12px oklch(0.20 0.025 315 / 0.10);
 
   /* 7. Three-Tier Typography Stack */
-  --font-display: 'Newsreader Variable', 'Noto Serif SC Variable', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
-  --font-sans: 'Inter Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC Variable', monospace;
+  --font-display-en: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-display-en);
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC Variable', 'Microsoft YaHei', monospace;
   --editorial-font: var(--font-sans);
 
   /* 8. Component & Legacy Token Bridge */
@@ -323,18 +325,32 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
   body :is(.project-detail, .editorial-paper) { width: 100%; max-width: none; margin: 0; padding: 0; }
 }
 
-/* Prefer installed CJK faces when available and keep a web-font fallback. */
+/* Modern Heiti display & body stack for Chinese mode; preserve Newsreader for English titles. */
 html[data-site-language="zh"] {
-  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
-  --font-display: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC Variable', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
   text-autospace: normal;
   text-autospace: ideograph-alpha ideograph-numeric;
   text-spacing-trim: trim-start;
   line-break: strict;
 }
 
-/* Native Chinese punctuation metrics, including a full-width stop at line end. */
-:lang(zh) { line-break: strict; text-spacing-trim: trim-start; }
+html[data-site-language="zh"] :is(h1, h2, h3)[lang="en"] {
+  --font-display: var(--font-display-en);
+  font-family: var(--font-display-en);
+  font-optical-sizing: auto;
+}
+
+/* Native Chinese punctuation metrics and Heiti headings across both EN and ZH modes. */
+:lang(zh) {
+  line-break: strict;
+  text-spacing-trim: trim-start;
+  text-autospace: ideograph-alpha ideograph-numeric;
+}
+:is(h1, h2, h3, h4):lang(zh) {
+  --font-display: var(--font-sans);
+  font-family: var(--font-sans);
+}
 
 /* Hard-isolate English runs and technical terms from CJK spacing and line-break rules. */
 :lang(en), [lang="en"], [data-language="en"], .en-term, code, pre, kbd, samp, .bibtex, .paper-meta, .doi {

@@ -4,6 +4,7 @@ export { GlassLens } from './glass-lens';
 export { createMorph, GlassPopupAnchor, GlassPopupSurface } from './glass-popup';
 export { GlassSearch } from './glass-search';
 export { GlassSwap } from './glass-layer';
+export { GlassButton } from './glass-button';
 export { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText } from './glass-button-group';
 export { GlassInput } from './glass-input';
 

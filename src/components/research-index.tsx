@@ -15,6 +15,7 @@ import { TransitionLink } from './providers';
 import { publicationProofs } from './publication-preview';
 import { ResearchCard } from './research-card';
 import { Button } from './ui/button';
+import { AnimatedBackground } from './ui/motion-primitives/animated-background';
 import { DirectorySearch } from './directory-search';
 import './research-directory.css';
 
@@ -87,6 +88,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
             type="button"
             className="pub-btn pub-btn--sm pub-btn--surface publication-abstract-toggle"
             aria-expanded={showAbstract}
+            aria-controls={`abstract-${paper.slug}`}
             onClick={() => setShowAbstract(prev => !prev)}
           >
             <ChevronDown
@@ -116,7 +118,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
               href={paper.code}
               target="_blank"
               rel="noreferrer"
-              className="pub-btn pub-btn--sm pub-btn--accent anim-icon-host"
+              className="pub-btn pub-btn--sm pub-btn--code anim-icon-host"
             >
               <GitHubIcon size={13.5} aria-hidden="true" />
               <span><Localized en="Code" zh="代码" /></span>
@@ -137,9 +139,17 @@ function PublicationRow({ paper }: { paper: Paper }) {
             </a>
           )}
         </div>
-        {showAbstract && (
-          <p className="publication-row-abstract" lang="en">{paper.abstract}</p>
-        )}
+        <div
+          id={`abstract-${paper.slug}`}
+          className="publication-abstract-disclosure"
+          data-open={showAbstract ? '' : undefined}
+          inert={!showAbstract}
+          aria-hidden={!showAbstract || undefined}
+        >
+          <div className="publication-abstract-disclosure-inner">
+            <p className="publication-row-abstract" lang="en">{paper.abstract}</p>
+          </div>
+        </div>
       </div>
       {proof && (
         <figure className="publication-row-plate">
@@ -238,27 +248,39 @@ export function ResearchIndex() {
       </div>
 
       <div className={view === 'list' && found.length ? 'publication-ledger' : undefined} data-research-ready={ready}>
-        <div className={view === 'grid' ? 'research-grid index-grid' : 'publication-list'}>
-          {found.map(p => {
-            const featuredSpan = view === 'grid' && p.slug === 'tide';
-            return (
-              <div
-                key={p.slug}
-                className={
-                  view === 'grid'
-                    ? (featuredSpan ? 'research-grid-item--featured' : undefined)
-                    : 'publication-list-item'
-                }
-              >
-                {view === 'grid' ? (
+        {view === 'grid' ? (
+          <div className="research-grid index-grid">
+            {found.map(p => {
+              const featuredSpan = p.slug === 'tide';
+              return (
+                <div
+                  key={p.slug}
+                  className={featuredSpan ? 'research-grid-item--featured' : undefined}
+                >
                   <ResearchCard paper={p} />
-                ) : (
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="publication-list">
+            <AnimatedBackground
+              enableHover
+              className="publication-row-highlight"
+              transition={{ type: 'spring', bounce: 0, duration: 0.22 }}
+            >
+              {found.map(p => (
+                <div
+                  key={p.slug}
+                  data-id={p.slug}
+                  className="publication-list-item"
+                >
                   <PublicationRow paper={p} />
-                )}
-              </div>
-            );
-          })}
-        </div>
+                </div>
+              ))}
+            </AnimatedBackground>
+          </div>
+        )}
       </div>
 
       {!found.length && (

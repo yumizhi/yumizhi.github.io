@@ -8,6 +8,7 @@ import { TideCover } from './research-experiment/tide-cover';
 import { SparseStudyCover } from './research-experiment/sparse-covers';
 import { Localized } from './language';
 import { PaperTitle } from './paper-title';
+import { handlePlateSheenMove } from './plate-sheen';
 
 export function ResearchArt({ paper, detail = false }: { paper: Paper; detail?: boolean }) {
   if (!paper.image) return null;
@@ -35,7 +36,8 @@ export function ResearchCard({ paper }: { paper: Paper; sharedLayout?: boolean }
         <div className="research-visual">
           <TransitionLink
             href={href}
-            className="research-plate-link"
+            className="research-plate-link plate-sheen-frame"
+            onPointerMove={handlePlateSheenMove}
             tabIndex={-1}
             aria-hidden="true"
           >

@@ -1,8 +1,8 @@
 import type { Metadata,Viewport } from 'next';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/inter/standard.css';
 import '@fontsource-variable/noto-sans-sc';
-import '@fontsource-variable/newsreader';
-import '@fontsource-variable/noto-serif-sc';
+import '@fontsource-variable/newsreader/standard.css';
+import '@fontsource-variable/newsreader/standard-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './site-motion.css';

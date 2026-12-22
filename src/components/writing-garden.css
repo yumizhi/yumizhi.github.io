@@ -1,6 +1,13 @@
 .writing-essay { margin: 0 0 2rem; max-width: 66ch; }
 .writing-essay + .writing-essay { margin-top: 2rem; }
 .writing-essay h2 { font: 570 clamp(1.25rem, 2.2vw, 1.6rem)/1.4 var(--font-display); letter-spacing: -.018em; }
+.writing-essay h2:lang(zh) {
+  font-family: var(--font-sans);
+  font-size: clamp(1.18rem, 2vw, 1.42rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.42;
+}
 .writing-essay p { margin: .6rem 0 0; color: var(--muted-foreground); line-height: 1.7; text-wrap: pretty; }
 .writing-essay-meta { margin-bottom: .55rem; color: var(--ink-secondary); font-size: .8125rem; font-weight: 500; }
 .writing-essay a { display: inline-flex; align-items: baseline; gap: .45rem; border-radius: .2rem; color: var(--ink-primary); transition: color 160ms ease-out; }

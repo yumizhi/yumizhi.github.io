@@ -22,12 +22,18 @@ function currentParagraph(): ReadingAnchor | null {
 }
 
 function loadVisibleChinese() {
+  if (
+    typeof navigator !== 'undefined' &&
+    /(Mac|iPhone|iPad)/i.test(navigator.platform || navigator.userAgent)
+  ) {
+    return;
+  }
   const samples = new Map<string, Set<string>>();
   for (const block of document.querySelectorAll('main :is(h1, h2, h3, h4, p, figcaption, li)')) {
     const box = block.getBoundingClientRect();
     if (box.width === 0 || box.bottom <= 0 || box.top >= innerHeight) continue;
     const style = getComputedStyle(block);
-    const family = style.fontFamily.match(/Noto (?:Sans|Serif) SC Variable/)?.[0];
+    const family = style.fontFamily.match(/Noto Sans SC Variable/)?.[0];
     if (!family) continue;
     const font = `${style.fontWeight} 1rem "${family}"`;
     const characters = samples.get(font) ?? new Set<string>();

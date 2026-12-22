@@ -40,7 +40,8 @@ export function ReaderToolbar({ children }: { children: ReactNode }) {
         if (target !== document.activeElement) return;
         const top = target.getBoundingClientRect().top;
         const bottom = toolbar.getBoundingClientRect().bottom;
-        if (top < bottom + 8) window.scrollBy({ top: top - bottom - 8, behavior: 'instant' });
+        const clearance = target.id && location.hash === '#' + target.id ? 0 : 8;
+        if (top < bottom + clearance) window.scrollBy({ top: top - bottom - clearance, behavior: 'instant' });
       });
     }
     const observer = new ResizeObserver(measure);

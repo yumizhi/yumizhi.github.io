@@ -12,9 +12,9 @@ export function WritingIndex({ posts }: { posts: WritingEntry[] }) {
           zh={post.language === 'zh' ? '中文 · Notion · 新标签页' : '英文 · Notion · 新标签页'}
         />
       </div>
-      <h2>
+      <h2 lang={post.language}>
         <a href={post.href} target="_blank" rel="noreferrer">
-          <span lang={post.language}>{post.title}</span>
+          <span>{post.title}</span>
           <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </h2>

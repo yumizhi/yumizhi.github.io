@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Localized } from './language';
 import { EpubPreview } from './epub-preview';
+import { PlateSheen } from './plate-sheen';
 import { asset } from '@/lib/paths';
 import type { Project } from '@/lib/content';
 import './project-cards.css';
@@ -33,9 +34,9 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: { project: Pro
   return (
     <article className="project-card" data-project={project.slug} id={`project-${project.slug}`}>
       {merge && split ? <EpubPreview views={[merge, split]} /> : (
-        <div className="project-card-cover">
+        <PlateSheen className="project-card-cover">
           <ProjectCover project={project} />
-        </div>
+        </PlateSheen>
       )}
       <div className="project-card-copy">
         <p className="project-card-category"><Localized en={project.category} zh={project.categoryZh ?? project.category} />{!project.demo && <Localized en=" · Case study · No public demo" zh=" · 案例 · 无公开演示" />}</p>

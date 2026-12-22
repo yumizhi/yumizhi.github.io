@@ -122,3 +122,48 @@
   .project-card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .project-card:has(:is(h2,h3) a:focus-visible) { outline: 2px solid var(--nju); outline-offset: .4rem; border-radius: .25rem; }
+
+/* Ultra-quiet 1px cursor-tracking specular rim sheen on showcase plates.
+   Masked strictly to the 1px border edge so interior artwork pixels are never altered. */
+.plate-sheen-frame {
+  position: relative;
+  isolation: isolate;
+}
+.plate-sheen-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    oklch(0.361 0.161 333.9 / 0.28),
+    transparent 65%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dark .plate-sheen-frame::before {
+  background: radial-gradient(
+    220px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    oklch(0.85 0.08 322 / 0.26),
+    transparent 65%
+  );
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .plate-sheen-frame:hover::before,
+  .project-card:hover > .plate-sheen-frame::before {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .plate-sheen-frame::before {
+    display: none;
+  }
+}

@@ -109,3 +109,25 @@ body { font-family: var(--editorial-font); }
 }
 
 html:lang(zh) :is(.portfolio-home, .directory-page, .editorial-paper, .project-detail) :is(p, figcaption):lang(zh) { line-height: 1.8; }
+
+html[data-site-language="zh"] .page-heading h1,
+html[data-site-language="zh"] .directory-page .page-heading h1 {
+  font-size: clamp(1.85rem, 3.4vw, 2.65rem);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}
+html[data-site-language="zh"] .directory-page .resource-row h2 {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html[data-site-language="zh"] .mobile-nav-heading h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html[data-site-language="zh"] .citation-block .citation-bar h2 {
+  font-size: clamp(1.3rem, 2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0;
+}
