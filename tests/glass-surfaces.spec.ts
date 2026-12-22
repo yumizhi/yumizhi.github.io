@@ -206,19 +206,18 @@ test('reduced motion keeps the mobile preference buttons usable without a lens',
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
-test('the next preview stays outside the aperture and cover labels use the image as their backdrop',async({page})=>{
+test('integrated list plates stay clipped inside their frames and cover labels use the image as their backdrop',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await page.emulateMedia({colorScheme:'dark'});
   await page.goto('/research/');
-  const preview=page.locator('.publication-proof');
-  await expect(preview.locator('img[data-shown=true]')).toHaveCount(1);
-  await expect.poll(()=>preview.evaluate(el=>{
+  const plates=page.locator('.publication-row-media');
+  await expect(plates).toHaveCount(3);
+  await expect(plates.locator('img[data-shown=true]')).toHaveCount(3);
+  await expect.poll(()=>plates.evaluateAll(frames=>frames.every(el=>{
     const box=el.getBoundingClientRect();
-    return [...el.querySelectorAll('img[data-shown=false]')].every(img=>{
-      const r=img.getBoundingClientRect();
-      return r.left>=box.right-.5 || r.right<=box.left+.5;
-    });
-  })).toBe(true);
+    const img=el.querySelector('img')!.getBoundingClientRect();
+    return img.left>=box.left-1 && img.right<=box.right+1 && img.top>=box.top-1 && img.bottom<=box.bottom+1;
+  }))).toBe(true);
   await page.getByRole('button',{name:'Grid',exact:true}).click();
   const cover=page.getByTestId('research-card-tide').locator('.comparison-cover');
   await expect(cover.locator('.cover-legend[data-glass-ready]')).toHaveCount(3);

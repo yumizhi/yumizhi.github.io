@@ -8,7 +8,6 @@
   --ph-display: var(--editorial-font);
   --ph-image-column: clamp(5.75rem, 17vw, 8rem);
   --ph-column-gap: clamp(.875rem, 3vw, 1.75rem);
-  --ph-section-gap: clamp(2.65rem, 6vw, 4rem);
   background: var(--ph-paper);
   color: var(--ph-ink);
   font-size: .875rem;
@@ -17,7 +16,7 @@
 
 .ph-shell {
   margin-inline: auto;
-  padding-block: clamp(1.4rem, 5vw, 3.5rem) 3.5rem;
+  padding-block: clamp(.5rem, 1.5vw, 1rem) clamp(2rem, 4vw, 3rem);
 }
 
 .portfolio-home section { scroll-margin-top: 4.5rem; }
@@ -36,7 +35,7 @@
   grid-template-columns: 4.25rem minmax(0, 1fr);
   align-items: start;
   gap: 1.25rem;
-  padding-block: clamp(.75rem, 2.3vw, 1.75rem);
+  padding-block: clamp(1.25rem, 2.8vw, 2rem) clamp(1.25rem, 2.6vw, 1.75rem);
 }
 
 .ph-intro .ph-portrait {
@@ -98,8 +97,8 @@ html[data-site-language="zh"] .ph-identity h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1rem;
-  margin-block-start: .5rem;
+  gap: .45rem 1.15rem;
+  margin-block-start: .75rem;
 }
 
 .ph-contact :is(a, button),
@@ -111,31 +110,70 @@ html[data-site-language="zh"] .ph-identity h1 {
   color: var(--ph-accent);
   font-size: .875rem;
   font-weight: 530;
+  transition: color 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
 .ph-contact svg,
-.ph-link svg { flex-shrink: 0; }
+.ph-link svg {
+  flex-shrink: 0;
+  opacity: .72;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ph-contact :is(a, button):hover svg,
+  .ph-link:hover svg {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ph-contact :is(a, button):hover {
+    transform: translateY(-1px);
+  }
+  .ph-contact :is(a, button):active {
+    transform: translateY(0);
+  }
+  .ph-contact a:hover svg,
+  .ph-link:hover svg {
+    transform: translate(1px, -1px);
+  }
+}
 
 .ph-contact :is(a, button):hover,
 .ph-link:hover,
 .ph-study h3 a:hover,
 .ph-notes a:hover h3 {
   text-decoration: underline;
-  text-underline-offset: .2em;
+  text-underline-offset: .22em;
   text-decoration-thickness: max(1px, 0.075em);
+  text-decoration-color: color-mix(in srgb, currentColor 52%, transparent);
 }
 
-/* Section rhythm */
-.ph-research,
-.ph-end-section { margin-block-start: var(--ph-section-gap); }
+/* Section rhythm: crisp architectural divisions with strict heading proximity */
+.ph-research {
+  margin-block-start: 0;
+  border-top: 1px solid var(--ph-line);
+  padding-block: clamp(1.5rem, 2.8vw, 2.1rem) clamp(2rem, 4vw, 2.85rem);
+}
+
+.ph-end-section {
+  margin-block-start: 0;
+  border-top: 1px solid var(--ph-line);
+  padding-block: clamp(1.75rem, 3.4vw, 2.5rem);
+}
+
+.ph-end-section:last-child {
+  padding-block-end: clamp(1rem, 2vw, 1.5rem);
+}
 
 .ph-section-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: .75rem;
-  padding-block: .95rem .25rem;
-  border-top: 1px solid var(--ph-line);
+  padding-block: 0;
+  margin-bottom: 1rem;
 }
 
 .ph-section-heading h2 {
@@ -145,13 +183,17 @@ html[data-site-language="zh"] .ph-identity h1 {
 
 .ph-section-heading > a { flex-shrink: 0; }
 
+.portfolio-home .project-card-list {
+  margin-block-start: 0;
+}
+
 /* Research studies: subgrid aligns covers, headlines, and actions across columns */
 .ph-study-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 1.65rem;
   row-gap: 0;
-  margin-block-start: .875rem;
+  margin-block-start: 0;
 }
 
 .ph-study {
@@ -241,68 +283,82 @@ html[data-site-language="zh"] .ph-identity h1 {
   border-radius: .25rem;
 }
 
-/* Background timeline */
+/* Background timeline: crisp architectural hairline rail */
 .ph-records {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem var(--ph-column-gap);
-  margin-block-start: .875rem;
+  margin-block-start: 0;
 }
 
 .ph-record-group h3 {
   font-family: var(--font-sans);
-  font-size: .875rem;
-  font-weight: 640;
-  letter-spacing: 0;
-  margin-block-end: .625rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--ph-muted);
+  letter-spacing: .01em;
+  margin-block-end: .85rem;
 }
 
-.ph-record-group ul { position: relative; }
-
-.ph-record-group ul::before {
-  content: "";
-  position: absolute;
-  inset: .6rem auto .6rem .25rem;
-  inline-size: 1px;
-  background: var(--ph-line);
+.ph-record-group ul {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  margin-inline-start: 3px;
+  padding: 0;
+  padding-inline-start: 1.1rem;
+  border-inline-start: 1px solid var(--ph-line);
 }
 
 .ph-record-group li {
   position: relative;
-  padding-inline-start: 1.25rem;
+  padding-inline-start: 0;
 }
 
-.ph-record-group li + li { margin-block-start: .875rem; }
+.ph-record-group li + li { margin-block-start: 1.05rem; }
 
 .ph-record-group li::before {
   content: "";
   position: absolute;
-  inset: .35rem auto auto 0;
-  inline-size: 9px;
-  block-size: 9px;
+  inset-block-start: .42rem;
+  inset-inline-start: calc(-1.1rem - 3px);
+  inline-size: 5px;
+  block-size: 5px;
   border-radius: 50%;
-  border: 1px solid var(--ph-accent);
+  border: 1px solid var(--border-strong);
   background: var(--ph-paper);
+  box-shadow: 0 0 0 3px var(--ph-paper);
 }
 
 .ph-record-group li[data-current]::before {
-  background: var(--ph-accent);
-  box-shadow: 0 0 0 3px var(--nju-soft);
+  border-color: var(--ink-primary);
+  background: var(--ink-primary);
 }
 
 .ph-date {
   display: block;
-  margin-block-end: .1rem;
+  margin-block-end: .15rem;
   color: var(--ph-muted);
   font-size: .75rem;
   font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: .01em;
 }
 
-.ph-record-group strong { font-weight: 640; }
-.ph-record-group p { color: var(--ph-muted); font-size: .8125rem; }
+.ph-record-group strong {
+  display: block;
+  color: var(--ph-ink);
+  font-weight: 590;
+  letter-spacing: -.01em;
+}
+.ph-record-group p {
+  margin-block-start: .15rem;
+  color: var(--ph-muted);
+  font-size: .8125rem;
+  line-height: 1.5;
+}
 
 /* Writing notes */
-.ph-notes { margin-block-start: .75rem; }
+.ph-notes { margin-block-start: 0; }
 
 .ph-notes a {
   display: flex;
@@ -344,8 +400,6 @@ html[data-site-language="zh"] .ph-identity h1 {
 }
 
 @media screen and (min-width: 51rem) {
-  .ph-shell { padding-block-start: 2rem; }
-  .ph-intro { padding-block-end: .75rem; }
   .ph-study-media { padding-block-end: 1.125rem; }
 }
 

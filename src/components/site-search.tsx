@@ -243,7 +243,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
           {en ? 'Find research, projects, writing, resources, and quick actions.' : '搜索研究、项目、文章、文档与快捷操作。'}
         </CommandDialogPrimitive.Description>
         {glass ? <>
-          <glass.GlassSearch layers={layers} layersAfter={520} tint={.52} blur={5} optics={controlOptics}
+          <glass.GlassSearch tempo="quick" layers={layers} layersAfter={520} tint={.52} blur={5} optics={controlOptics}
             className="site-search-field" label={en ? 'Search query' : '搜索关键词'}
             placeholder={en ? 'Search this site…' : '搜索本站…'}
             empty={en ? 'No results. Try TIDE, BibTeX, email, or CV.' : '暂无结果。试试 TIDE、BibTeX、邮箱或简历。'}

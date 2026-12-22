@@ -15,8 +15,35 @@ main :is(.editorial-paper, .project-detail) :is(.detail-text, .case-prose, .proj
 }
 main .editorial-paper .tide-masthead {
   width: min(var(--page-measure), calc(100% - 2 * var(--site-gutter)));
+  padding-block: clamp(1.4rem, 3.2vw, 2.35rem) 1.35rem;
 }
-main .editorial-paper .tide-masthead h1 { max-width: var(--detail-copy); margin-block: 0 .875rem; }
+main .editorial-paper .tide-masthead > :not(.sr-only) {
+  inline-size: min(100%, var(--detail-copy));
+  max-inline-size: var(--detail-copy);
+  margin-inline: 0 auto;
+}
+main .editorial-paper .tide-masthead h1 {
+  max-width: var(--detail-copy);
+  margin-block: 0 .875rem;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(1.75rem, 2.55vw, 2.125rem);
+  font-weight: 560;
+  line-height: 1.16;
+  letter-spacing: -.024em;
+  text-wrap: pretty;
+}
+@media (max-width: 660px) {
+  main .editorial-paper .tide-masthead {
+    padding-block: 1.35rem 1.15rem;
+  }
+  main .editorial-paper .tide-masthead h1 {
+    font-size: clamp(1.5625rem, 6.8vw, 2rem);
+    line-height: 1.16;
+    letter-spacing: -.02em;
+    margin-block: 0 .75rem;
+  }
+}
 main .editorial-paper .tide-byline {
   gap: .2rem .9rem; font-size: .875rem; line-height: 1.5;
 }
@@ -31,7 +58,11 @@ main .editorial-paper .tide-affiliations li:has(sup) {
 main .editorial-paper .tide-affiliations sup {
   align-self: start; top: 0; padding: 0; line-height: 1.35;
 }
-main .editorial-paper :is(.paper-abstract, .tide-abstract, .tide-chapter-head, .tide-prose, .paper-subsection, .paper-equation, .paper-equation-block, .tide-paper-footer, .tide-reading),
+main .editorial-paper :is(
+  #abstract, #overview, .paper-abstract, .tide-abstract, .tide-chapter-head,
+  .tide-prose, .paper-subsection, .paper-equation, .paper-equation-block,
+  .tide-paper-footer, .tide-reading, .work-footer
+),
 main .project-detail.portfolio-editorial :is(.detail-heading, .breadcrumb, .project-availability) {
   width: min(100%, var(--detail-copy)); max-width: var(--detail-copy);
   margin-inline: 0 auto; min-width: 0;
@@ -51,28 +82,39 @@ main .editorial-paper .paper-equation-math {
 main .editorial-paper .tide-table-wrap {
   max-inline-size: 100%; min-inline-size: 0; overflow-x: auto;
 }
-main :is(.editorial-paper, .project-detail) .detail-figure,
-main .editorial-paper :is(.tide-overview, .tide-comparison, .paper-evidence-figure, .comparison-chart),
-main .project-detail.portfolio-editorial :is(.architecture-figure, .agent-product-evidence, .case-evidence, .workflow-preview .project-demo) {
-  inline-size: min(100%, var(--detail-visual)); max-inline-size: var(--detail-visual);
-  margin-inline: 0 auto; min-inline-size: 0;
+/* Paper posters, plates, tables, and interactive figures align flush with the reading spine. */
+main .editorial-paper :is(
+  #paper-feature, .paper-feature, .detail-figure, .paper-evidence-figure,
+  .tide-overview, .tide-comparison, .comparison-chart, .edit-contact-sheet,
+  .article-plate, .mask-product, .token-projection, #trajectory-figure,
+  .worked-figure, .sparse-results, .tide-edit-figure, .tide-citation
+) {
+  inline-size: min(100%, var(--detail-copy));
+  max-inline-size: var(--detail-copy);
+  margin-inline: 0 auto;
+  min-inline-size: 0;
 }
 main .editorial-paper .tide-comparison .tide-pair {
   inline-size: min(100%, calc(452px + .42rem));
   margin-inline: auto;
 }
-main :is(.editorial-paper, .project-detail) :is(
+/* Project visual frames retain their wider visual measure and symmetric technical-figure breakout. */
+main .project-detail.portfolio-editorial :is(
+  .detail-figure, .architecture-figure, .agent-product-evidence,
+  .case-evidence, .workflow-preview .project-demo
+) {
+  inline-size: min(100%, var(--detail-visual)); max-inline-size: var(--detail-visual);
+  margin-inline: 0 auto; min-inline-size: 0;
+}
+main .project-detail :is(
   .apple-visual, .system-map, .struct-pipeline-figure, .ped-figure, .guiding-questions,
   .epub-merge-record, .agent-note-evidence, .architecture-figure,
-  #trajectory-figure, .tide-comparison, .tide-overview, .tide-edit-figure, .tide-citation
+  #agent-handoff-comparison, #agent-context-selection, #agent-browser-measurements,
+  #agent-runtime-trace, #agent-report-evidence, #agent-watch-replay
 ) {
   inline-size: min(100%, var(--detail-copy));
   max-inline-size: var(--detail-copy);
   margin-inline: 0 auto;
-}
-main .editorial-paper .worked-figure,
-main .project-detail.portfolio-editorial :is(#agent-handoff-comparison, #agent-context-selection, #agent-browser-measurements, #agent-runtime-trace, #agent-report-evidence, #agent-watch-replay) {
-  inline-size: min(100%, var(--detail-copy));
 }
 main :is(.editorial-paper, .project-detail) figure > figcaption {
   max-inline-size: 100%; min-inline-size: 0;
@@ -96,14 +138,6 @@ main .project-detail :is(.case-chapters > *, .case-prose > *, .case-section) { m
 
 main .editorial-paper :is(.tide-prose, .paper-abstract p, .tide-abstract p), main .project-detail .case-prose p {
   line-height: 1.75; text-align: start; text-wrap: pretty;
-}
-main .editorial-paper .tide-masthead h1 {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-weight: 540;
-  line-height: 1.12;
-  letter-spacing: -.028em;
-  text-wrap: balance;
 }
 main .editorial-paper :is(.paper-abstract h2, .tide-abstract h2, .tide-chapter-head h2),
 main .project-detail .project-story-heading h2 {

@@ -1,19 +1,18 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { useLayoutEffect, useState } from 'react';
 import { ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { papers, site, type Paper } from '@/lib/content';
 import { matchesSearch, paperSearchKeywords } from '@/lib/search';
-import { motionTokens } from '@/lib/motion';
 import { asset } from '@/lib/paths';
 import { CitationPopover } from './citation-popover';
-import { DoiIcon, PdfIcon } from './icons/academic-icons';
+import { DoiIcon, GitHubIcon, PdfIcon } from './icons/academic-icons';
 import { ExternalArrowIcon } from './icons/animated-icons';
 import { FilterTabs } from './filter-tabs';
 import { Localized, useLanguage } from './language';
+import { PaperTitle } from './paper-title';
 import { TransitionLink } from './providers';
-import { PublicationPreview, previewMedia } from './publication-preview';
+import { publicationProofs } from './publication-preview';
 import { ResearchCard } from './research-card';
 import { Button } from './ui/button';
 import { DirectorySearch } from './directory-search';
@@ -28,57 +27,113 @@ const topicDefs = [
 const validTopics = new Set<string>(topicDefs.map(t => t.value));
 
 const displays = [
-  { value: 'grid', label: <><LayoutGrid size={16} aria-hidden="true" /><span><Localized en="Grid" zh="网格" /></span></> },
-  { value: 'list', label: <><List size={17} aria-hidden="true" /><span><Localized en="List" zh="列表" /></span></> },
+  {
+    value: 'grid',
+    label: (
+      <>
+        <LayoutGrid size={15} aria-hidden="true" />
+        <span><Localized en="Grid" zh="网格" /></span>
+      </>
+    ),
+  },
+  {
+    value: 'list',
+    label: (
+      <>
+        <List size={16} aria-hidden="true" />
+        <span><Localized en="List" zh="列表" /></span>
+      </>
+    ),
+  },
 ];
 
 function PublicationRow({ paper }: { paper: Paper }) {
   const href = '/research/' + paper.slug + '/';
   const [showAbstract, setShowAbstract] = useState(false);
+  const proof = publicationProofs[paper.slug];
 
   return (
-    <article className="publication-row" data-paper={paper.slug} data-testid={'research-row-' + paper.slug}>
+    <article
+      className="publication-row"
+      data-paper={paper.slug}
+      data-testid={'research-row-' + paper.slug}
+    >
       <time className="publication-year">{paper.year}</time>
-      <div>
-        <motion.p layoutId={'meta-' + paper.slug} className="paper-meta venue-name">
-          {paper.venue}{paper.slug === 'sasbo' && <> · <Localized en="Oral" zh="口头报告" /></>}
-        </motion.p>
-        <motion.h2 layoutId={'title-' + paper.slug}>
-          <TransitionLink href={href}>{paper.title}</TransitionLink>
-        </motion.h2>
-        <motion.p layoutId={'authors-' + paper.slug} className="authors" lang="en">
+      <div className="publication-row-body">
+        <p className="paper-meta venue-name">
+          {paper.venue}
+          {paper.slug === 'sasbo' && (
+            <span className="presentation-type"> · <Localized en="Oral" zh="口头报告" /></span>
+          )}
+        </p>
+        <h2 lang="en">
+          <TransitionLink href={href}>
+            <PaperTitle>{paper.title}</PaperTitle>
+          </TransitionLink>
+        </h2>
+        <p className="authors" lang="en">
           {paper.authors.map((name, index) => (
-            <span key={name}>{index > 0 ? ', ' : ''}{name === site.name ? <strong>{name}</strong> : name}</span>
+            <span key={name}>
+              {index > 0 ? ', ' : ''}
+              {name === site.name ? <strong>{name}</strong> : name}
+            </span>
           ))}
-        </motion.p>
+        </p>
         <p className="paper-summary publication-synopsis">
           <Localized en={paper.summary} zh={paper.summaryZh ?? paper.summary} />
         </p>
         <div className="publication-row-actions">
           <button
             type="button"
-            className="publication-row-link"
+            className="pub-btn pub-btn--sm pub-btn--surface publication-abstract-toggle"
             aria-expanded={showAbstract}
             onClick={() => setShowAbstract(prev => !prev)}
           >
             <ChevronDown
-              size={13}
+              size={13.5}
               aria-hidden="true"
-              style={{ transform: showAbstract ? 'rotate(180deg)' : undefined }}
+              className="publication-abstract-chevron"
+              data-open={showAbstract || undefined}
             />
-            <Localized en={showAbstract ? 'Hide abstract' : 'Abstract'} zh={showAbstract ? '收起摘要' : '展开摘要'} />
+            <span>
+              <Localized
+                en={showAbstract ? 'Hide abstract' : 'Abstract'}
+                zh={showAbstract ? '收起摘要' : '展开摘要'}
+              />
+            </span>
           </button>
-          <a href={asset(paper.paper)} target="_blank" rel="noreferrer" className="publication-row-link">
-            <PdfIcon size={13} />
+          <a
+            href={asset(paper.paper)}
+            target="_blank"
+            rel="noreferrer"
+            className="pub-btn pub-btn--sm pub-btn--surface"
+          >
+            <PdfIcon size={13.5} aria-hidden="true" />
             <span>PDF</span>
           </a>
-          {paper.code && <a href={paper.code} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host"><Localized en="Code" zh="代码" /><ExternalArrowIcon size={11} /></a>}
+          {paper.code && (
+            <a
+              href={paper.code}
+              target="_blank"
+              rel="noreferrer"
+              className="pub-btn pub-btn--sm pub-btn--accent anim-icon-host"
+            >
+              <GitHubIcon size={13.5} aria-hidden="true" />
+              <span><Localized en="Code" zh="代码" /></span>
+              <ExternalArrowIcon size={12} />
+            </a>
+          )}
           <CitationPopover paper={paper} compact />
           {paper.publisher && (
-            <a href={paper.publisher} target="_blank" rel="noreferrer" className="publication-row-link anim-icon-host">
-              <DoiIcon size={13} />
+            <a
+              href={paper.publisher}
+              target="_blank"
+              rel="noreferrer"
+              className="pub-btn pub-btn--sm pub-btn--surface anim-icon-host"
+            >
+              <DoiIcon size={13} aria-hidden="true" />
               <span>DOI</span>
-              <ExternalArrowIcon size={11} />
+              <ExternalArrowIcon size={12} />
             </a>
           )}
         </div>
@@ -86,68 +141,62 @@ function PublicationRow({ paper }: { paper: Paper }) {
           <p className="publication-row-abstract" lang="en">{paper.abstract}</p>
         )}
       </div>
+      {proof && (
+        <figure className="publication-row-plate">
+          <div className="publication-row-media" data-fit={proof.fit}>
+            <TransitionLink
+              href={href}
+              className="publication-row-media-link"
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <img
+                src={asset(proof.file)}
+                alt=""
+                data-slug={paper.slug}
+                data-shown="true"
+                decoding="async"
+              />
+            </TransitionLink>
+          </div>
+          <figcaption className="publication-row-caption">
+            <Localized en={proof.en} zh={proof.zh} />
+          </figcaption>
+        </figure>
+      )}
     </article>
   );
 }
 
 export function ResearchIndex() {
   const { language } = useLanguage();
-  const reduced = useReducedMotion();
   const [topic, setTopic] = useState('All');
   const [query, setQuery] = useState('');
   const [view, setView] = useState('list');
   const [ready, setReady] = useState(false);
-  const [composition, setComposition] = useState('publications');
-  const [preview, setPreview] = useState<string | null>(null);
-  const [dismissed, setDismissed] = useState(false);
-  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  function cancelPending() { clearTimeout(pending.current); }
-  function choosePreview(slug: string, fromKeyboard = false) {
-    if (!window.matchMedia(previewMedia).matches) return;
-    cancelPending();
-    const activate = () => { setDismissed(false); setPreview(slug); };
-    if (preview || fromKeyboard) activate();
-    else pending.current = setTimeout(activate, 96);
-  }
+
   useLayoutEffect(() => {
-    let first = true;
     const read = () => {
       const params = new URLSearchParams(location.search);
       let pref: string | null = null;
       try { pref = localStorage.getItem('publication-view'); } catch {}
-      const topic = params.get('topic') ?? 'All';
-      setTopic(validTopics.has(topic) ? topic : 'All');
+      const nextTopic = params.get('topic') ?? 'All';
+      setTopic(validTopics.has(nextTopic) ? nextTopic : 'All');
       setQuery(params.get('q') ?? '');
-      const view = (params.get('view') ?? pref) === 'grid' ? 'grid' : 'list';
-      setView(view);
-      // Restore the actual preview before focus returns to its row.
-      const entry = history.state?.publicationEntry;
-      if (entry?.url === location.pathname + location.search + location.hash && entry.linkIndex != null) {
-        setPreview(entry.slug);
-      }
-      if (first && (view !== 'list' || topic !== 'All' || params.get('q'))) setComposition('restored-publications');
-      first = false;
+      const nextView = (params.get('view') ?? pref) === 'grid' ? 'grid' : 'list';
+      setView(nextView);
       setReady(true);
     };
     read();
     window.addEventListener('popstate', read);
-    return () => { window.removeEventListener('popstate', read); cancelPending(); };
+    return () => window.removeEventListener('popstate', read);
   }, []);
-  useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { cancelPending(); setDismissed(true); setPreview(null); }
-    };
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, []);
+
   function update(key: string, value: string) {
     const url = new URL(location.href);
     if (value && !(key === 'topic' && value === 'All')) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
     history.replaceState(history.state, '', url);
-    setPreview(null);
-    setDismissed(false);
-    cancelPending();
     if (key === 'q') setQuery(value);
     if (key === 'topic') setTopic(value);
     if (key === 'view') {
@@ -156,8 +205,9 @@ export function ResearchIndex() {
     }
   }
 
-  const topics = topicDefs.map(({value, en, zh}) => ({
-    value, label: <Localized en={en} zh={zh} />,
+  const topics = topicDefs.map(({ value, en, zh }) => ({
+    value,
+    label: <Localized en={en} zh={zh} />,
   }));
 
   const found = papers.filter(
@@ -169,7 +219,7 @@ export function ResearchIndex() {
 
   return (
     <>
-      <div className="filter-toolbar">
+      <div className="filter-toolbar research-directory-toolbar">
         <FilterTabs
           value={topic}
           onChange={value => update('topic', value)}
@@ -177,7 +227,7 @@ export function ResearchIndex() {
           options={topics}
         />
         <div className="filter-controls">
-          <DirectorySearch label={searchLabel} value={query} onChange={value=>update('q',value)}/>
+          <DirectorySearch label={searchLabel} value={query} onChange={value => update('q', value)} />
           <FilterTabs
             value={view}
             onChange={value => update('view', value)}
@@ -186,41 +236,31 @@ export function ResearchIndex() {
           />
         </div>
       </div>
-      <div className={view === 'list' && found.length ? 'publication-spread' : undefined} data-research-ready={ready}
-        onPointerLeave={() => { cancelPending(); setPreview(null); }}
-        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { cancelPending(); setPreview(null); } }}>
-      {/* Restoring a URL or saved preference is the initial composition. A separate
-          projection group keeps the server fallback out of the first layout transition. */}
-      <LayoutGroup key={composition} id={composition}>
-        <motion.div layout={!reduced} className={view === 'grid' ? 'research-grid index-grid' : 'publication-list'}>
-          <AnimatePresence initial={false} mode="popLayout">
-            {found.map(p => {
-              const featuredSpan = view === 'grid' && p.slug === 'tide';
-              return (
-                <motion.div
-                  layout={reduced ? false : 'position'}
-                  key={p.slug}
-                  onPointerEnter={event => { if (view === 'list' && event.pointerType === 'mouse') choosePreview(p.slug); }}
-                  onFocusCapture={() => { if (view === 'list') choosePreview(p.slug, true); }}
-                  className={featuredSpan ? 'research-grid-item--featured' : undefined}
-                  initial={reduced ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={reduced ? undefined : { opacity: 0 }}
-                  transition={{ duration: reduced ? 0 : motionTokens.exit, ease: motionTokens.ease }}
-                >
-                  {view === 'grid' ? (
-                    <ResearchCard paper={p} sharedLayout />
-                  ) : (
-                    <PublicationRow paper={p} />
-                  )}
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
-      </LayoutGroup>
-      {view === 'list' && found.length > 0 && <PublicationPreview slug={found.find(p => p.slug === preview)?.slug ?? found[0].slug} hidden={dismissed} />}
+
+      <div className={view === 'list' && found.length ? 'publication-ledger' : undefined} data-research-ready={ready}>
+        <div className={view === 'grid' ? 'research-grid index-grid' : 'publication-list'}>
+          {found.map(p => {
+            const featuredSpan = view === 'grid' && p.slug === 'tide';
+            return (
+              <div
+                key={p.slug}
+                className={
+                  view === 'grid'
+                    ? (featuredSpan ? 'research-grid-item--featured' : undefined)
+                    : 'publication-list-item'
+                }
+              >
+                {view === 'grid' ? (
+                  <ResearchCard paper={p} />
+                ) : (
+                  <PublicationRow paper={p} />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
+
       {!found.length && (
         <div className="empty-state">
           <h2><Localized en="No matching publications" zh="未找到匹配论文" /></h2>

@@ -293,12 +293,11 @@ ${TEMPO_CSS}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
-/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
-@keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
-[data-glass-in]{animation:glass-in var(--glass-swap-time,.38s) var(--glass-swap-ease,cubic-bezier(.2,.8,.2,1)) both}
-/* What a button says changes letter by letter, each letter out of a blur and the dark (GlassSwap). */
-@keyframes glass-letter{from{opacity:0;filter:blur(10px) brightness(0)}}
-[data-glass-letter]{animation:glass-letter var(--glass-letter-time,.4s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-c,0) * .01s)}
+/* Swapped labels and icons cross-scale cleanly without dark-blur smearing. */
+@keyframes glass-in{from{opacity:0;transform:scale(.94)}}
+[data-glass-in]{animation:glass-in var(--glass-swap-time,.16s) var(--glass-swap-ease,cubic-bezier(.2,.85,.28,1)) both}
+@keyframes glass-letter{from{opacity:0;transform:scale(.94)}}
+[data-glass-letter]{display:inline-block;white-space:pre;animation:glass-letter var(--glass-letter-time,.15s) var(--glass-letter-ease,cubic-bezier(.2,.85,.28,1)) both;animation-delay:calc(var(--glass-c,0) * .008s)}
 @keyframes glass-draw{from{stroke-dashoffset:25}}
 [data-glass-draw]{stroke-dasharray:25;animation:glass-draw .42s cubic-bezier(.65,0,.35,1) .12s both}
 @keyframes glass-spin{to{transform:rotate(1turn)}}

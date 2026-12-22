@@ -12,8 +12,8 @@ import { downloadPaperBibtex, formatPaperCitation, type CitationFormat } from '@
 import { BibtexIcon } from './icons/academic-icons';
 import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
 import { Localized, useLanguage } from './language';
-import { Button } from './ui/coss/button';
 import { useMaterial } from './liquid-glass/use-material';
+import './publication-actions.css';
 import './citation-popover.css';
 
 const formats: { id: CitationFormat; label: string }[] = [
@@ -102,16 +102,14 @@ export function CitationPopover({ paper, compact = false }: { paper: Paper; comp
   return (
     <Popover.Root>
       <Popover.Trigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            className={compact ? 'citation-row-trigger' : 'publication-action publication-file citation-trigger'}
-            aria-label={zh ? `引用 ${paper.shortTitle}` : `Cite ${paper.shortTitle}`}
-          />
+        className={
+          compact
+            ? 'pub-btn pub-btn--sm pub-btn--surface citation-row-trigger'
+            : 'pub-btn pub-btn--sm pub-btn--surface publication-action publication-file citation-trigger'
         }
+        aria-label={zh ? `引用 ${paper.shortTitle}` : `Cite ${paper.shortTitle}`}
       >
-        <BibtexIcon size={14} />
+        <BibtexIcon size={13.5} aria-hidden="true" />
         <Localized en="Cite" zh="引用" />
       </Popover.Trigger>
       <Popover.Portal>

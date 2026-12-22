@@ -1,7 +1,7 @@
 'use client';
 
 import './scroll-chrome.css';
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
 import { useMaterial } from './liquid-glass/use-material';
 
@@ -26,7 +26,7 @@ export function useScrollChrome(host: RefObject<HTMLElement | null>) {
     function scroll() {
       if (!settle) bar?.setAttribute('data-scrolling', '');
       window.clearTimeout(settle);
-      settle = window.setTimeout(rest, 140);
+      settle = window.setTimeout(rest, 75);
       update();
     }
     function update() {
@@ -66,7 +66,20 @@ export function useScrollChrome(host: RefObject<HTMLElement | null>) {
 
 export function RailGlass({ floating }: { floating: boolean }) {
   const kit = useMaterial(floating);
-  return <span aria-hidden="true" className="rail-glass">
-    {kit && <span className="rail-optics" data-glass-host=""><kit.GlassLayer tint={.73} blur={11} optics={kit.panelOptics} swell={false} pull={false}/></span>}
+  const shell = useRef<HTMLSpanElement>(null);
+  const [scrolling, setScrolling] = useState(false);
+
+  useLayoutEffect(() => {
+    const bar = shell.current?.closest<HTMLElement>('[data-chrome]');
+    if (!bar) return;
+    const sync = () => setScrolling(bar.hasAttribute('data-scrolling'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(bar, { attributes: true, attributeFilter: ['data-scrolling'] });
+    return () => observer.disconnect();
+  }, [floating]);
+
+  return <span ref={shell} aria-hidden="true" className="rail-glass">
+    {kit && <span className="rail-optics" data-glass-host=""><kit.GlassLayer disabled={scrolling} tint={.73} blur={11} optics={kit.panelOptics} swell={false} pull={false}/></span>}
   </span>;
 }

@@ -87,7 +87,12 @@ function marginPlate(slug: string) {
 }
 
 function sourcePlate(slug: string) {
-  return marginPlate(slug) ?? listEntry(slug)?.querySelector<HTMLImageElement>('.project-card-cover img[aria-hidden="false"], .project-studio-shot img:not([aria-hidden="true"]), .product-poster img:not([aria-hidden="true"])') ?? null;
+  const candidates = [
+    marginPlate(slug),
+    document.querySelector<HTMLImageElement>(`.publication-row[data-paper="${slug}"] .publication-row-media img`),
+    listEntry(slug)?.querySelector<HTMLImageElement>('.project-card-cover img[aria-hidden="false"], .project-studio-shot img:not([aria-hidden="true"]), .product-poster img:not([aria-hidden="true"])') ?? null,
+  ];
+  return candidates.find(image => visiblePlate(image)) ?? candidates.find(Boolean) ?? null;
 }
 function detailPlate() {
   return detailWork()?.querySelector<HTMLImageElement>('#paper-feature .paper-feature-image img, .stage-capture[aria-hidden="false"] img') ?? null;
@@ -116,8 +121,7 @@ function movePlate(from: Plate | undefined, image: HTMLImageElement | null, retu
       borderRadius:from.radius/scale+'px' },
     { transform:'none', borderRadius:to.radius+'px' },
   ], {id:'shared-plate', duration:returning?175:225,
-    // Clear the list text early, then settle into the narrower margin.
-    easing:returning?'cubic-bezier(.12,.92,.24,1)':'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+    easing:'cubic-bezier(.2, .85, .28, 1)',fill:'both'});
   // Keep the empty poster frame and its zoom affordance out of the flight.
   const container = image.closest<HTMLElement>('.paper-feature-image') ?? image;
   const hidden = container.animate([{opacity:0},{opacity:0}], {duration:1,fill:'both'});
@@ -347,6 +351,8 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
   }, []);
 
   useLayoutEffect(() => {
+    cleanup.current();
+    cleanup.current = () => {};
     const next = intent.current;
     if (pendingScroll.current?.path === location.pathname) {
       if (!next) window.scrollTo({ top: pendingScroll.current.y, behavior: 'instant' });

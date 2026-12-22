@@ -95,7 +95,7 @@
     clip-path:inset(0 7% calc(100% - 52px) 7% round 26px); scale:.96;
   }
   .site-command[data-slot=command-dialog-popup][data-ending-style] { transition-duration:145ms,145ms,120ms; }
-  .work-sheet[data-slot][data-state=open] { animation:glass-sheet-up 280ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .work-sheet[data-slot][data-state=open] { animation:glass-sheet-up 170ms cubic-bezier(0.23, 1, 0.32, 1); }
   @keyframes glass-sheet-up {
     from { transform:translateY(105%); }
     to { transform:none; }
@@ -152,13 +152,12 @@
 [data-glass-list] :is([role=menuitem],[role=menuitemradio]):nth-child(4) { --glass-i:3; }
 .site-segments .segment-label { position:relative; display:inline-flex; align-items:center; gap:inherit; }
 .site-segments [data-glass-highlight] {
-  position:absolute; inset:0; border-radius:999px; background:var(--background); pointer-events:none;
+  position:absolute; inset:0; z-index:-1; border-radius:999px; background:var(--background); pointer-events:none;
 }
 .dark .site-segments [data-glass-highlight] { background:#404040; }
 .site-segments [data-glass-moving] [data-glass-highlight] { opacity:0; }
-.site-segments [data-glass-host] button[data-slot] { background:transparent; box-shadow:none; }
+.site-segments [data-glass-host] button[data-slot] { z-index:1; background:transparent; box-shadow:none; }
 .site-segments [data-glass-host] button[aria-pressed=true] { color:var(--foreground); font-weight:620; }
-.site-segments [data-glass-traveling] button[aria-pressed=true] { color:var(--muted-foreground); }
 .site-segments [data-glass-moving] button { transition:none; }
 .site-segments [data-glass-host] .segment-label { z-index:20; }
 .detail-pills:has([data-glass-host]) { border-color:transparent; }
@@ -210,8 +209,9 @@
 @media (width < 36rem) {
   .glass-command [role=option] > :last-child:not(.min-w-0) { display:none; }
 }
+.detail-pills [data-glass-host] [data-slot=segmented-control-item] { z-index:1; }
 .detail-pills [data-glass-highlight] {
-  position:absolute; inset:0; border-radius:inherit; background:var(--bg-elevated); pointer-events:none;
+  position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--bg-elevated); pointer-events:none;
 }
 .detail-pills [data-glass-moving] [data-glass-highlight] { opacity:0; }
 .paper-lightbox .paper-lightbox-bar { gap:.6rem; padding:.7rem 1rem; }
@@ -235,7 +235,8 @@
 }
 .citation-format-tabs[data-glass-host] { position:relative; border-radius:999px; background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
 .citation-format-tabs[data-glass-host] :is(.citation-format-tab,.citation-format-pill) { border-radius:999px; }
-.citation-format-tabs[data-glass-host] .citation-format-tab { min-height:34px; padding-inline:.75rem; }
+.citation-format-tabs[data-glass-host] .citation-format-tab { z-index:1; min-height:34px; padding-inline:.75rem; }
+.citation-format-tabs[data-glass-host] .citation-format-pill { z-index:-1; }
 .citation-format-tabs[data-glass-moving] .citation-format-pill { opacity:0; }
 
 /* Keep the lens fixed while a short viewport scrolls its contents. */
@@ -265,8 +266,8 @@
 .work-sheet li a { padding:.65rem .75rem; border-radius:16px; }
 .work-sheet li a[aria-current=page] { background:color-mix(in srgb,currentColor 7%,transparent); }
 @media (prefers-reduced-motion:no-preference) {
-  .site-drawer[data-slot=sheet-content][data-state=open] { animation:drawer-unfold 390ms cubic-bezier(.18,.86,.22,1) both; }
-  .site-drawer[data-slot=sheet-content][data-state=closed] { animation:drawer-unfold 205ms cubic-bezier(.45,0,.8,.3) reverse both; }
+  .site-drawer[data-slot=sheet-content][data-state=open] { animation:drawer-unfold 220ms cubic-bezier(.2,.85,.28,1) both; }
+  .site-drawer[data-slot=sheet-content][data-state=closed] { animation:drawer-unfold 150ms cubic-bezier(.4,0,.8,.3) reverse both; }
   @keyframes drawer-unfold {
     0% { clip-path:inset(0 0 calc(100% - 44px) calc(100% - 66px) round 24px); }
     55% { clip-path:inset(0 0 5% 0 round 31px); }
@@ -294,7 +295,7 @@
   /* The renderer finishes this animation on spring settlement. The duration
      also bounds the exit if a device loses its WebGL context mid-gesture. */
   :is(.appearance-menu,.work-menu,.pdf-action-menu)[data-glass-popup]:not([data-glass-off])[data-ending-style] {
-    animation:surface-return 1.6s linear both; pointer-events:none;
+    animation:surface-return .8s linear both; pointer-events:none;
   }
 }
 :is(.site-drawer,.work-sheet)[data-glass-ready]::after {
@@ -310,19 +311,20 @@
     scale:1; opacity:1; transition:none;
   }
   .glass-command .site-search-field {
-    transition:width 370ms cubic-bezier(.19,.84,.2,1),translate 360ms cubic-bezier(.22,.84,.23,1);
+    transition:width 210ms cubic-bezier(.2,.85,.28,1),translate 195ms cubic-bezier(.2,.85,.28,1),opacity 130ms ease-out;
   }
   .glass-command[data-measuring] .site-search-field { transition:none; }
   .glass-command:is([data-measuring],[data-starting-style],[data-ending-style]) .site-search-field {
     width:var(--search-width,48px); translate:var(--search-x,0px) var(--search-y,0px);
   }
   .glass-command[data-ending-style] .site-search-field {
-    transition-duration:245ms; transition-timing-function:cubic-bezier(.42,0,.25,1);
-    animation:fold-results 235ms ease-in both;
+    opacity:0;
+    transition-duration:160ms,160ms,125ms; transition-timing-function:cubic-bezier(.4,0,.25,1);
+    animation:fold-results 155ms ease-in both;
   }
-  .glass-command[data-slot=command-dialog-popup][data-ending-style] { animation:surface-return 255ms linear; }
-  .glass-command .glass-search-dismiss { transition:scale 240ms var(--lens-spring) 135ms; }
-  .glass-command:is([data-starting-style],[data-ending-style]) .glass-search-dismiss { scale:0; transition-delay:0ms; }
+  .glass-command[data-slot=command-dialog-popup][data-ending-style] { animation:surface-return 165ms linear; }
+  .glass-command .glass-search-dismiss { transition:scale 175ms var(--lens-spring) 75ms,opacity 120ms ease-out 75ms; }
+  .glass-command:is([data-starting-style],[data-ending-style]) .glass-search-dismiss { scale:0; opacity:0; transition-delay:0ms; }
   @keyframes fold-results {
     from { clip-path:inset(-64px -64px -95dvh round 24px); }
     60%,to { clip-path:inset(0 0 0 round 24px); }

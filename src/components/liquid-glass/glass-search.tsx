@@ -463,11 +463,53 @@ export function GlassSearch({
     const box = room2.current
     const text = sizer.current
     if (!box || !text) return
-    const measure = () => setFlow(text.offsetWidth > box.clientWidth + 0.5 ? text.offsetWidth : 0)
+    const popup = box.closest<HTMLElement>('[data-slot="command-dialog-popup"]')
+    const shell = box.closest<HTMLElement>('.site-search-field')
+    let resizingWidth = false
+    const animating = () =>
+      resizingWidth ||
+      (!!popup &&
+        (popup.hasAttribute('data-measuring') ||
+          popup.hasAttribute('data-starting-style') ||
+          popup.hasAttribute('data-ending-style'))) ||
+      (!!shell &&
+        typeof shell.getAnimations === 'function' &&
+        shell.getAnimations().some((a) => 'transitionProperty' in a && a.transitionProperty === 'width' && a.playState === 'running'))
+    const measure = () => {
+      if (animating() || (host.current && host.current.offsetWidth < 160)) {
+        setFlow(0)
+        return
+      }
+      setFlow(text.offsetWidth > box.clientWidth + 0.5 ? text.offsetWidth : 0)
+    }
+    const onRun = (e: TransitionEvent) => {
+      if (e.target === shell && e.propertyName === 'width') {
+        resizingWidth = true
+        setFlow(0)
+      }
+    }
+    const onDone = (e: TransitionEvent) => {
+      if (e.target === shell && e.propertyName === 'width') {
+        resizingWidth = false
+        measure()
+      }
+    }
     const ro = new ResizeObserver(measure)
     ro.observe(box)
     ro.observe(text)
-    return () => ro.disconnect()
+    const mo = popup ? new MutationObserver(measure) : null
+    mo?.observe(popup!, { attributes: true, attributeFilter: ['data-measuring', 'data-starting-style', 'data-ending-style'] })
+    shell?.addEventListener('transitionrun', onRun)
+    shell?.addEventListener('transitionend', onDone)
+    shell?.addEventListener('transitioncancel', onDone)
+    measure()
+    return () => {
+      ro.disconnect()
+      mo?.disconnect()
+      shell?.removeEventListener('transitionrun', onRun)
+      shell?.removeEventListener('transitionend', onDone)
+      shell?.removeEventListener('transitioncancel', onDone)
+    }
   }, [])
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

@@ -189,7 +189,7 @@ function SegmentedControlIndicator(): React.ReactElement {
     const cy = springValue<number>(0, spring);
     const width = springValue<number>(1, spring);
     const height = springValue<number>(1, spring);
-    const optics = glass ? selectionOptics(ink) : undefined;
+    const optics = glass && !rail ? selectionOptics(ink) : undefined;
     let current: HTMLElement | null = null;
     let targetRect: ActiveItemRect | null = null;
     let releaseTimer = 0;
@@ -236,6 +236,8 @@ function SegmentedControlIndicator(): React.ReactElement {
       thumb!.hidden = false;
     }
     function lower() {
+      clearTimeout(releaseTimer);
+      releaseTimer = 0;
       if (reduced.matches || solid.matches) lift.jump(0);
       else lift.set(0);
       delete thumb!.dataset.lifted;
@@ -251,7 +253,7 @@ function SegmentedControlIndicator(): React.ReactElement {
     }
     function settle() {
       clearTimeout(releaseTimer);
-      releaseTimer = window.setTimeout(lower, 280);
+      releaseTimer = window.setTimeout(lower, 115);
     }
     // A distant destination should never highlight the intervening links.
     // Cut the old material back from its ends and open the new one in place.

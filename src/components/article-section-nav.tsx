@@ -177,32 +177,49 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
     );
     const distance = Math.abs(to - from);
 
-    // The anchor's default action sets the fragment, history and focus. Measure
-    // its actual landing before replaying a nearby jump ahead of the next paint.
-    jumpFrame.current = requestAnimationFrame(start => {
-      jumpFrame.current = 0;
-      if (location.hash !== hash) return;
-      const destination = scrollY;
-      if (distance <= 2 || distance > visibleHeight / 2 || Math.abs(destination - to) > 2) {
-        const heading = target.matches('h2, h3, h4, figcaption')
-          ? target : target.querySelector('h2, h3, h4, figcaption');
-        if (heading && distance > visibleHeight / 2) {
-          landing.current = heading.animate([
-            { boxShadow: '-3px 0 0 -1px var(--nju)', offset: 0 },
-            { boxShadow: '-3px 0 0 -1px var(--nju)', offset: .4 },
-            { boxShadow: '0 0 0 -1px transparent' },
-          ], { duration: 320, easing: 'ease-out' });
+    // Nearby jumps scroll directly from the current position without the
+    // browser's 1-frame jump-then-snap-back flash.
+    if (distance <= visibleHeight / 2) {
+      event.preventDefault();
+      if (location.hash !== hash) {
+        const oldURL = location.href;
+        const state = history.state ? { ...history.state } : null;
+        if (state) {
+          delete state.publicationEntry;
+          delete state.publicationDepth;
         }
+        history.pushState(state, '', hash);
+        window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }));
+      }
+      target.focus({ preventScroll: true });
+      if (distance <= 2) {
+        window.scrollTo({ top: to, behavior: 'instant' });
         return;
       }
-
+      const start = performance.now();
       function step(now: number) {
-        const progress = Math.min(1, (now - start) / sectionJumpDuration);
+        const progress = Math.max(0, Math.min(1, (now - start) / sectionJumpDuration));
         const eased = 1 - (1 - progress) ** 3;
-        window.scrollTo({ top: from + (destination - from) * eased, behavior: 'instant' });
+        window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
         jumpFrame.current = progress < 1 ? requestAnimationFrame(step) : 0;
       }
-      step(start);
+      jumpFrame.current = requestAnimationFrame(step);
+      return;
+    }
+
+    // Distant jumps use the anchor's native fragment landing and mark the heading.
+    jumpFrame.current = requestAnimationFrame(() => {
+      jumpFrame.current = 0;
+      if (location.hash !== hash) return;
+      const heading = target.matches('h2, h3, h4, figcaption')
+        ? target : target.querySelector('h2, h3, h4, figcaption');
+      if (heading) {
+        landing.current = heading.animate([
+          { boxShadow: '-3px 0 0 -1px var(--nju)', offset: 0 },
+          { boxShadow: '-3px 0 0 -1px var(--nju)', offset: .4 },
+          { boxShadow: '0 0 0 -1px transparent' },
+        ], { duration: 320, easing: 'ease-out' });
+      }
     });
   }
 

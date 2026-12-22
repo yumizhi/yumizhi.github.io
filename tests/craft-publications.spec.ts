@@ -1,23 +1,21 @@
 import { test, expect } from './fixtures';
 
-test('the publication margin follows keyboard and mouse without moving the list', async ({ page }) => {
+test('integrated publication row plates remain stable on hover and keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/research/');
   const rows = page.locator('.publication-row');
-  const margin = page.locator('.publication-margin');
   await expect(rows).toHaveCount(3);
   const target = rows.nth(1).locator('h2 a');
   const before = await target.boundingBox();
   for (const index of [1, 2, 0, 2, 1]) {
     await rows.nth(index).hover();
     const slug = await rows.nth(index).getAttribute('data-paper');
-    await expect(margin.locator('img[data-shown=true]')).toHaveAttribute('data-slug', slug!);
+    await expect(rows.nth(index).locator('.publication-row-media img[data-shown=true]')).toHaveAttribute('data-slug', slug!);
   }
   await target.focus();
-  await page.keyboard.press('Escape');
-  await expect(margin.locator('figure')).toHaveAttribute('data-visible', 'false');
+  await expect(rows.nth(1).locator('.publication-row-media img[data-shown=true]')).toHaveAttribute('data-slug', 'sasbo');
   await rows.last().locator('h2 a').focus();
-  await expect(margin.locator('img[data-shown=true]')).toHaveAttribute('data-slug', 'sparse-meta-learning');
+  await expect(rows.last().locator('.publication-row-media img[data-shown=true]')).toHaveAttribute('data-slug', 'sparse-meta-learning');
   const after = await target.boundingBox();
   expect(after?.height).toEqual(before?.height);
 });
@@ -52,7 +50,7 @@ test('a second navigation interrupts the title and plate without intercepting in
   for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
     const link = page.locator(`.publication-row[data-paper="${slug}"] h2 a`);
     await link.focus();
-    await expect(page.locator('.publication-margin img[data-shown=true]')).toHaveAttribute('data-slug', slug);
+    await expect(page.locator(`.publication-row[data-paper="${slug}"] .publication-row-media img[data-shown=true]`)).toHaveAttribute('data-slug', slug);
     await link.press('Enter');
     await expect(page.locator(`.editorial-paper[data-study="${slug}"]`)).toBeAttached();
     await page.goBack();

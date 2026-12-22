@@ -1,8 +1,12 @@
-/** Keep compound research terms intact while allowing the title to wrap naturally. */
+/** Keep compound research terms intact and isolate English hyphenation from CJK spacing rules. */
 export function PaperTitle({ children }: { children: string }) {
-  return <>{children.split(/(Trajectory-Aware|Text-to-Image)/).map((part, index) =>
-    /^(Trajectory-Aware|Text-to-Image)$/.test(part)
-      ? <span key={index} style={{ whiteSpace: 'nowrap' }}>{part}</span>
-      : part
-  )}</>;
+  return (
+    <span lang="en" className="en-term">
+      {children.split(/(TIDE:\s+\S+|Trajectory-Aware|Text-to-Image|Meta-Learning)/).map((part, index) =>
+        /^(TIDE:\s+\S+|Trajectory-Aware|Text-to-Image|Meta-Learning)$/.test(part)
+          ? <span key={index} style={{ whiteSpace: 'nowrap' }}>{part}</span>
+          : part
+      )}
+    </span>
+  );
 }

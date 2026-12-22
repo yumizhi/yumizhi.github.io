@@ -29,7 +29,7 @@ export function useMaterialMenu(opening: 'stretch' | 'morph' = 'stretch') {
   const kit = useMaterial();
   const popup = useMemo(() => {
     const instance = kit?.createMorph(false,opening,'top');
-    instance?.setTempo('default');
+    instance?.setTempo('quick');
     return instance;
   },[kit,opening]);
   return {

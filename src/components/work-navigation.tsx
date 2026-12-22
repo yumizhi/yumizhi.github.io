@@ -1,7 +1,7 @@
 'use client';
 
 import { useMaterial, useMaterialMenu } from './liquid-glass/use-material';
-import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, X } from 'lucide-react';
@@ -69,12 +69,24 @@ export function WorkSheetHost({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [sheet, setSheet] = useState<{ path: string; kind: WorkKind } | null>(null);
   const [open, setOpen] = useState(false);
+  const openRef = useRef(open);
+  openRef.current = open;
   const kit = useMaterial(Boolean(sheet));
   useLayoutEffect(() => { setOpen(false); }, [path]);
+  const trackSheet = useCallback((node: HTMLDivElement | null) => {
+    if (!node && !openRef.current) setSheet(null);
+  }, []);
+  useEffect(() => {
+    if (open || !sheet) return;
+    const timer = window.setTimeout(() => {
+      if (!openRef.current && !document.querySelector('.work-sheet')) setSheet(null);
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [open, sheet]);
   return <PresentSheet.Provider value={kind => setSheet({ path, kind })}>
     <Sheet open={open} onOpenChange={setOpen}>
       {children}
-      {sheet && <SheetContent data-glass-host={kit ? "" : undefined} className="work-sheet" side="bottom" showCloseButton={false}
+      {sheet && <SheetContent ref={trackSheet} data-glass-host={kit ? "" : undefined} className="work-sheet" side="bottom" showCloseButton={false}
         aria-describedby={undefined} onCloseAutoFocus={event => {
           if (path !== sheet.path) event.preventDefault();
         }}>

@@ -1,27 +1,27 @@
 import type { CSSProperties } from 'react';
 
-const ease = [.23, 1, .32, 1] as const;
+const ease = [.2, .85, .28, 1] as const;
 const exitEase = [.4, 0, 1, 1] as const;
 
 export const motionTokens = {
   immediate: .1,
   popup: .16,
-  panel: .22,
+  panel: .2,
   exit: .12,
-  feedback: .2,
-  reveal: .38,
-  layout: .48,
-  shared: .68,
-  pageExchange: .16,
-  plate: .34,
-  figure: { open: .355, close: .25, ease: 'cubic-bezier(.22,.74,.18,1)' },
-  gallery: { step: .285, maximum: .325, ease: 'cubic-bezier(.24,.68,.25,1)' },
+  feedback: .18,
+  reveal: .24,
+  layout: .2,
+  shared: .26,
+  pageExchange: .14,
+  plate: .22,
+  figure: { open: .24, close: .18, ease: 'cubic-bezier(.2, .85, .28, 1)' },
+  gallery: { step: .2, maximum: .23, ease: 'cubic-bezier(.2, .85, .28, 1)' },
   ease,
   exitEase,
   cssEase: `cubic-bezier(${ease.join(',')})`,
   cssExitEase: `cubic-bezier(${exitEase.join(',')})`,
-  navigation: { duration: .28, ease },
-  selectionSpring: { stiffness: 420, damping: 32, mass: .65, restDelta: .03, restSpeed: .3 },
+  navigation: { duration: .22, ease },
+  selectionSpring: { stiffness: 560, damping: 38, mass: .58, restDelta: .5, restSpeed: 2 },
 };
 
 export const motionStyle = {

@@ -153,7 +153,7 @@ html:root {
     font-optical-sizing: auto;
     font-kerning: normal;
     text-rendering: optimizeLegibility;
-    text-autospace: normal;
+    text-autospace: no-autospace;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -163,7 +163,6 @@ html:root {
     font-optical-sizing: auto;
     font-kerning: normal;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "calt" 1;
-    font-variant-numeric: tabular-nums;
   }
   button, a, input { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
@@ -184,7 +183,7 @@ html:root {
     font-feature-settings: normal;
     font-variant-numeric: tabular-nums;
   }
-  time, table, .publication-year, .resource-type, .resource-meta, .ph-study-venue, .paper-meta {
+  time, table, .publication-year, .resource-type, .resource-meta, .ph-study-venue, .paper-meta, .tide-venue {
     font-variant-numeric: tabular-nums lining-nums;
   }
   a, button, input { outline-offset: 5px; }
@@ -329,9 +328,17 @@ html[data-site-language="zh"] {
   --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC Variable', sans-serif;
   --font-display: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC Variable', Georgia, serif;
   text-autospace: normal;
+  text-autospace: ideograph-alpha ideograph-numeric;
   text-spacing-trim: trim-start;
   line-break: strict;
 }
 
 /* Native Chinese punctuation metrics, including a full-width stop at line end. */
 :lang(zh) { line-break: strict; text-spacing-trim: trim-start; }
+
+/* Hard-isolate English runs and technical terms from CJK spacing and line-break rules. */
+:lang(en), [lang="en"], [data-language="en"], .en-term, code, pre, kbd, samp, .bibtex, .paper-meta, .doi {
+  text-autospace: no-autospace;
+  text-spacing-trim: normal;
+  line-break: auto;
+}

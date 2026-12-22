@@ -6,8 +6,10 @@ import {
   Transition,
   Variant,
   motion,
+  useReducedMotion,
   MotionProps,
 } from 'motion/react';
+import { motionTokens } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export type TransitionPanelProps = {
@@ -26,17 +28,42 @@ export function TransitionPanel({
   activeIndex,
   ...motionProps
 }: TransitionPanelProps) {
+  const reduced = useReducedMotion();
+  const instant =
+    reduced ||
+    (!!transition && 'duration' in transition && transition.duration === 0);
+  const enterTransition: Transition = instant
+    ? { duration: 0 }
+    : { duration: 0.15, ease: motionTokens.ease };
+  const exitTransition: Transition = instant
+    ? { duration: 0 }
+    : { duration: 0.11, ease: motionTokens.exitEase };
+
+  const resolvedVariants = variants
+    ? {
+        enter: variants.enter,
+        center:
+          typeof variants.center === 'object' && variants.center !== null
+            ? { ...variants.center, transition: enterTransition }
+            : variants.center,
+        exit:
+          typeof variants.exit === 'object' && variants.exit !== null
+            ? { ...variants.exit, transition: exitTransition }
+            : variants.exit,
+      }
+    : undefined;
+
   return (
     <div className={cn('relative', className)}>
       <AnimatePresence
         initial={false}
-        mode='popLayout'
+        mode='wait'
         custom={motionProps.custom}
       >
         <motion.div
           key={activeIndex}
-          variants={variants}
-          transition={transition}
+          variants={resolvedVariants}
+          transition={instant ? { duration: 0 } : enterTransition}
           initial='enter'
           animate='center'
           exit='exit'

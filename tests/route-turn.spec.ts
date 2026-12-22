@@ -63,7 +63,7 @@ for (const slug of ['sasbo','sparse-meta-learning','tide']) {
     await page.goto('/research/');
     const link=page.locator('[data-paper="'+slug+'"] h2 a');
     await link.hover();
-    const proof=page.locator('.publication-margin img[data-slug="'+slug+'"][data-shown=true]');
+    const proof=page.locator('.publication-row[data-paper="'+slug+'"] .publication-row-media img[data-slug="'+slug+'"][data-shown=true]');
     await expect(proof).toBeVisible();
     await page.waitForTimeout(320);
     await link.click();
@@ -124,7 +124,7 @@ test('Back interrupts a moving preview and leaves the original entry usable',asy
   await page.goto('/research/');
   const link=page.locator('[data-paper=sasbo] h2 a');
   await link.hover();
-  await expect(page.locator('.publication-margin img[data-slug=sasbo][data-shown=true]')).toBeVisible();
+  await expect(page.locator('.publication-row[data-paper=sasbo] .publication-row-media img[data-slug=sasbo][data-shown=true]')).toBeVisible();
   await page.waitForTimeout(320);
   await page.evaluate(()=>{
     const reverse=()=>{
@@ -138,7 +138,7 @@ test('Back interrupts a moving preview and leaves the original entry usable',asy
   await expect.poll(()=>page.evaluate(()=>window.localFrames.some(f=>f.path.includes('/sasbo/')&&f.plate>0))).toBe(true);
   await expect(link).toBeFocused();
   await expect(page.locator('[data-shared-plate],[data-work-locator]')).toHaveCount(0);
-  await expect(page.locator('.publication-margin img[data-slug=sasbo][data-shown=true]')).toHaveCSS('opacity','1');
+  await expect(page.locator('.publication-row[data-paper=sasbo] .publication-row-media img[data-slug=sasbo][data-shown=true]')).toHaveCSS('opacity','1');
 });
 
 test('without view transitions the original poster stays available immediately',async({page})=>{

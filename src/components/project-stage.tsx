@@ -42,7 +42,7 @@ export function ProjectStage({ project }: { project: Project }) {
   const hasMobile = Boolean(selected.mobile);
   const effectiveDevice = hasMobile ? preferredDevice ?? device : 'desktop';
   const captureFrame = useCaptureExchange(view, effectiveDevice);
-  const timing = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 360, damping: 34 };
+  const timing = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 520, damping: 38 };
   const items = views.map(item => ({ value: item.id, label: language === 'zh' ? item.labelZh ?? item.label : item.label }));
   const expand = language === 'zh' ? `放大${selected.labelZh ?? selected.label}截图` : `Expand ${project.title} ${selected.label.toLowerCase()} screenshot`;
 

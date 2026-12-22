@@ -133,8 +133,6 @@ const SETTLE = 0.16
 const SETTLE_GLOW = 0.7
 /** What a morphing popup's light does to the content on it: how much it brightens it (× the light there), and the soft white bloom it leaves around it (px, alpha). */
 const CONTENT_GLOW = { lift: 0.55, bloom: 7, alpha: 0.65 }
-/** Each letter of it: how long it takes (seconds), how long after the one before it starts, how soft it starts (CSS px). */
-const LETTER = { duration: 0.4, gap: 0.01, blur: 10 }
 /** A morphing surface's content follows each side of the glass, at most this much (×) off its even size: past it, text would look stretched. */
 const MAX_STRETCH = 1.06
 /**
@@ -189,15 +187,9 @@ ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inhe
 [data-glass-card-shadow]{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 20px 48px oklch(0 0 0 / .105),0 3px 10px oklch(0 0 0 / .045)}
 [data-glass-popup][data-glass-tone=dark]>[data-glass-card-shadow]{box-shadow:0 22px 55px oklch(0 0 0 / .34)}
 [data-glass-popup][data-glass-off]>[data-glass-card-shadow]{opacity:1!important}
-[data-glass-anchor][data-glass-label=in] :is([data-glass-char],svg){animation:glass-char var(--glass-letter-time,${LETTER.duration}s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-at,0s) + var(--glass-c,0) * ${LETTER.gap}s)}
-[data-glass-anchor][data-glass-morphing] :is([data-glass-char],svg){opacity:0}
-@keyframes glass-char{from{opacity:0;filter:blur(${LETTER.blur}px) brightness(0)}to{opacity:1;filter:blur(0) brightness(1)}}
-@keyframes glass-char-fade{from{opacity:0}}
 @keyframes glass-hold{to{opacity:0}}
 [data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation:glass-hold 60s linear forwards}
 @media (prefers-reduced-motion:reduce){
-[data-glass-anchor]:not([data-glass-label=in]) :is([data-glass-char],svg){opacity:1!important;animation:none!important}
-[data-glass-anchor][data-glass-label=in] :is([data-glass-char],svg){animation:glass-char-fade .15s ease-out both!important}
 [data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation:none}
 }
 `
@@ -277,15 +269,6 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
   let glowWide = false
   /** This light is a choice in the list: it stays around the choice and leaves with the surface. */
   let glowList = false
-  /** A morphing control's label, once its surface is back in: '' as it is, 'in' coming back letter by letter. */
-  let label: '' | 'in' = ''
-  const setLabel = (next: typeof label) => {
-    if (label === next) return
-    label = next
-    if (!host) return
-    if (next) host.dataset.glassLabel = next
-    else delete host.dataset.glassLabel
-  }
   /** How small the control is, 0–1 (as the bridge reads it): which set of light values it takes. */
   let glowSmall = 0
   const smallness = (width: number, height: number) => 1 - smooth(2, 2.4, width / Math.max(height, 1))
@@ -502,7 +485,6 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
       if (triggerView) triggerView.grow = 1
       settle = 0
       wasShut = shut
-      setLabel('')
       return false
     }
     // The popup has just gone back in: the control takes it like a hover, and lets go again.
@@ -513,10 +495,7 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
       // A morphing control lights up with that swell. A press still lit is topped up, never added to.
       // (Not after a soft close, which ends without a light.)
       if (morphs && MORPH.closeSoft <= 0.5 && glow.x < SETTLE_GLOW) light(undefined, undefined, SETTLE_GLOW - Math.max(glow.x, 0), false, false)
-      // A label that comes back letter by letter (GlassPopupText) does so at that moment, at once.
-      if (morphs) setLabel('in')
     }
-    if (!shut) setLabel('')
     wasShut = shut
     const greeting = settle > 0
     settle = Math.max(0, settle - dt)
@@ -793,8 +772,8 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
       return
     }
     if (!morphs) return set(list, '--glass-ride-y', `${s.ride.toFixed(2)}px`, '0.00px')
-    // The control's label leaves as its glass does: softer, then gone.
-    const gone = smooth(0, MORPH.labelOut, s.t)
+    // The control's label leaves quickly on open and fades back smoothly as open.x drops below 0.25 on close.
+    const gone = smooth(0, isOpen() ? MORPH.labelOut : 0.25, s.t)
     if (host && gone > 0 !== 'glassMorphing' in host.dataset) {
       if (gone > 0) host.dataset.glassMorphing = ''
       else delete host.dataset.glassMorphing
@@ -815,7 +794,7 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
     set(host, '--glass-lit', litAt(0, 0), '')
     // (A light kept to the control never reaches the surface's content.)
     set(list, '--glass-list-lit', m && s.lit?.blob ? litAt(m.cx - s.body.cx, m.cy - s.body.cy) : '', '')
-    if (!m || !l || !s.c || (Math.abs(open.x - 1) < 1e-3 && Math.abs(cross.x - 1) < 1e-3 && calm.x > 0.999 && drop.x > 0.9995)) {
+    if (!m || !l || !s.c || (Math.abs(open.x - 1) < 0.01 && Math.abs(cross.x - 1) < 0.01 && calm.x > 0.98 && drop.x > 0.99)) {
       for (const name of RIDE) set(list, name, '', '')
       return
     }
@@ -1449,7 +1428,7 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
       for (const name of ['--glass-sway-y', '--glass-sway-sx', '--glass-sway-sy', '--glass-label', '--glass-label-blur', '--glass-lit']) el.style.removeProperty(name)
       delete el.dataset.glassAnchor
       delete el.dataset.glassMorphing
-      setLabel('')
+      delete el.dataset.glassLabel
       pressed = hovered = false
       e.remove(view)
       ctx.clearRect(0, 0, canvas.width, canvas.height)

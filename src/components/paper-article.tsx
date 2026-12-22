@@ -1,10 +1,11 @@
 import { ArticleReadingLayout } from './article-reading-layout';
 import { studyOpenings } from './paper-figures/study-openings';
 import type { ReactNode } from 'react';
-import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Presentation, Quote } from 'lucide-react';
 import { type Paper } from '@/lib/content';
 import { asset } from '@/lib/paths';
 import { CitationBlock } from './citation-popover';
+import { DoiIcon, GitHubIcon, PdfIcon } from './icons/academic-icons';
 import { Localized } from './language';
 import { PaperNav } from './tide/paper-controls';
 import { WorkNavigation, WorkFooter } from './work-navigation';
@@ -12,6 +13,7 @@ import { PaperFeature } from './paper-feature';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/cupertino/collapsible';
 import './tide/paper.css';
 import './article-editorial.css';
+import './publication-actions.css';
 
 type PaperArticleProps = {
   paper: Paper;
@@ -62,11 +64,27 @@ export function PaperArticle({ paper, title, authorNotes, affiliations, poster, 
           </div>
           <div className="tide-paper-actions">
             <span className="tide-venue">{paper.venue} {paper.year}{paper.slug === 'sasbo' && <> · <Localized en="Oral" zh="口头报告" /></>}</span>
-            <a target="_blank" rel="noreferrer" href={asset(paper.paper)}>PDF<ArrowUpRight size={13} aria-hidden="true" /></a>
-            {poster && <a target="_blank" rel="noreferrer" href={asset(poster.pdf)}><Localized en="Poster PDF" zh="海报 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
-            {paper.code && <a target="_blank" rel="noreferrer" href={paper.code}><Localized en="Code" zh="代码" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
-            <a href="#citation"><Localized en="Cite" zh="引用" /></a>
-            {paper.publisher && <a href={paper.publisher} target="_blank" rel="noreferrer"><Localized en="Publisher" zh="出版页面" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
+            <a className="pub-btn pub-btn--md pub-btn--primary" target="_blank" rel="noreferrer" href={asset(paper.paper)}>
+              <PdfIcon size={14} aria-hidden="true" />PDF<ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
+            </a>
+            {paper.code && (
+              <a className="pub-btn pub-btn--md pub-btn--accent" target="_blank" rel="noreferrer" href={paper.code}>
+                <GitHubIcon size={14} aria-hidden="true" /><Localized en="Code" zh="代码" /><ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
+              </a>
+            )}
+            {poster && (
+              <a className="pub-btn pub-btn--md pub-btn--surface" target="_blank" rel="noreferrer" href={asset(poster.pdf)}>
+                <Presentation size={14} aria-hidden="true" /><Localized en="Poster PDF" zh="海报 PDF" /><ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
+              </a>
+            )}
+            <a href="#citation" className="pub-btn pub-btn--md pub-btn--surface">
+              <Quote size={13} aria-hidden="true" /><Localized en="Cite" zh="引用" />
+            </a>
+            {paper.publisher && (
+              <a className="pub-btn pub-btn--md pub-btn--surface" href={paper.publisher} target="_blank" rel="noreferrer">
+                <DoiIcon size={13} aria-hidden="true" /><Localized en="Publisher" zh="出版页面" /><ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </header>
