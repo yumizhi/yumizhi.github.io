@@ -188,7 +188,21 @@ html[data-site-language="zh"] .ph-section-heading h2 {
   line-height: 1.28;
 }
 
-.ph-section-heading > a { flex-shrink: 0; }
+.ph-section-heading > a {
+  flex-shrink: 0;
+  transition:
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ph-section-heading > a:hover {
+    transform: translateX(1.5px);
+  }
+  .ph-section-heading > a:active {
+    transform: translateX(0) scale(0.985);
+  }
+}
 
 .portfolio-home .project-card-list {
   margin-block-start: 0;
@@ -225,8 +239,32 @@ html[data-site-language="zh"] .ph-section-heading h2 {
   display: block;
   inline-size: 100%;
   border-radius: 12px;
+  overflow: hidden;
   outline: 1px solid var(--border-subtle);
   outline-offset: -1px;
+  transition:
+    outline-color 180ms ease,
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ph-study:has(.ph-study-header h3 a:hover) .ph-preview,
+  .ph-study-media > .ph-preview:hover {
+    outline-color: var(--border-strong);
+    box-shadow:
+      0 6px 18px -8px oklch(0.20 0.025 315 / 0.14),
+      0 1px 3px oklch(0.20 0.025 315 / 0.07);
+  }
+  .dark .ph-study:has(.ph-study-header h3 a:hover) .ph-preview,
+  .dark .ph-study-media > .ph-preview:hover {
+    box-shadow:
+      0 10px 24px -10px oklch(0.05 0.02 315 / 0.55),
+      0 1px 3px oklch(0 0 0 / 0.35);
+  }
+  .ph-study-media > .ph-preview:active {
+    transform: scale(0.992);
+  }
 }
 
 .ph-preview-note {
@@ -380,7 +418,7 @@ html[data-site-language="zh"] .ph-record-group strong {
   padding: .625rem .75rem;
   margin-inline: -.75rem;
   border-radius: .625rem;
-  transition: background-color 160ms ease-out;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ph-notes a:hover { background: var(--editorial-soft); }
@@ -400,7 +438,28 @@ html[data-site-language="zh"] .ph-record-group strong {
   font-size: .8125rem;
 }
 
-.ph-notes svg { color: var(--ph-accent); flex: none; }
+.ph-notes svg {
+  color: var(--ph-accent);
+  flex: none;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ph-notes a:hover svg {
+    transform: translate(2.5px, -2.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-section-heading > a,
+  .ph-study-media > .ph-preview,
+  .ph-notes a,
+  .ph-notes svg {
+    transition: none;
+  }
+}
 
 .ph-note-meta {
   display: inline-flex;

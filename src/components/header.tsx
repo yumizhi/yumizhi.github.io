@@ -223,6 +223,7 @@ export function Header({ index }: { index: SearchItem[] }) {
             <TooltipTrigger asChild>
               <button className="language-switch header-preference" onClick={() => setLanguage(language === 'en' ? 'zh' : 'en')}
                 aria-labelledby="header-language-label">
+                <Languages size={14} className="language-switch-icon" aria-hidden="true" />
                 <Localized en="中文" zh="EN" />
                 <span className="sr-only" id="header-language-label">
                   <Localized en="中文 (Switch to Chinese)" zh="EN (切换至英文)" />

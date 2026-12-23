@@ -183,7 +183,9 @@ function SegmentedControlIndicator(): React.ReactElement {
     const glass = root.hasAttribute('data-glass-selection');
     const scrub = root.hasAttribute('data-glass-scrub');
     const rail = root.classList.contains('site-rail');
-    const spring = rail ? {stiffness:860, damping:42, mass:.56} : travel;
+    const spring = rail
+      ? { stiffness: 430, damping: 34, mass: .68, restDelta: .4, restSpeed: 1.5 }
+      : travel;
     const lift = springValue<number>(0, { stiffness: 510, damping: 27, mass: .65 });
     const cx = springValue<number>(0, spring);
     const cy = springValue<number>(0, spring);
@@ -212,10 +214,12 @@ function SegmentedControlIndicator(): React.ReactElement {
       // remains under the pointer and the lens regains its resting footprint
       // as the spring loses speed.
       const moving = glass && thumb!.hasAttribute('data-lifted') && !reduced.matches;
-      const sx = moving ? Math.tanh(Math.abs(cx.getVelocity()) / 980) : 0;
-      const sy = moving ? Math.tanh(Math.abs(cy.getVelocity()) / 980) : 0;
-      const w = width.get() * (1 + .09*sx - .035*sy + .05*lift.get());
-      const h = height.get() * (1 + .12*sy - .045*sx + .18*lift.get());
+      const railMoving = rail && !reduced.matches && !solid.matches;
+      const divisor = rail ? 1100 : 980;
+      const sx = (moving || railMoving) ? Math.tanh(Math.abs(cx.getVelocity()) / divisor) : 0;
+      const vy = (moving || railMoving) ? Math.tanh(Math.abs(cy.getVelocity()) / divisor) : 0;
+      const w = width.get() * (1 + (rail ? .08 : .09)*sx - (rail ? .02 : .035)*vy + .05*lift.get());
+      const h = height.get() * (1 + (rail ? .108 : .12)*vy - (rail ? .025 : .045)*sx + .18*lift.get());
       const x = cx.get() - w / 2, y = cy.get() - h / 2;
       // Pin the face and both dimensions in the same paint, including the
       // very first visible frame and a reflow from a horizontal to vertical rail.
@@ -256,29 +260,59 @@ function SegmentedControlIndicator(): React.ReactElement {
       releaseTimer = window.setTimeout(lower, 260);
     }
     // A distant destination should never highlight the intervening links.
-    // Cut the old material back from its ends and open the new one in place.
+    // Softly contract the departing material in place and bloom the new one at its destination.
     let stopExchange = () => {};
     function exchange(rect: ActiveItemRect) {
       const face = thumb!;
       const style = getComputedStyle(face);
+      const radius = style.borderTopLeftRadius || '9px';
       const previous = document.createElement('span');
       previous.setAttribute('aria-hidden', 'true');
       previous.dataset.departingSelection = '';
       Object.assign(previous.style, {
-        position:'absolute', inset:'0 auto auto 0', pointerEvents:'none', zIndex:'-1',
-        width:style.width, height:style.height, transform:style.transform, transformOrigin:'0 0',
-        borderRadius:style.borderRadius, background:style.backgroundColor,
+        position: 'absolute',
+        inset: '0 auto auto 0',
+        pointerEvents: 'none',
+        zIndex: '-1',
+        width: style.width,
+        height: style.height,
+        transform: style.transform,
+        transformOrigin: '0 0',
+        borderRadius: style.borderRadius,
+        background: style.backgroundColor,
+        boxShadow: style.boxShadow,
       });
-      const start = style.clipPath === 'none' ? 'inset(0 round 999px)' : style.clipPath;
+      const openClip = `inset(0% 0% round ${radius})`;
+      const startClip = style.clipPath === 'none' ? openClip : style.clipPath;
+      const exitClip = `inset(12% 7% round ${radius})`;
+      const enterClip = `inset(10% 6% round ${radius})`;
       stopExchange();
       lower();
       root!.append(previous);
       target(rect, true);
-      const closed = 'inset(48% 50% round 999px)';
-      const exit = previous.animate([{clipPath:start},{clipPath:closed}],
-        {id:'selection-release',duration:114,easing:'cubic-bezier(.4,0,.7,.4)',fill:'both'});
-      const enter = face.animate([{clipPath:closed},{clipPath:'inset(0 round 999px)'}],
-        {id:'selection-settle',duration:172,easing:'cubic-bezier(.18,.82,.22,1)'});
+      const exit = previous.animate(
+        [
+          { opacity: 1, clipPath: startClip },
+          { opacity: 0, clipPath: exitClip },
+        ],
+        {
+          id: 'selection-release',
+          duration: 130,
+          easing: 'cubic-bezier(0.32, 0, 0.67, 0)',
+          fill: 'both',
+        },
+      );
+      const enter = face.animate(
+        [
+          { opacity: 0, clipPath: enterClip },
+          { opacity: 1, clipPath: openClip },
+        ],
+        {
+          id: 'selection-settle',
+          duration: 185,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        },
+      );
       const clear = () => {
         exit.cancel(); enter.cancel(); previous.remove(); stopExchange = () => {};
       };

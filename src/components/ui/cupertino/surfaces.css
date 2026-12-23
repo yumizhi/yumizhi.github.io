@@ -27,7 +27,7 @@
     @media (width < 76rem) or (height < 30rem) {
       .article-section-nav .toc-panel { background:var(--lens-panel); backdrop-filter:blur(24px) saturate(140%); }
     }
-    :is(.site-command[data-slot=command-dialog-popup],.appearance-menu[data-slot=menu-popup],.work-sheet[data-slot],.site-drawer[data-slot]) {
+    :is(.site-command:not(.glass-command)[data-slot=command-dialog-popup],.appearance-menu:not([data-glass-popup])[data-slot=menu-popup],.work-sheet[data-slot],.site-drawer[data-slot]) {
       background:var(--lens-panel);
       -webkit-backdrop-filter:blur(26px) saturate(145%);
       backdrop-filter:blur(26px) saturate(145%);
@@ -143,7 +143,7 @@
 }
 :is(.appearance-menu,.work-menu)[data-slot=menu-popup][data-glass-popup] {
   animation:none; background:transparent; border:0; box-shadow:none;
-  backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:1.45rem;
+  -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:1.45rem;
 }
 :is(.appearance-menu,.work-menu)[data-slot=menu-popup][data-glass-popup]::before { display:none; }
 :is(.appearance-menu,.work-menu)[data-slot=menu-popup][data-glass-popup] > div { animation:none; padding:0; }
@@ -154,17 +154,71 @@
 .site-segments [data-glass-highlight] {
   position:absolute; inset:0; z-index:-1; border-radius:999px; background:var(--background); pointer-events:none;
 }
-.dark .site-segments [data-glass-highlight] { background:#404040; }
+.dark .site-segments [data-glass-highlight] { background:#2b2935; }
 .site-segments [data-glass-moving] [data-glass-highlight] { opacity:0; }
 .site-segments [data-glass-host] button[data-slot] { z-index:1; background:transparent; box-shadow:none; }
-.site-segments [data-glass-host] button[aria-pressed=true] { color:var(--foreground); font-weight:620; }
-.site-segments [data-glass-traveling] button[aria-pressed=true] { color:var(--muted-foreground); }
 .site-segments [data-glass-moving] button { transition:none; }
 .site-segments [data-glass-host] .segment-label { z-index:20; }
 .detail-pills:has([data-glass-host]) { border-color:transparent; }
-/* The renderer samples the nearest painted ancestor as its substrate.
-   Resolve the track against the paper before the shader reads its RGB. */
-.site-segments:has([data-glass-host]) { background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
+
+/* macOS Tahoe recessed warm-stone capsule track & elevated porcelain active pill.
+   When GlassLens mounts on > [data-glass-host], host padding & track fill directly
+   on [data-glass-host] so paintOptions() renders the rounded track rim against the
+   page surface and the curved glass meniscus visibly bends the capsule boundary. */
+.site-segments:not(.media-glass)[data-slot="segmented-control"],
+.site-segments:not(.media-glass) > [data-glass-host] {
+  padding:3px;
+  gap:2px;
+  border-radius:999px;
+  background:#f1eff4;
+  box-shadow:
+    inset 0 1px 2px oklch(0.20 0.02 315 / 0.06),
+    inset 0 0 0 1px oklch(0.208 0.014 315 / 0.06);
+}
+.dark .site-segments:not(.media-glass)[data-slot="segmented-control"],
+.dark .site-segments:not(.media-glass) > [data-glass-host] {
+  background:#1b1a22;
+  box-shadow:
+    inset 0 1px 2px oklch(0 0 0 / 0.35),
+    inset 0 0 0 1px oklch(1 0 0 / 0.07);
+}
+.site-segments:not(.media-glass)[data-slot="segmented-control"]:has(> [data-glass-host]) {
+  padding:0;
+  background:transparent;
+  box-shadow:none;
+}
+.site-segments:not(.media-glass) > [data-glass-host] {
+  max-width:100%;
+}
+.site-segments:not(.media-glass) [data-glass-highlight],
+.site-segments:not(.media-glass)[data-slot="segmented-control"] > [data-slot="segmented-control-indicator"]:not([data-lifted]) {
+  background:#ffffff;
+  box-shadow:
+    0 1px 3px oklch(0.18 0.02 315 / 0.10),
+    0 0 0 0.5px oklch(0.18 0.02 315 / 0.07);
+}
+.dark .site-segments:not(.media-glass) [data-glass-highlight],
+.dark .site-segments:not(.media-glass)[data-slot="segmented-control"] > [data-slot="segmented-control-indicator"]:not([data-lifted]) {
+  background:#2b2935;
+  box-shadow:
+    0 1px 3px oklch(0 0 0 / 0.42),
+    inset 0 1px 0 oklch(1 0 0 / 0.09);
+}
+.site-segments:not(.media-glass) [data-slot="segmented-control-item"] {
+  color:var(--ink-secondary);
+}
+@media (hover:hover) and (pointer:fine) {
+  .site-segments:not(.media-glass) [data-slot="segmented-control-item"]:not([data-pressed],[aria-pressed="true"],[data-checked]):hover {
+    color:var(--ink-primary);
+  }
+}
+.site-segments:not(.media-glass):not(:has([data-glass-traveling])) [data-slot="segmented-control-item"]:is([data-pressed],[aria-pressed="true"],[data-checked]) {
+  color:var(--ink-primary);
+  font-weight:600;
+}
+.site-segments:not(.media-glass) [data-glass-traveling] [data-slot="segmented-control-item"]:is([data-pressed],[aria-pressed="true"],[data-checked]) {
+  color:var(--ink-secondary);
+}
 
 .drawer-setting .preference-tabs { gap:2px; }
 .drawer-setting .preference-tabs [role=radio] { min-height:40px; padding-inline:.65rem; }
@@ -173,7 +227,7 @@
 }
 
 .site-command.glass-command[data-slot=command-dialog-popup] {
-  background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
   width:min(35rem,100%); padding:0; overflow:visible; isolation:isolate;
   display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:10px; align-items:start;
 }
@@ -185,7 +239,10 @@
 }
 .glass-command .glass-search-dismiss:active { scale:.975; }
 [data-slot=command-dialog-backdrop]:has(~ [data-slot=command-dialog-viewport] .glass-command) {
-  background:rgb(18 12 26 / .12); backdrop-filter:blur(1.5px);
+  background:rgb(24 18 32 / .045); -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.dark [data-slot=command-dialog-backdrop]:has(~ [data-slot=command-dialog-viewport] .glass-command) {
+  background:rgb(4 3 8 / .34);
 }
 .appearance-menu[data-glass-popup][data-slot] {
   padding:6px; border-radius:24px; min-width:11rem; color:#202023;
@@ -247,9 +304,23 @@
   .search-field.directory-search { width:100%; }
   .search-field.directory-search input { font-size:1rem; }
 }
-.citation-format-tabs[data-glass-host] { position:relative; border-radius:999px; background:color-mix(in srgb,var(--foreground) 6%,var(--background)); }
+.citation-format-tabs[data-glass-host] {
+  position:relative;
+  border-radius:999px;
+  background:#f1eff4;
+  box-shadow:
+    inset 0 1px 2px oklch(0.20 0.02 315 / 0.06),
+    inset 0 0 0 1px oklch(0.208 0.014 315 / 0.06);
+}
+.dark .citation-format-tabs[data-glass-host] {
+  background:#1b1a22;
+  box-shadow:
+    inset 0 1px 2px oklch(0 0 0 / 0.35),
+    inset 0 0 0 1px oklch(1 0 0 / 0.07);
+}
 .citation-format-tabs[data-glass-host] :is(.citation-format-tab,.citation-format-pill) { border-radius:999px; }
 .citation-format-tabs[data-glass-host] .citation-format-tab { z-index:1; min-height:34px; padding-inline:.75rem; }
+.citation-format-tabs[data-glass-host]:not([data-glass-traveling]) .citation-format-tab[aria-selected=true] { color:var(--ink-primary); font-weight:600; }
 .citation-format-tabs[data-glass-traveling] .citation-format-tab[aria-selected=true] { color:var(--ink-secondary); }
 .citation-format-tabs[data-glass-moving] .citation-format-tab { transition:none; }
 .citation-format-tabs[data-glass-host] .citation-format-pill { z-index:-1; }
@@ -289,9 +360,6 @@
     55% { clip-path:inset(0 0 5% 0 round 31px); }
     100% { clip-path:inset(-65px round 28px); }
   }
-}
-.site-segments [data-glass-host] button[aria-pressed=false] {
-  color:color-mix(in srgb,var(--foreground) 76%,var(--background));
 }
 
 /* The input canvas includes transparent pixels outside the optical shadow. */
@@ -341,6 +409,9 @@
   .glass-command[data-slot=command-dialog-popup][data-ending-style] { animation:surface-return 215ms linear; }
   .glass-command .glass-search-dismiss { transition:scale 210ms var(--lens-spring) 105ms,opacity 140ms ease-out 105ms; }
   .glass-command:is([data-starting-style],[data-ending-style]) .glass-search-dismiss { scale:0; opacity:0; transition-delay:0ms; }
+  body:has(.glass-command:not([data-ending-style])) .site-header .header-actions #site-search-trigger {
+    opacity:0; scale:.96; pointer-events:none;
+  }
   @keyframes fold-results {
     from { clip-path:inset(-64px -64px -95dvh round 24px); }
     60%,to { clip-path:inset(0 0 0 round 24px); }
