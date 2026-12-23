@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DirectorySearch } from './directory-search';
 import { resources, type Resource } from '@/lib/content';
+import { triggerTactileBurst } from '@/lib/micro-burst';
 import { absoluteURL, asset } from '@/lib/paths';
 import { FilterTabs } from './filter-tabs';
 import { DownloadAnimatedIcon } from './icons/animated-icons';
@@ -60,11 +61,12 @@ export function ResourcesIndex() {
     setSelected(resource);
   }
 
-  async function copyLink(r: Resource) {
+  async function copyLink(r: Resource, origin: HTMLButtonElement) {
     const title = zh ? r.titleZh ?? r.title : r.title;
     try {
       await navigator.clipboard.writeText(absoluteURL(r.file));
       setCopiedId(r.id);
+      triggerTactileBurst(origin);
       toast.success(zh ? `已复制 ${title} 链接` : `Copied link to ${r.title}`);
       window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopiedId(prev => (prev === r.id ? null : prev)), 1800);
@@ -153,7 +155,7 @@ export function ResourcesIndex() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => copyLink(r)}
+                      onClick={event => copyLink(r, event.currentTarget)}
                       aria-label={zh ? `${copyLabel}：${title}` : `${copyLabel} · ${title}`}
                     >
                       <span

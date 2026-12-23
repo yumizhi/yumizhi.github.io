@@ -35,9 +35,38 @@
 .project-directory .product-copy .product-actions a:hover,
 .project-directory .product-copy .product-source:hover { text-decoration: underline; text-underline-offset: 3px; }
 .project-directory .product-copy .product-source { margin-top: 14px; min-height: 28px; color: var(--portfolio-secondary); font-size: 13px; }
-.project-directory .product-poster { border-radius: 16px; padding: 36px 26px 26px; background: var(--portfolio-surface); outline: 1px solid var(--border-subtle); outline-offset: -1px; }
-.project-directory .poster-workspace { border-radius: 12px; padding: 14px; box-shadow: 0 12px 30px oklch(0.18 0.025 315 / 0.08); outline: 1px solid var(--border-subtle); outline-offset: -1px; }
-.project-directory .poster-result { border-radius: 12px; padding: 11px; box-shadow: 0 12px 35px oklch(0.18 0.025 315 / 0.12); outline: 1px solid var(--border-subtle); outline-offset: -1px; }
+.project-directory .product-poster {
+  border-radius: 16px;
+  padding: 14px 12px 18px;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+.project-directory .poster-workspace {
+  border-radius: 12px;
+  padding: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px -8px oklch(0.18 0.025 315 / 0.10), 0 2px 6px oklch(0.18 0.025 315 / 0.04);
+  outline: 1px solid var(--border-subtle);
+  outline-offset: -1px;
+}
+.project-directory .poster-result {
+  border-radius: 12px;
+  padding: 11px;
+  background: #ffffff;
+  color: #564f5b;
+  box-shadow: 0 14px 35px -8px oklch(0.18 0.025 315 / 0.15), 0 2px 6px oklch(0.18 0.025 315 / 0.05);
+  outline: 1px solid var(--border-subtle);
+  outline-offset: -1px;
+}
+.dark .project-directory :is(.poster-workspace, .poster-result) {
+  background: var(--paper-plate-mat);
+  outline-color: oklch(1 0 0 / 0.12);
+  box-shadow: 0 16px 38px -10px oklch(0 0 0 / 0.62);
+}
+.project-directory :is(.poster-workspace, .poster-result) img {
+  outline: none;
+}
 
 .portfolio-editorial.project-detail .breadcrumb { max-width: var(--editorial-copy-width); margin-inline: auto; padding-top: 1.5rem; color: var(--portfolio-secondary); font-size: 12px; }
 .portfolio-editorial.project-detail .breadcrumb a { color: var(--portfolio-link); }
@@ -187,7 +216,7 @@
   .project-directory .product-copy h2 { font-size: 28px; }
   .project-directory .product-copy .product-description { font-size: 16px; }
   .project-directory .product-copy .product-actions { gap: 12px 20px; }
-  .project-directory .product-poster { padding: 26px 16px 18px; }
+  .project-directory .product-poster { padding: 14px 12px 18px; }
   .writing-directory-page .writing-index .writing-row { grid-template-columns: 90px minmax(0, 1fr) 20px; gap: 22px; }
 }
 @media (max-width: 620px) {
@@ -197,7 +226,7 @@
   .project-directory .product-story { display: flex; flex-direction: column; align-items: stretch; gap: 25px; }
   .project-directory .product-copy { align-self: stretch; }
   .project-directory .product-copy .product-description { max-width: none; }
-  .project-directory .product-poster { padding: 28px 20px 23px; }
+  .project-directory .product-poster { padding: 14px 12px 18px; }
   .writing-directory-page .writing-index .writing-row { grid-template-columns: minmax(0, 1fr) 20px; gap: 13px; }
   .writing-directory-page .writing-index .writing-row > div:first-child { grid-column: 1/-1; display: flex; align-items: center; gap: 14px; padding-top: 0; }
   .writing-directory-page .writing-index .writing-row .post-category { margin-top: 0; }

@@ -50,7 +50,7 @@ test('SAM keeps the six held-out models and their two paper conditions visible',
   await expect(comparison.locator('tbody tr')).toHaveCount(6);
   await expect(comparison.getByRole('row', { name: /ResNet50/ })).toContainText('48.5%');
   await expect(comparison.getByRole('row', { name: /MnasNet1_0/ })).toContainText('24.6%');
-  await expect(comparison.getByRole('link')).toHaveAttribute('href', /\.pdf#page=6$/);
+  await expect(comparison.getByRole('link')).toHaveCount(0);
 });
 
 for (const [project, first, second] of [

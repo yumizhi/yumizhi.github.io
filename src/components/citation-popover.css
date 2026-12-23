@@ -25,7 +25,7 @@
     inset 0 1px 0 oklch(1 0 0 / 0.06);
 }
 
-/* macOS Tahoe recessed warm-stone capsule track & elevated porcelain active pill */
+/* Airy non-skeuomorphic capsule track & feather-light active pill */
 .citation-format-tabs {
   position: relative;
   display: inline-flex;
@@ -35,17 +35,13 @@
   padding: 3px;
   border-radius: 9999px;
   border: 0;
-  background: #f1eff4;
-  box-shadow:
-    inset 0 1px 2px oklch(0.20 0.02 315 / 0.06),
-    inset 0 0 0 1px oklch(0.208 0.014 315 / 0.06);
+  background: #f5f4f7;
+  box-shadow: none;
 }
 
 .dark .citation-format-tabs {
-  background: #1b1a22;
-  box-shadow:
-    inset 0 1px 2px oklch(0 0 0 / 0.35),
-    inset 0 0 0 1px oklch(1 0 0 / 0.07);
+  background: #17161e;
+  box-shadow: none;
 }
 
 .citation-format-tab {
@@ -73,17 +69,17 @@
   background-color: #ffffff;
   background-image: none;
   box-shadow:
-    0 1px 3px oklch(0.18 0.02 315 / 0.10),
-    0 0 0 0.5px oklch(0.18 0.02 315 / 0.07);
+    0 1px 2px oklch(0.18 0.02 315 / 0.06),
+    0 0 0 0.5px oklch(0.18 0.02 315 / 0.05);
   pointer-events: none;
 }
 
 .dark .citation-format-pill {
-  background-color: #2b2935;
+  background-color: #282632;
   background-image: none;
   box-shadow:
-    0 1px 3px oklch(0 0 0 / 0.42),
-    inset 0 1px 0 oklch(1 0 0 / 0.09);
+    0 1px 2px oklch(0 0 0 / 0.28),
+    0 0 0 0.5px oklch(1 0 0 / 0.08);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -2,6 +2,7 @@
 
 import { cardOptics } from './reading-glass';
 
+import type { MouseEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Popover } from '@base-ui/react/popover';
@@ -9,6 +10,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import type { Paper } from '@/lib/content';
 import { downloadPaperBibtex, formatPaperCitation, type CitationFormat } from '@/lib/citations';
+import { triggerTactileBurst } from '@/lib/micro-burst';
 import { BibtexIcon } from './icons/academic-icons';
 import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
 import { Localized, useLanguage } from './language';
@@ -54,10 +56,12 @@ function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: bool
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  async function copy() {
+  async function copy(event: MouseEvent<HTMLButtonElement>) {
+    const origin = event.currentTarget;
     try {
       await navigator.clipboard.writeText(formatPaperCitation(paper, format));
       setCopied(true);
+      triggerTactileBurst(origin);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {

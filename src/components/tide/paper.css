@@ -88,13 +88,6 @@ html:has(.tide-paper) { scroll-padding-top: 0; }
 .tide-prose, .tide-quant, .tide-reading, .tide-demo-intro { max-width: 720px; margin-inline: auto; }
 .tide-prose strong { color: var(--paper-ink); font-weight: 620; }
 .tide-prose + .tide-prose { margin-block-start: .95em; }
-.tide-prose.tide-sources {
-  text-align: start;
-  text-wrap: pretty;
-  -webkit-hyphens: none;
-  hyphens: none;
-  word-spacing: normal;
-}
 .paper-subsection { max-width: 720px; margin-block: 2.25rem .7rem; margin-inline: auto; font-size: 1.35rem; line-height: 1.28; font-weight: 560; letter-spacing: -.018em; }
 .tide-overview, .tide-comparison {
   max-width: 880px;

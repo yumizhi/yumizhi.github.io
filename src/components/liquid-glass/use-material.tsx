@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import type { GlassTempo } from './engine';
+import type { GlassPopupOpening } from './glass-popup';
 
 type Kit = typeof import('./runtime');
 const enabled = '(prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce))';
@@ -25,13 +27,16 @@ export function useMaterial(requested = true) {
   return requested ? kit : null;
 }
 
-export function useMaterialMenu(opening: 'stretch' | 'morph' = 'stretch') {
+export function useMaterialMenu(
+  opening: GlassPopupOpening = 'morph',
+  tempo?: GlassTempo,
+) {
   const kit = useMaterial();
   const popup = useMemo(() => {
     const instance = kit?.createMorph(false,opening,'top');
-    instance?.setTempo('quick');
+    instance?.setTempo(tempo);
     return instance;
-  },[kit,opening]);
+  },[kit,opening,tempo]);
   return {
     host: popup ? '' : undefined,
     anchor: kit && popup ? <kit.GlassPopupAnchor popup={popup}/> : null,

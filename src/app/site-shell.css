@@ -30,7 +30,7 @@
 @media screen and (min-width: 73rem) and (min-height: 30rem) {
   .site-shell {
     --masthead-space: 0px;
-    --margin-rail-width: clamp(9.75rem, 12vw, 11rem);
+    --margin-rail-width: clamp(10.5rem, 13vw, 12.25rem);
     --margin-offset: max(1rem, calc((100% - var(--figure-measure)) / 2 - var(--margin-gap) - var(--margin-rail-width)));
   }
   .site-shell .site-header .header-inner { height: auto; }

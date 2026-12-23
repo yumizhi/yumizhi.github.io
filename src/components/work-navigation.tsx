@@ -142,7 +142,7 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
     <Menu modal={false} onOpenChange={open => { if (open) setPresent(true); }}
       onOpenChangeComplete={open => { if (!open) setPresent(false); }}>
       <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name} data-glass-host={present ? glass.host : undefined}>{present && glass.anchor}<span className="picker-label">{content}</span></MenuTrigger>
-      <MenuPopup surface={glass.surface} className="work-menu" align="center" side="bottom" sideOffset={glass.surface ? -44 : 8}>
+      <MenuPopup surface={glass.surface} className="work-menu" align="start" side="bottom" sideOffset={glass.surface ? -36 : 6} collisionAvoidance={{ side: 'flip', align: 'shift' }}>
         <MenuLinkItem className="work-catalogue" closeOnClick={false} render={<Link href={catalogue} />} label={catalogueLabel}>{catalogueLabel}</MenuLinkItem>
         {works.map(item => <MenuLinkItem key={item.slug} closeOnClick={isCurrent(item)} render={<Link href={`/${kind}/${item.slug}/`} onNavigate={isCurrent(item) ? event => event.preventDefault() : undefined} data-work-picker/>}
           aria-current={isCurrent(item) ? 'page' : undefined} label={item.shortTitle}>{row(item)}</MenuLinkItem>)}

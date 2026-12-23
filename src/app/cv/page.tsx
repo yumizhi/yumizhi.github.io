@@ -85,9 +85,7 @@ export default function CV(){
         <h3>{project.title}</h3>
         <time className="resume-project-date" dateTime={String(project.year)}>{project.year}</time>
        </header>
-       <ul className="resume-contributions">{contributions.map(item =>
-        <li key={item.en}><Localized {...item}/></li>
-       )}</ul>
+       <Bullets items={contributions}/>
        <div className="resume-project-links">
         <Link className="resume-study-pill" href={`/projects/${project.slug}/`}><Localized en="Project case study" zh="项目详解"/></Link>
         {project.repo&&<a href={project.repo}>GitHub <ArrowUpRight size={11} aria-hidden="true"/></a>}

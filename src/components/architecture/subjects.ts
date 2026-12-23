@@ -4,12 +4,12 @@ type Entry = readonly [Label, Label];
 type Boundary = { name: Label; tone: Tone; entries: Entry[] };
 type Diagram =
   | { type: 'components'; boundaries: Boundary[] }
-  | { type: 'plate'; asset: 'lease' | 'book' | 'watch' }
+  | { type: 'plate'; asset: 'lease' | 'book' }
   | { type: 'records'; columns: [Label, Label]; entries: Entry[] }
   | { type: 'native-interface' }
   | { type: 'volume-model' }
   | { type: 'deployment' }
-  | { type: 'vector'; asset: 'invocation' | 'ownership' | 'personal-agent' | 'recovery' };
+  | { type: 'vector'; asset: 'ownership' | 'personal-agent' };
 export interface Subject { id: string; title: Label; body: Label; detail?: Label; diagram: Diagram }
 export const subjects: Record<Project, Subject[]> = {
   originmark: [
@@ -45,7 +45,10 @@ export const subjects: Record<Project, Subject[]> = {
     { id:'invocation', title:t('One model call across process boundaries', '跨进程的一次模型调用'),
       body:t('The worker routes a model job to the selected engine. A persistent model process can keep the model loaded across invocations. The invocation ID ties a returned response to a particular attempt. The worker must still hold the lease when it commits that response.', '工作进程将模型任务路由到选定引擎。常驻模型进程可在多次调用之间保留已加载的模型。调用标识将返回值对应到具体尝试，提交该返回值时，工作进程仍须持有有效租约。'),
       detail: t("While the resident child is computing, the parent waits on its pipe and can heartbeat the job. A timeout or mismatched response closes that transport. Restarting the child gives the next request a fresh pipe, so a buffered reply from the interrupted call cannot be consumed as the next result.", "常驻子进程计算时，父进程等待管道回信，并可继续为任务发送心跳。超时或标识不匹配会关闭这条通信通道。下一次调用重新启动子进程并建立管道，避免读取上次中断时积压的回执。"),
-      diagram:{type:'vector',asset:'invocation'} },
+      diagram:{type:'records',columns:[t('Boundary','检查边界'),t('Guarantee enforced','保障的约束')],entries:[
+        [t('Queue routing','队列路由'),t('Dispatches the job only to workers hosting the requested engine, profile and device class.', '仅将任务投递给具备对应引擎、配置与设备类型的工作进程。')],
+        [t('Invocation ID','调用标识'),t('Pairs each pipe reply with one model call; any mismatch or timeout closes the pipe and restarts the child.', '将每次管道回执配对至单次模型调用；超时或标识不匹配即关闭管道并重启子进程。')],
+        [t('Attempt lease','认领租约'),t('Only the worker holding the active claim version in PostgreSQL may commit the returned output.', '仅持有 PostgreSQL 中当前有效认领版本的工作进程可将返回结果提交为正式产物。')]]} },
     { id:'publication', title:t('Publication and verification evidence', '发布与核验证据'),
       body:t('Publication encodes the output, signs it when the profile calls for credentials, then reopens the final bytes. Verification reports each kind of evidence separately. A readable payload identifies a recovered message. It cannot establish who signed a credential.', '发布时先编码产物，按配置签署凭据，再重新打开最终文件核验。报告分别给出各类证据。可读取的载荷能说明恢复出了哪条消息；签署方的身份还需要凭据和信任信息。'),
       detail: t("The verifier reopens the signed output. A release digest taken before signing would describe different bytes from the file a recipient downloads. The manifest, signature and trust decision are therefore checked against the file actually delivered.", "核验器会重新打开签名后的文件。若在签名前计算发行摘要，摘要就会描述另一串字节，与收件人下载的文件不符。因此，清单读取、签名检查和信任判断都以实际交付文件为依据。"),
@@ -114,11 +117,18 @@ export const subjects: Record<Project, Subject[]> = {
     {id:'recovery',title:t('Checkpoints, approval and reconciliation','检查点、审批与结果核对'),
       body:t('A checkpoint gives a replacement worker a durable place to resume. Approval suspends progress until a decision arrives. If an external action has already been sent and its response is lost, repeating the action could duplicate its effect. The run enters reconciliation so the outcome can be checked.', '检查点为接手的工作进程提供持久恢复位置。需要审批时，流程等待决定。若外部动作已经发出但回执丢失，重复操作可能产生第二次副作用。此时运行进入核对状态，以确认原动作的实际结果。'),
       detail: t("Consider an external write dispatched just before the worker stops. A missing acknowledgement leaves two possible histories at the receiver. The stored dispatch record is sufficient to identify the action for reconciliation. A committed local checkpoint, by contrast, can be read directly when execution resumes.", "设工作进程在派发外部写入后立即停止。缺少回执时，外部接收方可能已经执行，也可能尚未接收。持久化的派发记录能定位该核对哪次操作；已经提交到本地的检查点则可以在恢复时直接读取。"),
-      diagram:{type:'vector',asset:'recovery'} },
+      diagram:{type:'records',columns:[t('Step outcome','步骤状态'),t('Recovery behavior','恢复行为')],entries:[
+        [t('Committed checkpoint','已提交检查点'),t('A replacement worker reads the saved step result directly and advances to the next eligible node.', '接手的工作进程直接读取已保存的步骤结果，并推进至下一可执行节点。')],
+        [t('Pending approval','等待审批'),t('No external side effect has been sent; the step remains parked without holding a worker lease.', '尚未发出外部副作用，步骤静默挂起等待决定，不占用工作进程租约。')],
+        [t('Dispatched external write','已派发外部写入'),t('A missing receipt moves both step and run to uncertain so an operator reconciles against the remote record instead of replaying.', '回执丢失时将步骤与运行置为结果待核对，交由人工按派发记录与远端对齐而不盲目重放。')]]} },
     {id:'watch',title:t('Scheduled watches and pending items','定时关注任务与待投递条目'),
       body:t('A watch remembers the URLs already seen for that task. It fingerprints the title and summary of each item. If the same URL returns with changed text, the item becomes pending again. Pending items remain available across polling cycles, including a poll during quiet hours.', '每个关注任务记录自己见过的网址，并为标题与摘要计算内容指纹。同一网址的文字变化时，该项会再次进入待投递集合。待投递项可以跨轮询周期保留，因此免打扰时段读到的材料也能延后处理。'),
       detail: t("An unchanged item that was deferred overnight can still be selected the next morning. The pending flag survives the poll. If the owner removes that source in the meantime, selection clears the pending flag after checking the source and endpoint again.", "夜间延后的条目即使内容没有变化，次日仍可能被选中，因为轮询会保留待投递标记。若这期间所有者移除了来源，筛选阶段重新核对来源和端点后，会清除等待标记。"),
-      diagram:{type:'plate', asset:'watch'} },
+      diagram:{type:'records',columns:[t('Poll event','轮询事件'),t('Item state & fingerprint rule','条目状态与指纹规则')],entries:[
+        [t('First seen (quiet hours)','首次发现（免打扰时段）'),t('Records URL, first-seen time and title/summary fingerprint A; stays pending until the delivery window opens.', '记录网址、首次发现时间及标题/摘要指纹 A，保持待投递直至进入投递窗口。')],
+        [t('Unchanged repeat poll','内容未变的重复轮询'),t('Fingerprint A matches; delivered items stay delivered while deferred items keep their pending flag.', '指纹 A 未变；已投递条目不再重发，静默期延后的条目则保留待投递标记。')],
+        [t('Revised title or summary','标题或摘要修订'),t('New fingerprint B marks a delivered URL pending again while preserving queue order for items still waiting.', '新指纹 B 使已投递网址重新进入待投递；仍在队列中的条目更新指纹并保留原排队顺序。')],
+        [t('Source removed before send','投递前移除来源'),t('Pre-delivery recheck clears the pending flag for removed or hidden sources before assembling the digest.', '投递前复核来源与隐藏列表，移出范围的条目直接清除待发标记。')]]} },
     {id:'delivery',title:t('From a source to the member’s inbox','从资料来源到成员收件箱'),
       body:t('A connector reads within its resource grant. The resulting note keeps references to the material used. Delivery resolves the intended recipient and checks channel access again, because a binding that admitted an earlier request may have changed.', '连接器在授权范围内读取资源，生成的笔记保留所用材料的来源引用。投递时再次解析接收者并核验渠道权限，因为先前接收请求的绑定关系可能已经变化。'),
       detail: t("A citation identifies the source passage. The run reference identifies the execution that selected it. The delivery record identifies the recipient and the attempted handoff. Keeping these links separately lets a maintainer trace a missing message without regenerating a finished note.", "引文标识来源段落，运行引用标识挑选它的执行过程，投递记录则标识接收者与交付尝试。分开保留这三项关系，维护者便能追查消息为何没有送达，而不必重新生成已经完成的笔记。"),

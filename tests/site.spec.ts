@@ -283,7 +283,7 @@ test('TIDE editing examples present both sources under every transformation', as
      await expect(figure.locator('img[src$="' + scene + '-' + edit + '.webp"]')).toBeVisible();
    }
  }
- await expect(figure.getByRole('link', {name:'Figure 5'})).toHaveAttribute('href', /#page=14$/);
+ await expect(figure.getByRole('link')).toHaveCount(0);
 });
 test('worked paper equations fit the mobile reading column', async ({ page }) => {
  await page.setViewportSize({ width: 320, height: 800 });
@@ -569,7 +569,7 @@ test('TIDE explains the learned condition with the original vocabulary projectio
    const row = figure.getByRole('row', {name: new RegExp(model)});
    await expect(row).toContainText(word);
  }
- await expect(figure.getByRole('link')).toHaveAttribute('href', /pdf#page=17$/);
+ await expect(figure.getByRole('link')).toHaveCount(0);
  await expect(page.locator('img[src*="desk-guidance"]')).toHaveCount(0);
 });
 test('EPUB keeps the mobile device selected across all four actual panels', async ({page}) => {
@@ -736,8 +736,11 @@ test('project architecture figures preserve their evidence on desktop and mobile
   await page.keyboard.press('Escape');
   await expect(figure.getByRole('button')).toBeFocused();
   const detail = page.locator('.subsystem-figure');
-  await expect(detail).toHaveCount(slug === 'originmark' ? 2 : 1);
-  for (const caption of await detail.locator('figcaption').all()) await expect(caption).not.toBeEmpty();
+  const expectedSubsystems = slug === 'originmark' ? 1 : 0;
+  await expect(detail).toHaveCount(expectedSubsystems);
+  if (expectedSubsystems > 0) {
+   for (const caption of await detail.locator('figcaption').all()) await expect(caption).not.toBeEmpty();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await jumpToSection(page, slug === 'originmark' ? 'Verification evidence and calibration' : slug === 'epub-toolkit' ? 'Cross-language round trips and format validation' : 'Delivery and permissions');
   await expect(page.locator('#decisions').getByRole('heading', { level: 2 })).toBeInViewport();
@@ -1162,10 +1165,15 @@ test('printed research figures keep their composition and omit playback controls
  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
  for (const slug of ['tide', 'sasbo', 'sparse-meta-learning']) {
   await page.goto('/research/' + slug + '/');
-  const figure = page.locator(slug === 'tide' ? '#trajectory-figure figure' : slug === 'sasbo' ? '#mask-figure' : '#handoff-figure');
-  await expect(figure.locator(slug === 'tide' ? 'table' : 'picture img')).toBeVisible();
-  await expect(figure.getByRole('button')).toHaveCount(0);
-  await expect(figure.locator('figcaption')).toBeVisible();
+  const figure = page.locator(slug === 'tide' ? '#trajectory-figure figure' : slug === 'sasbo' ? '#paper-feature' : '#handoff-figure');
+  await expect(figure.locator(slug === 'sasbo' ? 'img' : 'table')).toBeVisible();
+  if (slug === 'sasbo') {
+   await expect(figure.locator('.paper-zoom')).toBeHidden();
+   await expect(figure.locator('button:not(.paper-feature-image)')).toHaveCount(0);
+  } else {
+   await expect(figure.getByRole('button')).toHaveCount(0);
+   await expect(figure.locator('figcaption')).toBeVisible();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
  }
 });
@@ -1175,7 +1183,7 @@ test('capture editorial figures at desktop reading width', async ({ page }) => {
  await page.emulateMedia({ colorScheme: 'light' });
  for (const [route, id, file] of [
   ['research/tide', 'trajectory-figure', 'tide-manifold'],
-  ['research/sasbo', 'mask-figure', 'sasbo-canvas'],
+  ['research/sasbo', 'sasbo-pixel-inspector', 'sasbo-canvas'],
   ['research/sparse-meta-learning', 'handoff-figure', 'sam-canvas'],
   ['projects/originmark', 'originmark-architecture', 'originmark-flow'],
   ['projects/epub-toolkit', 'epub-toolkit-architecture', 'epub-flow'],

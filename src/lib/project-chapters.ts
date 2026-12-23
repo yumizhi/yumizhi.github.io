@@ -12,17 +12,14 @@ export type ArticleFigure =
 
 export type CaseCheck = { title: Bilingual; body: Bilingual };
 export type CaseFigure = TechnicalFigureName
-  | 'compute-engines' | 'payload-frame' | 'agent-read-call'
+  | 'payload-frame' | 'agent-read-call'
   | ArticleFigure
-  | 'agent-context-boundary' | 'epub-restore-map'
   | 'om-architecture' | 'om-lineage' | 'om-issuance' | 'om-recovery' | 'om-evidence' | 'om-batch'
-  | 'coefficient'
-  | 'native' | 'invocation' | 'ownership' | 'recovery'
+  | 'native'
   | 'architecture'
   | 'originmark-pipeline'
   | 'epub-pipeline'
   | 'agent-pipeline'
-  | 'document-evidence' | 'watch-ledger'
   | 'merge-record'
   | 'archive-record' | 'worker-deployment'
   | 'workspace-preview'
@@ -123,7 +120,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Protect and Generate carry different kinds of evidence. Protect embeds a release token into an existing image so a payload detector can later recover that token from pixels and look up the issuing release; Generate runs TIDE from a prompt and seed to inject a known signal during sampling, which a presence detector tests against a calibrated threshold.",
           "保护已有图像与生成式水印产生的证据形态不同：Protect 向已有图像嵌入发布标识，载荷检测器可从像素解出标识并查回对应发布记录；Generate 则由 TIDE 在采样途中写入已知信号，存在性检测器据此与标定阈值比对。"),
       ] },
-      { figure: "compute-engines" },
       { title: copy("Transform-domain embedding",
           "变换域中的比特写入"), paragraphs: [
         copy("The classical engine packs a 96-bit release token with a 32-bit checksum into a 128-bit frame. Each block contributes one luminance coefficient to a bit position, shifting that coefficient to the nearest even or odd quantization level along the profile’s basis—operating directly on DCT coefficients or on the low-frequency Haar subband in the combined profile.",
@@ -132,9 +128,9 @@ export const projectArticles: Record<string, CaseSection[]> = {
           "图像足够大时，多个块共同为同一比特投票，越接近判决边界权重越低，解码器拼回消息帧后再以校验和筛查不一致读数。读出的标识用于关联发布记录，签名身份则由后续的凭证核验单独提供证据。"),
       ], figure: "09-originmark-classical-watermark" },
       { paragraphs: [
-        copy("Implementation-wise, the update computes the target shift on one coefficient and projects it back to pixels through its basis while leaving all other coefficients unchanged; the worked example below traces that quantization choice on a single coefficient.",
-          "实现中只需求出目标系数与原系数的差，再沿对应基函数分配回像素，其余系数保持不变；下面的数值示例单独取一个系数展示量化级选择。"),
-      ], figure: "coefficient" },
+        copy("Implementation-wise, the update computes the target shift on one coefficient and projects it back to pixels through its basis while leaving all other coefficients unchanged—for example, a normalized coefficient of 2.35 snaps to the nearest even level 2 to encode bit 0 or to the nearest odd level 3 to encode bit 1.",
+          "实现中只需求出目标系数与原系数的差，再沿对应基函数分配回像素，其余系数保持不变——例如以量化步长为单位，归一化系数 2.35 写 0 时取最近的偶数级 2，写 1 时取最近的奇数级 3，解码端直接依据量化级奇偶性读出比特。"),
+      ] },
       { title: copy("Neural payload encoding",
           "神经网络水印的消息编码"), paragraphs: [
         copy("Neural payload engines learn how to distribute message bits across pixels, while OriginMark enforces framing and acceptance rules around the network. For TrustMark Q and P, the adapter verifies 61-bit capacity, embeds in binary mode with BCH error correction, and accepts a readback only when the detector reports success with the expected mode and bit length.",
@@ -177,7 +173,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Inside the resident CPU runtime, the worker waits for a startup manifest before dispatching requests tagged with job ID, attempt fence, and a per-call token, continuing heartbeats while waiting on the pipe so inference latency never masquerades as worker death.",
           "在常驻推理实现中，工作进程等待子进程返回启动清单后再发送带任务编号、认领版本与单次调用标识的请求，并在等待管道期间持续发送心跳，避免模型耗时被误判为进程失活。"),
       ] },
-      { figure: "invocation" },
       { paragraphs: [
         copy("If a pipe reply arrives with a mismatched request ID—for instance, a stale response left after an interrupted call—the worker closes the pipe and terminates the child so the next call starts clean. Every response is also schema-validated and tagged with the serving replica’s actual build identity, and any late result must still pass the ledger’s lease check before publication.",
           "若管道回执携带不匹配的请求标识（例如上次中断调用残留的旧回复），工作进程立即关闭管道并终止子进程，确保下次调用从干净进程起步。工作进程还会校验响应结构并记录实际提供服务的副本版本，任何迟到结果在发布前仍须通过账本租约核验。"),
@@ -307,17 +302,15 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("The same plan handles both path collisions and asset pooling: two identically named chapters receive distinct destinations, whereas two differently named fonts with matching media type and content digest share one stored payload while retaining two ownership entries in the split map.",
           "同一份计划同时解决路径冲突与资源去重：同名章节被分配至独立目录，而文件名不同但媒体类型与内容摘要一致的字体则共享一份存储数据，同时在分卷映射中保留两条独立的归属记录。"),
       ] },
-      { figure: "ownership" },
       { paragraphs: [
         copy("Stylesheets require directory-aware URL rewriting: the engine resolves each relative URL against the original stylesheet, looks up the target’s new archive path, preserves any document fragment, and emits a path relative to the moved stylesheet—as shown below when volume two’s stylesheet moves under v2 while referencing a pooled pixel.png stored under v1.",
           "样式表要求基于所在目录改写相对 URL：引擎先按原样式表位置解析引用，查找目标成员的新路径并保留文档片段，再相对迁移后的样式表写出新地址；下图展示了第二卷样式表移入 v2 后引用 v1 共享 pixel.png 的改写过程。"),
       ] },
       { figure: "08-epub-resource-roundtrip" },
       { paragraphs: [
-        copy("Zooming from publication layout to one CSS declaration, the trace below restores the package directory omitted from the overview and follows a single URL across both merge and split.",
-          "从全书布局聚焦至单条 CSS 声明，下图补全总览略去的包目录，追踪同一 URL 在合订与拆分两阶段的完整改写。"),
+        copy("At the individual declaration level, the same rule accounts for the package directory: when volume two’s stylesheet moves into v2/OEBPS/Styles/, a relative reference such as ../Images/pixel.png resolves to the pooled asset at v1/OEBPS/Images/pixel.png and is rewritten to ../../../v1/OEBPS/Images/pixel.png, then restored to ../Images/pixel.png during split.",
+          "落到单条样式声明时，这一规则同样计入原书包目录：第二卷样式表移入 v2/OEBPS/Styles/ 后，原本的相对路径 ../Images/pixel.png 指向位于 v1/OEBPS/Images/pixel.png 的共享资源，因此被改写为 ../../../v1/OEBPS/Images/pixel.png，拆分时再精确还原为 ../Images/pixel.png。"),
       ] },
-      { figure: "epub-path-roundtrip" },
       { paragraphs: [
         copy("Because two different relative spellings can resolve to the same target, a simple reverse URL table would lose information. Instead, the merger records each rewritten occurrence’s ordinal position and original string under its source file, keeping reversal exact even when URL lengths change.",
           "由于两种不同写法可能指向同一目标，简单的反向 URL 表会丢失原始写法。合并器因此按文档遍历顺序记录每处改写的序号与原始字符串，即使新旧地址字符长度不同也能精确还原。"),
@@ -334,7 +327,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("For each volume, restoring bytes to their original local path satisfies navigation links while restoring local manifest IDs satisfies spine lookup—letting both Light and Shade recover their original text item and internal chapter path into separate ZIP archives.",
           "还原单卷时，将文件字节写回原路径使目录链接重新生效，恢复本卷清单标识则使书脊准确指向正文，《光》与《影》因此得以在各自独立的 ZIP 中恢复原有的 text 条目与内部章节路径。"),
       ] },
-      { figure: "epub-restore-map" },
       { paragraphs: [
         copy("Before emitting a volume, the reader verifies every manifest resource against the merged ZIP index and checks that each spine ID belongs to that volume, reporting both volume name and missing path on failure. Rewriting then replays the exact document-order traversal to restore original URL strings at each recorded ordinal, raising an error if edits outlast the document.",
           "输出分卷前，引擎对照合订 ZIP 索引校验全部清单资源，并核查每个书脊标识均归属本卷，缺失时直接报告卷名与路径。随后按相同文档顺序遍历引用，在记录的序号处写回原始 URL；若改写记录超出文档末尾则立即报错。"),
@@ -357,7 +349,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("Because the worker reads the ZIP central directory first, initial inspection extracts only package metadata and navigation while leaving large images and fonts compressed; binary payloads are decompressed only when a merge deduplicates shared assets, letting readers confirm volume order before paying that I/O cost.",
           "工作线程优先读取 ZIP 中央目录，初步检查仅解压包元数据与导航，大图与字体保持压缩；直至正式合订对共享资源去重时才读取二进制载荷，让读者先确认卷序再承担解压开销。"),
       ] },
-      { figure: "epub-worker-handoff" },
       { paragraphs: [
         copy("Merging emits a named Blob and splitting emits one per volume; opening any result in Inspect wraps those same bytes directly as a File without rewriting the archive, so readers can verify output and return to the original queue intact. Canceling terminates the active worker and invalidates its pending request before the next task spawns a fresh thread.",
           "合订返回单个带文件名 Blob，拆分则为每卷分别返回；将产物直接送入检查视图时界面复用同一字节缓冲创建 File，无需二次写包，且保留原选书队列。取消任务会立即终止当前工作线程并作废待处理请求，后续任务再启动新线程。"),
@@ -423,7 +414,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("For a Pi model step, the worker resolves the agent version, intersects its collections and tools with deployment grants, resolves a permitted model alias, and merges retrieved excerpts with upstream citations—deduplicating by hash, locator, and line number up to eight entries—before instantiating a fresh Pi agent with step instructions, authorized read tools, and an empty message list.",
           "进入 Pi 模型步骤时，工作进程先解析智能体版本、将其声明的知识集合与工具同部署授权取交集并核对模型别名，再将检索摘录与上游引用按哈希、定位符和行号去重（最多保留八条），随后创建消息列表为空的全新 Pi 实例，注入步骤指令、获准读取工具与带行号的证据输入。"),
       ] },
-      { figure: "agent-context-boundary" },
       { paragraphs: [
         copy("Each read tool binds to one configured resource. Before invoking the model, the adapter rechecks alias authorization and reserves member quota while leaving database commits solely to the worker—keeping tool outputs, model proposals, and committed artifacts distinct in the run log.",
           "每个读取工具均绑定至指定资源；发起模型请求前，适配器复核别名权限并预留成员额度，数据库提交权仍由工作进程独占，使运行日志清晰区分工具读回的数据、模型候选答复与正式提交产物。"),
@@ -441,7 +431,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("The personal context builder enforces both token estimates and serialized byte budgets: active session tasks come from the current conversation, confirmed memories rank by relevance, and the two most recent turns take priority before selected turns are re-ordered by ID for Pi—while retrieved notes travel separately with the current prompt.",
           "个人上下文构建器同时约束估算词元数与序列化字节预算：活动任务取自当前会话，已确认记忆按相关性筛选，会话历史优先保留最近两轮并按原始编号重排后交给 Pi，检索笔记则随当次请求单独传入。"),
       ] },
-      { figure: "document-evidence" },
     ),
     section(
       "implementation", copy("Durable workflow execution",
@@ -457,7 +446,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("When a run’s lease expires, recovery inspects the active node: an already dispatched, non-idempotent action moves both step and run to uncertain so an operator can reconcile the concrete record against the remote system, whereas a pending approval simply stays parked without holding a worker.",
           "租约过期时，恢复流程检查当前活动节点：对已派发且不宜重放的外部操作，将步骤与运行置为结果待核对，交由操作者按具体记录与远端对齐；而等待审批的步骤尚未授权，可直接静默驻留并释放工作进程。"),
       ] },
-      { figure: "recovery" },
       { paragraphs: [
         copy("Artifact nodes and project-inbox notifications commit their local records inside the same SQLite transaction as the step checkpoint, linking every published deliverable directly back to its originating run and step.",
           "产物节点与项目收件箱通知均在与步骤检查点同一笔 SQLite 事务中写入本地记录，确保每份交付物均可直接追溯至生成它的运行与步骤。"),
@@ -479,7 +467,6 @@ export const projectArticles: Record<string, CaseSection[]> = {
         copy("On each poll, the collector reads the latest snapshot per endpoint, deduplicates identical URLs across sources, and keys items persistently by task and URL using a fingerprint over title and summary (leaving body-only edits on the target page undetected).",
           "采集器按端点读取最近一次成功轮询快照，在单轮内对跨来源重复 URL 去重，并按“任务 + URL”持久索引，基于标题与摘要生成内容指纹（仅发生于正文页面的改动不触发重发）。"),
       ] },
-      { figure: "watch-ledger" },
       { paragraphs: [
         copy("Items discovered during quiet hours stay pending with their original first-seen timestamp until morning delivery even if their title updates while waiting, whereas a new fingerprint after delivery starts a fresh pending cycle—preserving queue order while allowing revised stories to resurface.",
           "免打扰时段发现的条目在等待晨间投递期间保持待发状态并保留首次发现时间（即便期间标题修订）；而已投递条目若出现新指纹，则开启新一轮待发周期，兼顾排队顺序与修订重现。"),

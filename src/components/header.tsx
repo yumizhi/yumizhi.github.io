@@ -3,7 +3,7 @@
 import { useMaterial, useMaterialMenu } from './liquid-glass/use-material';
 import { RailGlass, useScrollChrome } from './scroll-chrome';
 import { MenuPopup } from './ui/coss/menu';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLinkStatus } from 'next/link';
 import { useTheme } from 'next-themes';
@@ -199,23 +199,32 @@ export function Header({ index }: { index: SearchItem[] }) {
       <span className="sr-only" id="main-navigation-label"><Localized en="Main navigation" zh="主导航" /></span>
       <div className="header-inner">
         <RailGlass floating={chrome !== 'top'}/>
+        <TransitionLink href="/" className="rail-identity">
+          <Localized en="Yihan Meng" zh="蒙一涵" />
+        </TransitionLink>
         <SegmentedControl render={<nav aria-labelledby="main-navigation-label"/>} className="site-rail" lens={lens} data-glass-selection={lens ? undefined : ""}>
           {destinations.map(({ href, icon: Icon, en, zh, primary, count }, position) => (
-            <TransitionLink
-              key={href}
-              className="destination"
-              href={href}
-              aria-labelledby={`destination-${position}`}
-              aria-current={active === href ? 'page' : undefined}
-              data-selected={active === href || undefined}
-              data-primary={primary || undefined}
-              data-count={count}
-            >
-              {lens && active === href && <span aria-hidden="true" data-glass-highlight=""/>}
-              <Icon size={17} aria-hidden="true" />
-              <span className="destination-label" id={`destination-${position}`}><Localized en={en} zh={zh} /></span>
-              <NavigationFeedback />
-            </TransitionLink>
+            <Fragment key={href}>
+              {position === 3 && (
+                <span className="rail-section-label" aria-hidden="true">
+                  <Localized en="Archive" zh="归档" />
+                </span>
+              )}
+              <TransitionLink
+                className="destination"
+                href={href}
+                aria-labelledby={`destination-${position}`}
+                aria-current={active === href ? 'page' : undefined}
+                data-selected={active === href || undefined}
+                data-primary={primary || undefined}
+                data-count={count}
+              >
+                {lens && active === href && <span aria-hidden="true" data-glass-highlight=""/>}
+                <Icon size={17} aria-hidden="true" />
+                <span className="destination-label" id={`destination-${position}`}><Localized en={en} zh={zh} /></span>
+                <NavigationFeedback />
+              </TransitionLink>
+            </Fragment>
           ))}
         </SegmentedControl>
         <div className="header-actions">

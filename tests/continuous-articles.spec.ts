@@ -60,7 +60,9 @@ for (const language of ['en', 'zh'] as const) {
         await expect(article.locator('.code-design, pre')).toHaveCount(0);
         expect(await article.locator('.case-prose p').count()).toBeGreaterThanOrEqual(10);
         if (language === 'zh') {
-          for (const selector of ['.struct-arch-figure figcaption', '.subsystem-figure h4', '.struct-pipeline-figure figcaption']) {
+          const selectors = ['.struct-arch-figure figcaption', '.struct-pipeline-figure figcaption'];
+          if (await article.locator('.subsystem-figure').count() > 0) selectors.push('.subsystem-figure h4');
+          for (const selector of selectors) {
             const labels = article.locator(selector);
             expect(await labels.count()).toBeGreaterThan(0);
             for (const label of await labels.all()) {
@@ -80,12 +82,16 @@ for (const language of ['en', 'zh'] as const) {
 test('paper mechanisms remain readable without motion or playback controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [slug, id] of [['tide','trajectory-figure'], ['sasbo','mask-figure'], ['sparse-meta-learning','handoff-figure']]) {
+  for (const [slug, id] of [['tide', 'trajectory-figure'], ['sasbo', 'paper-feature'], ['sparse-meta-learning', 'handoff-figure']]) {
     await page.goto('/research/' + slug + '/#' + id);
     const figure = page.locator('#' + id);
-    await expect(figure.locator(slug === 'tide' ? 'table' : 'picture img')).toBeVisible();
-    await expect(figure.locator('figcaption')).toBeVisible();
-    await expect(figure.getByRole('button')).toHaveCount(0);
+    await expect(figure.locator(slug === 'sasbo' ? 'img' : 'table')).toBeVisible();
+    if (slug === 'sasbo') {
+      await expect(figure.locator('button:not(.paper-feature-image)')).toHaveCount(0);
+    } else {
+      await expect(figure.locator('figcaption')).toBeVisible();
+      await expect(figure.getByRole('button')).toHaveCount(0);
+    }
     await expect(page.locator('#method .paper-equation').first()).toBeVisible();
     await expect(page.locator('#method, #verification').filter({ hasText: /27.1%|64.3%|144.21/ })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

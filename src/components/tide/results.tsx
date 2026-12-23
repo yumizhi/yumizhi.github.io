@@ -54,7 +54,6 @@ export function TideResults() {
       ))}
     </div>
     <figcaption><Localized en="Two watermarked images before and after editing. Cropping changes the field of view. Blur and JPEG preserve the framing but change the fine detail. The verifier receives the edited image alone."
-      zh="两组水印图像及其编辑版本。裁剪改变取景范围，模糊和 JPEG 保留构图，却改变局部细节。核验者实际拿到的是编辑后的单幅图像。"/> <a href={asset('/files/tide-neurips-2026.pdf')+'#page=14'}><Localized en="Figure 5" zh="图 5"/></a>{' · '}
-      <a href={asset('/files/tide-neurips-2026.pdf')+'#page=21'}><Localized en="Figure 9" zh="图 9"/></a></figcaption>
+      zh="两组水印图像及其编辑版本。裁剪改变取景范围，模糊和 JPEG 保留构图，却改变局部细节。核验者实际拿到的是编辑后的单幅图像。"/></figcaption>
   </figure>;
 }

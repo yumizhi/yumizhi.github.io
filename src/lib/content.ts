@@ -63,7 +63,7 @@ export type Project = {
 };
 export const projects:Project[] = [{
   slug: 'personal-agent', title: 'Personal Agent', category: 'Agent workspace', categoryZh: '智能体工作台', year: 2026,
-  cardSummary: { en: 'A self-hosted agent and workflow workspace where scheduled source watches deliver cited notes, link each report back to a replayable run, and route updates to a connected chat.', zh: '自托管智能体与工作流工作台：定时信源追踪自动生成带出处的阅读笔记，每份报告可回溯至可回放的执行记录，并同步投递至绑定聊天渠道。' },
+  cardSummary: { en: 'An autonomous agent and workflow workspace uniting least-privilege capability isolation, fault-tolerant long-horizon execution, and source-grounded research briefings.', zh: '自主智能体与工作流工作台：融合最小权限能力隔离、容错长程任务编排与原文级可溯源研究简报。' },
   summary: 'Personal Agent pairs a member workspace with an authoring Studio. Members follow topics and receive reports on the web or in a linked chat. In Studio, authors configure an agent’s tools, connect workflow steps, and publish a version that others can run.',
   summaryZh: 'Personal Agent 分为个人工作台与 Studio 两个入口：成员持续关注主题，在网页或绑定聊天中接收报告；作者在 Studio 配置智能体工具、编排工作流，并将选定版本发布为可供成员运行的应用。',
   description: 'Members manage sources, schedules, and delivered reports. Studio hosts the agent and workflow editors, evaluations, and published applications.',
@@ -91,7 +91,7 @@ export const projects:Project[] = [{
   ],
 }, {
   slug: 'originmark', title: 'OriginMark', category: 'Image provenance', categoryZh: '图像溯源', year: 2026,
-  cardSummary: { en: 'Generates and marks images across classical, neural, and diffusion engines, then verifies delivered files with watermark evidence and C2PA credentials reported separately.', zh: '面向经典、神经网络与生成式引擎的图像溯源平台：支持生成写入与已有图像保护，并对交付文件独立核验，分别报告水印证据与 C2PA 签名凭证。' },
+  cardSummary: { en: 'A multi-paradigm image provenance platform unifying classical, neural, and diffusion watermarking with closed-loop C2PA attestation and decoupled three-axis verification.', zh: '多范式图像溯源平台：统一经典、深度神经与扩散生成水印，配套闭环 C2PA 凭证签发与三维解耦核验。' },
   summary: 'OriginMark handles both generation-time marking with TIDE and post-hoc protection for existing images. Before release, the worker reads the watermark back from the finished file and stores that evidence alongside the signature check.',
   summaryZh: 'OriginMark 支持两类图像保护：新图可通过 TIDE 在生成时写入水印，已有图像也可在发布前嵌入载荷。签发前，后台从实际交付文件回读水印，并将检测结果与签名核验记录一并写入发布记录。',
   description: 'The workspace supports TIDE generation, protection of existing images, and verification of exported files. Watermark detection and signature integrity have separate results.',
@@ -114,7 +114,7 @@ export const projects:Project[] = [{
 }, {
   slug: 'epub-toolkit', title: 'EPUB Toolkit', category: 'Open-source software', categoryZh:'开源软件', year: 2026,
   summaryZh: '一套电子书的不同分卷可能同时包含 chapter1.xhtml 与 cover.jpg。合并时，EPUB Toolkit 为每一卷分配独立路径并保留原有章节顺序；分卷记录随合集保存，日后拆分时可完整还原各卷内容。',
-  cardSummary: { en: 'Combines volumes into one EPUB with a unified table of contents, while embedding the per-volume map needed to split it back cleanly.', zh: '将多卷电子书合并为统一目录的单个 EPUB，并在书内保存分卷映射，日后仍可按原卷无损拆分。' },
+  cardSummary: { en: 'A local-first EPUB 2/3 compilation engine with lossless multi-volume asset deduplication, reversible reference canonicalization, and cross-implementation standards conformance.', zh: '本地优先的 EPUB 2/3 合集编译引擎：支持共享资源无损去重、双向可逆结构归约与跨实现标准校验。' },
   summary: 'Two volumes of an ebook can both contain chapter1.xhtml and cover.jpg. EPUB Toolkit gives each volume its own paths inside the collection, preserves the original chapter order, and embeds a split record that makes the merge reversible.',
   description: 'The merge queue sets the order of the volumes. The exported book supports a grouped or continuous table of contents and carries its own split record.',
   descriptionZh: '合并队列里的排列顺序就是分卷顺序。导出时可以按卷编排目录，也可以让章节连续排列，合集内附有拆分所需的映射记录。',

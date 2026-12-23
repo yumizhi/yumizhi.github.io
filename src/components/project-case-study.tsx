@@ -8,8 +8,6 @@ import { ProjectArchitecture } from './project-architecture';
 import { TechnicalFigure } from './technical-figure';
 import { ArticlePlate } from './article-plate';
 import { InlineSubject } from './architecture/inline-subject';
-import { DocumentEvidence } from './architecture/document-evidence';
-import { AgentContextBoundary, RestoredVolumes } from './project-record-figures';
 import { OriginMarkFigure } from './originmark-figure';
 import { asset } from '@/lib/paths';
 import { ProjectStage } from './project-stage';
@@ -24,10 +22,8 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case '04-agent-landscape': case '05-agent-context-assembly': case '06-agent-durable-execution':
     case '07-epub-landscape': case '08-epub-resource-roundtrip': case '09-originmark-classical-watermark':
       return <TechnicalFigure name={kind} />;
-    case 'compute-engines': case 'payload-frame': case 'agent-read-call':
+    case 'payload-frame': case 'agent-read-call':
       return <ArticlePlate kind={kind} id={kind} />;
-    case 'agent-context-boundary': return <AgentContextBoundary />;
-    case 'epub-restore-map': return <RestoredVolumes />;
     case 'om-architecture': case 'om-lineage': case 'om-issuance': case 'om-recovery':
       return <OriginMarkFigure name={kind} />;
     case 'om-evidence': return <table className="deployment-receipts case-evidence-table"><caption><Text en="How to read a verification case" zh="核验报告的三个读数" /></caption>
@@ -40,16 +36,13 @@ function CaseFigure({kind,project}:{kind: NonNullable<CaseBlock['figure']>; proj
     case 'om-batch': return <figure className="article-plate"><img loading="lazy" src={asset('/images/projects/originmark-batch.webp')} width={1440} height={1155} alt="Studio · Batch" />
       <figcaption><Text en="Batch selection in Studio. Each source image keeps its own thumbnail and file identity within the selection." zh="Studio 中的批量选片。每张入选图像都有独立的缩略图和文件身份。" /></figcaption></figure>;
     case 'workspace-preview': return <div className="workflow-preview"><ProjectStage project={project} /></div>;
-    case 'coefficient': return <ArticlePlate kind="coefficient" id="coefficient-study" />;
-    case 'native': case 'invocation': case 'ownership': case 'recovery': return <SystemFigure kind={kind} />;
+    case 'native': return <SystemFigure kind={kind} />;
     case 'architecture': return <ProjectArchitecture slug={project.slug} />;
     case 'originmark-pipeline': return <ArticlePlate kind="lease" id="originmark-lease-recovery" />;
     case 'epub-pipeline': return <ArticlePlate kind="book" id="epub-compiler-pipeline" />;
     case 'agent-pipeline': return <InlineSubject project="personal-agent" subjectId="request" id="agent-checkpoint-pipeline" />;
     case 'archive-record': return <InlineSubject project="epub-toolkit" subjectId="record" id="epub-record-fields" />;
     case 'worker-deployment': return <InlineSubject project="personal-agent" subjectId="deployment" id="agent-host-deployment" />;
-    case 'watch-ledger': return <ArticlePlate kind="watch" id="watch-item-history" />;
-    case 'document-evidence': return <DocumentEvidence />;
     case 'merge-record': return <EpubEngineStory />;
     case 'epub-docs': return project.repo && <div className="case-project-reference">
       <a href={project.repo+'/blob/60707c4737cc39559a13a4b94b30a22ca37b1d4b/ts/src/merge-record.ts'} target="_blank" rel="noreferrer"><Text en="Merge record source" zh="合并记录源码" /><ArrowUpRight size={15} /></a>

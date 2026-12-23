@@ -39,7 +39,7 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: { project: Pro
         </PlateSheen>
       )}
       <div className="project-card-copy">
-        <p className="project-card-category"><Localized en={project.category} zh={project.categoryZh ?? project.category} />{!project.demo && <Localized en=" · Case study · No public demo" zh=" · 案例 · 无公开演示" />}</p>
+        <p className="project-card-category"><Localized en={project.category} zh={project.categoryZh ?? project.category} /></p>
         <Heading lang="en">
           <Link href={href}>{project.title}</Link>
         </Heading>

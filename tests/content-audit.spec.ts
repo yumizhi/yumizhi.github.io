@@ -18,8 +18,7 @@ test('Chinese paper introductions and citation targets remain accessible', async
     await cite.focus();
     await expect(cite).toBeFocused();
     if (slug === 'tide') {
-      const link = page.locator('.token-projection figcaption a');
-      await expect(link).toHaveCSS('text-decoration-line', 'underline');
+      await expect(page.locator('.token-projection figcaption a')).toHaveCount(0);
       await expect(page.locator('#image-comparison .figure-instruction')).toBeVisible();
     }
   }

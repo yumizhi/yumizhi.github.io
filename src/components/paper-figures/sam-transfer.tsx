@@ -1,4 +1,3 @@
-import { asset } from '@/lib/paths';
 import { Localized } from '../language';
 import './evidence-figure.css';
 
@@ -93,9 +92,8 @@ export function SamTransfer() {
       </tbody>
     </table>
     <figcaption><Localized
-      en="Attack success rates for SAM on the six evaluation-only targets in Table I. The two experiments use different amplitude limits and different numbers of changed pixels. Bold marks the highest transfer rate in each column; bars share a 0–100% scale."
-      zh="表 I 中仅用于评估的六个目标模型，表中为 SAM 的攻击成功率。两组实验的幅度上限和改动像素数均不同。粗体标出每列最高迁移率，条形按统一的 0–100% 刻度绘制。"
-    />{' '}<a href={asset('/files/sparse-meta-learning-ijcnn-2024.pdf') + '#page=6'} target="_blank" rel="noreferrer">
-      <Localized en="Paper, Tables II–III" zh="论文表 II–III" /></a></figcaption>
+      en="Attack success rates for SAM on the six evaluation-only targets held outside the surrogate pool. The two experiments use different amplitude limits and different numbers of changed pixels. Bold marks the highest transfer rate in each column; bars share a 0–100% scale."
+      zh="池外独立评估的六个目标模型上 SAM 的攻击成功率。两组实验的幅度上限和改动像素数均不同。粗体标出每列最高迁移率，条形按统一的 0–100% 刻度绘制。"
+    /></figcaption>
   </figure>;
 }

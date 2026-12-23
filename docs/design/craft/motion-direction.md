@@ -1,5 +1,7 @@
 # Motion direction for the portfolio
 
+> Companion guide: read [Design, Typography, Narrative & Motion Playbook](./design-playbook.md) alongside this document before changing navigation, UI controls, cards, inline figures, or copy.
+
 A reader should be able to follow the selected work from a directory into its article, open a figure, and return to the same reading position. The Site Shell, page grid, footer and global tools establish the frame. The selected work or control supplies the visual cue. The home portrait and biography form one composition. Returning to Home displays both at their restored position.
 
 ## Navigation

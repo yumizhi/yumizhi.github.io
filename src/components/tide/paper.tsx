@@ -1,6 +1,5 @@
 import { studyOpenings } from '../paper-figures/study-openings';
 import type { Paper } from '@/lib/content';
-import { asset } from '@/lib/paths';
 import { Localized } from '../language';
 import { PaperArticle } from '../paper-article';
 import { PaperTitle } from '../paper-title';
@@ -31,7 +30,7 @@ export function TidePaper({paper}:{paper:Paper}) {
         zh="写入步将采样轨迹一分为二：此前带水印与无水印采样共享完全相同的潜变量状态，此后模型需将写入的模板延续至最终成图。由于模板与辅助条件针对特定写入步联合训练，该时刻的选择直接权衡早期构图保真与后续传播深度。" /></span></p>
       <div id="tide-tau-explorer"><TideInjectionMath/></div>
       <p className="tide-prose"><Localized en="The mask selects specific latent channels and a frequency band on the centered grid, where each complex coefficient encodes amplitude and phase across the image plane. At verification time, the detector must reproduce that exact channel and frequency indexing; any index shift changes which complex coefficients enter the distance even when the rendered image appears unchanged." zh="掩码在中心化频率网格上选定特定潜变量通道与频带，每个复系数共同编码该空间频率的幅度与相位，并经逆变换叠加至整个画面。因此核验端必须严格复现构造时的通道与频率索引：一旦索引偏移，即便成图在视觉上几乎无异，参与距离计算的复系数也会错位。" /></p>
-      <p className="tide-prose"><Localized en="Because the latent itself is real-valued, its Fourier spectrum must obey Hermitian symmetry: opposite frequencies carry complex-conjugate pairs such as a + ib and a − ib so that the inverse transform remains real. The binary mask specifies only where to write, so Appendix C enforces this conjugate symmetry explicitly on both the learned template and the modified spectrum." zh="由于潜变量本身为实值张量，其傅里叶频谱必须满足共轭对称：相反频率处的系数须成共轭对（如 a + ib 与 a − ib），逆变换后才能还原为实信号。二值掩码仅规定写入位置，因此附录 C 对复数模板及写入后的频谱显式施加了这一共轭对称约束。" /></p>
+      <p className="tide-prose"><Localized en="Because the latent itself is real-valued, its Fourier spectrum must obey Hermitian symmetry: opposite frequencies carry complex-conjugate pairs such as a + ib and a − ib so that the inverse transform remains real. The binary mask specifies only where to write, so TIDE enforces this conjugate symmetry explicitly on both the learned template and the modified spectrum." zh="由于潜变量本身为实值张量，其傅里叶频谱必须满足共轭对称：相反频率处的系数须成共轭对（如 a + ib 与 a − ib），逆变换后才能还原为实信号。二值掩码仅规定写入位置，因此 TIDE 在写入时对复数模板及修改后的频谱显式施加了这一共轭对称约束。" /></p>
       <h3 className="paper-subsection"><Localized en="Learning the template and condition" zh="模板与辅助条件的联合学习" /></h3>
       <TideTrainingMath/>
       <TokenProjection/>
@@ -49,13 +48,6 @@ export function TidePaper({paper}:{paper:Paper}) {
       <TideComparison original="/images/tide-results-original.webp" caption={paper.imageCaption} />
       <p className="tide-prose"><Localized en="Because that bound governs the recovered latent rather than pixel space, an edit such as cropping alters both the encoder input and every subsequent inversion step. A visually subtle pixel edit therefore implies no direct upper bound on e until propagated through partial inversion; the plate below shows representative transformations evaluated in the paper." zh="由于上述上界作用于反演后的潜变量而非像素空间，裁剪等操作会同时改变编码器输入及此后的每一步反演。因此，肉眼看来细微的像素改动并不能直接推出 e 的数值上界，必须经由部分反演实测其对掩码频带的影响；下图展示了论文评测的代表性编辑样本。" /></p>
       <TideResults />
-
-
-      <p className="tide-prose tide-sources"><Localized en="Derivations & proofs in the manuscript" zh="论文原文推导与详证"/>{' · '}
-        <a href={asset(paper.paper)+'#page=7'}><Localized en="Detection and fidelity" zh="检测与保真度分析"/></a>{' · '}
-        <a href={asset(paper.paper)+'#page=19'}><Localized en="Combined edits" zh="复合算子分析"/></a>{' · '}
-        <a href={asset(paper.paper)+'#page=21'}><Localized en="Injection timing and ablations" zh="写入时刻与机理消融"/></a>
-      </p>
     </section>
   </PaperArticle>;
 }

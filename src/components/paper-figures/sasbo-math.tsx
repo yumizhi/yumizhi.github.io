@@ -1,55 +1,15 @@
 import { Localized } from '../language';
-import { ArticlePlate } from '../article-plate';
 import { PaperEquation } from './paper-equation';
-import './evidence-figure.css';
-import './worked-figures.css';
 
 const tex = String.raw;
-const pixelSplit = { borderInlineStart: '1px solid var(--border-subtle)' } as const;
-const pixelGroup = {
-  fontSize: '.75rem',
-  fontWeight: 500,
-  color: 'var(--paper-caption)',
-  paddingBlockEnd: '.15rem',
-  borderBlockEnd: '1px solid var(--border-subtle)',
-} as const;
-
 
 export function SasboMaskMath() {
   return <>
     <PaperEquation number="2" math={tex`\delta=M\odot E,\qquad M_j\in\{0,1\}`} />
     <p className="tide-prose"><Localized
-      en="The binary mask M selects individual channel coordinates rather than whole pixels—modifying red and green at one location uses two coordinates—while E supplies each selected channel’s sign and size."
-      zh="二值掩码 M 逐通道选择坐标而非按整像素计数——同一像素同时改动红、绿两路即占两个坐标——幅度矩阵 E 则决定每个打开通道的符号与大小。"
+      en="The binary mask M selects individual channel coordinates rather than whole pixels, while E supplies each selected channel’s sign and size—for instance, opening the red and blue gates in one pixel with amplitudes +3 and +1 yields two nonzero coordinates in δ = M ⊙ E while closed gates zero out the remaining channels."
+      zh="二值掩码 M 逐通道选择坐标而非按整像素计数，幅度矩阵 E 则决定每个打开通道的符号与大小——例如仅在单个像素内打开红、蓝两路开关（幅度分别为 +3 与 +1），在 δ = M ⊙ E 中即计为两个非零坐标，其余关闭开关对应的通道改动均严格归零。"
     /></p>
-    <figure className="mask-product" id="sasbo-coordinate-product">
-      <table aria-label="M ⊙ E">
-        <colgroup>
-          <col style={{ width: '33%' }} />
-          <col style={{ width: '16.75%' }} />
-          <col style={{ width: '16.75%' }} />
-          <col style={{ width: '16.75%' }} />
-          <col style={{ width: '16.75%' }} />
-        </colgroup>
-        <thead>
-          <tr>
-            <td aria-hidden="true" style={{ paddingBlockEnd: '.15rem' }} />
-            <th scope="colgroup" colSpan={3} style={pixelGroup}><Localized en="Pixel 1" zh="像素 1" /></th>
-            <th scope="colgroup" style={{ ...pixelGroup, ...pixelSplit }}><Localized en="Pixel 2" zh="像素 2" /></th>
-          </tr>
-          <tr>
-            <th scope="col"><Localized en="Coordinate" zh="通道坐标" /></th>
-            {['R₁','G₁','B₁','R₂'].map((name, i) => <th key={name} scope="col" style={i === 3 ? pixelSplit : undefined}>{name}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row"><Localized en="Amplitude" zh="幅度" /> E</th>{[3,-2,1,2].map((n,i)=><td key={i} style={i===3?pixelSplit:undefined}>{n>0?'+'+n:'−'+(-n)}</td>)}</tr>
-          <tr><th scope="row"><Localized en="Gate" zh="开关" /> M</th>{[1,0,1,0].map((n,i)=><td key={i} style={i===3?pixelSplit:undefined}><span className="gate-symbol" data-open={n===1} aria-hidden="true" />{n}</td>)}</tr>
-          <tr><th scope="row"><Localized en="Change" zh="改动" /> δ</th>{['+3','0','+1','0'].map((n,i)=><td key={i} data-changed={n!=='0'} style={i===3?pixelSplit:undefined}>{n}</td>)}</tr>
-        </tbody>
-      </table>
-      <figcaption><Localized en="One sampled mask across four channel coordinates spanning two pixels. Red and blue in Pixel 1 retain their amplitudes, while closed gates zero out the remaining entries." zh="跨两个像素的四个通道坐标示例：像素 1 的红、蓝通道保留各自幅度，其余关闭开关对应的改动归零。" /></figcaption>
-    </figure>
     <p className="tide-prose"><Localized
       en="Once a gate is open, ordinary gradients can refine its amplitude, whereas a hard threshold on the gate itself carries no useful derivative. SASBO therefore learns each gate’s opening probability: every sampled mask stays binary, while the expected loss varies smoothly with those probabilities."
       zh="开关打开后可直接沿梯度微调幅度，但对硬阈值开关本身求导无法指导位置替换。SASBO 因此转而学习每个开关的开启概率：每次采出的掩码仍严格二值，而期望损失随概率连续可微。"
@@ -66,14 +26,9 @@ export function SasboArmMath() {
       M_j^+ &= \mathbf 1[u_j>1-p_j]
     \end{aligned}`} />
     <p className="tide-prose"><Localized
-      en="Both antithetic masks share one uniform draw u: M⁻ opens coordinate j at the lower end of [0, 1] and M⁺ opens it at the upper end, each with marginal probability pⱼ. Whenever both masks agree on j—including on the overlap when pⱼ > ½—that coordinate cancels out of the loss difference; only draws where exactly one mask activates j isolate its effect."
-      zh="一对对偶掩码共用同一均匀抽样 u：M⁻ 在 [0, 1] 的低端打开坐标 j，M⁺ 在高端打开它，两者边缘概率均为 pⱼ。只要两张掩码在 j 上取值一致（包括 pⱼ > ½ 时的重叠区间），该坐标在损失差中即相互抵消；唯有仅有一侧打开 j 时，损失差才反映该位置的影响。"
+      en="Both antithetic masks share one uniform draw u: M⁻ opens coordinate j at the lower end of [0, 1] and M⁺ opens it at the upper end, each with marginal probability pⱼ. Whenever both masks agree on j—including on the overlap when pⱼ > ½—that coordinate cancels out of the loss difference; only draws where exactly one mask activates j isolate its effect. For instance, at pⱼ = 0.3, a shared draw u = 0.15 opens only M⁻, u = 0.85 opens only M⁺, and u = 0.50 leaves both closed."
+      zh="一对对偶掩码共用同一均匀抽样 u：M⁻ 在 [0, 1] 的低端打开坐标 j，M⁺ 在高端打开它，两者边缘概率均为 pⱼ。只要两张掩码在 j 上取值一致（包括 pⱼ > ½ 时的重叠区间），该坐标在损失差中即相互抵消；唯有仅有一侧打开 j 时，损失差才反映该位置的影响。例如当 pⱼ = 0.3 时，共享抽样 u = 0.15 仅打开 M⁻，u = 0.85 仅打开 M⁺，而 u = 0.50 使两者均关闭。"
     /></p>
-    <p className="tide-prose"><Localized
-      en="The plate below fixes one coordinate’s opening probability across three illustrative draws: read across a row for the paired masks from one draw, or down a column for one gate across draws."
-      zh="下图固定单个坐标的开启概率，给出三次示例抽样：横向读为同一次抽样产生的一对掩码，纵向读为同一开关在不同抽样下的取值。"
-    /></p>
-    <ArticlePlate kind="gates" id="mask-figure" />
     <PaperEquation number="5, 8" math={tex`\begin{aligned}
       R(\phi)&=\mathbb E_M[F(M)] + \sum_j e_j p_j
     \end{aligned}`} />

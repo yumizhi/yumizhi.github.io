@@ -495,8 +495,7 @@
 }
 
 .research-visual img {
-  outline: 1px solid var(--border-subtle);
-  outline-offset: -1px;
+  outline: none;
 }
 
 .research-card .research-plate-link {
