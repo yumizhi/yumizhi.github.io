@@ -1,5 +1,7 @@
 'use client';
 
+import { confirmCopy } from '@/lib/copy-feedback';
+
 import { useRef, useState, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight, Ellipsis, Link2, ZoomIn, ZoomOut } from 'lucide-react';
 import { toast } from 'sonner';
@@ -34,6 +36,7 @@ export function PDFViewer({
   const zh = language === 'zh';
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copied = resource !== null && copiedId === resource.id;
+  const actions = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -55,6 +58,7 @@ export function PDFViewer({
     try {
       await navigator.clipboard.writeText(absoluteURL(resource.file));
       setCopiedId(resource.id);
+      confirmCopy(actions.current);
       toast.success(zh ? `已复制 ${resource.title} 链接` : `Copied link to ${resource.title}`);
       window.setTimeout(() => setCopiedId(current => current === resource.id ? null : current), 1800);
     } catch {
@@ -117,11 +121,7 @@ export function PDFViewer({
               </div>
               <div className="pdf-toolbar-actions">
                 {canSwitch && items && (
-                  kit ? <kit.GlassButtonGroup size="lg" material="clear" className="pdf-glass-pager" aria-label={zh ? '切换文档' : 'Switch document'}>
-                    <kit.GlassButtonGroupItem aria-label={zh ? '上一份文档' : 'Previous document'} onClick={()=>switchDocument(-1)}><ChevronLeft aria-hidden="true"/></kit.GlassButtonGroupItem>
-                    <kit.GlassButtonGroupText><kit.GlassSwap>{currentIndex+1}</kit.GlassSwap> / {items.length}</kit.GlassButtonGroupText>
-                    <kit.GlassButtonGroupItem aria-label={zh ? '下一份文档' : 'Next document'} onClick={()=>switchDocument(1)}><ChevronRight aria-hidden="true"/></kit.GlassButtonGroupItem>
-                  </kit.GlassButtonGroup> : <div className="pdf-nav-group" role="group" aria-label={zh ? '切换文档' : 'Switch document'}>
+                  <div className="pdf-nav-group" role="group" aria-label={zh ? '切换文档' : 'Switch document'}>
                     <button
                       type="button"
                       className="pdf-nav-btn"
@@ -164,7 +164,7 @@ export function PDFViewer({
                 </Button>
                 <DropdownMenu.Root modal={false} open={actionsOpen} onOpenChange={setActionsOpen}>
                   <DropdownMenu.Trigger asChild>
-                    <Button data-glass-host={menu.host} type="button" variant="outline" size="icon" aria-label={zh ? '更多 PDF 操作' : 'More PDF actions'}>
+                    <Button ref={actions} data-glass-host={menu.host} type="button" variant="outline" size="icon" aria-label={zh ? '更多 PDF 操作' : 'More PDF actions'}>
                       {menu.anchor}
                       <Ellipsis size={17} aria-hidden="true" />
                     </Button>

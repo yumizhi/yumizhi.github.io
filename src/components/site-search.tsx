@@ -1,6 +1,9 @@
 'use client';
 
-import { controlOptics } from './reading-glass';
+import { confirmCopy } from '@/lib/copy-feedback';
+import { switchLanguageWithMotion, switchThemeWithMotion } from '@/lib/preference-motion';
+
+import { controlOptics, toolbarExclusions } from './reading-glass';
 
 import { useMaterial } from './liquid-glass/use-material';
 import { followResults } from './ui/cupertino/search-size';
@@ -36,6 +39,12 @@ type PaletteItem = SearchItem & {
 
 type SearchGroup = { value: string; label: string; items: PaletteItem[] };
 
+// A floating search window needs more separation from the paper than an
+// inline filter. Keep the same fine edge, even as the result list grows.
+const searchOptics = {
+  ...controlOptics, shadow: 1.35, shadowSoftness: 3.1, shadowOffset: 1.25,
+};
+
 export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   index: SearchItem[];
   open: boolean;
@@ -63,14 +72,18 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
     const source=trigger.current?.getBoundingClientRect();
     if (source && source.width && source.height && popup.classList.contains('glass-command')) {
       const target=popup.getBoundingClientRect();
-      popup.style.setProperty('--search-x', (source.left-target.left)+'px');
+      const field = popup.querySelector<HTMLElement>('.site-search-field');
+      popup.style.setProperty('--search-x', (source.left-target.left-(field?.offsetLeft ?? 0))+'px');
       popup.style.setProperty('--search-y', (source.top-target.top+(source.height-48)/2)+'px');
       popup.style.setProperty('--search-width',source.width+'px');
+      const bar = trigger.current?.closest('.header-inner')?.getBoundingClientRect();
+      if (bar?.width) popup.style.setProperty('--bar-width', bar.width+'px');
       // Establish the measured geometry before Base UI releases its first
       // frame. Otherwise the browser interpolates from the default origin.
       popup.dataset.measuring = '';
       void popup.offsetWidth;
       delete popup.dataset.measuring;
+      glass?.followGlass(popup);
     }
     const viewport = popup.parentElement;
     const label = () => {
@@ -94,6 +107,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
   async function copyText(text: string, okEn: string, okZh: string) {
     try {
       await navigator.clipboard.writeText(text);
+      confirmCopy(trigger.current);
       toast.success(en ? okEn : okZh);
     } catch {
       toast.error(en ? 'Clipboard unavailable.' : '无法访问剪贴板。');
@@ -141,7 +155,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
       actionKind: 'language',
       action: () => {
         const next = en ? 'zh' : 'en';
-        setLanguage(next);
+        switchLanguageWithMotion(next, setLanguage, trigger.current);
         toast(next === 'zh' ? '已切换为中文' : 'Switched to English');
       },
     },
@@ -155,7 +169,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
       actionKind: 'theme',
       action: () => {
         const next = dark ? 'light' : 'dark';
-        setTheme(next);
+        switchThemeWithMotion(next, setTheme, trigger.current);
         toast(en ? `Switched to ${next} mode` : (next === 'dark' ? '已切换为深色模式' : '已切换为浅色模式'));
       },
     },
@@ -243,7 +257,7 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
           {en ? 'Find research, projects, writing, resources, and quick actions.' : '搜索研究、项目、文章、文档与快捷操作。'}
         </CommandDialogPrimitive.Description>
         {glass ? <>
-          <glass.GlassSearch tempo="quick" layers={layers} layersAfter={520} tint={.52} blur={5} optics={controlOptics}
+          <glass.GlassSearch layers={layers} layersAfter={520} tint={.71} blur={7} optics={searchOptics}
             className="site-search-field" label={en ? 'Search query' : '搜索关键词'}
             placeholder={en ? 'Search this site…' : '搜索本站…'}
             empty={en ? 'No results. Try TIDE, BibTeX, email, or CV.' : '暂无结果。试试 TIDE、BibTeX、邮箱或简历。'}
@@ -252,7 +266,8 @@ export default function SiteSearch({ index, open, onOpenChange, trigger }: {
               if (item) select(item);
             }}/>
           <CommandDialogPrimitive.Close data-glass-host="" className="glass-search-dismiss" aria-label={en ? 'Close search' : '关闭搜索'}>
-            <glass.GlassLayer tint={.35} optics={controlOptics}/><X size={18} aria-hidden="true"/>
+            <glass.GlassLayer surface="hybrid" except={toolbarExclusions} />
+            <X size={19} aria-hidden="true"/>
           </CommandDialogPrimitive.Close>
         </> : <Command items={groups} itemToStringValue={(item: PaletteItem) => item.title}
           filter={(item: PaletteItem, query) => matchesSearch(item.title, item.keywords, query)}>

@@ -1,14 +1,16 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChevronDown, Eye, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DirectorySearch } from './directory-search';
 import { resources, type Resource } from '@/lib/content';
-import { triggerTactileBurst } from '@/lib/micro-burst';
+import { confirmCopy } from '@/lib/copy-feedback';
+import { useFluidListMotion } from '@/lib/use-fluid-list';
 import { absoluteURL, asset } from '@/lib/paths';
+import { useMaterial } from './liquid-glass/use-material';
 import { FilterTabs } from './filter-tabs';
 import { DownloadAnimatedIcon } from './icons/animated-icons';
 import { Localized, useLanguage } from './language';
@@ -39,8 +41,22 @@ function RequestedFile({ onSelect }: { onSelect: (resource: Resource | null) => 
 export function ResourcesIndex() {
   const { language } = useLanguage();
   const zh = language === 'zh';
+  const kit = useMaterial();
+  const [compactViewport, setCompactViewport] = useState(false);
+  useEffect(() => {
+    const media = matchMedia('(max-width:37rem)');
+    const update = () => setCompactViewport(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const compact = compactViewport ? kit : null;
   const [type, setType] = useState('All');
   const [q, setQ] = useState('');
+  const listRef = useRef<HTMLDivElement>(null);
+  const captureListMotion = useFluidListMotion(listRef, [type, q]);
+  const changeType = (next: string) => { captureListMotion(); setType(next); };
+  const changeQuery = (next: string) => { captureListMotion(); setQ(next); };
   const opener = useRef<HTMLButtonElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const emptyCategories = useRef<HTMLDetailsElement>(null);
@@ -66,7 +82,7 @@ export function ResourcesIndex() {
     try {
       await navigator.clipboard.writeText(absoluteURL(r.file));
       setCopiedId(r.id);
-      triggerTactileBurst(origin);
+      confirmCopy(origin);
       toast.success(zh ? `已复制 ${title} 链接` : `Copied link to ${r.title}`);
       window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopiedId(prev => (prev === r.id ? null : prev)), 1800);
@@ -82,14 +98,21 @@ export function ResourcesIndex() {
         <div className="resource-filters">
           <FilterTabs
             value={type}
-            onChange={setType}
+            onChange={changeType}
             label={zh ? '资料类型' : 'Resource types'}
             options={resourceTypes.filter(category => category.count > 0).map(({ value, en, zh }) => ({
               value,
               label: <Localized en={en} zh={zh} />,
             }))}
           />
-          {resourceTypes.some(category => category.count === 0) && (
+          {compact && kit ? (
+            <kit.GlassSelect surface="hybrid" className="resource-select"
+              label={zh ? '资料类型' : 'Resource type'} placeholder={zh ? '全部类别' : 'All categories'}
+              value={type} onValueChange={value => changeType(value ?? 'All')}
+              options={resourceTypes.map(item => ({
+                value:item.value, label:zh ? item.zh + '（' + item.count + '）' : item.en + ' (' + item.count + ')',
+              }))} />
+          ) : resourceTypes.some(category => category.count === 0) && (
             <details ref={emptyCategories} className="resource-category-disclosure">
               <summary>
                 <Localized en="All categories" zh="全部类别" />
@@ -102,7 +125,7 @@ export function ResourcesIndex() {
                     type="button"
                     aria-pressed={category.value === type}
                     onClick={() => {
-                      setType(category.value);
+                      changeType(category.value);
                       const disclosure = emptyCategories.current;
                       if (disclosure) {
                         disclosure.open = false;
@@ -117,13 +140,14 @@ export function ResourcesIndex() {
             </details>
           )}
         </div>
-        <DirectorySearch ref={searchField} label={zh ? '搜索资料' : 'Search resources'} value={q} onChange={setQ}/>
+        <DirectorySearch ref={searchField} label={zh ? '搜索资料' : 'Search resources'}
+          placeholder={compact && !zh ? 'Search' : undefined} value={q} onChange={changeQuery}/>
       </div>
       <p className="result-count" role="status">
         <Localized en={`${found.length} ${found.length === 1 ? 'file' : 'files'} · PDF`} zh={`${found.length} 份文档 · PDF`} />
       </p>
       {found.length > 0 ? (
-        <div className="resources-list relative isolate">
+        <div ref={listRef} className="resources-list relative isolate">
           <AnimatedBackground
             enableHover
             className="rounded-xl bg-[color-mix(in_srgb,var(--bg-surface)_80%,transparent)] dark:bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] inset-x-0 sm:-inset-x-3.5 inset-y-1"
@@ -133,8 +157,17 @@ export function ResourcesIndex() {
               const title = zh ? r.titleZh ?? r.title : r.title;
               const copied = copiedId === r.id;
               const copyLabel = zh ? copied ? '已复制' : '复制链接' : copied ? 'Copied' : 'Copy link';
+              const preview = {
+                onClick: (event: MouseEvent<HTMLButtonElement>) => openPreview(r, event.currentTarget),
+                'aria-label': zh ? `预览 ${title}` : `Preview ${title}`,
+              };
+              const copy = {
+                onClick: (event: MouseEvent<HTMLButtonElement>) => copyLink(r, event.currentTarget),
+                'aria-label': zh ? `${copyLabel}：${title}` : `${copyLabel} · ${title}`,
+              };
+              const download = { href: asset(r.file), download: true, 'aria-label': zh ? `下载 ${title}` : `Download ${title}` };
               return (
-                <article key={r.id} data-id={r.id} className="resource-row relative">
+                <article key={r.id} data-id={r.id} data-flip-id={r.id} className="resource-row relative">
                   <button
                     type="button"
                     className="resource-thumb-btn paper-plate z-[1]"
@@ -149,15 +182,10 @@ export function ResourcesIndex() {
                   </div>
                   <span className="resource-type relative z-[1]">{zh ? resourceTypes.find(type => type.value === r.type)?.zh : r.type} · {r.year}<br />{r.size}</span>
                   <div className="resource-actions relative z-[1]">
-                    <Button variant="outline" size="sm" onClick={event => openPreview(r, event.currentTarget)} aria-label={zh ? `预览 ${title}` : `Preview ${title}`}>
+                    <Button variant="outline" size="sm" {...preview}>
                       <Eye size={15} /> <Localized en="Preview" zh="预览" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={event => copyLink(r, event.currentTarget)}
-                      aria-label={zh ? `${copyLabel}：${title}` : `${copyLabel} · ${title}`}
-                    >
+                    <Button variant="ghost" size="sm" {...copy}>
                       <span
                         className="anim-copy-wrap"
                         data-copied={copied || undefined}
@@ -201,7 +229,7 @@ export function ResourcesIndex() {
                       />
                     </Button>
                     <Button asChild variant="ghost" size="sm" className="anim-icon-host">
-                      <a href={asset(r.file)} download aria-label={zh ? `下载 ${title}` : `Download ${title}`}>
+                      <a {...download}>
                         <DownloadAnimatedIcon size={15} />
                         <span className="download-label"><Localized en="Download" zh="下载" /></span>
                       </a>

@@ -11,6 +11,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from './ui/
 import { papers, projects } from '@/lib/content';
 import { basePath } from '@/lib/paths';
 import './work-navigation.css';
+import { toolbarExclusions } from './reading-glass';
 import { ReaderMore } from './reader-toolbar';
 
 export type WorkKind = 'research' | 'projects';
@@ -74,15 +75,18 @@ export function WorkSheetHost({ children }: { children: ReactNode }) {
   const kit = useMaterial(Boolean(sheet));
   useLayoutEffect(() => { setOpen(false); }, [path]);
   const trackSheet = useCallback((node: HTMLDivElement | null) => {
-    if (!node && !openRef.current) setSheet(null);
-  }, []);
+    if (node) kit?.followGlass(node);
+    else if (!openRef.current) setSheet(null);
+  }, [kit]);
   useEffect(() => {
     if (open || !sheet) return;
+    const node = document.querySelector<HTMLElement>('.work-sheet');
+    if (node) kit?.followGlass(node);
     const timer = window.setTimeout(() => {
       if (!openRef.current && !document.querySelector('.work-sheet')) setSheet(null);
-    }, 240);
+    }, 300);
     return () => window.clearTimeout(timer);
-  }, [open, sheet]);
+  }, [open, sheet, kit]);
   return <PresentSheet.Provider value={kind => setSheet({ path, kind })}>
     <Sheet open={open} onOpenChange={setOpen}>
       {children}
@@ -90,7 +94,7 @@ export function WorkSheetHost({ children }: { children: ReactNode }) {
         aria-describedby={undefined} onCloseAutoFocus={event => {
           if (path !== sheet.path) event.preventDefault();
         }}>
-        {kit && <kit.GlassLayer tint={.76} blur={10} optics={kit.panelOptics} swell={false} pull={false}/>}
+        {kit && <kit.GlassLayer surface="frosted" slack={{ x: 0, y: 120 }} except={toolbarExclusions} swell={false} pull={false}/>}
         <div className="work-sheet-scroll"><SheetOptions kind={sheet.kind} /></div>
       </SheetContent>}
     </Sheet>
@@ -136,15 +140,15 @@ function Picker({ kind, works, current }: { kind: WorkKind; works: Work[]; curre
   const name = current.shortTitle + ' · ' + label;
   const sheetLabel = kind === 'research' ? (en ? 'Switch paper' : '切换论文') : label;
   const presentSheet = useContext(PresentSheet);
-  const glass = useMaterialMenu('morph');
+  const glass = useMaterialMenu('grow');
   const [present, setPresent] = useState(false);
   return <>
     <Menu modal={false} onOpenChange={open => { if (open) setPresent(true); }}
       onOpenChangeComplete={open => { if (!open) setPresent(false); }}>
       <MenuTrigger className="work-picker work-picker-menu" id="work-picker-menu" aria-label={name} data-glass-host={present ? glass.host : undefined}>{present && glass.anchor}<span className="picker-label">{content}</span></MenuTrigger>
-      <MenuPopup surface={glass.surface} className="work-menu" align="start" side="bottom" sideOffset={glass.surface ? -36 : 6} collisionAvoidance={{ side: 'flip', align: 'shift' }}>
+      <MenuPopup surface={glass.surface} className="work-menu" align="start" side="bottom" sideOffset={6} collisionAvoidance={{ side: 'flip', align: 'shift' }}>
         <MenuLinkItem className="work-catalogue" closeOnClick={false} render={<Link href={catalogue} />} label={catalogueLabel}>{catalogueLabel}</MenuLinkItem>
-        {works.map(item => <MenuLinkItem key={item.slug} closeOnClick={isCurrent(item)} render={<Link href={`/${kind}/${item.slug}/`} onNavigate={isCurrent(item) ? event => event.preventDefault() : undefined} data-work-picker/>}
+        {works.map((item, i) => <MenuLinkItem style={{'--glass-i': i+1} as React.CSSProperties} key={item.slug} closeOnClick={isCurrent(item)} render={<Link href={`/${kind}/${item.slug}/`} onNavigate={isCurrent(item) ? event => event.preventDefault() : undefined} data-work-picker/>}
           aria-current={isCurrent(item) ? 'page' : undefined} label={item.shortTitle}>{row(item)}</MenuLinkItem>)}
       </MenuPopup>
     </Menu>

@@ -28,3 +28,6 @@
 }
 @media(pointer:coarse),(max-width:620px){.site-command-footer{display:none!important}}
 .project-card:has(:focus-visible),.project-showcase:has(:focus-visible) {outline:2px solid var(--editorial-link);outline-offset:4px;border-radius:.5rem;}
+
+/* Prevent scroll-anchoring interference while an in-document section jump glides. */
+html[data-section-jump] { overflow-anchor:none; }

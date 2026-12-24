@@ -14,14 +14,19 @@ export const motionTokens = {
   shared: .26,
   pageExchange: .14,
   plate: .22,
-  figure: { open: .24, close: .18, ease: 'cubic-bezier(.2, .85, .28, 1)' },
+  figure: {
+    open: .34,
+    close: .25,
+    ease: 'cubic-bezier(0.2, 0.9, 0.22, 1)',
+    closeEase: 'cubic-bezier(0.25, 0.88, 0.28, 1)',
+  },
   gallery: { step: .2, maximum: .23, ease: 'cubic-bezier(.2, .85, .28, 1)' },
   ease,
   exitEase,
   cssEase: `cubic-bezier(${ease.join(',')})`,
   cssExitEase: `cubic-bezier(${exitEase.join(',')})`,
   navigation: { duration: .22, ease },
-  selectionSpring: { stiffness: 560, damping: 38, mass: .58, restDelta: .5, restSpeed: 2 },
+  selectionSpring: { stiffness: 420, damping: 21.5, mass: .72, restDelta: .25, restSpeed: .8 },
 };
 
 export const motionStyle = {

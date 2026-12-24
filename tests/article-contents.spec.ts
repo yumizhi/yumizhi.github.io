@@ -85,26 +85,26 @@ test('nearby anchors scroll over several frames and react to wheel input', async
   expect(await page.evaluate(() => scrollY)).toBeLessThan(destination - 10);
 });
 
-test('distant anchors land directly and preserve the native fragment and focus', async ({page}) => {
+test('Cite moves the reading column to the fragment and preserves focus', async ({page}) => {
   await page.setViewportSize({width:1440,height:800});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/research/tide/');
   const link = page.locator('.article-section-nav [href="#citation"]');
   const target = page.locator('#citation');
-  const frames = await link.evaluate(node => {
-    (node as HTMLElement).click();
+  const frames = await target.evaluate(node => {
+    document.querySelector<HTMLAnchorElement>('.tide-paper-actions a[href="#citation"]')!.click();
     return new Promise<number[]>(resolve => {
       const positions: number[] = [];
       function sample() {
-        positions.push(scrollY);
-        if (positions.length < 4) requestAnimationFrame(sample);
+        positions.push(Math.round(node.getBoundingClientRect().top));
+        if (document.documentElement.hasAttribute('data-section-jump')) requestAnimationFrame(sample);
         else resolve(positions);
       }
       requestAnimationFrame(sample);
     });
   });
-  expect(frames[0]).toBeGreaterThan(800);
-  expect(Math.max(...frames) - Math.min(...frames)).toBeLessThan(2);
+  expect(new Set(frames.filter(y => y < 800 && y > frames.at(-1)! + 2)).size).toBeGreaterThan(1);
+  await expect(target).toBeInViewport();
   await expect(page).toHaveURL(/#citation$/);
   await expect(target).toBeFocused();
   await expect(link).toHaveAttribute('aria-current','location');

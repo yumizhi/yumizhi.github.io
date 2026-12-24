@@ -428,15 +428,15 @@ test('paper and project details keep the white editorial frame', async ({ page }
  await page.emulateMedia({ colorScheme: 'light' });
  await page.goto('/');
  const home = (await page.locator('.ph-shell').boundingBox())!;
- expect(home.width).toBe(784);
+ expect(home.width).toBe(928);
  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
  const read = page.getByTestId('research-card-tide').getByRole('link', { name: /TIDE: Trajectory/ });
  await expect(read.locator('svg')).toHaveCount(0);
  await read.click();
  for (const selector of ['.tide-masthead', '.paper-body-grid']) {
    const detail = (await page.locator(selector).boundingBox())!;
-   expect(detail.width).toBe(home.width);
-   expect(detail.x + detail.width / 2).toBe(home.x + home.width / 2);
+   expect(detail.width).toBe(784);
+   expect(detail.x).toBe(home.x);
  }
  await expect(page.locator('.paper-masthead-band')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
  await expect(page.locator('.article-section-nav a')).toHaveCount(5);
@@ -445,8 +445,8 @@ test('paper and project details keep the white editorial frame', async ({ page }
    await page.goto(path);
    const detail = page.locator(path.startsWith('/research') ? '.paper-body-grid' : '.project-detail');
    const box = (await detail.boundingBox())!;
-   expect(box.width, path).toBe(home.width);
-   expect(box.x + box.width / 2, path).toBe(home.x + home.width / 2);
+   expect(box.width, path).toBe(784);
+   expect(box.x, path).toBe(home.x);
  }
 });
 
@@ -829,7 +829,7 @@ test('publication previews share a size and shift from two columns to a single r
   const column = (await page.locator('.ph-shell').boundingBox())!;
   const tide = (await page.getByTestId('research-card-tide').locator('.ph-preview').boundingBox())!;
   const sasbo = (await page.getByTestId('research-card-sasbo').locator('.ph-preview').boundingBox())!;
-  expect(column.width).toBeLessThanOrEqual(816);
+  expect(column.width).toBeLessThanOrEqual(width >= 1168 ? 928 : 816);
   expect(tide.x).toBeCloseTo(portrait.x, 0);
   expect(tide.width).toBeCloseTo(sasbo.width, 0);
   expect(tide.height).toBeCloseTo(sasbo.height, 0);

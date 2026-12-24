@@ -20,8 +20,7 @@
   }
   article.article-reading-layout[data-work] .reading-layout-tools {
     position:relative; isolation:isolate; background:transparent;
-    margin-inline:0; width:calc(100vw - 16px);
-    left:50%; transform:translateX(-50%);
+    margin-inline:auto; width:calc(100% - 16px);
   }
   article.article-reading-layout[data-work] .work-reader-sticky {
     padding-top:calc(env(safe-area-inset-top) + 4px);

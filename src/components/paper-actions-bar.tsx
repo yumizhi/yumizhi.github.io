@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowUpRight, Presentation, Quote } from 'lucide-react';
-import { DoiIcon, GitHubIcon, PdfIcon } from './icons/academic-icons';
+import { ArrowUpRight, Presentation } from 'lucide-react';
+import { BibtexIcon, DoiIcon, GitHubIcon, PdfIcon } from './icons/academic-icons';
 import { Localized } from './language';
 import './publication-actions.css';
 
@@ -42,7 +42,7 @@ export function PaperActionsBar({
         href={pdfHref}
       >
         <PdfIcon size={14} aria-hidden="true" />
-        PDF
+        <span>PDF</span>
         <ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
       </a>
       {codeHref && (
@@ -53,7 +53,7 @@ export function PaperActionsBar({
           href={codeHref}
         >
           <GitHubIcon size={14} aria-hidden="true" />
-          <Localized en="Code" zh="代码" />
+          <span><Localized en="Code" zh="代码" /></span>
           <ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
         </a>
       )}
@@ -65,14 +65,10 @@ export function PaperActionsBar({
           href={posterPdfHref}
         >
           <Presentation size={14} aria-hidden="true" />
-          <Localized en="Poster PDF" zh="海报 PDF" />
+          <span><Localized en="Poster PDF" zh="海报 PDF" /></span>
           <ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
         </a>
       )}
-      <a href="#citation" className="pub-btn pub-btn--md pub-btn--secondary">
-        <Quote size={14} aria-hidden="true" />
-        <Localized en="Cite" zh="引用" />
-      </a>
       {publisherHref && (
         <a
           className="pub-btn pub-btn--md pub-btn--secondary"
@@ -81,10 +77,14 @@ export function PaperActionsBar({
           rel="noreferrer"
         >
           <DoiIcon size={14} aria-hidden="true" />
-          <Localized en="Publisher" zh="出版页面" />
+          <span><Localized en="Publisher" zh="出版页面" /></span>
           <ArrowUpRight size={13} className="pub-btn-ext" aria-hidden="true" />
         </a>
       )}
+      <a href="#citation" className="pub-btn pub-btn--md pub-btn--ghost">
+        <BibtexIcon className="citation-braces" size={13.5} aria-hidden="true" />
+        <span><Localized en="Cite" zh="引用" /></span>
+      </a>
     </div>
   );
 }

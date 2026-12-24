@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
+import { ScrollChromeProvider } from './scroll-chrome';
 import { WorkSheetHost } from './work-navigation';
 import { PublicationNavigation } from './publication-navigation';
 import { LanguageProvider } from './language';
@@ -45,7 +46,9 @@ export function Providers({ children }: { children: ReactNode }) {
         <BrowserThemeColor />
         <MotionConfig reducedMotion="user" transition={{ duration: motionTokens.layout, ease: motionTokens.ease }}>
           <TooltipProvider delayDuration={240}>
-            <PublicationNavigation><WorkSheetHost>{children}</WorkSheetHost></PublicationNavigation>
+            <ScrollChromeProvider>
+              <PublicationNavigation><WorkSheetHost>{children}</WorkSheetHost></PublicationNavigation>
+            </ScrollChromeProvider>
             <EditorialToaster />
           </TooltipProvider>
         </MotionConfig>

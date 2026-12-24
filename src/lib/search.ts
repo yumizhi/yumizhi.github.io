@@ -4,7 +4,7 @@ export type SearchItem={title:string;kind:string;href:string;keywords:string;ext
 
 export function paperSearchKeywords(paper: Paper) {
   const topicZh = paper.topic === 'Watermarking' ? '图像水印' : '对抗学习';
-  return [paper.shortTitle, ...paper.authors, paper.venue, paper.year, paper.topic, topicZh, paper.summary, paper.summaryZh].join(' ');
+  return [paper.keywords, paper.shortTitle, ...paper.authors, paper.venue, paper.year, paper.topic, topicZh, paper.summary, paper.summaryZh].join(' ');
 }
 
 export function matchesSearch(title: string, keywords: string, query: string) {

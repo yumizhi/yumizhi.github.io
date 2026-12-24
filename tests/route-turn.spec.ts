@@ -31,7 +31,7 @@ async function observe(page:Page) {
 const rail = (page:Page,path:string)=>page.locator('.site-rail a[href="'+path+'"]');
 const indicator = '.site-rail [data-slot=segmented-control-indicator]';
 
-test('adjacent selection travels, distant selection changes at its endpoints and pages stay still',async({page})=>{
+test('adjacent selection travels and distant selection changes without a full-page blend',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await observe(page);
   await page.goto('/');

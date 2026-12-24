@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { site } from '@/lib/content';
-import { triggerTactileBurst } from '@/lib/micro-burst';
+import { confirmCopy } from '@/lib/copy-feedback';
 import { Localized, useLanguage } from './language';
 import './icons/icons.css';
 
@@ -30,7 +30,7 @@ export function CopyEmailAction({
     try {
       await navigator.clipboard.writeText(site.email);
       setCopied(true);
-      triggerTactileBurst(origin);
+      confirmCopy(origin);
       toast.success(zh ? `已复制邮箱：${site.email}` : `Copied ${site.email}`, {
         action: {
           label: zh ? '写邮件' : 'Open mail',

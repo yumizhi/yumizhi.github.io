@@ -22,7 +22,8 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
         rel="noreferrer"
         className="pub-btn pub-btn--sm pub-btn--ghost publication-action publication-file"
       >
-        <PdfIcon size={13.5} aria-hidden="true" />PDF
+        <PdfIcon size={13.5} aria-hidden="true" />
+        <span>PDF</span>
       </a>
       <CitationPopover paper={paper} />
       {paper.code && (
@@ -33,7 +34,7 @@ export function PublicationActions({ paper, fromHome = false, showRead = true }:
           className="pub-btn pub-btn--sm pub-btn--ghost publication-action publication-file anim-icon-host"
         >
           <GitHubIcon size={13.5} aria-hidden="true" />
-          <Localized en="Code" zh="代码" />
+          <span><Localized en="Code" zh="代码" /></span>
           <ExternalArrowIcon size={12} />
         </a>
       )}

@@ -8,8 +8,8 @@ import { useMaterial } from './liquid-glass/use-material';
 import { Input } from './ui/input';
 import { useLanguage } from './language';
 
-export function DirectorySearch({label,value,onChange,ref}:{
-  label:string; value:string; onChange:(value:string)=>void; ref?:Ref<HTMLInputElement>;
+export function DirectorySearch({label,placeholder=label,value,onChange,ref}:{
+  label:string; placeholder?:string; value:string; onChange:(value:string)=>void; ref?:Ref<HTMLInputElement>;
 }) {
   const kit=useMaterial();
   const {language}=useLanguage();
@@ -18,13 +18,13 @@ export function DirectorySearch({label,value,onChange,ref}:{
   return kit && !editingNative
     ? <div className="search-field directory-search">
         <kit.GlassInput ref={ref} className="w-full" start={<Search size={16}/>}
-          aria-label={label} placeholder={label} value={value} onValueChange={onChange}
+          aria-label={label} placeholder={placeholder} value={value} onValueChange={onChange}
           clearLabel={language==='zh'?'清除搜索':'Clear search'}
-          tint={.35} blur={4} optics={controlOptics}/>
+          tint={0} blur={0} optics={controlOptics}/>
       </div>
     : <label className="search-field">
         <Search size={16}/>
-        <Input ref={ref} aria-label={label} placeholder={label} value={value}
+        <Input ref={ref} aria-label={label} placeholder={placeholder} value={value}
           onFocus={()=>setEditingNative(true)} onBlur={()=>setEditingNative(false)}
           onChange={event=>onChange(event.target.value)}/>
       </label>;

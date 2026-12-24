@@ -34,7 +34,7 @@ export function ResearchCard({ paper }: { paper: Paper; sharedLayout?: boolean }
     >
       {paper.image && (
         <div className="research-visual">
-          <TransitionLink
+          <TransitionLink transitionTypes={['browse']}
             href={href}
             className="research-plate-link plate-sheen-frame"
             onPointerMove={handlePlateSheenMove}
@@ -60,7 +60,7 @@ export function ResearchCard({ paper }: { paper: Paper; sharedLayout?: boolean }
           )}
         </p>
         <h2 lang="en">
-          <TransitionLink href={href}>
+          <TransitionLink transitionTypes={['browse']} href={href}>
             <PaperTitle>{paper.title}</PaperTitle>
           </TransitionLink>
         </h2>

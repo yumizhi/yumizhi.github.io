@@ -20,12 +20,12 @@ export function ComparisonCover({ panels, priority }: { panels: Panel[]; priorit
   </figure>;
 }
 
-const panels = [
-  { image: '/images/tide-paper/clean-street.webp', en: 'Reference', zh: '无水印', alt: 'Unmarked generation of the street scene' },
+export const tidePanels = [
+  { image: '/images/tide-paper/clean-street.webp', en: 'Unmarked', zh: '无水印', alt: 'Unmarked generation of the street scene' },
   { image: '/images/tide-paper/tree-street.webp', en: 'Tree-Ring', zh: 'Tree-Ring', alt: 'Street generated with Tree-Ring' },
   { image: '/images/tide-paper/tide-street.webp', en: 'TIDE', zh: 'TIDE', alt: 'Street generated with TIDE' },
 ];
 
 export function TideCover({ priority = false }: { priority?: boolean }) {
-  return <ComparisonCover panels={panels} priority={priority} />;
+  return <ComparisonCover panels={tidePanels} priority={priority} />;
 }

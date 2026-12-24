@@ -22,9 +22,8 @@
 //
 //   <GlassButtonGroupItem reveal="Back"><ArrowLeft /></GlassButtonGroupItem>
 //
-// The glass is Button's. It is tinted white unless you colour it with a `bg-*` class of your
-// own (`className="bg-blue-600 text-white"`); `material="clear"` bends the page behind it
-// instead. The items are plain
+// The glass is Button's clear glass: it bends the page behind it. A `bg-*` class of your own colours
+// it (`className="bg-blue-600 text-white"`). The items are plain
 // buttons with no glass of their own: do not put a GlassButton inside.
 // The group is a toolbar: one tab stop for all of it, the arrow keys (Home and End too) move
 // between its items, and a group nested in it is a `group` of the same toolbar. UI SDK owns
@@ -51,6 +50,7 @@ import {
 
 import type { GlassTempo } from './engine'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassMaterial } from './glass-layer'
+import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
@@ -62,8 +62,10 @@ export type GlassButtonGroupProps = {
   orientation?: GlassButtonGroupOrientation
   /** Height of a horizontal group: 32, 40 or 48 px. Its items follow. */
   size?: GlassButtonGroupSize
-  /** Glass look. Default `tinted`: white, or the colour of your own `bg-*` class. `clear` bends the page behind it. */
+  /** Glass look. Default `clear`, which bends the page behind it, or `tinted` where you give a `bg-*` class: its colour. `tinted` with no such class is white. */
   material?: GlassMaterial
+  /** Which glass (clear): `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid` (`liquid` where you tint it yourself). */
+  surface?: GlassSurface
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
   /** Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. */
@@ -84,7 +86,7 @@ export type GlassButtonGroupItemProps = {
    * on it the word comes in beside the icon, and goes again after; under a finger it stays a
    * moment. It is the item's `aria-label` too, unless you give one. `--glass-open: 1` on the
    * item keeps the word shown: `className="sm:[--glass-open:1]"` is a label where there is room
-   * and an icon that shows its word where there is not. Not with `asChild`.
+   * and an icon that shows its word where there is not.
    */
   reveal?: string
   className?: string
@@ -159,7 +161,8 @@ export function GlassButtonGroup({
   children,
   orientation = 'horizontal',
   size = 'md',
-  material = 'tinted',
+  material: ownMaterial,
+  surface,
   tint,
   disabled,
   loop,
@@ -168,8 +171,12 @@ export function GlassButtonGroup({
   ...rest
 }: GlassButtonGroupProps) {
   const vertical = orientation === 'vertical'
+  const coloured = /(^|\s)!?bg-/.test(className)
+  const material = ownMaterial ?? (coloured ? 'tinted' : 'clear')
   // Under a GlassDropdownMenu the group is the menu's anchor: the list swells out of its body.
   const popup = useContext(GlassPopupContext)
+  // (A tint of yours is that of `liquid`. Under a menu the menu says which glass.)
+  const glass = useGlassSurface(surface, tint === undefined && !className.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
   // A group of groups is only a row (or a stack) with space between them: each inner group
   // is its own body of glass, so some actions sit together and some apart.
   if (Children.toArray(children).some((child) => isValidElement(child) && child.type === GlassButtonGroup)) {
@@ -179,7 +186,7 @@ export function GlassButtonGroup({
       </Frame>
     )
   }
-  const white = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? WHITE : ''
+  const white = material === 'tinted' && !coloured ? WHITE : ''
   // Any `rounded-*` class of your own replaces the group's corners.
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? bodies[size].stacked : 'rounded-full'
   return (
@@ -194,7 +201,7 @@ export function GlassButtonGroup({
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} tint={tint} optics={vertical ? STACKED : undefined} />}
+      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} optics={vertical ? STACKED : undefined} />}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )
@@ -212,7 +219,10 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
   const [open, setOpen] = useState(false)
   const closing = useRef(0)
   useEffect(() => () => clearTimeout(closing.current), [])
-  const opening = reveal !== undefined && !asChild
+  // A native file link needs the same reveal and a real href. Give its
+  // contents to GlassReveal and keep the link as the toolbar item.
+  const childLink = asChild ? Children.only(children) as ReactElement<{ children?: ReactNode }> : null
+  const opening = reveal !== undefined
   const turn = (el: Element, next: boolean, after = 0) => {
     clearTimeout(closing.current)
     const go = () => {
@@ -227,7 +237,10 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
     ? {
         'aria-label': reveal,
         ...plain,
-        style: { '--glass-gap': `${gaps[size]}px`, ...style, paddingInline: `calc(${pads[size]}px * max(var(--glass-open, 0), ${open ? 1 : 0}))` },
+        style: {
+          '--glass-gap': `${gaps[size]}px`, ...style,
+          paddingInline: `calc(var(--glass-closed-pad, 0px) + (${pads[size]}px - var(--glass-closed-pad, 0px)) * max(var(--glass-open, 0), ${open ? 1 : 0}))`,
+        },
         onPointerEnter: (event: PointerEvent<HTMLButtonElement>) => (onPointerEnter?.(event), turn(event.currentTarget, true)),
         // (A finger leaves as it lifts: the word stays a moment, long enough to be read.)
         onPointerLeave: (event: PointerEvent<HTMLButtonElement>) => (onPointerLeave?.(event), turn(event.currentTarget, false, event.pointerType === 'touch' ? TOUCH_HOLD : 0)),
@@ -238,7 +251,7 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
   const shape = opening ? `transition-[padding] ${GLASS_REVEAL}` : ''
   const face = opening ? (
     <GlassReveal word={reveal} shown={open} keep>
-      {children}
+      {childLink ? childLink.props.children : children}
     </GlassReveal>
   ) : (
     <GlassSwap>{children}</GlassSwap>
@@ -247,7 +260,7 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
   // when it was focused last. A link stays a link. (The child's own classes are merged in.)
   if (bar) {
     return (
-      <ToolbarButton render={asChild ? (Children.only(children) as ReactElement) : undefined} type={type} className={`${classes} ${shape} ${className}`} {...reach}>
+      <ToolbarButton render={childLink ? (opening ? cloneElement(childLink, {}, face) : childLink) : undefined} type={type} className={`${classes} ${shape} ${className}`} {...reach}>
         {asChild ? undefined : face}
       </ToolbarButton>
     )

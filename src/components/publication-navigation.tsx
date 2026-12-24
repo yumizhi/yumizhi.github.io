@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { jumpToSection } from './section-navigation';
 import { asset } from '@/lib/paths';
 import { usePathname } from 'next/navigation';
 type Origin = { slug: string; url: string; offset: number; linkIndex: number | null; key?: string; keyboard?: boolean; focusId?: string; href?: string; occurrence?: number };
@@ -192,9 +193,9 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       if (scrollEntry.current && !pendingScroll.current) scrollPositions.current.set(scrollEntry.current, scrollY);
     }
     let traversing = false;
+    let sectionOrigin: { key: string; trigger: WeakRef<HTMLElement> } | undefined;
     function navigationStarted(event: Event) {
-      // Anchor clicks also fire popstate. Leave new fragment entries to the
-      // native smooth scroll; replay offsets only when visiting an existing one.
+      // Replay offsets only when visiting an existing entry.
       rememberScroll();
       traversing = (event as Event & { navigationType?: string }).navigationType === 'traverse';
     }
@@ -216,6 +217,11 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
           if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
           target.focus({preventScroll:true});
         }
+      } else if (samePage && sectionOrigin && sectionOrigin.key === key) {
+        // Back to an unfragmented article has no heading to receive focus.
+        // Keep the next Tab at the restored link, even after a quick reversal.
+        const trigger = sectionOrigin.trigger.deref();
+        if (trigger?.isConnected) trigger.focus({preventScroll:true});
       }
       if (y !== undefined && !samePage) {
         pendingScroll.current = {path:location.pathname, y};
@@ -253,6 +259,18 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       if (url.pathname === location.pathname) {
         if (url.search === location.search && url.hash !== location.hash && history.state) {
           routeEntry.current = { address: url.pathname + url.search, state: history.state };
+        }
+        if (url.search === location.search && link.matches('.toc-links a, .reading-layout-content a[href^="#"], .project-quick-index a')) {
+          const target = document.getElementById(url.hash.slice(1));
+          if (target) {
+            event.preventDefault();
+            cancel();
+            if (!location.hash && nav?.currentEntry) {
+              const toggle = link.closest('.article-section-nav')?.querySelector<HTMLElement>('.toc-toggle');
+              sectionOrigin = { key: nav.currentEntry.key, trigger: new WeakRef(toggle?.offsetWidth ? toggle : link) };
+            }
+            cleanup.current = jumpToSection(target, url.hash) ?? (() => {});
+          }
         }
         return;
       }
@@ -330,6 +348,9 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
         intent.current.locate = false;
       }
     }
+    function pointer() {
+      if (document.documentElement.hasAttribute('data-section-jump')) interrupt();
+    }
     const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
     const motionChanged = () => { if (motionPreference.matches) interrupt(); };
     motionPreference.addEventListener('change', motionChanged);
@@ -339,6 +360,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
     window.addEventListener('resize', interrupt);
     window.addEventListener('keydown', interrupt);
     window.addEventListener('wheel', interrupt, { passive: true });
+    window.addEventListener('pointerdown', pointer, { passive: true });
     window.addEventListener('touchmove', interrupt, { passive: true });
     window.addEventListener('pagehide', cancel);
     return () => {
@@ -351,6 +373,7 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
       document.removeEventListener('click', click, true); window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hashChange); window.removeEventListener('wheel', interrupt);
       window.removeEventListener('resize', interrupt); window.removeEventListener('keydown', interrupt);
+      window.removeEventListener('pointerdown', pointer);
       window.removeEventListener('touchmove', interrupt); window.removeEventListener('pagehide', cancel);
       cancel();
     };
@@ -361,7 +384,9 @@ export function PublicationNavigation({ children }: { children: ReactNode }) {
     cleanup.current = () => {};
     const next = intent.current;
     if (pendingScroll.current?.path === location.pathname) {
-      if (!next) window.scrollTo({ top: pendingScroll.current.y, behavior: 'instant' });
+      // Back to a list restores its source below. Forward into an article
+      // needs that history entry's reading position, even with a known source.
+      if (!next?.returning) window.scrollTo({ top: pendingScroll.current.y, behavior: 'instant' });
       pendingScroll.current = null;
     }
     scrollEntry.current = navigation()?.currentEntry?.key;

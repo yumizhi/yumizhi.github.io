@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, Maximize2, Minus, Plus, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Localized, useLanguage } from './language';
 import { moveFigure, stopFigureFlight } from './figure-flight';
 import { asset } from '@/lib/paths';
-import { useMaterial } from './liquid-glass/use-material';
 import './paper-feature.css';
 
 type Copy = { en: string; zh: string };
@@ -16,12 +15,12 @@ export function PaperFeature({ image, compact, width, height, alt, title, captio
   id?: string; illustration?: 'overview' | 'detail'; caption?: ReactNode; pdf?: string; primary?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const kit = useMaterial(open);
   const [dialogImage, setDialogImage] = useState<string>();
   const [zoomed, setZoomed] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const inline = useRef<HTMLImageElement>(null);
   const full = useRef<HTMLImageElement | null>(null);
+  const stagePress = useRef(false);
   const mountedImage = useCallback((image: HTMLImageElement | null) => {
     full.current = image;
     if (image && inline.current) moveFigure(inline.current, image, true);
@@ -62,27 +61,67 @@ export function PaperFeature({ image, compact, width, height, alt, title, captio
       </figcaption>}
     </figure>
     <Dialog.Portal>
-      <Dialog.Overlay className="paper-lightbox-overlay" />
-      <Dialog.Content className="paper-lightbox" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
-        <div className="paper-lightbox-bar">
-          <Dialog.Title><Localized {...title} /></Dialog.Title>
-          {pdf && <a href={asset(pdf)} target="_blank" rel="noreferrer"><Localized en="Open PDF" zh="打开 PDF" /><ArrowUpRight size={13} aria-hidden="true" /></a>}
-          {kit ? <kit.GlassButtonGroup size="lg" className="bg-neutral-100 dark:bg-neutral-800 figure-actions"
-            aria-label={language === 'zh' ? '图片操作' : 'Figure controls'}>
-            <kit.GlassButtonGroupItem aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'}
-              onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
-              <kit.GlassSwap>{zoomed ? <Minus/> : <Plus/>}</kit.GlassSwap>
-            </kit.GlassButtonGroupItem>
-            <kit.GlassButtonGroupItem aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'} onClick={()=>changeOpen(false)}><X/></kit.GlassButtonGroupItem>
-          </kit.GlassButtonGroup> : <>
-            <button type="button" aria-pressed={zoomed} aria-label={language === 'zh' ? '原尺寸' : 'Actual size'} onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}>
-              {zoomed ? <Minus size={17}/> : <Plus size={17}/>}
-            </button>
-            <Dialog.Close aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}><X size={19}/></Dialog.Close>
-          </>}
-        </div>
-        <div className="paper-lightbox-viewport" data-zoomed={zoomed} tabIndex={0} role="region" aria-label={title[language]}>
-          <img ref={mountedImage} src={dialogImage || asset(image)} width={width} height={height} alt={imageDescription} />
+      <Dialog.Overlay className="paper-lightbox-overlay" data-glass-skip="" />
+      <Dialog.Content
+        className="paper-lightbox-stage"
+        data-glass-skip=""
+        aria-describedby={undefined}
+        onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}
+        onPointerDown={event => { stagePress.current = event.target === event.currentTarget; }}
+        onClick={event => {
+          if (stagePress.current && event.target === event.currentTarget) changeOpen(false);
+          stagePress.current = false;
+        }}
+      >
+        <div className="paper-lightbox">
+          <div className="paper-lightbox-bar">
+            <Dialog.Title><Localized {...title} /></Dialog.Title>
+            <div className="paper-lightbox-actions">
+              {pdf && (
+                <>
+                  <a className="paper-lightbox-pdf" href={asset(pdf)} target="_blank" rel="noreferrer">
+                    <Localized en="Open PDF" zh="打开 PDF" />
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                  <span className="paper-lightbox-sep" aria-hidden="true" />
+                </>
+              )}
+              <button
+                type="button"
+                className="paper-lightbox-btn"
+                aria-pressed={zoomed}
+                aria-label={language === 'zh' ? '原尺寸' : 'Actual size'}
+                onClick={() => { stopFigureFlight(inline.current); setZoomed(!zoomed); }}
+              >
+                {zoomed ? <Minus size={16} strokeWidth={1.85} /> : <Plus size={16} strokeWidth={1.85} />}
+              </button>
+              <Dialog.Close className="paper-lightbox-btn" aria-label={language === 'zh' ? '关闭大图' : 'Close full-size figure'}>
+                <X size={17} strokeWidth={1.85} />
+              </Dialog.Close>
+            </div>
+          </div>
+          <div
+            className="paper-lightbox-viewport"
+            data-zoomed={zoomed}
+            tabIndex={0}
+            role="region"
+            aria-label={title[language]}
+          >
+            <img
+              ref={mountedImage}
+              src={dialogImage || asset(image)}
+              width={width}
+              height={height}
+              style={{ '--figure-ar': String(width / height) } as CSSProperties}
+              alt={imageDescription}
+              onClick={() => {
+                if (!zoomed) {
+                  stopFigureFlight(inline.current);
+                  setZoomed(true);
+                }
+              }}
+            />
+          </div>
         </div>
       </Dialog.Content>
     </Dialog.Portal>

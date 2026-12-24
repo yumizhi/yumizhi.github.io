@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { RailGlass, useScrollChrome } from './scroll-chrome';
+import { RailGlass, useChromeSpring, useScrollChrome } from './scroll-chrome';
 import { Ellipsis } from 'lucide-react';
 import { Localized, useLanguage } from './language';
 
@@ -16,7 +16,12 @@ export function ReaderMore() {
 
 export function ReaderToolbar({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
-  const chrome = useScrollChrome(ref);
+  const { mode, floating } = useScrollChrome();
+
+  useChromeSpring(ref, mode === 'compact', {
+    prop: '--rail-p',
+    primarySelector: '.reading-layout-tools > .rail-glass[data-glass-host]',
+  });
   useLayoutEffect(() => {
     const toolbar = ref.current!;
     const documentRoot = document.documentElement;
@@ -37,7 +42,7 @@ export function ReaderToolbar({ children }: { children: ReactNode }) {
         !target.closest('.reading-layout-content')) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (target !== document.activeElement) return;
+        if (target !== document.activeElement || documentRoot.hasAttribute('data-section-jump')) return;
         const top = target.getBoundingClientRect().top;
         const bottom = toolbar.getBoundingClientRect().bottom;
         const clearance = target.id && location.hash === '#' + target.id ? 0 : 8;
@@ -55,5 +60,5 @@ export function ReaderToolbar({ children }: { children: ReactNode }) {
       documentRoot.style.removeProperty('--reader-toolbar-height');
     };
   }, []);
-  return <aside ref={ref} className="work-reader-sticky" data-chrome={chrome}><div className="reading-layout-tools"><RailGlass floating={chrome !== 'top'}/>{children}</div></aside>;
+  return <aside ref={ref} className="work-reader-sticky" data-chrome={mode} data-spring-rail="" data-floating={floating || undefined}><div className="reading-layout-tools"><RailGlass floating={floating}/>{children}</div></aside>;
 }

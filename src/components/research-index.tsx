@@ -1,9 +1,10 @@
 'use client';
 
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { papers, site, type Paper } from '@/lib/content';
 import { matchesSearch, paperSearchKeywords } from '@/lib/search';
+import { useFluidListMotion } from '@/lib/use-fluid-list';
 import { asset } from '@/lib/paths';
 import { CitationPopover } from './citation-popover';
 import { DoiIcon, GitHubIcon, PdfIcon } from './icons/academic-icons';
@@ -118,7 +119,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
               href={paper.code}
               target="_blank"
               rel="noreferrer"
-              className="pub-btn pub-btn--sm pub-btn--secondary anim-icon-host"
+              className="pub-btn pub-btn--sm pub-btn--ghost anim-icon-host"
             >
               <GitHubIcon size={13.5} aria-hidden="true" />
               <span><Localized en="Code" zh="代码" /></span>
@@ -131,7 +132,7 @@ function PublicationRow({ paper }: { paper: Paper }) {
               href={paper.publisher}
               target="_blank"
               rel="noreferrer"
-              className="pub-btn pub-btn--sm pub-btn--secondary anim-icon-host"
+              className="pub-btn pub-btn--sm pub-btn--ghost anim-icon-host"
             >
               <DoiIcon size={13} aria-hidden="true" />
               <span>DOI</span>
@@ -184,6 +185,8 @@ export function ResearchIndex() {
   const [query, setQuery] = useState('');
   const [view, setView] = useState('list');
   const [ready, setReady] = useState(false);
+  const collectionRef = useRef<HTMLDivElement>(null);
+  const captureMotion = useFluidListMotion(collectionRef, [topic, view, query], view);
 
   useLayoutEffect(() => {
     const read = () => {
@@ -203,6 +206,7 @@ export function ResearchIndex() {
   }, []);
 
   function update(key: string, value: string) {
+    captureMotion();
     const url = new URL(location.href);
     if (value && !(key === 'topic' && value === 'All')) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
@@ -247,7 +251,7 @@ export function ResearchIndex() {
         </div>
       </div>
 
-      <div className={view === 'list' && found.length ? 'publication-ledger' : undefined} data-research-ready={ready}>
+      <div ref={collectionRef} className={view === 'list' && found.length ? 'publication-ledger' : undefined} data-research-ready={ready}>
         {view === 'grid' ? (
           <div className="research-grid index-grid">
             {found.map(p => {
@@ -255,6 +259,7 @@ export function ResearchIndex() {
               return (
                 <div
                   key={p.slug}
+                  data-flip-id={p.slug}
                   className={featuredSpan ? 'research-grid-item--featured' : undefined}
                 >
                   <ResearchCard paper={p} />
@@ -273,6 +278,7 @@ export function ResearchIndex() {
                 <div
                   key={p.slug}
                   data-id={p.slug}
+                  data-flip-id={p.slug}
                   className="publication-list-item"
                 >
                   <PublicationRow paper={p} />

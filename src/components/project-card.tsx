@@ -41,7 +41,7 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: { project: Pro
       <div className="project-card-copy">
         <p className="project-card-category"><Localized en={project.category} zh={project.categoryZh ?? project.category} /></p>
         <Heading lang="en">
-          <Link href={href}>{project.title}</Link>
+          <Link transitionTypes={['browse']} href={href}>{project.title}</Link>
         </Heading>
         <p className="project-card-summary"><Localized {...summary} /></p>
         {project.demo && (

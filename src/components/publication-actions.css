@@ -503,15 +503,24 @@
   outline-offset: 2px;
 }
 
-/* Touch & narrow-mobile accessibility targets (>= 44x44px border-box) */
+/* Touch & narrow-mobile accessibility targets: sleek 34px visual box on primary/secondary
+   with invisible ::after 44px hit-area, and full 44x44 transparent box on quiet ghost Cite. */
 @media (max-width: 40rem), (pointer: coarse) {
-  .tide-paper.editorial-paper .tide-paper-actions a,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn,
-  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:not(.pub-btn--ghost) {
+    height: 34px;
+    min-height: 34px;
+    padding-block: 0;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:not(.pub-btn--ghost)::after {
+    content: "";
+    position: absolute;
+    inset: -5px -2px;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost {
     height: auto;
     min-height: max(44px, 2.75rem);
     min-width: max(44px, 2.75rem);
-    padding-block: 0.5rem;
+    padding-block: 0.35rem;
   }
 }
 
@@ -574,4 +583,64 @@
     background-image: none;
     box-shadow: none;
   }
+}
+
+/* Tier 3 quiet editorial ghost overrides for detail mastheads & research ledger rows */
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost,
+.dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost,
+.publication-row-actions .pub-btn--sm.pub-btn--ghost:not([aria-expanded="true"]):not([data-popup-open]),
+.dark .publication-row-actions .pub-btn--sm.pub-btn--ghost:not([aria-expanded="true"]):not([data-popup-open]) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink-secondary);
+}
+
+.tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost {
+  padding-inline: 8.5px;
+}
+
+.publication-row-actions .pub-btn--sm.pub-btn--ghost {
+  padding-inline: 7.5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost:hover,
+  .dark .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost:hover,
+  .publication-row-actions .pub-btn--sm.pub-btn--ghost:not([aria-expanded="true"]):not([data-popup-open]):hover,
+  .dark .publication-row-actions .pub-btn--sm.pub-btn--ghost:not([aria-expanded="true"]):not([data-popup-open]):hover {
+    background-color: var(--bg-surface);
+    border-color: transparent;
+    color: var(--ink-primary);
+    box-shadow: none;
+  }
+}
+
+@media screen and (max-width:37rem) {
+  .publication-actions { margin-inline-start:-7px; gap:4px; }
+  /* Put the venue above the title, as on Home. Keep labeled architectural controls
+     in one crisp row on 390px phones without bulky 44px box height. */
+  .tide-paper.editorial-paper .tide-masthead {
+    display:flex; flex-wrap:wrap; align-items:center; column-gap:5px; row-gap:2px;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions { display:contents; }
+  .tide-paper-actions > a { margin-block-start:.45rem; }
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md {
+    font-size:12.5px; padding-inline:9px; gap:4.5px; border-radius:7px;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> svg:first-child) {
+    padding-inline-start:8px;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--md:has(> .pub-btn-ext:last-child) {
+    padding-inline-end:7.5px;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions a.pub-btn.pub-btn--ghost {
+    padding-inline:6.5px; margin-block-end:-5px; margin-block-start:calc(.45rem - 5px);
+  }
+  .tide-paper.editorial-paper .tide-paper-actions .tide-venue {
+    order:-1; flex:0 0 100%; padding:0; margin:0 0 .48rem; height:auto;
+    color:var(--ink-secondary); font-size:.75rem; font-weight:550; line-height:1.4;
+    white-space:normal;
+  }
+  .tide-paper.editorial-paper .tide-paper-actions .tide-venue::after { display:none; }
 }

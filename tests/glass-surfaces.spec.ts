@@ -245,13 +245,13 @@ test('the horizontal navigation paints a travelling lens and settles on the dest
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   const nav=page.getByRole('navigation',{name:'Main navigation'});
-  await expect(nav.locator('canvas')).toBeAttached();
+  await expect(nav.locator('canvas[data-tab-lens]')).toBeAttached();
   // Sample the visible ink, since the canvas itself spans the entire track.
   const travel=page.evaluate(()=>new Promise<number[]>(resolve=>{
     const positions:number[]=[];
     const start=performance.now();
     function sample(){
-      const canvas=document.querySelector<HTMLCanvasElement>('.site-rail [data-glass-moving] canvas');
+      const canvas=document.querySelector<HTMLCanvasElement>('.site-rail [data-glass-moving] canvas[data-tab-lens]');
       if(canvas?.width && canvas.height){
         const pixels=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data;
         let left=canvas.width,right=-1;
@@ -275,4 +275,40 @@ test('the horizontal navigation paints a travelling lens and settles on the dest
   expect(Math.max(...positions)-Math.min(...positions)).toBeGreaterThan(20);
   await expect(research).toHaveAttribute('aria-current','page');
   await expect(research.locator('[data-glass-highlight]')).toHaveCSS('opacity','1');
+});
+
+test('reader toolbar liquid glass never traps dark lightbox scrim after closing a zoomed poster', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/research/tide/');
+  await page.evaluate(()=>scrollTo({top:180,behavior:'instant'}));
+  const railHost=page.locator('.work-reader-sticky .rail-glass');
+  await expect(railHost).toHaveAttribute('data-glass-ready','');
+
+  const meanLuma=()=>railHost.locator('canvas').evaluate((canvas:HTMLCanvasElement)=>{
+    const ctx=canvas.getContext('2d');
+    if(!ctx||!canvas.width||!canvas.height)return 0;
+    const {data}=ctx.getImageData(0,0,canvas.width,canvas.height);
+    let sum=0,count=0;
+    for(let i=0;i<data.length;i+=4){
+      if(data[i+3]<180)continue;
+      sum+=0.2126*data[i]+0.7152*data[i+1]+0.0722*data[i+2];
+      count++;
+    }
+    return count?sum/count:0;
+  });
+
+  const before=await meanLuma();
+  expect(before).toBeGreaterThan(215);
+
+  const opener=page.locator('#paper-feature .paper-feature-image');
+  await opener.click();
+  const dialog=page.getByRole('dialog',{name:'Conference Poster · NeurIPS 2026'});
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button',{name:'Close full-size figure'}).click();
+  await expect(page.locator('.paper-image-flight')).toHaveCount(0);
+  await page.waitForTimeout(80);
+
+  const after=await meanLuma();
+  expect(Math.abs(after-before)).toBeLessThan(6);
+  await expect(railHost).toHaveAttribute('data-glass-tone','light');
 });

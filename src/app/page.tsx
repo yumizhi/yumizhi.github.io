@@ -1,9 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CopyEmailAction } from '@/components/copy-email';
 import { HomeBackground } from '@/components/home-background';
-import { SasboCover } from '@/components/home/research-plates';
+import { ResearchPlate } from '@/components/home/research-plates';
 import { ProjectCard } from '@/components/project-card';
-import { TideCover } from '@/components/research-experiment/tide-cover';
 import { Localized } from '@/components/language';
 import { PaperTitle } from '@/components/paper-title';
 import { PublicationActions } from '@/components/publication-actions';
@@ -28,7 +27,7 @@ function PaperFeature({ paper }: { paper: Paper }) {
           <span aria-hidden="true"> · </span>{tide ? <Localized en="Accepted" zh="已接收" /> : <Localized en="Oral" zh="口头报告" />}
         </p>
         <h3 id={titleId} lang="en">
-          <TransitionLink href={url}><PaperTitle>{paper.title}</PaperTitle></TransitionLink>
+          <TransitionLink transitionTypes={['browse']} href={url}><PaperTitle>{paper.title}</PaperTitle></TransitionLink>
         </h3>
         <p className="ph-byline authors" lang="en">
           {paper.authors.map((author, index) => (
@@ -39,12 +38,7 @@ function PaperFeature({ paper }: { paper: Paper }) {
           <Localized en={paper.summary} zh={paper.summaryZh ?? paper.summary} />
         </p>
       </header>
-      <div className="ph-study-media">
-        <TransitionLink href={url} className="ph-preview" tabIndex={-1} aria-hidden="true"><span className="sr-only"><Localized en={`Read ${paper.shortTitle}`} zh={`阅读 ${paper.shortTitle}`} /> </span>
-          {tide ? <TideCover priority /> : <SasboCover />}
-        </TransitionLink>
-        {!tide && <p className="ph-preview-note"><Localized en="Published examples: original, attack and changed channels." zh="论文示例：原图、对抗图像与变化的通道。" /></p>}
-      </div>
+      <ResearchPlate study={tide ? 'tide' : 'sasbo'} href={url} />
       <PublicationActions paper={paper} fromHome showRead={false} />
     </article>
   );
@@ -62,21 +56,21 @@ export default function Home() {
             <h1 id="my-name"><Localized en={site.name} zh={site.chineseName} /></h1>
             <p className="ph-affiliation">
               <Localized
-                en={<>Ph.D. candidate at <a href="https://www.nju.edu.cn/" target="_blank" rel="noreferrer">Nanjing University</a></>}
-                zh={<><a href="https://www.nju.edu.cn/" target="_blank" rel="noreferrer">南京大学</a>计算机科学与技术博士研究生</>}
+                en={<>Ph.D. candidate at <a href="https://www.nju.edu.cn/" target="_blank" rel="noreferrer">Nanjing University</a>, <span className="advisor">advised by <a href={advisor} target="_blank" rel="noreferrer">Lin Shang</a></span></>}
+                zh={<><a href="https://www.nju.edu.cn/" target="_blank" rel="noreferrer">南京大学</a>计算机科学与技术<span className="degree">博士研究生</span>，<span className="advisor">导师为<a href={advisor} target="_blank" rel="noreferrer">商琳</a>副教授</span></>}
               />
             </p>
             <p className="ph-bio">
               <Localized
-                en={<>My research spans diffusion models, image watermarking, and adversarial learning. I am advised by <a href={advisor} target="_blank" rel="noreferrer">Lin Shang</a>.</>}
-                zh={<>我的研究方向是扩散模型、图像水印与对抗学习，导师为<a href={advisor} target="_blank" rel="noreferrer">商琳</a>副教授。</>}
+                en="I study image watermarking in diffusion models and sparse adversarial attacks."
+                zh="我的研究方向是扩散模型中的图像水印与稀疏对抗攻击。"
               />
             </p>
             <ul className="ph-contact">
               <li><a href={site.scholar} target="_blank" rel="noreferrer">Scholar <ArrowUpRight size={14} aria-hidden="true" /></a></li>
               <li><a href={site.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a></li>
               <li><CopyEmailAction /></li>
-              <li><TransitionLink href="/cv/"><Localized en="CV" zh="简历" /></TransitionLink></li>
+              <li><TransitionLink transitionTypes={['browse']} href="/cv/"><Localized en="CV" zh="简历" /></TransitionLink></li>
             </ul>
           </div>
         </section>
@@ -84,7 +78,7 @@ export default function Home() {
         <section className="ph-research" id="publications" aria-labelledby="selected-research">
           <div className="ph-section-heading">
             <h2 id="selected-research"><Localized en="Research" zh="研究成果" /></h2>
-            <TransitionLink className="ph-link" href="/research/">
+            <TransitionLink transitionTypes={['browse']} className="ph-link" href="/research/">
               <Localized en="All publications" zh="全部论文" />
             </TransitionLink>
           </div>
@@ -96,7 +90,7 @@ export default function Home() {
         <section className="ph-end-section ph-project" id="projects" aria-labelledby="home-projects">
           <div className="ph-section-heading">
             <h2 id="home-projects"><Localized en="Projects" zh="项目" /></h2>
-            <TransitionLink className="ph-link" href="/projects/">
+            <TransitionLink transitionTypes={['browse']} className="ph-link" href="/projects/">
               <Localized en="All projects" zh="全部项目" />
             </TransitionLink>
           </div>
@@ -108,7 +102,7 @@ export default function Home() {
         <section className="ph-end-section" id="background" aria-labelledby="background-heading">
           <div className="ph-section-heading">
             <h2 id="background-heading"><Localized en="Background" zh="教育与经历" /></h2>
-            <TransitionLink className="ph-link" href="/cv/">
+            <TransitionLink transitionTypes={['browse']} className="ph-link" href="/cv/">
               <Localized en="Full CV" zh="完整简历" />
             </TransitionLink>
           </div>
@@ -118,7 +112,7 @@ export default function Home() {
         <section className="ph-end-section ph-writing" id="writing" aria-labelledby="writing-heading">
           <div className="ph-section-heading">
             <h2 id="writing-heading"><Localized en="Writing & notes" zh="文章与笔记" /></h2>
-            <TransitionLink className="ph-link" href="/writing/">
+            <TransitionLink transitionTypes={['browse']} className="ph-link" href="/writing/">
               <Localized en="All writing" zh="全部文章" />
             </TransitionLink>
           </div>

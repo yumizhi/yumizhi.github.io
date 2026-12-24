@@ -151,11 +151,15 @@ html:root {
 @layer base {
   * { @apply border-border; box-sizing: border-box; }
   html {
-    scroll-padding-top: 110px;
     font-optical-sizing: auto;
     font-kerning: normal;
     text-rendering: optimizeLegibility;
     text-autospace: no-autospace;
+  }
+  /* A root scroll inset also moves the page when WebKit focuses a sticky
+     button. Reserve space only for destinations in the reading column. */
+  :where(main, main [id], main :focus, footer :focus):not(:where(.work-reader-sticky *)) {
+    scroll-margin-block-start: calc(var(--masthead-space) + 1rem);
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -293,6 +297,52 @@ html[data-site-language="zh"] :is(cite, em):not([lang="en"]),
 }
 .editorial-toast[data-visible="false"] {
   visibility: hidden !important;
+}
+
+/* Smooth theme radial reveal & bilingual optical cross-bloom (mobile & desktop).
+   pointer-events: none keeps underlying links/controls immediately interactive. */
+html[data-pref-transition]::view-transition {
+  pointer-events: none;
+}
+.preference-tabs[data-active-pref] {
+  view-transition-name: active-pref-tabs;
+}
+html[data-pref-transition]::view-transition-group(active-pref-tabs) {
+  z-index: 100;
+  animation-duration: 0s;
+}
+html[data-pref-transition]::view-transition-old(active-pref-tabs) {
+  display: none;
+}
+html[data-pref-transition]::view-transition-new(active-pref-tabs) {
+  animation: none;
+}
+html[data-pref-transition="theme"]::view-transition-old(root),
+html[data-pref-transition="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-pref-transition="theme"]::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-pref-transition="theme"]::view-transition-new(root) {
+  z-index: 2;
+}
+@keyframes pref-lang-out {
+  from { opacity: 1; filter: blur(0px); }
+  to { opacity: 0; filter: blur(1.2px); }
+}
+@keyframes pref-lang-in {
+  from { opacity: 0; filter: blur(1.4px); }
+  to { opacity: 1; filter: blur(0px); }
+}
+html[data-pref-transition="language"]::view-transition-old(root) {
+  animation: pref-lang-out 175ms cubic-bezier(0.4, 0, 1, 1) both;
+  mix-blend-mode: normal;
+}
+html[data-pref-transition="language"]::view-transition-new(root) {
+  animation: pref-lang-in 245ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
+  mix-blend-mode: normal;
 }
 .editorial-toast [data-icon] {
   color: var(--nju-accent) !important;

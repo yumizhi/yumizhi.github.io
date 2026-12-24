@@ -1,111 +1,201 @@
 /* The sticky slot keeps its height. Only the material and the spacing of
    controls inside it change, so reading anchors and scroll restoration agree. */
-.rail-glass { display:none; }
-:is(.header-inner,.reading-layout-tools) > .rail-glass {
-  position:absolute; pointer-events:none; z-index:-1;
-  inset:2px -6px; border-radius:22px;
+.rail-glass {
+  position:absolute;
+  display:none;
+  pointer-events:none;
+  z-index:-2;
+  inset:-2px;
+  border-radius:999px;
+  background:var(--background);
 }
-.rail-glass::before,.rail-glass > .rail-optics {
-  position:absolute; inset:0; border-radius:inherit;
-}
-/* Keep the compositor surface underneath while the first refracted frame resolves. */
-.rail-glass::before { content:""; background:var(--background); }
-.rail-glass > .rail-optics { opacity:0; visibility:hidden; overflow:clip; }
-.rail-glass > .rail-optics[data-glass-ready] { opacity:1; visibility:visible; }
-[data-scrolling] .rail-optics,
-body:has([data-slot=sheet-overlay]) .rail-optics { opacity:0; visibility:hidden; transition:none; }
-.work-reader-sticky .reading-layout-tools > .rail-glass { inset:0; }
 @media (width < 73rem) or (height < 30rem) {
-  .header-inner > .rail-glass { display:block; border-radius:999px; }
-  .site-header[data-chrome]:not([data-chrome=top])::before,
-  .work-reader-sticky[data-chrome]:not([data-chrome=top])::before {
-    content:""; position:absolute; inset:0 calc(50% - 50vw) -8px; z-index:-2;
-    background:linear-gradient(var(--background),transparent 95%);
-    pointer-events:none;
+  .site-header .header-actions { position:relative; isolation:isolate; }
+  .site-header .rail-glass { display:block; }
+  .site-header .header-actions > .rail-glass { inset:-1px; }
+  .site-header .header-actions[data-glass-host]:not([data-glass-ready]) {
+    background:color-mix(in srgb,var(--background) 56%,transparent);
+    -webkit-backdrop-filter:blur(4px) saturate(130%);
+    backdrop-filter:blur(4px) saturate(130%);
+    box-shadow:inset 0 1px var(--lens-edge),0 0 0 .5px var(--lens-line),var(--lens-shadow);
+  }
+  .site-header .header-actions button:focus-visible {
+    outline:2px solid var(--nju); outline-offset:-2px; box-shadow:none;
   }
 }
-@media (width < 76rem) or (height < 30rem) {
-  .reading-layout-tools > .rail-glass { display:block; }
-
-}
-[data-chrome]:not([data-chrome=top]) .rail-glass::after {
-  content:''; position:absolute; inset:0; border-radius:inherit;
-  box-shadow:0 1px 2px #2013280b,0 5px 18px -5px #20132836;
-}
-.dark [data-chrome]:not([data-chrome=top]) .rail-glass::after {
-  box-shadow:0 4px 20px #0006,inset 0 0 0 1px #ffffff13;
-}
-@media (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference) {
+@media (forced-colors:none) and (prefers-contrast:no-preference) {
   @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
-    [data-chrome]:not([data-chrome=top]) .rail-glass::before {
-      background:color-mix(in srgb,var(--background) 74%,transparent);
-      -webkit-backdrop-filter:blur(19px) saturate(155%);
-      backdrop-filter:blur(19px) saturate(155%);
+    .rail-glass {
+      background:color-mix(in srgb,var(--background) 56%,transparent);
+      -webkit-backdrop-filter:blur(4px) saturate(130%);
+      backdrop-filter:blur(4px) saturate(130%);
+      box-shadow:inset 0 1px var(--lens-edge),0 0 0 .5px var(--lens-line),var(--lens-shadow);
     }
   }
 }
+@media (prefers-reduced-transparency:reduce) {
+  .rail-glass {
+    background:var(--background);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
 @media (width < 76rem) or (height < 30rem) {
-  .work-reader-sticky[data-chrome] .reading-layout-tools { max-width:49rem; }
+  :is(.site-header,.work-reader-sticky)[data-floating]::before {
+    content:""; position:absolute; inset:0 calc(50% - 50vw) 0; z-index:-2; pointer-events:none;
+    background:linear-gradient(var(--background),transparent 75%);
+  }
+  /* The lens paints a 24px halo. Don't let it widen the mobile viewport. */
+  .work-reader-sticky[data-chrome] { overflow-x:clip; }
+  .work-reader-sticky:has(:focus-visible) { --rail-p:0 !important; --rail-p-clamped:0 !important; }
+  .reading-layout-tools > .rail-glass { display:block; inset:0; border-radius:22px; }
+  .work-reader-sticky[data-chrome] .reading-layout-tools {
+    --r-open:min(49rem,calc(100vw - 24px));
+    --r-compact:clamp(16.5rem,48vw,25rem);
+    width:calc(100vw - 10px);
+    max-width:clamp(
+      calc(var(--r-compact) - 8px),
+      calc(var(--r-open) + (var(--r-compact) - var(--r-open)) * var(--rail-p, 0)),
+      calc(100vw - 10px)
+    );
+  }
+  .work-reader-rail { flex-wrap:nowrap; white-space:nowrap; }
   .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span {
-    overflow:hidden; white-space:nowrap; max-width:8rem;
+    overflow:hidden; white-space:nowrap;
+    max-width:clamp(0px, calc(18rem * (1 - var(--rail-p, 0))), 20rem);
+    opacity:clamp(0, calc(1 - var(--rail-p-clamped, 0) * 1.45), 1);
   }
-  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) .reading-layout-tools {
-    max-width:clamp(16.5rem,48vw,25rem);
+  .work-reader-sticky .rail-glass {
+    border-radius:calc(22px + 3px * var(--rail-p-clamped, 0));
+    inset-block:calc(3px * var(--rail-p-clamped, 0));
   }
-  .work-reader-sticky[data-chrome=compact] .rail-glass { border-radius:25px; inset-block:3px; }
-  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) :is(.work-back,.toc-toggle,.reader-more) {
-    justify-content:center; gap:0; padding-inline:0;
+  @media (min-width: 37.01rem) {
+    .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) :is(.work-back,.toc-toggle,.reader-more) {
+      justify-content:center; gap:0; padding-inline:0;
+    }
   }
-  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) :is(.work-back,.reader-more,.toc-toggle) > span,
-  .work-reader-sticky[data-chrome=compact]:not(:has(:focus-visible)) .toc-toggle > svg:last-child {
-    max-width:0; opacity:0;
-  }
-  .work-reader-rail .toc-toggle > svg:last-child { max-width:12px; }
-}
-@media (max-width:39rem) {
-  /* Keep each destination visible even halfway through a reversal. */
-  .site-header .header-inner {
-    width:calc(100vw - 24px); max-width:min(37rem,100vw - 24px); gap:0;
-  }
-  .site-header .site-rail .destination[data-primary]:not(:first-of-type) {
-    gap:.25rem; padding-inline:clamp(.15rem,calc(10vw - 30px),.7rem);
-  }
-  .site-header .site-rail .destination[data-primary] > svg { display:block; flex:none; }
-  .site-header .destination-label { max-width:6rem; overflow:hidden; }
-  .site-header[data-chrome=compact]:not(:has(:focus-visible)) .header-inner { max-width:14.25rem; }
-  .site-header[data-chrome=compact] .rail-glass { inset:4px -4px; }
-  .site-header[data-chrome=compact]:not(:has(:focus-visible)) .site-rail .destination[data-primary] {
-    padding-inline:0; gap:0; border-radius:50%;
-  }
-  .site-header[data-chrome=compact]:not(:has(:focus-visible)) .destination-label {
-    max-width:0; opacity:0; transform:scale(.85);
+  .work-reader-rail .toc-toggle > svg:last-child {
+    max-width:clamp(0px, calc(12px * (1 - var(--rail-p-clamped, 0))), 12px);
+    opacity:clamp(0, calc(1 - var(--rail-p-clamped, 0) * 1.5), 1);
   }
 }
-@media (max-width:22rem) {
-  .site-header .site-rail .destination[data-primary] { font-size:.75rem; }
+.site-header { --chrome-p:0; --chrome-p-clamped:0; }
+.site-header[data-chrome=compact] { --chrome-p:1; --chrome-p-clamped:1; }
+.site-header:has(:focus-visible) {
+  --chrome-p:0 !important;
+  --chrome-p-clamped:0 !important;
+}
+.work-reader-sticky { --rail-p:0; --rail-p-clamped:0; }
+.work-reader-sticky[data-chrome=compact] { --rail-p:1; --rail-p-clamped:1; }
+@media (47rem < width < 73rem) and (height >= 30rem) {
+  .site-header .header-preference { overflow:hidden; white-space:nowrap; }
+  /* Split-window & tablet spring compaction: fold preferences away and spring
+     the navigation capsule + Search droplet into a tight floating island. */
+  .site-shell .site-header .header-inner {
+    --w-open:min(var(--directory-measure),calc(100vw - 48px));
+    --w-compact:32rem;
+    width:calc(100vw - 24px);
+    max-width:clamp(
+      29.9rem,
+      calc(var(--w-open) + (var(--w-compact) - var(--w-open)) * var(--chrome-p, 0)),
+      calc(100vw - 24px)
+    );
+  }
+  .site-header .site-rail .destination {
+    padding-inline:clamp(.5rem, calc(.8rem - .18rem * var(--chrome-p, 0)), .9rem);
+  }
+  .site-header .header-actions {
+    gap:calc(.125rem * (1 - var(--chrome-p-clamped, 0)));
+    padding:calc(2px * (1 - var(--chrome-p-clamped, 0)));
+  }
+  .site-header .header-actions button.header-preference {
+    --pref-w:clamp(0px, calc(2.75rem * (1 - var(--chrome-p, 0))), 3.05rem);
+    width:var(--pref-w); min-width:var(--pref-w); padding-inline:0; margin:0;
+    opacity:clamp(0, calc(1 - var(--chrome-p-clamped, 0) * 1.5), 1);
+  }
+  .site-header[data-chrome=compact]:not([data-spring-moving]):not(:has(:focus-visible)) .header-actions button.header-preference {
+    pointer-events:none; visibility:hidden;
+  }
+}
+@media (max-width: 47rem) {
+  .site-shell .site-header .header-inner {
+    --w-open:min(27.5rem,calc(100vw - 32px));
+    --w-compact:min(16.5rem,calc(100vw - 32px));
+    width:calc(100vw - 14px);
+    max-width:clamp(
+      13.75rem,
+      calc(var(--w-open) + (var(--w-compact) - var(--w-open)) * var(--chrome-p, 0)),
+      calc(100vw - 14px)
+    );
+  }
+  .site-header .header-actions > .rail-glass { inset:0; }
+  .site-header .site-rail {
+    padding:clamp(1.5px, calc(3px - 1px * var(--chrome-p, 0)), 4px);
+  }
+  .site-header .site-rail :is(.destination[data-primary],.mobile-menu) {
+    --slot-h:clamp(41px, calc(48px - 4px * var(--chrome-p, 0)), 51px);
+    height:var(--slot-h); min-height:var(--slot-h);
+    gap:clamp(0px, calc(2.5px * (1 - var(--chrome-p-clamped, 0))), 3.5px);
+  }
+  .site-header .site-rail .destination-label {
+    display:block; white-space:nowrap; overflow:hidden; transform-origin:center top;
+    max-height:clamp(0px, calc(14px * (1 - var(--chrome-p, 0))), 17px);
+    opacity:clamp(0, calc(1 - var(--chrome-p-clamped, 0) * 1.45), 1);
+    transform:translateY(calc(-4px * var(--chrome-p, 0))) scale(calc(1 - 0.16 * var(--chrome-p, 0)));
+  }
+  .site-header[data-chrome=compact]:not([data-spring-moving]):not(:has(:focus-visible)) .site-rail .destination-label {
+    visibility:hidden;
+  }
+  .site-header .header-actions #site-search-trigger {
+    --s-box:clamp(45px, calc(54px - 6px * var(--chrome-p, 0)), 57px);
+    width:var(--s-box); height:var(--s-box); min-width:var(--s-box); min-height:var(--s-box);
+  }
+}
+@media (width < 73rem) and (prefers-reduced-motion:no-preference) {
+  /* Geometry rides the 120Hz underdamped spring directly (zero CSS transition lag
+     so elastic overshoot and bounce render crisply on every frame). */
+  .site-header[data-spring-chrome] .header-inner,
+  .site-header[data-spring-chrome] .site-rail,
+  .site-header[data-spring-chrome] .site-rail .destination-label {
+    transition:none;
+  }
+  .site-header[data-spring-chrome] .site-rail :is(.destination, .mobile-menu),
+  .site-header[data-spring-chrome] .header-actions button {
+    transition:background-color 140ms ease-out, color 140ms ease-out;
+  }
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.site-header,.work-reader-sticky)[data-chrome] { --rail-time:200ms cubic-bezier(.2,.85,.28,1); }
-  .site-header .header-inner,.work-reader-sticky[data-chrome] .reading-layout-tools {
-    transition:max-width var(--rail-time);
+  .work-reader-sticky[data-spring-rail] .reading-layout-tools,
+  .work-reader-sticky[data-spring-rail] .rail-glass,
+  .work-reader-sticky[data-spring-rail] .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span,
+  .work-reader-sticky[data-spring-rail] .work-reader-rail .toc-toggle > svg:last-child {
+    transition:none;
   }
-  [data-chrome]:not([data-scrolling]) .rail-optics { transition:opacity 120ms ease; }
-  @starting-style {
-    [data-chrome] .rail-glass > .rail-optics[data-glass-ready] { opacity:0; }
+  .work-reader-rail :is(.work-back,.toc-toggle,.reader-more) {
+    transition:color 120ms ease-out,background-color 120ms ease-out;
   }
-  .rail-glass { transition:inset var(--rail-time),border-radius var(--rail-time); }
-  .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span,
-  .work-reader-rail .toc-toggle > svg:last-child,
-  .site-header .site-rail .destination-label {
-    transition:max-width var(--rail-time),opacity 90ms ease var(--label-delay,35ms),transform 160ms ease;
+}
+
+/* Compact reader rail keeps 44px touch targets on phones while driving
+   width contraction & expansion smoothly through the 120Hz --rail-p spring. */
+@media screen and (max-width:37rem) {
+  .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span {
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip-path:inset(50%); white-space:nowrap;
   }
-  [data-chrome=compact]:not(:has(:focus-visible)) { --label-delay:0ms; }
-  .site-header .site-rail .destination[data-primary] {
-    transition:padding-inline var(--rail-time),gap var(--rail-time),color 120ms ease;
+  .work-reader-rail :is(.work-back,.toc-toggle,.reader-more) {
+    width:44px; justify-content:center; padding-inline:0; gap:0;
   }
-  @supports (interpolate-size:allow-keywords) {
-    .work-reader-rail :is(.work-back,.reader-more,.toc-toggle) > span,.site-header .destination-label {
-      interpolate-size:allow-keywords; max-width:max-content;
-    }
+  .work-reader-rail :is(.work-back,.toc-toggle,.reader-more) > svg:first-child { width:20px; height:20px; }
+  .work-reader-rail .toc-toggle > svg:last-child { display:none; }
+  .work-reader-sticky[data-chrome] .reading-layout-tools {
+    --r-open:calc(100vw - 22px);
+    --r-compact:15.75rem;
+    width:calc(100vw - 8px);
+    max-width:clamp(
+      13.75rem,
+      calc(var(--r-open) + (var(--r-compact) - var(--r-open)) * var(--rail-p, 0)),
+      calc(100vw - 8px)
+    );
   }
 }

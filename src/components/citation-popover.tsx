@@ -1,6 +1,6 @@
 'use client';
 
-import { cardOptics } from './reading-glass';
+import { surfaceCardOptics } from './reading-glass';
 
 import type { MouseEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import type { Paper } from '@/lib/content';
 import { downloadPaperBibtex, formatPaperCitation, type CitationFormat } from '@/lib/citations';
-import { triggerTactileBurst } from '@/lib/micro-burst';
+import { confirmCopy } from '@/lib/copy-feedback';
 import { BibtexIcon } from './icons/academic-icons';
 import { CopyCheckIcon, DownloadAnimatedIcon } from './icons/animated-icons';
 import { Localized, useLanguage } from './language';
@@ -61,7 +61,7 @@ function CitationEditor({ paper, inline = false }: { paper: Paper; inline?: bool
     try {
       await navigator.clipboard.writeText(formatPaperCitation(paper, format));
       setCopied(true);
-      triggerTactileBurst(origin);
+      confirmCopy(origin);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -113,18 +113,18 @@ export function CitationPopover({ paper, compact = false }: { paper: Paper; comp
       <Popover.Trigger
         className={
           compact
-            ? 'pub-btn pub-btn--sm pub-btn--secondary citation-row-trigger'
+            ? 'pub-btn pub-btn--sm pub-btn--ghost citation-row-trigger'
             : 'pub-btn pub-btn--sm pub-btn--ghost publication-action publication-file citation-trigger'
         }
         aria-label={zh ? `引用 ${paper.shortTitle}` : `Cite ${paper.shortTitle}`}
       >
-        <BibtexIcon size={13.5} aria-hidden="true" />
-        <Localized en="Cite" zh="引用" />
+        <BibtexIcon className="citation-braces" size={13.5} aria-hidden="true" />
+        <span><Localized en="Cite" zh="引用" /></span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={12} className="citation-positioner">
           <Popover.Popup className={kit ? 'citation-popup citation-card' : 'citation-popup reader-glass'}
-            render={kit ? <kit.GlassCard tint={.84} blur={10} optics={cardOptics} className="rounded-[28px]" /> : undefined}>
+            render={kit ? <kit.GlassCard tint={.62} blur={10.25} optics={surfaceCardOptics} className="rounded-[20px]" /> : undefined}>
             <Popover.Title className="sr-only">
               {zh ? `${paper.shortTitle} 引用格式` : `Cite ${paper.shortTitle}`}
             </Popover.Title>

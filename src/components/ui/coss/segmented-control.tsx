@@ -184,7 +184,7 @@ function SegmentedControlIndicator(): React.ReactElement {
     const scrub = root.hasAttribute('data-glass-scrub');
     const rail = root.classList.contains('site-rail');
     const spring = rail
-      ? { stiffness: 430, damping: 34, mass: .68, restDelta: .4, restSpeed: 1.5 }
+      ? { stiffness: 390, damping: 21, mass: .74, restDelta: .25, restSpeed: .8 }
       : travel;
     const lift = springValue<number>(0, { stiffness: 510, damping: 27, mass: .65 });
     const cx = springValue<number>(0, spring);
@@ -218,8 +218,8 @@ function SegmentedControlIndicator(): React.ReactElement {
       const divisor = rail ? 1100 : 980;
       const sx = (moving || railMoving) ? Math.tanh(Math.abs(cx.getVelocity()) / divisor) : 0;
       const vy = (moving || railMoving) ? Math.tanh(Math.abs(cy.getVelocity()) / divisor) : 0;
-      const w = width.get() * (1 + (rail ? .08 : .09)*sx - (rail ? .02 : .035)*vy + .05*lift.get());
-      const h = height.get() * (1 + (rail ? .108 : .12)*vy - (rail ? .025 : .045)*sx + .18*lift.get());
+      const w = width.get() * (1 + (rail ? .095 : .105)*sx - (rail ? .025 : .038)*vy + .05*lift.get());
+      const h = height.get() * (1 + (rail ? .135 : .14)*vy - (rail ? .03 : .048)*sx + .18*lift.get());
       const x = cx.get() - w / 2, y = cy.get() - h / 2;
       // Pin the face and both dimensions in the same paint, including the
       // very first visible frame and a reflow from a horizontal to vertical rail.
@@ -284,8 +284,8 @@ function SegmentedControlIndicator(): React.ReactElement {
       });
       const openClip = `inset(0% 0% round ${radius})`;
       const startClip = style.clipPath === 'none' ? openClip : style.clipPath;
-      const exitClip = `inset(12% 7% round ${radius})`;
-      const enterClip = `inset(10% 6% round ${radius})`;
+      const exitClip = `inset(15% 9% round ${radius})`;
+      const enterClip = `inset(16% 8% round ${radius})`;
       stopExchange();
       lower();
       root!.append(previous);
@@ -297,8 +297,8 @@ function SegmentedControlIndicator(): React.ReactElement {
         ],
         {
           id: 'selection-release',
-          duration: 130,
-          easing: 'cubic-bezier(0.32, 0, 0.67, 0)',
+          duration: 155,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           fill: 'both',
         },
       );
@@ -309,8 +309,10 @@ function SegmentedControlIndicator(): React.ReactElement {
         ],
         {
           id: 'selection-settle',
-          duration: 185,
+          duration: 240,
+          delay: 18,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both',
         },
       );
       const clear = () => {

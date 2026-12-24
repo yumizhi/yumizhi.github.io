@@ -10,7 +10,7 @@
   --page-reserve: clamp(calc(2 * var(--site-gutter)), calc(75vw - 28rem), 10rem);
   --contents-measure: 10.75rem;
   --contents-gap: clamp(1rem, 1.7vw, 1.5rem);
-  --masthead-space: 3.5rem;
+  --masthead-space: 4.25rem;
   --reader-masthead-offset: var(--masthead-space);
   --margin-gap: clamp(.875rem, 1.25vw, 1.25rem);
   --margin-top: clamp(1.5rem, 4vh, 3rem);
@@ -34,6 +34,13 @@
     --margin-offset: max(1rem, calc((100% - var(--figure-measure)) / 2 - var(--margin-gap) - var(--margin-rail-width)));
   }
   .site-shell .site-header .header-inner { height: auto; }
+  /* Directories can use the space reserved for the article contents rail.
+     Keep the leading edge aligned to reading text wherever the rail fits. */
+  .site-shell :is(.ph-shell, .directory-page, .cv-page),
+  .site-shell:has(main :is(.ph-shell, .directory-page, .cv-page)) > .site-footer {
+    width: max(52.5rem, var(--figure-measure));
+    margin-inline: max(calc((100% - var(--page-measure)) / 2), calc(var(--margin-offset) + var(--margin-rail-width) + 3.5rem)) auto;
+  }
 }
 @media print {
   .site-shell {

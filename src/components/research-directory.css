@@ -224,28 +224,28 @@
 
 .publication-list .publication-abstract-chevron {
   flex: none;
-  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .publication-list .publication-abstract-chevron[data-open] {
   transform: rotate(180deg);
 }
 
-/* Fluid 180ms CSS Grid-Rows Abstract Disclosure (opaque text, no fade ramp) */
+/* Fluid CSS Grid-Rows Abstract Disclosure (opaque text, no fade ramp) */
 .publication-list .publication-abstract-disclosure {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    visibility 0s linear 180ms;
+    grid-template-rows 220ms cubic-bezier(0.32, 0, 0.2, 1),
+    visibility 0s linear 220ms;
 }
 
 .publication-list .publication-abstract-disclosure[data-open] {
   grid-template-rows: 1fr;
   visibility: visible;
   transition:
-    grid-template-rows 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s;
 }
 
@@ -681,15 +681,15 @@
   }
 }
 
-@media (width < 23rem) {
-  .filter-toolbar.research-directory-toolbar .filter-controls {
-    flex-wrap: wrap;
+@media screen and (max-width:37rem) {
+  .research-directory-toolbar .filter-controls .site-segments [data-slot="segmented-control-item"] {
+    width:44px; min-height:44px; padding-inline:0;
   }
-  .research-directory-toolbar .filter-controls .search-field,
-  .research-directory-toolbar .filter-controls .search-field.directory-search {
-    flex: 1 0 100%;
-    max-width: none;
+  .research-directory-toolbar .filter-controls .segment-label > span {
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip-path:inset(50%); white-space:nowrap;
   }
+  .research-directory-toolbar .filter-controls .segment-label > svg { width:17px; height:17px; }
 }
 
 @media (pointer: coarse) {

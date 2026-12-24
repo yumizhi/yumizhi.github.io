@@ -1,9 +1,10 @@
-export { getGlassEngine } from './engine';
-export { GlassLayer } from './glass-layer';
+export { getGlassEngine, stepSpring } from './engine';
+export { GlassLayer, GlassSwap, followGlass, lightGlass, stretchGlass } from './glass-layer';
+export { GlassTabBar } from './glass-tab-bar';
+export { GlassSelect } from './glass-select';
 export { GlassLens } from './glass-lens';
 export { createMorph, GlassPopupAnchor, GlassPopupSurface } from './glass-popup';
 export { GlassSearch } from './glass-search';
-export { GlassSwap } from './glass-layer';
 export { GlassButton } from './glass-button';
 export { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText } from './glass-button-group';
 export { GlassInput } from './glass-input';

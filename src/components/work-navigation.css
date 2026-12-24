@@ -214,13 +214,13 @@
 
 .work-sheet[data-state=open],
 [data-slot=sheet-overlay][data-state=open]:has(+ .work-sheet) {
-  animation-duration: 170ms;
-  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  animation-duration: 285ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .work-sheet[data-state=closed],
 [data-slot=sheet-overlay][data-state=closed]:has(+ .work-sheet) {
-  animation-duration: 130ms;
-  animation-timing-function: cubic-bezier(.4,0,.8,.6);
+  animation-duration: 195ms;
+  animation-timing-function: cubic-bezier(0.32, 0, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   .work-sheet[data-state], [data-slot=sheet-overlay][data-state]:has(+ .work-sheet) {

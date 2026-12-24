@@ -1,19 +1,13 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, List } from 'lucide-react';
 import { Localized, useLanguage } from './language';
+import { sectionScrollTop } from './section-navigation';
 import './article-section-nav.css';
 
 type Section = { id: string; en: string; zh: string };
 type Copy = { en: string; zh: string };
-
-function sectionScrollTop(target: HTMLElement, rootInset: number, maxScroll: number) {
-  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-  return Math.max(0, Math.min(maxScroll, target.getBoundingClientRect().top + scrollY - margin - rootInset));
-}
-
-const sectionJumpDuration = 150;
 
 function revealRow(row: HTMLElement, panel: HTMLElement) {
   const bottom = row.offsetTop + row.offsetHeight;
@@ -29,21 +23,10 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const jumpFrame = useRef(0);
-  const jumpHash = useRef('');
-  const landing = useRef<Animation | null>(null);
   const keyboardOpen = useRef(false);
   const panelId = useId();
   const current = sections.find(section => section.id === active);
   const toggleId = useId();
-
-  function cancelJump() {
-    cancelAnimationFrame(jumpFrame.current);
-    jumpFrame.current = 0;
-    jumpHash.current = '';
-    landing.current?.cancel();
-    landing.current = null;
-  }
 
   useEffect(() => {
     const targets = sections.map(({ id }) => document.getElementById(id));
@@ -55,7 +38,7 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
 
     function update() {
       frame = 0;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const maxScroll = Math.max(0, document.body.offsetHeight - innerHeight);
       const y = Math.max(0, Math.min(maxScroll, scrollY));
       const rootInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const stops = targets.map(target => target ? sectionScrollTop(target, rootInset, maxScroll) : Infinity);
@@ -79,50 +62,36 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
       if (!frame) frame = requestAnimationFrame(update);
     }
     function keyboard(event: KeyboardEvent) {
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Escape'].includes(event.key)) cancelJump();
       if (event.key === 'Escape' && nav.current?.dataset.open === 'true') {
         setOpen(false);
         toggle.current?.focus({ preventScroll: true });
       }
     }
     function outside(event: PointerEvent) {
-      cancelJump();
       if (!nav.current?.contains(event.target as Node)) setOpen(false);
     }
     function layoutChange() {
       setOpen(false);
       schedule();
     }
-    function traversal() {
-      if (location.hash !== jumpHash.current) cancelJump();
-    }
     const observer = new ResizeObserver(schedule);
     for (const node of [list.current, document.body, ...targets]) if (node) observer.observe(node);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-    window.addEventListener('wheel', cancelJump, { passive: true });
-    window.addEventListener('touchstart', cancelJump, { passive: true });
     window.addEventListener('pointerdown', outside, { passive: true });
     window.addEventListener('keydown', keyboard);
-    window.addEventListener('popstate', traversal);
     wide.addEventListener('change', layoutChange);
     reduced.addEventListener('change', schedule);
-    reduced.addEventListener('change', cancelJump);
     update();
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      cancelJump();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      window.removeEventListener('wheel', cancelJump);
-      window.removeEventListener('touchstart', cancelJump);
       window.removeEventListener('pointerdown', outside);
       window.removeEventListener('keydown', keyboard);
-      window.removeEventListener('popstate', traversal);
       wide.removeEventListener('change', layoutChange);
       reduced.removeEventListener('change', schedule);
-      reduced.removeEventListener('change', cancelJump);
     };
   }, [sections]);
 
@@ -154,75 +123,6 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
     };
   }, [open]);
 
-  function navigate(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const target = document.getElementById(id);
-    if (!target) return;
-    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
-    setOpen(false);
-    cancelJump();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const hash = event.currentTarget.hash;
-    jumpHash.current = hash;
-    const from = scrollY;
-    const root = document.documentElement;
-    const rootInset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-    const to = sectionScrollTop(target, rootInset, root.scrollHeight - innerHeight);
-    const masthead = document.querySelector('.work-reader-sticky .reading-layout-tools');
-    const siteHeader = document.querySelector('.site-header');
-    const visibleHeight = innerHeight - Math.max(
-      masthead && getComputedStyle(masthead).position !== 'absolute' ? masthead.getBoundingClientRect().height : 0,
-      siteHeader?.getBoundingClientRect().height ?? 0,
-    );
-    const distance = Math.abs(to - from);
-
-    // Nearby jumps scroll directly from the current position without the
-    // browser's 1-frame jump-then-snap-back flash.
-    if (distance <= visibleHeight / 2) {
-      event.preventDefault();
-      if (location.hash !== hash) {
-        const oldURL = location.href;
-        const state = history.state ? { ...history.state } : null;
-        if (state) {
-          delete state.publicationEntry;
-          delete state.publicationDepth;
-        }
-        history.pushState(state, '', hash);
-        window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }));
-      }
-      target.focus({ preventScroll: true });
-      if (distance <= 2) {
-        window.scrollTo({ top: to, behavior: 'instant' });
-        return;
-      }
-      const start = performance.now();
-      function step(now: number) {
-        const progress = Math.max(0, Math.min(1, (now - start) / sectionJumpDuration));
-        const eased = 1 - (1 - progress) ** 3;
-        window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
-        jumpFrame.current = progress < 1 ? requestAnimationFrame(step) : 0;
-      }
-      jumpFrame.current = requestAnimationFrame(step);
-      return;
-    }
-
-    // Distant jumps use the anchor's native fragment landing and mark the heading.
-    jumpFrame.current = requestAnimationFrame(() => {
-      jumpFrame.current = 0;
-      if (location.hash !== hash) return;
-      const heading = target.matches('h2, h3, h4, figcaption')
-        ? target : target.querySelector('h2, h3, h4, figcaption');
-      if (heading) {
-        landing.current = heading.animate([
-          { boxShadow: '-3px 0 0 -1px var(--nju)', offset: 0 },
-          { boxShadow: '-3px 0 0 -1px var(--nju)', offset: .4 },
-          { boxShadow: '0 0 0 -1px transparent' },
-        ], { duration: 320, easing: 'ease-out' });
-      }
-    });
-  }
-
   return <nav ref={nav} className="article-section-nav" aria-label={label[language]} data-open={open}
     onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
     <span className="toc-heading"><Localized en="On this page" zh="本页目录" /></span>
@@ -247,7 +147,7 @@ export function ArticleSectionNav({ sections, label }: { sections: readonly Sect
       }}>
         {sections.map(section => <li key={section.id}><a href={'#' + section.id}
           aria-current={section.id === active ? 'location' : undefined}
-          onClick={event => navigate(event, section.id)}><Localized en={section.en} zh={section.zh} /></a></li>)}
+          onClick={() => setOpen(false)}><Localized en={section.en} zh={section.zh} /></a></li>)}
       </ol>
     </div>
     <noscript><style>{'.article-section-nav .toc-toggle{display:none}.article-section-nav .toc-panel{display:block;position:static;max-height:12rem;overflow:auto}'}</style></noscript>

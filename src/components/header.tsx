@@ -1,14 +1,15 @@
 'use client';
 
 import { useMaterial, useMaterialMenu } from './liquid-glass/use-material';
-import { RailGlass, useScrollChrome } from './scroll-chrome';
+import { toolbarExclusions } from './reading-glass';
+import { RailGlass, useChromeSpring, useScrollChrome } from './scroll-chrome';
 import { MenuPopup } from './ui/coss/menu';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLinkStatus } from 'next/link';
 import { useTheme } from 'next-themes';
 import SiteSearch from './site-search';
-import { Check, Languages, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
+import { Check, Ellipsis, Languages, Monitor, Moon, Sun, X } from 'lucide-react';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
 import { Button } from './ui/coss/button';
 import { Kbd } from './ui/coss/kbd';
@@ -28,6 +29,7 @@ import { ExternalArrowIcon, SearchAnimatedIcon } from './icons/animated-icons';
 import { CopyEmailAction } from './copy-email';
 import { TransitionLink } from './providers';
 import { Localized, useLanguage } from './language';
+import { switchLanguageWithMotion, switchThemeWithMotion } from '@/lib/preference-motion';
 import { papers, projects, resources } from '@/lib/content';
 import { getWritingEntries } from '@/lib/posts';
 import type { SearchItem } from '@/lib/search';
@@ -93,7 +95,7 @@ function AppearanceMenu({ theme, setTheme }: { theme: string; setTheme: (value: 
   // Mount the optical anchor for the whole opening and return, including Escape.
   // An invisible, permanently mounted anchor still samples every page scroll.
   const [present, setPresent] = useState(false);
-  const glass = useMaterialMenu('morph');
+  const glass = useMaterialMenu('grow');
   const current = themes.find(option => option.value === theme) ?? themes[0];
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -116,15 +118,15 @@ function AppearanceMenu({ theme, setTheme }: { theme: string; setTheme: (value: 
           <Localized en={`Appearance: ${current.en}`} zh={`外观：${current.zh}`} />
         </TooltipContent>
       </Tooltip>
-      <MenuPopup surface={glass.surface} sideOffset={glass.host !== undefined ? -44 : 8} align="center" className="appearance-menu"
+      <MenuPopup surface={glass.surface} sideOffset={6} align="center" className="appearance-menu"
           aria-labelledby="header-appearance-label">
           <DropdownMenu.RadioGroup value={theme} onValueChange={value => {
             if (value === theme) return;
-            setTheme(value);
+            switchThemeWithMotion(value, setTheme, trigger.current);
             animateThemeChoice(trigger.current);
           }}>
-            {themes.map(({ value, en, zh, icon: Icon }) => (
-              <DropdownMenu.RadioItem closeOnClick data-glass-item="" value={value} key={value} className="appearance-option">
+            {themes.map(({ value, en, zh, icon: Icon }, i) => (
+              <DropdownMenu.RadioItem style={{'--glass-i': i} as React.CSSProperties} closeOnClick data-glass-item="" value={value} key={value} className="appearance-option">
                 <Icon size={16} aria-hidden="true" />
                 <Localized en={en} zh={zh} />
                 <DropdownMenu.RadioItemIndicator className="appearance-check">
@@ -144,8 +146,7 @@ export function Header({ index }: { index: SearchItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const header = useRef<HTMLElement>(null);
-  const chrome = useScrollChrome(header);
+  const { mode, floating } = useScrollChrome();
   // Horizontal links share a travelling lens. The vertical rail keeps its
   // separate departure and arrival for jumps across unrelated destinations.
   const [horizontal, setHorizontal] = useState(false);
@@ -157,11 +158,33 @@ export function Header({ index }: { index: SearchItem[] }) {
     return () => query.removeEventListener('change', update);
   }, []);
   const active = destinations.find(item => sectionOf(pathname, item.href))?.href ?? null;
-  const lens = horizontal && kit ? <kit.GlassLens navigation value={active}/> : null;
+  const lens = horizontal && kit ? <kit.GlassTabBar value={menu ? 'more' : active} floating={floating}/> : null;
   const { theme, setTheme } = useTheme();
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const searchReturn = useRef<HTMLButtonElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const drawerReturn = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const langSettingRef = useRef<HTMLDivElement>(null);
+  const themeSettingRef = useRef<HTMLDivElement>(null);
+
+  useChromeSpring(headerRef, mode === 'compact', {
+    active: horizontal,
+    prop: '--chrome-p',
+    primarySelector: '.site-rail [data-segment-items][data-glass-host]',
+    secondarySelector: '.header-actions[data-glass-host]',
+  });
+
+  const placeDrawer = useCallback((panel: HTMLDivElement | null) => {
+    const source = (drawerReturn.current ?? menuTrigger.current)?.getBoundingClientRect();
+    if (!panel || !source) return;
+    // Offset geometry is unaffected by the reveal, even on a compact toolbar.
+    panel.style.setProperty('--origin-x', (source.right - panel.offsetLeft - panel.offsetWidth) + 'px');
+    panel.style.setProperty('--origin-y', (source.top - panel.offsetTop) + 'px');
+    panel.style.setProperty('--origin-width', source.width + 'px');
+    panel.style.setProperty('--origin-height', source.height + 'px');
+    kit?.followGlass(panel);
+  }, [kit]);
   const openingSearchFromDrawer = useRef(false);
 
 
@@ -194,15 +217,15 @@ export function Header({ index }: { index: SearchItem[] }) {
     setOpen(false);
   }, [pathname]);
 
-  return <>
-    <header ref={header} className="site-header" data-chrome={chrome}>
+  return <Sheet open={menu} onOpenChange={setMenu}>
+    <header ref={headerRef} className="site-header" data-chrome={mode} data-spring-chrome="" data-floating={floating || undefined}>
       <span className="sr-only" id="main-navigation-label"><Localized en="Main navigation" zh="主导航" /></span>
       <div className="header-inner">
-        <RailGlass floating={chrome !== 'top'}/>
-        <TransitionLink href="/" className="rail-identity">
+        <TransitionLink transitionTypes={['browse']} href="/" className="rail-identity">
           <Localized en="Yihan Meng" zh="蒙一涵" />
         </TransitionLink>
         <SegmentedControl render={<nav aria-labelledby="main-navigation-label"/>} className="site-rail" lens={lens} data-glass-selection={lens ? undefined : ""}>
+          {horizontal && !lens && <RailGlass floating={floating} />}
           {destinations.map(({ href, icon: Icon, en, zh, primary, count }, position) => (
             <Fragment key={href}>
               {position === 3 && (
@@ -211,7 +234,7 @@ export function Header({ index }: { index: SearchItem[] }) {
                 </span>
               )}
               <TransitionLink
-                className="destination"
+                className="destination" transitionTypes={['browse']}
                 href={href}
                 aria-labelledby={`destination-${position}`}
                 aria-current={active === href ? 'page' : undefined}
@@ -226,11 +249,25 @@ export function Header({ index }: { index: SearchItem[] }) {
               </TransitionLink>
             </Fragment>
           ))}
+          <SheetTrigger asChild>
+            <button type="button" ref={menuTrigger} className="mobile-menu" aria-labelledby="header-more-label"
+              data-current={destinations.some(d => !d.primary && sectionOf(pathname, d.href)) || undefined}
+              onClick={() => { drawerReturn.current = null; }}>
+              <Ellipsis size={19} aria-hidden="true" />
+              <span className="destination-label"><Localized en="More" zh="更多" /></span>
+              <span id="header-more-label" className="sr-only">
+                <Localized en="More navigation options" zh="更多导航选项" />
+              </span>
+            </button>
+          </SheetTrigger>
         </SegmentedControl>
-        <div className="header-actions">
+        <div className="header-actions" data-glass-host={horizontal && kit ? '' : undefined}>
+          {horizontal && (kit
+            ? <kit.GlassLayer surface="hybrid" floating slack={{ x: 72, y: 36 }} except={toolbarExclusions} />
+            : <RailGlass floating={floating} />)}
           <Tooltip>
             <TooltipTrigger asChild>
-              <button className="language-switch header-preference" onClick={() => setLanguage(language === 'en' ? 'zh' : 'en')}
+              <button className="language-switch header-preference" onClick={event => switchLanguageWithMotion(language === 'en' ? 'zh' : 'en', setLanguage, event.currentTarget)}
                 aria-labelledby="header-language-label">
                 <Languages size={14} className="language-switch-icon" aria-hidden="true" />
                 <Localized en="中文" zh="EN" />
@@ -255,7 +292,6 @@ export function Header({ index }: { index: SearchItem[] }) {
                 onClick={() => { searchReturn.current = searchTrigger.current; setOpen(true); }}
               >
                 <SearchAnimatedIcon size={18} />
-                <span className="compact-action-label"><Localized en="Search" zh="搜索" /></span>
                 <span className="sr-only" id="header-search-label"><Localized en="Search site" zh="搜索站内内容" /></span>
               </Button>
             </TooltipTrigger>
@@ -265,81 +301,75 @@ export function Header({ index }: { index: SearchItem[] }) {
             </TooltipContent>
           </Tooltip>
           <AppearanceMenu theme={theme ?? 'system'} setTheme={setTheme} />
-          <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" data-current={destinations.some(d => !d.primary && sectionOf(pathname, d.href)) || undefined} className="mobile-menu" aria-labelledby="header-more-label" onClick={() => { drawerReturn.current = null; }}>
-                <Menu size={18} aria-hidden="true" />
-                <span className="compact-action-label"><Localized en="More" zh="更多" /></span>
-                <span id="header-more-label" className="sr-only">
-                  <Localized en="More navigation options" zh="更多导航选项" />
-                </span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent data-glass-host={kit ? "" : undefined} className="site-drawer" showCloseButton={false} aria-describedby={undefined}
-              onCloseAutoFocus={event => {
-                if (openingSearchFromDrawer.current) {
-                  event.preventDefault();
-                  openingSearchFromDrawer.current = false;
-                  setOpen(true);
-                } else if (drawerReturn.current?.isConnected) {
-                  event.preventDefault();
-                  drawerReturn.current.focus({ preventScroll: true });
-                }
-              }}>
-              {kit && <kit.GlassLayer tint={.76} blur={10} optics={kit.panelOptics} swell={false} pull={false}/>}
-              <div className="drawer-scroll">
-                <div className="mobile-nav-heading">
-                  <SheetTitle><span id="drawer-navigation-label"><Localized en="Navigation" zh="导航" /></span></SheetTitle>
-                  <SheetClose className="drawer-close">
-                    <X size={18} aria-hidden="true" />
-                    <span className="sr-only"><Localized en="Close" zh="关闭" /></span>
-                  </SheetClose>
-                </div>
-                <nav className="sheet-nav" aria-labelledby="drawer-navigation-label">
-                  {drawerReturn.current && <button type="button" className="drawer-search" onClick={() => {
-                    searchReturn.current = drawerReturn.current;
-                    openingSearchFromDrawer.current = true;
-                    setMenu(false);
-                  }}><SearchAnimatedIcon size={18} /><Localized en="Search site" zh="搜索站内内容" /></button>}
-                  {destinations.map(({ href, icon: Icon, en, zh }) => (
-                    <TransitionLink key={href} href={href} onNavigate={() => setMenu(false)} aria-current={sectionOf(pathname, href) ? 'page' : undefined}>
-                      <Icon size={18} aria-hidden="true" /><Localized en={en} zh={zh} />
-                    </TransitionLink>
-                  ))}
-                </nav>
-                <section className="drawer-preferences" aria-labelledby="drawer-preferences-label">
-                  <h3 id="drawer-preferences-label"><Localized en="Preferences" zh="偏好设置" /></h3>
-                  <div className="drawer-setting">
-                    <Languages size={18} aria-hidden="true" /><span id="drawer-language-label"><Localized en="Language" zh="语言" /></span>
-                    {kit ? <kit.GlassTabs aria-label={language === 'zh' ? '语言' : 'Language'}
-                      className="preference-tabs" value={language} onValueChange={setLanguage}
-                      options={drawerLanguages.map(({value,label})=>({value,label:<span lang={value}>{label}</span>}))}/>
-                      : <div className="drawer-segments" role="group" aria-labelledby="drawer-language-label">
-                        {drawerLanguages.map(({value,label})=><button key={value} type="button" lang={value}
-                          aria-pressed={language===value} onClick={()=>setLanguage(value)}>{label}</button>)}
-                      </div>}
-                  </div>
-                  <div className="drawer-setting">
-                    <Monitor size={18} aria-hidden="true" /><span id="drawer-theme-label"><Localized en="Appearance" zh="外观" /></span>
-                    {kit ? <kit.GlassTabs aria-label={language === 'zh' ? '外观' : 'Appearance'}
-                      className="preference-tabs" value={theme ?? 'system'} onValueChange={setTheme}
-                      options={themes.map(({value,en,zh})=>({value,label:language === 'zh' ? zh : en}))}/>
-                      : <div className="drawer-segments" role="group" aria-labelledby="drawer-theme-label">
-                        {themes.map(({value,en,zh})=><button key={value} type="button"
-                          aria-pressed={(theme ?? 'system')===value} onClick={()=>setTheme(value)}>
-                          <Localized en={en} zh={zh}/>
-                        </button>)}
-                      </div>}
-                  </div>
-                </section>
-              </div>
-            </SheetContent>
-          </Sheet>
         </div>
       </div>
     </header>
+    <SheetContent ref={placeDrawer} data-glass-host={kit ? "" : undefined} className="site-drawer" showCloseButton={false} aria-describedby={undefined}
+      onCloseAutoFocus={event => {
+        if (openingSearchFromDrawer.current) {
+          event.preventDefault();
+          openingSearchFromDrawer.current = false;
+          setOpen(true);
+        } else {
+          const source = drawerReturn.current ?? menuTrigger.current;
+          if (source?.isConnected) {
+            event.preventDefault();
+            source.focus({ preventScroll: true });
+          }
+        }
+      }}>
+      {kit && <kit.GlassLayer surface="frosted" except={toolbarExclusions} swell={false} pull={false}/>}
+      <div className="drawer-scroll">
+        <div className="mobile-nav-heading">
+          <SheetTitle><span id="drawer-navigation-label"><Localized en="Navigation" zh="导航" /></span></SheetTitle>
+          <SheetClose className="drawer-close">
+            <X size={18} aria-hidden="true" />
+            <span className="sr-only"><Localized en="Close" zh="关闭" /></span>
+          </SheetClose>
+        </div>
+        <nav className="sheet-nav" aria-labelledby="drawer-navigation-label">
+          {drawerReturn.current && <button type="button" className="drawer-search" onClick={() => {
+            searchReturn.current = drawerReturn.current;
+            openingSearchFromDrawer.current = true;
+            setMenu(false);
+          }}><SearchAnimatedIcon size={18} /><Localized en="Search site" zh="搜索站内内容" /></button>}
+          {destinations.filter(item => drawerReturn.current || !item.primary).map(({ href, icon: Icon, en, zh }) => (
+            <TransitionLink key={href} transitionTypes={['browse']} href={href} onNavigate={() => setMenu(false)} aria-current={sectionOf(pathname, href) ? 'page' : undefined}>
+              <Icon size={18} aria-hidden="true" /><Localized en={en} zh={zh} />
+            </TransitionLink>
+          ))}
+        </nav>
+        <section className="drawer-preferences" aria-labelledby="drawer-preferences-label">
+          <h3 className="sr-only" id="drawer-preferences-label"><Localized en="Preferences" zh="偏好设置" /></h3>
+          <div ref={langSettingRef} className="drawer-setting">
+            <Languages size={18} aria-hidden="true" /><span id="drawer-language-label"><Localized en="Language" zh="语言" /></span>
+            {kit ? <kit.GlassTabs aria-label={language === 'zh' ? '语言' : 'Language'}
+              className="preference-tabs" value={language}
+              onValueChange={next => switchLanguageWithMotion(next, setLanguage, langSettingRef.current?.querySelector('.preference-tabs'))}
+              options={drawerLanguages.map(({value,label})=>({value,label:<span lang={value}>{label}</span>}))}/>
+              : <div className="drawer-segments" role="group" aria-labelledby="drawer-language-label">
+                {drawerLanguages.map(({value,label})=><button key={value} type="button" lang={value}
+                  aria-pressed={language===value} onClick={event => switchLanguageWithMotion(value, setLanguage, event.currentTarget)}>{label}</button>)}
+              </div>}
+          </div>
+          <div ref={themeSettingRef} className="drawer-setting">
+            <Monitor size={18} aria-hidden="true" /><span id="drawer-theme-label"><Localized en="Appearance" zh="外观" /></span>
+            {kit ? <kit.GlassTabs aria-label={language === 'zh' ? '外观' : 'Appearance'}
+              className="preference-tabs" value={theme ?? 'system'}
+              onValueChange={next => switchThemeWithMotion(next, setTheme, themeSettingRef.current?.querySelector('.preference-tabs'))}
+              options={themes.map(({value,en,zh})=>({value,label:language === 'zh' ? zh : en}))}/>
+              : <div className="drawer-segments" role="group" aria-labelledby="drawer-theme-label">
+                {themes.map(({value,en,zh})=><button key={value} type="button"
+                  aria-pressed={(theme ?? 'system')===value} onClick={event => switchThemeWithMotion(value, setTheme, event.currentTarget)}>
+                  <Localized en={en} zh={zh}/>
+                </button>)}
+              </div>}
+          </div>
+        </section>
+      </div>
+    </SheetContent>
     <SiteSearch index={index} open={open} onOpenChange={setOpen} trigger={searchReturn} />
-  </>;
+  </Sheet>;
 }
 
 export function Footer() {

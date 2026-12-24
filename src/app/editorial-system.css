@@ -1,5 +1,7 @@
 /* Common editorial system: neutral reading surfaces, restrained NJU purple. */
-html { scrollbar-gutter: stable; }
+@media (min-width: 76rem) and (min-height: 30rem) {
+  html { scrollbar-gutter: stable; }
+}
 body { font-family: var(--editorial-font); }
 .shell, .editorial-shell, .header-inner, .ph-shell { width: min(var(--directory-measure), calc(100% - 2 * var(--site-gutter))); }
 .editorial-shell { margin-inline: auto; }
